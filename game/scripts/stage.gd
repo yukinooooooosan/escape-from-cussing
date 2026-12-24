@@ -20,6 +20,7 @@ var actor:=A.new()
 var rooms:=preload("res://scripts/rooms.gd").new()
 var special:=preload("res://scripts/interiors.gd").new()
 var masking:=preload("res://scripts/screens.gd").new()
+var parallel:=S.new()
 var runner:=S.new()
 var stranger:=S.new()
 var props:={}
@@ -39,14 +40,21 @@ var near_changed:=false
 
 func _ready() -> void:
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	for n in ["bench","seat","trunk","trunk_front","branch","leaves","curtain","pillar","glow","pool","haze","grad","grain","mist","reel","key","film_a","film_b","taxi0","taxi1","stool","filmnight","filmtaxi","filmrow"]:
+	for n in ["bench","seat","trunk","trunk_front","branch","leaves","curtain","pillar","glow","pool","haze","grad","grain","mist","reel","key","film_a","film_b","taxi0","taxi1","stool","filmnight","filmtaxi","filmrow","bridge","lintel","partition","girder","pole"]:
 		props[n]=load("res://art/props/"+n+".png")
 	for i in 8: people[i]=load("res://art/people/reach%d.png"%i)
-	for name in ["friend0","friend1","friend2","red","hawk0","hawk1","hawk2","crowd0","crowd1","crowd2","crowd3","crowd4","guest0","guest1","guest2","hand0","hand1","hand2","hand3","hand4","hand5"]:
+	for name in ["friend0","friend1","friend2","red","hawk0","hawk1","hawk2","crowd0","crowd1","crowd2","crowd3","crowd4","guest0","guest1","guest2","hand0","hand1","hand2","hand3","hand4","hand5","rear0","rear1","rear2","rear3","rear4","cross_face","cross_mask","cross_shirt","cross_arm","cross_leg","cross_boot"]:
 		people[name]=load("res://art/people/"+name+".png")
 	rooms.stage=self
 	special.stage=self
 	masking.stage=self
+	parallel.face=people.cross_face
+	parallel.mask=people.cross_mask
+	parallel.shirt=people.cross_shirt
+	parallel.arm=people.cross_arm
+	parallel.pants=people.cross_leg
+	parallel.boot=people.cross_boot
+	add_child(parallel)
 	add_child(rooms)
 	add_child(special)
 	add_child(stranger)
@@ -69,11 +77,12 @@ func refresh() -> void:
 	vx=run.x
 	focus=run.motion.sight
 	var center:=482.0+96*focus+111*smoothstep(31450,32250,vx)+84*run.running()
+	center+=112*window(vx,28,301,395,916)
 	cx=maxf(ORIGIN,vx-center)
 	cx=lerpf(cx,12320,window(vx,12330,12840,13103,13609))
 	cx=lerpf(cx,14880,window(vx,14961,15421,15525,15974))
 	cx=lerpf(cx,18720,window(vx,18548,19018,19092,19574))
-	cy=-T.level(vx)*T.RISE
+	cy=-T.level(vx)*T.RISE*.32
 	ride=window(vx,24620,25648,27241,28110)
 	cy+=ride*(1.7*sin(now*8.7)+.73*sin(now*14))
 	if run.mode==Run.Mode.HIT:
@@ -102,12 +111,12 @@ func refresh() -> void:
 		var exit:=smoothstep(.11,1.2,run.out_time)
 		actor.position+=Vector2(run.stall_offset()+32*exit,-43*inside)
 		actor.scale*=1-.128*inside
-		shade=inside*.29
+		shade=inside*.06
 	if run.action==Run.Action.SEAT:
 		actor.position.x+=(Run.SEAT-run.entry_x)*smoothstep(0,.91,run.age)*run.seat_weight()
 	if run.action==Run.Action.BATH:
 		var in_shower:=run.progress_in(.04,.81)*(1-smoothstep(.15,1.52,run.out_time))
-		actor.position+=Vector2(-53,-65)*in_shower
+		actor.position+=Vector2(-138,-94)*in_shower
 		actor.scale*=1-.13*in_shower
 		shade=.91*in_shower
 	var warm:=0.0
@@ -129,6 +138,19 @@ func refresh() -> void:
 	foreground.queue_redraw()
 
 func population():
+	# The man on the far platform is almost perfectly in step. He stops
+	# when she does. The passing coach takes him out of the picture.
+	parallel.visible=vx>21920 and vx<24000 and run.train_time<1.14
+	if parallel.visible:
+		var across:=22504+(vx-21920)*.71
+		parallel.position=Vector2(across,454)
+		parallel.scale=Vector2(.443,.443)
+		parallel.phase=run.motion.clock*.015+T.phase(vx)*PI+.46
+		parallel.stride=run.motion.walk
+		parallel.stare=maxf(run.motion.sight,float(run.gaze_side))
+		parallel.time=now
+		parallel.modulate=Color(.81,.83,.92,window(across,22580,22643,23748,24031))
+		parallel.queue_redraw()
 	stranger.visible=run.shade_opacity>.001
 	if stranger.visible:
 		stranger.position=Vector2(run.shade_x,T.FLOOR)
@@ -148,7 +170,7 @@ func population():
 		var x:=run.stall_x()
 		var looking:=window(u,.72,1.31,1.92,2.27)
 		var mask:=window(u,2.29,2.62,2.94,3.29)
-		runner.position=Vector2(x-33+mask*7,651)
+		runner.position=Vector2(x-33+mask*6,651)
 		runner.scale=Vector2(-1.28,1.21)
 		runner.phase=(x-Run.STALL)/47.0+1.56
 		runner.stride=1-.91*looking
@@ -184,6 +206,7 @@ func plate(tex:Texture2D,px:float,index:int) -> void:
 		for k in 4:
 			var x:float=edges[k]
 			var y:=t*730.0-5.0
+			if index in [6,7,8]:y=t*796.0-69.0
 			p.append(Vector2(px+x+dx,y))
 			var u:=(x+20)/1320
 			uv.append(Vector2(1.0-u if index in [21,22] else u,t))
@@ -246,6 +269,7 @@ func park():
 		for i in 7:
 			var y:=346+i*10.0
 			draw_texture_rect_region(people.hawk2,Rect2(px-9+sin(i*2+now*2.17)*3,y,18,-9),Rect2(0,i*64,138,64),Color(.08,.1,.11,.77*other))
+	if on_screen(9114,951):bridge()
 	if on_screen(10534,480):swing(10534)
 	if on_screen(11680):
 		var light:=smoothstep(11397,11445,vx)
@@ -256,6 +280,18 @@ func park():
 		if x>5550 and x<12400:
 			draw_texture_rect(props.mist,Rect2(x,439+23*sin(now*.39),640,181),false,Color(.66,.78,.79,.075))
 
+
+func bridge():
+	# The contact points at x = 8554, 8606, ... sit on the eight
+	# individually aligned treads of the painted arched bridge.
+	glow(Vector2(9126,652),Vector2(1632,156),Color(.01,.03,.045,.97),"pool")
+	for i in 15:
+		var ripple:=sin(i*4.99+now*1.61)
+		glow(Vector2(9140+53*ripple,560+i*9),Vector2(147+77*cos(i+now),4),Color(.76,.64,.44,.26+.18*ripple))
+	draw_texture_rect(props.bridge,Rect2(8345,134,1562,700),false,Color("afa4a5"))
+	for p in [Vector2(8435,481),Vector2(9020,249),Vector2(9232,249),Vector2(9818,481)]:
+		glow(p,Vector2(263,273),Color(1,.58,.19,.29+.024*cos(7.4*now+p.x)))
+		glow(p,Vector2(64,53),Color(1,.79,.43,.45))
 
 func streetlight(x:float, y:float, intensity:float) -> void:
 	var p := Vector2(x,y)

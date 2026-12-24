@@ -18,7 +18,7 @@ const STALL_SAFE:=3.84
 const SEAT:=15516.0
 const LIMIT:=17.6
 const BATH:=19072.0
-const VANITY:=20630.0
+const VANITY:=20471.0
 const BOARD:=24620.0
 const ABOARD:=25648.0
 const ALIGHT:=27241.0
@@ -96,6 +96,7 @@ var coach_time:=-1.0
 var passing:=false
 var active_salon:=false
 var bath_time:=0.0
+var mirror_depart:=-1.0
 var in_frame:=false
 var chase_step:=0.0
 var chased:=false
@@ -136,7 +137,7 @@ func begin(at:=0.0):
 	hawk_age=-1
 	hawk_response=0
 	hawk_leave=0
-	handoff=at>=STALL_END
+	handoff=at>STALL_END
 	active_salon=at>VANITY
 	sign=0
 	saw_face=false
@@ -148,6 +149,7 @@ func begin(at:=0.0):
 	gaze_side=false
 	pulse=0
 	bath_time=0
+	mirror_depart=-1
 	taxi_age=-1
 	train_time=-1
 	coach_time=-1
@@ -197,9 +199,11 @@ func heels()->bool:
 	return (dress==WEAR_PRIVATE or dress==WEAR_OFFICE) and shoe_count>0
 
 func speed()->float:
-	if dress==WEAR_ROBE: return 122.0
-	if dress==WEAR_SAILOR: return SPEED
-	return 141.0
+	if dress==WEAR_ROBE:return 132.0
+	if dress==WEAR_SAILOR:
+		var crossing:=smoothstep(T.UP-115,T.UP,x)*(1-smoothstep(T.DOWN+T.FLIGHT,T.DOWN+T.FLIGHT+112,x))
+		return lerpf(SPEED,81.0,crossing)
+	return 153.0 if x<1800 or x>30050 else 168.0
 
 func cue(id:String,source:float,db:=0.0):
 	cue_queue.append([id,source,db])
@@ -252,10 +256,10 @@ func absent()->bool:
 
 func stall_x()->float:
 	# The visitor pauses, then both trouser cuffs cross the changing shoes.
-	if action!=Action.STALL: return STALL+420-1.05*clampf(x-STALL_OPEN+172,0,386)
-	var near_end:=STALL+115
+	if action!=Action.STALL: return STALL+554-1.03*clampf(x-STALL_OPEN+172,0,435)
+	var near_end:=STALL+109
 	if age<1.43:
-		return lerpf(STALL+420-1.05*clampf(entry_x-STALL_OPEN+172,0,386),near_end,smoothstep(0,1.43,age))
+		return lerpf(STALL+554-1.03*clampf(entry_x-STALL_OPEN+172,0,435),near_end,smoothstep(0,1.43,age))
 	if age<SWITCH_SHOES:
 		return lerpf(near_end,STALL,smoothstep(2.01,SWITCH_SHOES,age))
 	var u:=age-SWITCH_SHOES
@@ -312,6 +316,7 @@ func tick(dt:float,hold:bool):
 	if wave_age>=0: wave_age+=dt
 	if taxi_age>=0: taxi_age+=dt
 	if train_time>=0: train_time+=dt
+	if mirror_depart>=0: mirror_depart+=dt
 	if coach_time>=0: coach_time+=dt
 	pulse=move_toward(pulse,0,dt)
 	var use:=hold and not require_up
@@ -357,7 +362,7 @@ func tick(dt:float,hold:bool):
 	if x>=23400 and train_time<0:
 		train_time=0
 		cue("pass",x+520,-4)
-	if x>=ABOARD and x<ALIGHT and once("coach"): say("train",2.5)
+	if x>=ABOARD+49 and x<ALIGHT and once("coach"): say("train",2.5)
 
 func step():
 	if dress==WEAR_ROBE: cue("loafer",x,-8)
@@ -383,8 +388,8 @@ func arrival(old:float):
 		taxi_age=0
 		cue("taxi",x+200,-4)
 	elif cross_at(old,11450): cue("buzz",x+233)
-	elif cross_at(old,STALL_OPEN-225): cue("heavy",STALL)
-	elif cross_at(old,STALL_OPEN-94): say("stall",2.31)
+	elif cross_at(old,STALL_OPEN-411): cue("heavy",STALL)
+	elif cross_at(old,STALL_OPEN-224): say("stall",2.65)
 	elif cross_at(old,SEAT) and not triggered.has(Action.SEAT):
 		x=SEAT
 		age=0
@@ -425,6 +430,10 @@ func special(dt:float,use:bool):
 			if out_time>=.28 and wave_age>=1.05:
 				finish()
 		Action.STALL:
+			if out_time<0 and not use:
+				if age-dt<STALL_SAFE-0.00001: lose("early");return
+				depart()
+				cue("creak",STALL,-3)
 			if age>=.85 and once("click"): cue("key",STALL)
 			if age>=1.73 and once("handle"):
 				cue("latch",STALL+34)
@@ -433,11 +442,6 @@ func special(dt:float,use:bool):
 			if age>=STALL_SAFE and once("safe"):
 				cue("heavy",STALL-278)
 				say("gone",2.03)
-			if out_time<0 and not use:
-				if age<STALL_SAFE: lose("early")
-				else:
-					depart()
-					cue("creak",STALL,-3)
 			if out_time>=1.28:
 				x=STALL+32
 				finish()
@@ -478,7 +482,9 @@ func special(dt:float,use:bool):
 			if age>=2.79 and once("back"):
 				cue("key",x)
 				say("bag",2.44)
-			if age>=4.11: finish()
+			if age>=4.11:
+				mirror_depart=0
+				finish()
 		Action.BOARD,Action.ARRIVE:
 			var boarding:=action==Action.BOARD
 			if age>=1.49 and once("doors_in" if boarding else "doors_out"):
@@ -552,8 +558,13 @@ func park(dt:float):
 				misses+=1
 			if b.t>=2.30: b.spent=true
 		else: pursuit(b,dt)
-	if x>8980 and once("chain"): cue("chain",x+370,-2)
-	if x>9500 and x<10052 and once("feet"): say("follower",2.45)
+	if x>9460 and once("chain"): cue("chain",x+370,-2)
+	if x>9630 and x<10052 and once("feet"):
+		say("follower",2.62)
+		cue("heavy",x-312,-2)
+	if x>=9780 and x<10062 and motion.press_time>=.35:
+		var seen:=beat("gaze")
+		seen.start=minf(seen.start,x)
 
 func pursuit(b:Beat,dt:float):
 	var gap:=385.0-b.t*103.0

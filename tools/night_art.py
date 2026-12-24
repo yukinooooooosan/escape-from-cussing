@@ -79,7 +79,40 @@ def scenes():
     a=np.array(Image.open(art/'props'/'trunk_front.png'))
     print('cherry',len(a),np.where((a[int(len(a)*.25):int(len(a)*.91),:,3].min(0)==255))[0][[0,-1]])
 
+def scenery():
+    parts('cross','cross_face cross_mask cross_shirt cross_arm cross_leg cross_boot',[145,126,112,73,74,85],3,2,'people')
+    parts('jamb','lintel pole partition girder',[162,118,161,152],4,1,'props')
+    edges=[0,325,619,918,1231,1536]
+    parts('crowdB','rear0 rear1 rear2 rear3 rear4',[214]*5,5,1,'people',slices=[(a,300,b,750) for a,b in zip(edges,edges[1:])])
+    # Align both irregular flights in the illustration to the fixed step
+    # geometry. Preserve the two stone landings and the curved balustrade.
+    im=cutouts.sheet('bridge')
+    g=np.asarray(im).astype(float)
+    mask=(g.min(2)<161)|(np.ptp(g,axis=2)>24)
+    lbl,n=ndimage.label(mask)
+    mask=lbl==1+np.argmax(np.bincount(lbl.ravel())[1:])
+    alpha=np.clip((ndimage.gaussian_filter(mask.astype(float),.65)-.1)*1.22,0,1)
+    inner=ndimage.binary_erosion(mask)
+    nearest=ndimage.distance_transform_edt(~inner,return_distances=False,return_indices=True)
+    g[~inner]=g[nearest[0],nearest[1]][~inner]
+    xs=[0,211,252,326,361,425,456,519,551,616,661,718,967]
+    px=[0,183,235,287,339,391,443,495,547,599,635,683,781]
+    # world x=8345..9907. y=142..844. The *next* step after the
+    # plateau is one tread past the beginning of the descending flight.
+    xs+=list(1939-n for n in xs[-2::-1])
+    px+=list(1562-n for n in px[-2::-1])
+    ys=[0,106,361,374,394,418,438,457,477,498,521,544,570,689,810]
+    py=[0,63,274,293,317,341,365,389,413,437,461,485,507,608,700]
+    dsty=np.interp(np.arange(700),py,ys)
+    dstx=np.interp(np.arange(1562),px,xs)
+    grid=np.meshgrid(dsty,dstx,indexing='ij')
+    rgba=np.dstack([g,255*alpha])
+    sampled=np.dstack([ndimage.map_coordinates(plane,grid,order=1) for plane in rgba.transpose(2,0,1)])
+    Image.fromarray(np.uint8(sampled)).save(art/'props'/'bridge.png',optimize=True)
+
+
 if __name__=='__main__':
+    if 'extra' in sys.argv or len(sys.argv)==2: scenery()
     if 'details' in sys.argv or len(sys.argv)==2: details()
     if 'heroine' in sys.argv or len(sys.argv)==2: heroine()
     if 'walls' in sys.argv or len(sys.argv)==2: normalize()

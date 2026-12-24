@@ -34,6 +34,7 @@ var stagger:=0.0
 var soles:=Vector2.ONE
 var fold:=0.0
 var perched:=false
+var hiding:=0.0
 
 func place(x: float, walk: float, heel: float, crouch: float, turn: float, breath: float, brake: float) -> void:
 	shoe_mix = heel
@@ -54,6 +55,12 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 			legs[i].ankle.y+=(1-soles[i])*6.1
 		if sit>0:
 			sit_down(legs[i],i)
+		if hiding>0:
+			var l:=legs[i]
+			l.foot_origin=l.foot_origin.lerp(Vector2(-58.0+i*47,0),hiding)
+			l.foot_angle*=1-hiding
+			l.contact=l.foot_origin+l.pivot.rotated(l.foot_angle)
+			l.ankle=l.foot_origin+Vector2(15,-23-6*heel).rotated(l.foot_angle)
 	var bob := cos(step_time*TAU-0.79)*lerpf(4.65,3.55,heel)
 	var midfoot := (legs[0].ankle.x+legs[1].ankle.x)*0.5
 	# Transition to a balanced stance by moving the pelvis over the feet.

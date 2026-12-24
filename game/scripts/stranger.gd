@@ -31,14 +31,14 @@ func _draw() -> void:
 		var step := maxf(0.0,sin(off))*stride
 		var ankle := Vector2(-23-63*shift + (1-stride)*(39-90*j),-18-23*step)
 		# At the threshold he slows, bringing both heavy cuffs together.
-		ankle=ankle.lerp(Vector2(-23+(j-.5)*33,-19),mask_feet)
+		ankle=ankle.lerp(Vector2(-23+(j-.5)*48,-19),mask_feet)
 		var knee := (ankle+pelvis)*0.5+Vector2(11+step*30,0)
 		var pts := PackedVector2Array()
 		var color := Color("898693") if j==1 else Color.WHITE
 		for k in 13:
 			var t := k/12.0
 			var pos := (pelvis-Vector2(0,17)).lerp(knee,t*2) if t<=0.5 else knee.lerp(ankle,(t-0.5)*2)
-			var side := Vector2(29+9*mask_feet,0).rotated(lerpf((knee-pelvis).angle(),(ankle-knee).angle(),t)-PI*0.5)
+			var side := Vector2(29+12*mask_feet,0).rotated(lerpf((knee-pelvis).angle(),(ankle-knee).angle(),t)-PI*0.5)
 			pos.x += -10+20*t
 			pts.append(pos-side)
 			pts.append(pos+side)

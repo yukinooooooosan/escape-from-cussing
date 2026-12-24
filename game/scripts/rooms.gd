@@ -6,6 +6,7 @@ var stage
 var props:Dictionary
 var people:Dictionary
 var paper:Dictionary
+var express:Texture2D
 var run:Run
 var now:=0.0
 var vx:=0.0
@@ -19,6 +20,9 @@ func refresh():
 	vx=run.x
 	now=stage.now
 	power=stage.power
+	if run.train_time>=0 and run.train_time<3.3:
+		if express==null:express=preload("res://scripts/plates.gd").picture("coach")
+	else:express=null
 	queue_redraw()
 
 func glow(p:Vector2,wh:Vector2,c:Color,kind:="glow"):
@@ -47,7 +51,7 @@ func bar():
 	if stage.on_screen(80,540):
 		# The companion has been there from the start. The wave only
 		# comes after the protagonist actually turns back to her.
-		var x:=-139.0
+		var x:=-90.0
 		glow(Vector2(x,593),Vector2(155,22),Color(.07,.03,.02,.86))
 		var calling:=run.action==Run.Action.BYE or vx>275 and vx<354
 		var answer:=run.wave_age
@@ -135,11 +139,11 @@ func salon():
 		var a:float=stage.window(delta,-302,-92,174,424)
 		if a>.0:
 			var color:=Color(.76,.62,.66,a*.94)
-			var pos:=mirror+Vector2(clampf(delta*.26,-35,28),.89*sin(now*2.15))
+			var pos:=mirror+Vector2(clampf(delta*.14,-24,21),.89*sin(now*2.15))
 			# After the bulbs return the old robe remains inside the glass.
-			var late:=run.active_salon and t>2.4
+			var late:=run.active_salon and (t>2.4 or (run.mirror_depart>=0 and run.mirror_depart<1.5))
 			var costume:Texture2D=paper.robe_f if not run.active_salon or late else paper.blouse_f
-			sprite(costume,pos+Vector2(0,33),Vector2(93,50),Vector2(.5,.5),0,color)
+			sprite(costume,pos+Vector2(0,31),Vector2(85,51),Vector2(.5,.5),0,color)
 			var face:Texture2D=paper.smile if late else paper.head3
 			sprite(face,pos-Vector2(0,19),Vector2(72,67),Vector2(.5,.5),.021*sin(now*.87),color)
 			glow(pos,Vector2(158,138),Color(.93,.47,.51,.11+.04*sin(now)))
@@ -174,6 +178,13 @@ func salon():
 			draw_line(p-Vector2(25,0),p+Vector2(22,0),Color(.82,.83,.77,.24),1.6)
 
 func rail():
+	if express!=null:
+		var center:float=stage.cx+1465-980*run.train_time
+		for i in 2:
+			var p:=Vector2(center+i*711,99)
+			draw_texture_rect(express,Rect2(p.x-357,p.y,714,382),false,Color("8e8d9a"))
+			glow(p+Vector2(-316,121),Vector2(128,145),Color(1,.72,.42,.21))
+			glow(p+Vector2(-138,393),Vector2(714,55),Color(1,.73,.48,.112))
 	if vx<29100:
 		for x in [22708,23171,23701,24031,24968,25446,26630,27494,27827,28772]:
 			if stage.on_screen(x):
@@ -199,7 +210,7 @@ func rail():
 				var t:=fposmod(now*553+i*149,726)
 				var x:=o+82+t if row==0 else o+458+t
 				glow(Vector2(x,260+(i%3)*24),Vector2(102,7),Color(.97,.66,.32,.44*sin(PI*t/726)))
-			var x:=o+(373 if row==0 else 815)
+			var x:=o+(414 if row==0 else 815)
 			var alpha:float=stage.window(vx-x,-268,-74,248,436)
 			var p:=Vector2(x+clampf((vx-x)*.47,-85,85),278)
 			sprite(paper.head4,p,Vector2(63,60),Vector2(.53,.5),.024*sin(now*2.28),Color(.78,.74,.86,.57*alpha))

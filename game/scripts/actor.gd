@@ -91,6 +91,8 @@ func act(r:Run)->void:
 		bending=sin(r.progress_in(.01,1.06)*PI)*.54+.55*sin(PI*leave)
 		reach=sin(r.progress_in(.0,.77)*PI)+sin(PI*leave)
 		turn_back=smoothstep(0,.66,r.age)*(1-leave)
+		# A brief look out through the opening, before presenting the suit.
+		turn_back=maxf(turn_back,.94*sin(smoothstep(.0,.95,r.out_time)*PI))
 		look_down=turn_back*.14
 	if r.action==Run.Action.BATH:
 		bathing=r.progress_in(.04,.81)*(1-smoothstep(.15,1.52,r.out_time))
@@ -98,10 +100,10 @@ func act(r:Run)->void:
 		bending=sin(PI*bathing)*.52
 		modest=clampf(modest+.46*sin(PI*bathing),0,1)
 		sweat=smoothstep(.91,1.6,r.bath_time)*(1-smoothstep(.18,1.65,r.out_time))
-		look_down=.21*bathing+.09*sweat
+		look_down=.21*bathing+.09*sweat+.085*sin(2.17*r.clock)*bathing
 		bag=r.bath_time<.62
 	if r.action==Run.Action.VANITY:
-		turn_back=.49*r.progress_in(.06,.99)*(1-r.progress_in(3.11,.85))
+		turn_back=.34*r.progress_in(.06,.99)*(1-r.progress_in(3.11,.85))
 		bending=.7*r.progress_in(.51,.94)*(1-r.progress_in(2.26,.65))
 		look_down=.13*sin(r.progress_in(.0,3.3)*PI)
 		reach=sin(PI*r.progress_in(.19,1.88))
@@ -118,6 +120,7 @@ func act(r:Run)->void:
 		loss=exp(-pow((r.age-Run.WIG_LOSS-.04)/.31,2))
 		look_down=fall_mass*.18-.101*loss+.08*sin(PI*r.progress_in(16.3,4.42))
 	else: loss=0.0
+	gait.hiding=r.progress_in(.29,.61)*(1-smoothstep(.21,1.16,r.out_time)) if r.action==Run.Action.STALL else 0.0
 	gait.fold=bending
 	gait.sit=sit
 	gait.stagger=fall_mass
@@ -214,6 +217,7 @@ func draw_leg(i: int) -> void:
 	draw_polyline(edge(points,1,2),Color(0.73,0.45,0.32,0.10+edge_light*0.26),0.98,true)
 	var shoe: String=["pump","shoe","pump","slipper"][dress]
 	var shoe_h:float=[40.0,31.0,40.0,26.0][dress]
+	if gait.hiding>.95: tones=Color("b8aba7")
 	if gait.soles[i]<.5:
 		shoe="foot"
 		shoe_h=32.5
@@ -497,8 +501,8 @@ func near_arm():
 	var twist:=.0
 	if raised>.001:
 		var pulse:=sin(wave*12.06)
-		a=lerpf(.41,1.16+.082*pulse,raised)
-		b=lerpf(3.51,2.51+.21*pulse,raised)
+		a=lerpf(.41,1.03+.082*pulse,raised)
+		b=lerpf(3.51,2.77+.21*pulse,raised)
 		twist=.13*pulse
 	elif hands_free>0:
 		# Reach out to recover when the first heel twists.
@@ -507,8 +511,8 @@ func near_arm():
 		b=lerpf(b,-.12-sprint*1.44+.78*pump,hands_free)-.55*fall_mass
 		twist=.09*pump-.23*fall_mass
 	elif bathing>0:
-		a=lerpf(a,-.82+.17*sin(motion.clock*1.71),bathing)
-		b=lerpf(b,-3.5+.11*cos(motion.clock*1.71),bathing)
+		a=lerpf(a,-1.22+.24*sin(motion.clock*2.17),bathing)
+		b=lerpf(b,-3.74+.26*cos(motion.clock*2.17),bathing)
 	elif sit>0:
 		a=lerpf(a,-.27+.07*sin(motion.clock*1.27),sit)
 		b=lerpf(b,-.97-.045*sin(motion.clock*1.27),sit)

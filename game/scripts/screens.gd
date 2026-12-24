@@ -51,46 +51,27 @@ func joins():
 		var dark:=0.0
 		if seam>28200: dark=smoothstep(28750,30560,x)
 		var pos:=Vector2(seam+parallax*(seam-x),357)
-		if seam in [800,21280]:
-			sprite(props.pillar,pos,Vector2(82,782),Vector2(.5,.5),0,Color("805453"))
+		if seam in [800,2080,21280]:
+			var light:=Color("d9986b") if seam<2300 else Color("875858")
+			sprite(props.lintel,pos+Vector2(26,0),Vector2(130,821),Vector2(.5,.5),0,light)
 		elif seam in [14880,16160]:
 			var wind:=sin(t*1.49+seam*.046)*.42
 			drape(props.curtain,pos-Vector2(0,383),142,783,wind,.06,Color("674646"))
 		elif seam in [3360,4640,28960,30240]:
-			# A concrete utility pole, clips, rings of tape and a stapled
-			# remnant of an old handbill.
-			var tone:=Color("25222a").lerp(Color.BLACK,dark)
-			var w:=35.0 if seam==3360 else 47.0
-			var q:=pos-Vector2(w*.5,372)
-			draw_rect(Rect2(q,Vector2(w,765)),tone)
-			draw_texture_rect(props.grad,Rect2(q,Vector2(w,763)),false,Color(.031,.029,.049,.8))
-			draw_line(q+Vector2(w-1,0),q+Vector2(w-1,770),Color(.59,.43,.37,.51*(1-dark)),2.7,true)
-			for i in 6:
-				var off:=q+Vector2(-1,85+i*118)
-				draw_rect(Rect2(off,Vector2(w+2,9)),Color(.21,.18,.15,.69*(1-dark)))
-			draw_rect(Rect2(q+Vector2(7,299),Vector2(w*.65,75)),Color(.53,.43,.33,.45*(1-dark)))
+			var tone:=Color("98818d").lerp(Color.BLACK,dark)
+			var w:=58.0 if seam==3360 else 84.0
+			sprite(props.pole,pos,Vector2(w,760),Vector2(.5,.5),0,tone)
 		elif seam in [12320,13600]:
-			# Return wall of the tiled vestibule. A small band of the
-			# cinema's scarlet carpet appears behind the final grout line.
-			var q:=pos-Vector2(106,375)
-			draw_rect(Rect2(q,Vector2(212,770)),Color("142021"))
-			for i in 5:
-				for j in 19:
-					var tile:=Rect2(q+Vector2(i*42+1,j*41),Vector2(40,39))
-					var shade:=.55+.17*cos(i*2+j*.87)
-					draw_rect(tile,Color("335151")*Color(shade,shade,shade))
-			draw_texture_rect(props.grad,Rect2(pos.x-106,-5,219,748),false,Color(.01,.02,.03,.97))
-			draw_rect(Rect2(pos.x-7,-5,32,746),Color("15191b"))
+			var color:=Color("526660") if seam==12320 else Color("605a5c")
+			for i in 2:
+				sprite(props.partition,pos+Vector2(i*96-48,0),Vector2(97,762),Vector2(.5,.5),0,color)
+			draw_texture_rect(props.grad,Rect2(pos.x-97,-5,194,750),false,Color(.01,.015,.022,.8))
 		elif seam in [23840,25120,26400,27680]:
-			if seam in [25120,27680]:
-				if x<Run.ABOARD and seam==25120 or x<Run.HOME and seam==27680:
-					draw_rect(Rect2(seam,-6,910,738),Color("151722"))
-			draw_rect(Rect2(pos.x-24,-6,50,738),Color("1b1515"))
-			for i in [-1,1]:
-				draw_line(pos+Vector2(i*24,-382),pos+Vector2(i*24,382),Color("45372e"),4.6)
-				for j in 9: draw_circle(pos+Vector2(19*i,j*96-365),2.1,Color("755944"))
+			if (x<Run.ABOARD and seam==25120) or (x<Run.HOME and seam==27680):
+				draw_rect(Rect2(seam,-6,910,738),Color("151722"))
+			sprite(props.girder,pos,Vector2(101 if seam==23840 else 76,789),Vector2(.5,.5),0,Color("948386"))
 		else:
-			var wide:bool=seam in [2080,17440,20000,22560]
+			var wide:bool=seam in [17440,20000,22560]
 			var w:=192 if wide else 113
 			var tint:=Color("281a1e") if seam<22100 else Color("15191c")
 			draw_rect(Rect2(pos.x-w*.5,-9,w,745),tint)
