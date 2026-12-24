@@ -1,10 +1,19 @@
 extends Node2D
+const Actor = preload("res://scripts/actor.gd")
+var actor := Actor.new()
+var down := false
+
 func _ready() -> void:
-	if "--capture" in OS.get_cmdline_user_args():
-		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("/workspace/evidence/probe.png")
-		get_tree().quit()
-func _draw() -> void:
-	draw_rect(Rect2(0,0,1280,720), Color("15101a"))
-	draw_circle(Vector2(640,360), 124, Color("cf6050"))
-	draw_string(ThemeDB.fallback_font, Vector2(542,365), "Compatibility   /   4.8", HORIZONTAL_ALIGNMENT_CENTER, 196, 20)
+	actor.position=Vector2(496,622)
+	actor.dress=1
+	actor.motion.reset(false)
+	add_child(actor)
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch or e is InputEventMouseButton or (e is InputEventKey and e.keycode==KEY_SPACE):
+		down=e.pressed
+
+func _physics_process(dt: float) -> void:
+	actor.motion.tick(dt,down,actor.gait.cycle,false,0)
+	actor.ground_x += 144.0*dt*actor.motion.walk_speed
+	actor.pose()

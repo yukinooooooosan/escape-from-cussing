@@ -1,0 +1,115 @@
+extends RefCounted
+## Analytic foot placement. The same forward coordinate drives camera,
+## gameplay and planted feet. No animation time advances a planted shoe.
+const T = preload("res://scripts/terrain.gd")
+const THIGH := 129.0
+const SHIN := 115.0
+
+class Leg:
+	var ankle: Vector2
+	var knee: Vector2
+	var hip: Vector2
+	var pivot: Vector2
+	var foot_angle: float
+	var foot_origin: Vector2
+	var planted := false
+	var contact := Vector2.ZERO
+	var weight := 0.0
+	var landing := -1000
+
+var legs: Array[Leg] = [Leg.new(),Leg.new()]
+var hip := Vector2.ZERO
+var sway := 0.0
+var cycle := 0.0
+var near_phase := 0.0
+var load_shift := 0.0
+var shoe_mix := 0.0
+var floor_world := 0.0
+var step_left := 0
+
+func place(x: float, walk: float, heel: float, crouch: float, turn: float, breath: float, brake: float) -> void:
+	shoe_mix = heel
+	floor_world = -T.RISE*T.level(x)
+	var phase := T.phase(x)
+	step_left = floori(phase)
+	near_phase = fposmod(phase,2.0)
+	cycle = near_phase*PI
+	sway = cos(cycle-0.15)*walk
+	var step_time := fposmod(phase,1.0)
+	var stairs := T.stair(x)
+	for i in 2:
+		var local_phase := fposmod(phase+i,2)
+		place_foot(legs[i],floori(phase-local_phase+0.5),local_phase,x,walk,heel,stairs)
+	var bob := cos(step_time*TAU-0.79)*lerpf(4.65,3.55,heel)
+	var midfoot := (legs[0].ankle.x+legs[1].ankle.x)*0.5
+	# Transition to a balanced stance by moving the pelvis over the feet.
+	load_shift = clampf(midfoot+12,-26,22)*(1.0-walk)
+	var lift := -260.0 - heel*5.4 + 8.0*maxf(smoothstep(T.UP-68,T.UP+38,x)*(1.0-smoothstep(T.UP+T.FLIGHT-10,T.UP+T.FLIGHT+58,x)),smoothstep(T.DOWN-68,T.DOWN+38,x)*(1.0-smoothstep(T.DOWN+T.FLIGHT-10,T.DOWN+T.FLIGHT+58,x)))
+	hip = Vector2(-3.0+load_shift*0.6 + sin(cycle*2.0-0.6)*2.7*walk + 7.0*brake - 17.0*crouch,
+		lift+(bob+2.2)*walk + 3.0*brake + 48.0*crouch + 3.0*turn + 0.7*breath)
+	# A foot on the lower tread bounds the maximum reachable height.
+	for i in 2:
+		var l: Leg = legs[i]
+		var d := (l.ankle.x - hip.x - (1-2*i)*(6.5*sway-13.0*turn))
+		var reach := sqrt(maxf(0,pow(THIGH+SHIN-0.6,2)-d*d))
+		var bound := l.ankle.y-reach + 1.3
+		var diff := hip.y-bound
+		hip.y = (hip.y+bound+sqrt(diff*diff+11.0))*0.5
+	for i in 2:
+		var l: Leg = legs[i]
+		l.hip = hip+Vector2(6.5*sway-13.0*turn,-1.15*sin(cycle+0.4)*walk)*(1-2*i)
+		var delta := l.ankle-l.hip
+		var length := minf(THIGH+SHIN-0.05,delta.length())
+		var along := (THIGH*THIGH-SHIN*SHIN+length*length)/(2.0*length)
+		var bent := sqrt(maxf(0.01,THIGH*THIGH-along*along))
+		l.knee = l.hip+delta.normalized()*along+delta.normalized().orthogonal()*bent
+
+func place_foot(l: Leg, n: int, f: float, x: float, walk: float, heel: float, stairs: bool) -> void:
+	var end_stance := lerpf(1.15,1.24,heel)
+	var a := T.anchor(n)
+	var b := T.anchor(n+2)
+	var ay := T.height(a)
+	var by := T.height(b)
+	var climb := by-ay
+	var u := clampf((f-end_stance)/(2.0-end_stance),0,1)
+	var progress := u*u*(3.0-2.0*u)
+	var u_y := smoothstep(0.0,0.69,u) if climb < 0 else smoothstep(0.37,1.0,u)
+	# When the player stops during swing, set the loose shoe on the
+	# appropriate tread instead of freezing in the air.
+	var center := lerpf(a,b,progress)
+	var ground_y := lerpf(ay,by,u_y)
+	var settle := (1.0-walk)*sin(PI*u)
+	var free_lift := sin(PI*u)*lerpf(29.0,22.0,heel)*(1.0 + 0.32*cos(PI*u))
+	if walk>=0.99999 or u<=0.0:
+		l.landing = -1000
+	if climb != 0:
+		free_lift += 4.0*sin(PI*u)
+		# Latch which step receives the loose foot on the braking frame.
+		# Re-evaluating the nearest tread during takeoff causes a knee pop.
+		if l.landing==-1000 and walk<0.99999 and u>0:
+			l.landing = floori(T.phase(center))
+		if l.landing!=-1000:
+			var tread_center := T.anchor(l.landing)
+			var blend := (1.0-walk)*smoothstep(0.0,0.22,u)*(1.0-smoothstep(0.77,1.0,u))
+			ground_y = lerpf(ground_y,T.height(tread_center),blend)
+			center = lerpf(center,tread_center,blend)
+	elif u>0 and u<1:
+		center += (x+8-center)*settle*0.13
+	var roll_in := lerpf(-0.22,-0.12,heel)
+	var roll_out := lerpf(0.42,0.34,heel)
+	var pivot_x := 10.0
+	var angle := roll_in*(1.0-smoothstep(0,0.155,f))
+	if f>0.5:
+		angle = roll_out*smoothstep(0.78+0.04*heel,end_stance,f)
+		angle += 0.1*sin(PI*minf(1,u*2.0))
+		angle = lerpf(angle,roll_in,smoothstep(0.2,0.93,u))
+		pivot_x = lerpf(55,10,smoothstep(0.40,0.80,u))
+	if stairs or climb!=0: angle *= 0.58
+	l.foot_angle = angle*walk
+	l.planted = f <= end_stance
+	l.weight = smoothstep(0.0,0.16,f)*(1.0-smoothstep(0.84,end_stance,f))
+	var ankle_height := lerpf(23.0,29.0,heel)
+	l.pivot = Vector2(pivot_x, 0)
+	l.contact = Vector2((center-x)/T.SIZE-31.0+pivot_x,(ground_y-floor_world)/T.SIZE - free_lift*walk)
+	l.foot_origin = l.contact - l.pivot.rotated(l.foot_angle)
+	l.ankle = l.foot_origin + Vector2(15.0,-ankle_height).rotated(l.foot_angle)
