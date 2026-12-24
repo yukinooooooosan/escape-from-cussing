@@ -1,0 +1,12 @@
+.godot/
+.import/
+__pycache__/
+*.pyc
+*.tmp
+*.log
+*.translation
+.DS_Store
+/build/
+/outputs/
+/.private/
+export_credentials.cfg
