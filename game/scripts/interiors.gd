@@ -35,7 +35,7 @@ func openness()->float:
 	var inside:=run.progress_in(.035,.27)
 	var close:=run.progress_in(.71,.46)
 	var out:=smoothstep(.0,.44,run.release_progress())*(1-smoothstep(.83,1.28,run.release_progress()))
-	return .22+.78*inside-close+.97*out
+	return clampf(.22+.78*inside-close+.97*out,0,1)
 
 func toilet():
 	var opacity:float=.14*stage.power+.064*cos(t*22)

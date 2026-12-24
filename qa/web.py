@@ -18,6 +18,7 @@ def check(a, url):
     with sync_playwright() as p:
         if a.engine=='chromium':
             browser=p.chromium.launch(executable_path=shutil.which('chromium'),headless=not a.headed,
+                ignore_default_args=['--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--disable-background-timer-throttling'],
                 args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
         else:
             engine=getattr(p,a.engine)
@@ -64,6 +65,9 @@ def check(a, url):
                 if time.monotonic()>deadline:
                     raise AssertionError('Timed out waiting for '+label)
                 page.wait_for_timeout(830)
+        def challenge(points,mode):
+            cdp.send('Input.dispatchTouchEvent',dict(type=mode,
+                touchPoints=[dict(x=365+128*(i-1),y=162+24*(i-1),id=i) for i in points]))
         def touch(down):
             cdp.send('Input.dispatchTouchEvent',dict(type='touchStart' if down else 'touchEnd',
                 touchPoints=[dict(x=365,y=162,id=1)] if down else []))
@@ -74,6 +78,8 @@ def check(a, url):
         def tap():
             if a.mobile: page.touchscreen.tap(381,233)
             else: page.mouse.click(992,601)
+        def expected(name):
+            return Image.open(ROOT/'docs/screens'/(name+'.webp')).convert("L").resize((320,180))
         def diff(x,y):
             return round(ImageStat.Stat(ImageChops.difference(x,y)).mean[0],1)
         t0=time.monotonic()
@@ -102,14 +108,24 @@ def check(a, url):
         title=snap('title')
         assert ImageStat.Stat(title).stddev[0]>10
         tap()
-        page.wait_for_timeout(1900)
-        walk=wait_scene('walk',lambda im: direction(im)>5)
+        page.wait_for_timeout(3750)
+        walk=wait_scene('walk',lambda im: direction(im)>5 and diff(im,expected('bye'))<8,timeout=75)
         assert diff(title,walk)>7,'Title input failed'
         press(True)
         page.wait_for_timeout(1500)
         look=wait_scene('look',lambda im: direction(im)<-5)
         assert diff(walk,look)>4,'Hold failed'
-        press(False)
+        if a.mobile:
+            challenge([1,2],'touchStart')
+            page.wait_for_timeout(420)
+            challenge([2],'touchEnd')
+            page.wait_for_timeout(1200)
+            second=snap('second-finger')
+            assert direction(second)<-8,'First finger release lost hold'
+            challenge([],'touchEnd')
+            print("Multitouch held until last finger")
+        else:
+            press(False)
         page.wait_for_timeout(1300)
         again=wait_scene('release',lambda im: direction(im)>5)
         assert diff(again,look)>4,'Release failed'
@@ -128,10 +144,48 @@ def check(a, url):
             assert diff(frozen,frozen2)<1.0,'Still moving under pause'
             tap()
             page.wait_for_timeout(1500)
-            assert diff(frozen,snap('resume'))>4,'Resume failed'
+            wait_scene('resume',lambda im: diff(frozen,im)>4)
+            page.evaluate("window.dispatchEvent(new Event('blur'))")
+            page.wait_for_timeout(860)
+            paused=snap('blurred')
+            page.evaluate("window.dispatchEvent(new Event('focus'))")
+            page.wait_for_timeout(1120)
+            after=snap('focused')
+            print('Focus drift',diff(paused,after))
+            assert diff(paused,after)<1.0,'Still moving after focus change'
+            tap()
+            page.wait_for_timeout(800)
+            wait_scene('resumed-focus',lambda im: diff(paused,im)>4)
+            # Playwright normally keeps each page focused. Give a second
+            # real page focus before requesting a native freeze/resume.
+            cdp.send('Emulation.setFocusEmulationEnabled', {'enabled':False})
+            before=page.evaluate('document.cruisingPause')
+            other=context.new_page()
+            other.bring_to_front()
+            page.wait_for_timeout(650)
+            flags=page.evaluate('[document.hidden,document.hasFocus()]')
+            print('Other tab',flags)
+            assert flags[1] is False
+            cdp.send('Page.setWebLifecycleState',{'state':'frozen'})
+            page.wait_for_timeout(1250)
+            cdp.send('Page.setWebLifecycleState',{'state':'active'})
+            page.bring_to_front()
+            other.close()
+            page.wait_for_timeout(900)
+            both=page.evaluate('[document.cruisingPause,document.hidden]')
+            print('Pause signals before / after tab switch',before,both)
+            assert both[0]>before and not both[1]
+            tab=snap('tab')
+            page.wait_for_timeout(1000)
+            drift=diff(tab,snap('tab-still'))
+            print('Tab drift',drift)
+            assert drift<1.
+            tap()
+            page.wait_for_timeout(1000)
+            wait_scene('tab-resumed',lambda im: diff(tab,im)>4)
         if a.retry:
             page.wait_for_timeout(12000)
-            lost=wait_scene('lost',loss_card,timeout=90)
+            lost=wait_scene('lost',loss_card,timeout=220)
             page.wait_for_timeout(650)
             tap()
             page.wait_for_timeout(1700)

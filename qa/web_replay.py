@@ -44,13 +44,13 @@ HARNESS="""
         const edge=inputs.get(index);
         if(edge) {button(edge.down); console.log('key',index,edge.down,edge.action)}
         cb(t);
-        if (plan.poses && index >= 39 && index <= 77) {
+        if (plan.poses && index >= 80 && index <= 118) {
           // Copy a fixed crop before the browser releases the WebGL buffer.
           const c=document.getElementById('canvas');
           const dst=document.createElement('canvas');
           dst.width=174;
           dst.height=228;
-          dst.getContext('2d').drawImage(c,267,117,174,228,0,0,174,228);
+          dst.getContext('2d').drawImage(c,328,117,174,228,0,0,174,228);
           window.poses[index]=dst.toDataURL().split(',')[1];
         }
         output.frame++;
@@ -61,28 +61,28 @@ HARNESS="""
 })(PLAN)
 """
 
-def verify_ending(path, mirror):
+def verify_ending(path):
     # A delivered key sequence alone cannot prove the character reached the
     # ending. Compare both the full plate and the two centered text lines.
     def normalize(p):
         with Image.open(p) as im:
             w,h=im.size
             return im.crop(((w-h*16/9)*.5,0,(w+h*16/9)*.5,h)).convert("L").resize((320,180))
-    name='mirror' if mirror else 'dawn'
+    name='light'
     expected=normalize(ROOT/'docs/screens'/(name+'.webp'))
     actual=normalize(path)
     diff=ImageChops.difference(expected,actual)
     image_error=ImageStat.Stat(diff).mean[0]
-    text_error=ImageStat.Stat(diff.crop((91,54,230,104))).mean[0]
+    text_error=ImageStat.Stat(diff.crop((52,67,268,108))).mean[0]
     print("Ending",name,"image error %.2f, lettering error %.2f"%(image_error,text_error))
     assert image_error<8 and text_error<12,'Ending does not match the Godot capture'
 
 def replay(a,server):
     argv=['godot','--headless','--path',str(ROOT/'game'),'--script',str(ROOT/'qa/trace.gd'),'--','--fps',str(a.fps)]
-    if a.mirror: argv+=['--mirror']
+    if a.quick: argv+=['--quick']
     if a.poses:
-        trace={'input': [[4,True,'title'],[9,False,'go'],[49,True,'stop'],[61,False,'release']],
-               'samples':{},'last':78,'poses':True}
+        trace={'input': [[4,True,'title'],[9,False,'go'],[87,True,'stop'],[101,False,'release']],
+               'samples':{},'last':119,'poses':True}
     else:
         trace=json.loads(subprocess.check_output(argv,text=True).strip().splitlines()[-1])
     trace['touch']=a.mobile
@@ -110,11 +110,11 @@ def replay(a,server):
         last=-1
         bound=time.monotonic()+a.timeout
         while time.monotonic()<bound:
-            page.wait_for_timeout(700)
+            page.wait_for_timeout(290)
             if errors: raise RuntimeError(errors[:5])
             info=page.evaluate('window.playtest')
             n=info['frame']
-            if n<1 and time.monotonic()+a.timeout-bound>45:
+            if n<1 and time.monotonic()+a.timeout-bound>90:
                 raise RuntimeError('No Godot animation frames observed')
             if last<0 or n-last>=100:
                 print('progress',info,flush=True)
@@ -134,7 +134,7 @@ def replay(a,server):
             # Eight frames for the handoff document. The 39 originals remain
             # in the output directory for inspection at 15 Hz.
             strip=Image.new('RGB',(8*176,230),(12,7,12))
-            for n, frame in enumerate([42,49,51,52,54,60,67,75]):
+            for n, frame in enumerate([82,87,89,91,93,99,106,116]):
                 with Image.open(a.out/(str(frame)+'.png')) as image:
                     assert ImageStat.Stat(image.convert('L')).stddev[0]>16
                     strip.paste(image,(1+n*176,1))
@@ -143,7 +143,7 @@ def replay(a,server):
         browser.close()
     if not a.stop and not a.poses:
         assert info['done'] and info['count']==len(trace['input'])
-        verify_ending(a.out/'last.png',a.mirror)
+        verify_ending(a.out/'last.png')
     assert n>0
 
 
@@ -151,7 +151,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--build',type=Path,default=ROOT/'build/web')
     ap.add_argument('--out',type=Path,default=ROOT/'outputs/replay-web')
-    ap.add_argument('--mirror',action='store_true')
+    ap.add_argument('--quick',action='store_true')
     ap.add_argument('--mobile',action='store_true')
     ap.add_argument('--fps',type=int,default=10)
     ap.add_argument('--engine',choices=['chromium','firefox','webkit'],default='chromium')
@@ -161,7 +161,7 @@ def main():
     ap.add_argument('--timeout',type=int,default=1600)
     a=ap.parse_args()
     if a.poses:
-        if a.stop or a.mirror: ap.error('--poses uses a short dedicated replay')
+        if a.stop or a.quick: ap.error('--poses uses a short dedicated replay')
         a.mobile=True
         a.fps=15
     if a.mobile and a.engine=='firefox': ap.error('Firefox does not emulate mobile viewports')

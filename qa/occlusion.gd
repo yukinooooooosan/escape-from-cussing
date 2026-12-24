@@ -53,10 +53,10 @@ func check():
 		r.begin(entry)
 		for n in range(1,243):
 			r.tick(DT,true)
-			if n in [106,160,164,165,168,234]:
-				await pixels("stall%d_%03d"%[int(entry),n],Rect2i(630,531,220,83),n in [160,164,165,168])
-			if n==164 and r.dress!=Run.WEAR_SAILOR:bad+=1
-			if n==165 and r.dress!=Run.WEAR_OFFICE:bad+=1
+			if n in [106,159,163,164,167,234]:
+				await pixels("stall%d_%03d"%[int(entry),n],Rect2i(630,531,220,83),n in [159,163,164,167])
+			if n==163 and r.dress!=Run.WEAR_SAILOR:bad+=1
+			if n==164 and r.dress!=Run.WEAR_OFFICE:bad+=1
 	r.begin(Run.TREE-431)
 	for n in 330:
 		var before:=r.x

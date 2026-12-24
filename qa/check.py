@@ -28,7 +28,7 @@ def main():
     test('AnimationPlayer',['--path','qa/turn_smoke'])
     for name in ('compare','pose_checks','motion_limits','bench','input','windows','run','learning','cadence','trace'):
         test(name,['--path','game','--script',str(ROOT/'qa'/(name+'.gd'))])
-    test('Second ending trace',['--path','game','--script',str(ROOT/'qa/trace.gd'),'--','--mirror'])
+    test('Immediate departure',['--path','game','--script',str(ROOT/'qa/trace.gd'),'--','--quick'])
     if args.log:
         args.log.parent.mkdir(parents=True,exist_ok=True)
         args.log.write_text('\n'.join(saved),encoding='utf-8')

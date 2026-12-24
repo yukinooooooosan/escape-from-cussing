@@ -132,7 +132,7 @@ func act(r:Run)->void:
 func _ready() -> void:
 	scale = Vector2.ONE*T.SIZE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	for n in ["blink0","blink5","shock0","shock5","leftquarter","smile","head0","head1","head2","head3","head4","head5","short0","short1","short2","short3","short4","short5","bag","bag_f","scarf","ruby","navy","pump","shoe","silk","pencil","terry","foot","slipper","wig","wave","palm","loose","calf","ankle","lap","run_fist","pencil_seated","ruby_seated"]:
+	for n in ["blink0","blink5","shock0","shock5","leftquarter","smile","head0","head1","head2","head3","head4","head5","short0","short1","short2","short3","short4","short5","bag","scarf","ruby","navy","pump","shoe","silk","pencil","terry","foot","slipper","wig","wave","loose","calf","ankle","lap","run_fist","pencil_seated","ruby_seated"]:
 		parts[n] = load(PART+n+".png")
 	for j in JACKETS:
 		for suffix in ["","_f","_hold","_swing","_cuff"]:

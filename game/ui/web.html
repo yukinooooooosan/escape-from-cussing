@@ -40,6 +40,15 @@ $GODOT_HEAD_INCLUDE
 </div>
 <script src="$GODOT_URL"></script>
 <script>
+// A tab can be frozen before the next Godot frame runs. Remember even
+// a complete hide/show cycle between frames, then require a fresh action.
+document.cruisingPause = 0;
+function rememberInterruption() { document.cruisingPause++; }
+window.addEventListener("blur", rememberInterruption, true);
+window.addEventListener("pagehide", rememberInterruption, true);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) rememberInterruption();
+});
 const config = $GODOT_CONFIG;
 const engine = new Engine(config);
 const curtain = document.getElementById('status');

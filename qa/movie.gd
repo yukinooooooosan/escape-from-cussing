@@ -12,14 +12,16 @@ var ready:=false
 var tick:=0
 var presses:=0
 var prev:=Run.Mode.TITLE
-var mirror:=false
+var watch:=15.96
+var beats:={}
+var previous_scene:=-1
 var play_from:=0.0
-var finish_at:=31000.0
+var finish_at:=50000.0
 var fail_at:=""
 var hold_test:=false
 
 func _initialize():
-	mirror=args.has("--mirror")
+	if args.has("--watch"):watch=float(args[args.find("--watch")+1])
 	if args.has("--section"):
 		var i:=args.find("--section")
 		play_from=float(args[i+1])
@@ -54,7 +56,14 @@ func _physics_process(_delta:float) -> bool:
 		Run.Mode.TITLE:
 			action=tick>=116 and tick<137
 		Run.Mode.WALK:
-			action=Controls.hold(r,mirror,.35,fail_at)
+			action=Controls.hold(r,watch,.35,fail_at)
+			if r.action!=previous_scene:
+				print("Stage ",Run.Action.keys()[r.action]," t=",snappedf(tick/60.0,.001)," x=",snappedf(r.x,.01))
+				previous_scene=r.action
+			for mark in [1990,5920,7600,11190,12320,13600,17440,20000,22560,25120,28110,30240,31490]:
+				if r.x>=mark and not beats.has(mark):
+					print("Crossed ",mark," at ",snappedf(tick/60.0,.001))
+					beats[mark]=true
 			if hold_test and tick<704: action=(tick>147 and tick<227) or (tick>327 and tick<347) or (tick>420 and tick<427)
 			if r.x>finish_at:
 				print("Section done, ",presses," presses")
@@ -65,10 +74,10 @@ func _physics_process(_delta:float) -> bool:
 			else:
 				printerr("unexpected failure at ",r.x," ",r.cause)
 				finish(1)
-		Run.Mode.DAWN,Run.Mode.MIRROR:
+		Run.Mode.LIGHT:
 			if r.mode_time>6.3:
 				print("Complete ",Run.Mode.keys()[r.mode]," ",presses-1," presses, ",r.alive_time," s")
-				finish(0 if (r.mode==Run.Mode.MIRROR)==mirror else 1)
+				finish(0)
 	if action!=btn:
 		var ev:=InputEventScreenTouch.new()
 		ev.position=Vector2(400,185)
@@ -78,6 +87,6 @@ func _physics_process(_delta:float) -> bool:
 		btn=action
 		if action:
 			presses+=1
-			print("Press ",tick," ",r.moment," x ",snappedf(r.x,.1)," at ",snappedf(r.alive_time,.01))
-	if tick>18000: finish(2)
+			print("Press ",tick," ",Run.Action.keys()[r.action]," x ",snappedf(r.x,.1)," at ",snappedf(r.alive_time,.01))
+	if tick>21000: finish(2)
 	return false

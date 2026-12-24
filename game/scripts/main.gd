@@ -21,6 +21,7 @@ var was_holding:=false
 var closing:=false
 var orientation: JavaScriptObject
 var page: JavaScriptObject
+var interrupt_epoch:=0
 
 func _ready():
 	add_child(sound)
@@ -42,6 +43,7 @@ func _ready():
 		var window:=JavaScriptBridge.get_interface("window")
 		orientation=window.matchMedia("(orientation: portrait)")
 		page=JavaScriptBridge.get_interface("document")
+		if page.cruisingPause!=null:interrupt_epoch=int(page.cruisingPause)
 	get_viewport().size_changed.connect(on_resize)
 	on_resize()
 	render_state()
@@ -97,7 +99,22 @@ func close_window():
 	await get_tree().create_timer(.17,true,false,true).timeout
 	get_tree().quit()
 
+func check_background():
+	if page==null:return
+	if page.cruisingPause!=null and int(page.cruisingPause)!=interrupt_epoch:
+		interrupt_epoch=int(page.cruisingPause)
+		if run.mode in [Run.Mode.WALK,Run.Mode.HIT]:
+			interrupt()
+		else:
+			# Do not let a touch from a hidden title/loss card confirm.
+			held.clear()
+			down=false
+			confirm=-1
+			tap=false
+			if not page.hidden:sound.pause(false)
+
 func _input(event:InputEvent) -> void:
+	check_background()
 	if orientation!=null and orientation.matches: return
 	var key:=-1
 	if event is InputEventScreenTouch: key=event.index
@@ -112,18 +129,19 @@ func _input(event:InputEvent) -> void:
 	var prev:=down
 	down=!held.is_empty()
 	if cancelled:
-		confirm=-1
+		if not down:confirm=-1
 		if prev and not down and run.mode==Run.Mode.WALK:
 			interrupt()
 			was_holding=true
 			return
 	if suspended:
 		# Resume the old hold on touch-down, the old walk on release.
-		if not cancelled and ((down and was_holding) or (prev and not down)):
+		if not cancelled and ((down and was_holding) or (not was_holding and prev and not down)):
 			suspended=false
 			sound.pause(false)
 		return
 	if not prev and down:
+		if sound.muted and page!=null and not page.hidden: sound.pause(false)
 		if run.mode==Run.Mode.WALK: tap=true
 		if run.mode in [Run.Mode.TITLE,Run.Mode.LOST] or (run.mode==Run.Mode.LIGHT and run.mode_time>5.2):
 			confirm=run.mode
@@ -140,6 +158,7 @@ func _input(event:InputEvent) -> void:
 
 func _physics_process(dt:float):
 	if orientation!=null:
+		check_background()
 		if portrait!=orientation.matches: on_resize()
 		if page.hidden and not suspended and run.mode in [Run.Mode.WALK,Run.Mode.HIT]:
 			interrupt()

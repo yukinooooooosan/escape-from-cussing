@@ -14,7 +14,7 @@ func simulate(omissions:Array):
 	for i in 60*570:
 		total=i+1
 		var skip:String=omissions[deaths] if deaths<omissions.size() else ""
-		r.tick(DT,Controls.hold(r,false,.345,skip))
+		r.tick(DT,Controls.hold(r,6.5,.345,skip))
 		if r.mode==Run.Mode.LOST and r.mode_time>2.5:
 			if r.cause!=skip or deaths>=omissions.size():
 				errors+=1
@@ -22,13 +22,16 @@ func simulate(omissions:Array):
 				return
 			deaths+=1
 			r.retry()
-		if r.mode==Run.Mode.DAWN: break
+		if r.mode==Run.Mode.LIGHT and r.mode_time>=2.33: break
 	print("recovered from ",omissions," deaths=",r.retries," seconds=",snappedf(total*DT,.01)," end=",Run.Mode.keys()[r.mode])
-	if deaths!=omissions.size() or r.retries!=deaths or r.mode!=Run.Mode.DAWN: errors+=1
+	if deaths!=omissions.size() or r.retries!=deaths or r.mode!=Run.Mode.LIGHT: errors+=1
 
 func _init():
-	simulate(["bench","beam","gaze"])
-	simulate(["locker","bench","bench","swing","gate"])
-	simulate(["fitting","locker","bench","swing","wc","fingers","beam","gaze","double","gate"])
+	simulate([])
+	simulate(["bench"])
+	simulate(["late","room"])
+	simulate(["bench","early","room"])
+	simulate(["bench","gaze","early","row","room"])
+	simulate(["bench","gaze","late","early","row","room","hands"])
 	print("recovery errors=",errors)
 	quit(int(errors>0))

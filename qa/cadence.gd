@@ -21,7 +21,7 @@ func play(interval:int, offset:int, delay:int, whole:bool) -> Dictionary:
 	for i in limit:
 		# Sample what the game has signalled since the last presentation.
 		if i%interval==offset:
-			var wanted:=Controls.hold(r,false,0.)
+			var wanted:=Controls.hold(r,6.5,0.)
 			if bench.t>=0. and seen<0: seen=i
 			if wanted!=command:
 				command=wanted
@@ -31,7 +31,7 @@ func play(interval:int, offset:int, delay:int, whole:bool) -> Dictionary:
 			if down and seen>=0 and change<0: change=i
 		r.tick(DT,down)
 		if r.mode!=Run.Mode.WALK or (not whole and r.x>=Run.BENCH+65.): break
-	var cleared:=r.mode==Run.Mode.DAWN if whole else r.mode==Run.Mode.WALK and r.x>=Run.BENCH+65.
+	var cleared:=r.mode==Run.Mode.LIGHT if whole else r.mode==Run.Mode.WALK and r.x>=Run.BENCH+65.
 	if cleared and (r.misses!=1 or seen<0 or (change-seen)!=delay):
 		printerr("Invalid delivery at ",interval," phase ",offset," lag ",delay)
 		failures+=1

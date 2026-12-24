@@ -6,7 +6,7 @@ const Controls=preload("controls.gd")
 
 func _init():
 	var args:=OS.get_cmdline_user_args()
-	var mirror:=args.has("--mirror")
+	var watch:=.01 if args.has("--quick") else 15.96
 	var rate:=10
 	if args.has("--fps"): rate=int(args[args.find("--fps")+1])
 	assert(60%rate==0 and rate>=10)
@@ -21,21 +21,27 @@ func _init():
 	var seen:=[]
 	for n in 320*rate:
 		now=start+n
-		down=Controls.hold(r,mirror,.334)
+		down=Controls.hold(r,watch,.334,"",watch>1)
 		if int(down)!=previous and n>0:
-			edges.append([now,down,r.moment])
+			edges.append([now,down,Run.Action.keys()[r.action]])
 		previous=int(down)
 		for i in int(60/rate): r.tick(1./60,down)
 		if r.mode!=Run.Mode.WALK:
-			if r.mode!=Run.Mode.MIRROR and r.mode!=Run.Mode.DAWN:
+			if r.mode!=Run.Mode.LIGHT:
 				printerr("planner failed ",r.cause)
 				quit(1)
 				return
 			break
-		for mark in [520,2850,4760,7450,9100,11835,13555,15555,18400,19710,22950,26000,28100,29000]:
+		for mark in [520,2460,4860,5890,7430,8820,9460,11166,12570,13220,14200,16244,18110,19790,21250,22950,25650,27000,28550,29750,31200,31700,33120,35000,36850]:
 			if r.x>=mark and not seen.has(mark):
 				frames[str(now)]="x%05d"%mark
 				seen.append(mark)
+		for pair in [[Run.Action.BYE,1.85],[Run.Action.STALL,2.2],[Run.Action.SEAT,6.4],[Run.Action.SEAT,14.3],[Run.Action.BATH,2.12],[Run.Action.BATH,4.46],[Run.Action.VANITY,1.01],[Run.Action.VANITY,3.41]]:
+			var marker:="%s_%d"%[Run.Action.keys()[pair[0]],roundi(pair[1]*100)]
+			if r.action==pair[0] and r.age>=pair[1] and marker not in seen:
+				frames[str(now)]=marker
+				seen.append(marker)
+	if r.mode!=Run.Mode.LIGHT:printerr("planner did not reach ending");quit(1);return
 	frames[str(now+rate*5)]=Run.Mode.keys()[r.mode]
 	print(JSON.stringify({"fps":rate,"input":edges,"samples":frames,"last":now+rate*5}))
 	quit()

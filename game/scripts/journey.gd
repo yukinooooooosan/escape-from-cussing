@@ -232,10 +232,10 @@ func once(key:String)->bool:
 	triggered[key]=true
 	return true
 
-func start_action(kind:Action):
+func start_action(kind:Action,first_tick:=0.0):
 	action=kind
 	entry_x=x
-	age=0
+	age=first_tick
 	out_time=-1
 	speech=""
 	triggered[kind]=true
@@ -254,7 +254,7 @@ func progress_in(start:float,duration:float)->float:
 	return smoothstep(start,start+duration,age)
 
 func shower_cycle()->float:
-	return fposmod(bath_time,7.8)
+	return fposmod(snappedf(bath_time,.0000001)+.00000001,7.8)
 
 func absent()->bool:
 	# Only a visibly vacant bed is safe, never the TV's blackout.
@@ -277,7 +277,7 @@ func projection_time()->float:
 
 func bed_clock()->float:
 	# Once the release is accepted the bed continues its own cycle.
-	return fposmod(bath_time+maxf(0,leaving_bath),7.8)
+	return fposmod(snappedf(bath_time+maxf(0,leaving_bath),.0000001)+.00000001,7.8)
 
 func bed_empty()->bool:
 	if leaving_bath<0:return action==Action.BATH and absent()
@@ -354,12 +354,12 @@ func tick(dt:float,hold:bool):
 	var pushed:=edge and not require_up
 	if action==Action.FREE:
 		if x>=STALL_OPEN and x<=STALL_END and not triggered.has(Action.STALL) and pushed:
-			start_action(Action.STALL)
+			start_action(Action.STALL,dt)
 			cue("creak",STALL)
 		elif x>=SEAT-80 and x<=SEAT and pushed and not triggered.has(Action.SEAT):
-			start_action(Action.SEAT)
+			start_action(Action.SEAT,dt)
 		elif x>=BATH-50 and x<=BATH and pushed and not triggered.has(Action.BATH):
-			start_action(Action.BATH)
+			start_action(Action.BATH,dt)
 	if action==Action.CHASE: chase(dt,use,pushed)
 	else:
 		var still:=action!=Action.FREE or waiting()
@@ -490,7 +490,7 @@ func special(dt:float,use:bool):
 					film_length=age-dt
 					left_seat=0
 					if film_length>.39: cue("chair_up",x,-1)
-				elif age>=LIMIT: lose("row")
+				elif age>=LIMIT-.0000001: lose("row")
 				elif age>=3.75 and once("camera"): say("movie",2.8)
 				elif age>=10.12 and once("close"): say("strange",1.94)
 				elif age>=14.55 and once("notice"): say("eyes",1.75)
@@ -537,7 +537,7 @@ func special(dt:float,use:bool):
 func chase(dt:float,use:bool,edge:bool):
 	if not use: blocked_final=false
 	if age<.72 and edge: blocked_final=true
-	if edge and age>=.72 and age<LAST_HAND and not blocked_final: chased=true
+	if edge and age>=.72 and age<LAST_HAND-.0000001 and not blocked_final: chased=true
 	if chased:
 		chase_press+=dt
 		motion.tick(dt,true,T.phase(x)*PI,heels(),0)
