@@ -111,6 +111,7 @@ func mirrors():
 		check(not r.saw_face,"a glance leaves the mirror empty")
 		for tick in 60:r.tick(DT,true)
 		check(r.saw_face==(start>20660 and start<21590),"salon look %d"%start)
+		check((r.recording>0)==r.saw_face,"recording only when seen")
 		for tick in 64:r.tick(DT,false)
 		check(r.dress==Run.WEAR_PRIVATE and r.x>start and r.mode==Run.Mode.WALK,"rejoin from mirror")
 	for start in [22485,22890,23410,24420]:

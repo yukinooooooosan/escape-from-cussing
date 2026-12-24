@@ -1,0 +1,73 @@
+0	bar_friend	354.0000	1.1333	0	BYE	「もう帰っちゃうの？」	画面を長押しして、振り向く	0.767
+1	bar_answer	354.0000	1.6500	0	BYE	「またね」	離すと、また歩き出す	1.283
+2	bar_short	354.0000	1.8167	0	BYE	「またね」		1.450
+3	bar_lower	354.0000	2.4500	0	BYE	「またね」		2.083
+4	bar_walk	431.2651	3.2833	0	FREE			0.683
+5	offer_call	2864.4000	0.8000	0	FREE	「ねえ、お姉さん。ひとり？」		0.800
+6	offer_recoil	2864.4000	1.6167	0	FREE	「えっ！？　女装？」		1.617
+7	offer_pass	3083.6402	3.3667	0	FREE			3.367
+8	ignore_call	2864.4000	0.8000	0	FREE	「ねえ、お姉さん。ひとり？」		0.800
+9	ignore_alone	3612.0000	5.2500	0	FREE			5.250
+10	stairs_base	8508.0593	0.8167	1	FREE			0.817
+11	stairs_ascending	8704.3028	3.2333	1	FREE			3.233
+12	stairs_pause	8704.3028	4.0500	1	FREE			4.050
+13	stairs_landing	8932.8579	7.3167	1	FREE			7.317
+14	stairs_descending	9289.2579	11.7167	1	FREE			11.717
+15	branch_approach	11219.0000	0.6000	1	FREE			0.600
+16	branch_duck	11329.0000	1.3333	1	FREE			1.333
+17	branch_rise	11566.5000	2.9167	1	FREE			2.917
+18	stall_turn	12852.0000	0.4833	1	STALL		そのまま、隠れる	0.483
+19	stall_close	12852.0000	1.3000	1	STALL		そのまま、隠れる	1.300
+20	stall_feet	12852.0000	2.6000	1	STALL	息、止めなきゃ。		2.600
+21	stall_covered	12852.0000	2.7167	1	STALL	息、止めなきゃ。		2.717
+22	stall_change	12852.0000	2.7333	2	STALL	息、止めなきゃ。		2.733
+23	stall_pumps	12852.0000	4.0500	2	STALL	……行った。	離して、外へ	4.050
+24	stall_peek	12852.0000	4.6333	2	STALL			4.633
+25	stall_outside	13112.5882	5.6333	2	FREE			0.283
+26	theater_prompt	15516.0000	0.4500	2	FREE		長押しで空席に座る	0.450
+27	theater_sit	15516.0000	1.5167	2	SEAT			1.067
+28	theater_rise	15516.0000	3.8500	2	SEAT			3.400
+29	theater_neighbor	15516.0000	6.5000	2	SEAT	あの席から、誰が撮ってたの？		6.050
+30	theater_leave	15516.0000	7.0333	2	SEAT			6.583
+31	theater_exit	15724.0402	9.0500	2	FREE			1.400
+32	film_instant	15550.4402	1.0333	2	FREE			0.367
+33	hotel_water	19072.0000	1.7833	3	BATH			1.783
+34	hotel_there	19072.0000	4.3333	3	BATH			4.333
+35	hotel_gone	19072.0000	4.3500	3	BATH	まだ、沈んでる。		4.350
+36	hotel_last	19072.0000	7.1667	3	BATH			7.167
+37	hotel_release	19072.0000	7.1833	3	BATH			7.183
+38	hotel_return	19072.0000	7.3333	3	BATH			7.333
+39	hotel_step	19072.0000	8.1333	3	BATH			8.133
+40	hotel_safe	19136.4601	9.6167	3	FREE			0.650
+41	salon_robe	20471.0000	1.6833	3	VANITY	この鏡、知ってる。		1.150
+42	salon_black	20471.0000	2.5500	3	VANITY			2.017
+43	salon_dress	20471.0000	3.9667	0	VANITY	バッグも、ここに。		3.433
+44	salon_sign	21174.6402	9.0000	0	FREE			4.350
+45	salon_caught	21174.6402	10.0833	0	FREE			5.433
+46	case_ajar	21191.6000	0.3667	0	FREE			0.367
+47	case_tag	21191.6000	1.3500	0	FREE			1.350
+48	case_snow	21511.6402	3.7000	0	FREE			3.700
+49	case_eyes	21679.6402	4.7000	0	FREE			4.700
+50	case_ear	21772.0402	5.2500	0	FREE			5.250
+51	case_stare	21872.8402	5.8500	0	FREE			5.850
+52	case_behind	22004.4402	6.6333	0	FREE			6.633
+53	case_last	22178.0402	7.6667	0	FREE			7.667
+54	case_reflection	22178.0402	8.4333	0	FREE			8.433
+55	platform_another	22936.2000	2.1500	0	FREE			2.150
+56	platform_stopped	22936.2000	3.5333	0	FREE			3.533
+57	platform_coach	23485.8402	7.2500	0	FREE			7.250
+58	platform_empty	23847.0402	9.4000	0	FREE			9.400
+59	street_neon	3097.2000	0.5667	0	FREE	「ねえ、お姉さん。ひとり？」		0.567
+60	street_crossing	3343.6000	2.0333	0	FREE	「ねえ、お姉さん。ひとり？」		2.033
+61	street_rain	3590.0000	3.5000	0	FREE			3.500
+62	street_last	3984.8000	5.8500	0	FREE	「……あ、どうも」		5.850
+63	platform_clock	24390.4000	1.5500	0	FREE			1.550
+64	platform_edge	24608.8000	2.8500	0	FREE			2.850
+65	rail_glass	25732.0000	0.5000	0	FREE	……あと一駅。		0.500
+66	rail_alone	27129.2000	8.8167	0	FREE			8.817
+67	rail_door	27241.0000	9.6167	0	ARRIVE			0.133
+68	rail_out	28110.0000	11.3000	0	ARRIVE			1.817
+69	rail_empty	28301.2402	13.8167	0	FREE			1.300
+70	dark_gone	31564.6500	1.7167	0	FREE			1.717
+71	dark_nothing	31564.6500	3.3000	0	FREE			3.300
+72	dark_quiet	31743.9151	4.9167	0	FREE			4.917

@@ -82,6 +82,7 @@ var hawk_response:=0
 var hawk_leave:=0.0
 var handoff:=false
 var saw_face:=false
+var recording:=-1.0
 var shade_x:=0.0
 var shade_opacity:=0.0
 var shade_walk:=0.0
@@ -140,6 +141,7 @@ func begin(at:=0.0):
 	handoff=at>STALL_END
 	active_salon=at>VANITY
 	saw_face=false
+	recording=-1
 	shade_opacity=0
 	shade_walk=0
 	shade_front=0
@@ -418,8 +420,10 @@ func tick(dt:float,hold:bool):
 	street(dt)
 	if x>5900 and x<12100: park(dt)
 	if x>=STALL_OPEN and x<13600 and not triggered.has(Action.STALL) and x>STALL_END: lose("late")
+	if recording>=0:recording+=dt
 	if x>20660 and x<21590 and motion.sight>.84 and not saw_face:
 		saw_face=true
+		recording=0
 	if x>22560 and x<24000 and train_time<1.14 and motion.sight>.8: gaze_side=true
 	if x>=23400 and x<BOARD and train_time<0:
 		train_time=0
@@ -464,6 +468,7 @@ func arrival(old:float):
 		x=VANITY
 		start_action(Action.VANITY)
 		say("belong",1.53)
+	elif cross_at(old,21120):cue("key",20923,-8)
 	elif cross_at(old,22482):
 		cue("bell",22560,-6)
 	elif cross_at(old,19938):

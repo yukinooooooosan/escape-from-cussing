@@ -162,7 +162,8 @@ func salon():
 		for i in 6:
 			var p:=Vector2(20633+74*(1 if i%2 else -1),241+floori(i/2.0)*47)
 			glow(p,Vector2(87,119),Color(.98,.32,.44,.38*power*intensity))
-		var sign:=Vector2(20916,186)
+		lockers()
+		var sign:=Vector2(20741,181)
 		draw_set_transform(sign,-.055)
 		draw_rect(Rect2(-60,-21,120,45),Color("100c0bd9"))
 		draw_rect(Rect2(-59,-23,118,42),Color("c1a485"))
@@ -170,19 +171,115 @@ func salon():
 		draw_string(LETTERS,Vector2(-54,7),"撮影中" if run.saw_face else "撮影禁止",HORIZONTAL_ALIGNMENT_CENTER,108,22,Color("652e2b"))
 		draw_set_transform(Vector2.ZERO)
 	if stage.on_screen(21890,718):
-		if stage.on_screen(21563):
-			var fan:=Vector2(21544,399)
-			for i in 4:
-				var dir:=Vector2.from_angle(now*7.2+i*PI*.5)
-				glow(fan+dir*18,Vector2(55,49),Color(.55,.46,.38,.46))
+		if stage.plates.has(17):
+			if stage.on_screen(21542):broadcast(stage.plates[17])
+			if stage.on_screen(21771):wigs(stage.plates[17])
 		var bulb:=Vector2(22153,201)
 		glow(bulb,Vector2(345,403),Color(.95,.31,.36,.24*power))
 		var mirror:=Vector2(22003,341)
 		if run.saw_face:
-			sprite(paper.head3,mirror+Vector2(6,0),Vector2(77,73),Vector2(.51,.5),0,Color("64545498"))
-		for i in 5:
-			var p:=Vector2(21423+21*sin(i+8*now),358+(i-2)*9)
-			draw_line(p-Vector2(25,0),p+Vector2(22,0),Color(.82,.83,.77,.24),1.6)
+			var watch:=smoothstep(21866,22105,vx)
+			var shade:=Color(Color("645454"),.61*smoothstep(.21,.64,run.recording))
+			var where:=mirror+Vector2(3+7*watch,.62*sin(now*1.12))
+			sprite(paper.head3,where,Vector2(77,73),Vector2(.51,.5),.047*watch,Color(shade,shade.a*(1-watch)))
+			sprite(paper.smile,where,Vector2(77,73),Vector2(.51,.5),.047*watch,Color(shade,shade.a*watch))
+
+func lockers():
+	# A bank of old steel lockers. The red tag is still moving
+	# when the dress inside comes into view.
+	const X:=20813.0
+	glow(Vector2(20977,582),Vector2(513,63),Color(.024,.017,.018,.95))
+	draw_rect(Rect2(X-6,155,345,431),Color(.054,.021,.019,.81))
+	draw_texture_rect(props.bank,Rect2(X,149,332,437),false,Color("d4cbb0"))
+	glow(Vector2(X+31,209),Vector2(195,283),Color(.86,.13,.18,.16*power))
+	var past:=smoothstep(21091,21144,vx)
+	var peek:=past*(1-smoothstep(21349,21510,vx))
+	var pull:float=peek*(.69+.044*cos(4.63*now))
+	var anchor:=Vector2(X+250,159)
+	draw_rect(Rect2(anchor.x-80,anchor.y,80,418),Color("160f10"))
+	if peek>.01:
+		sprite(props.frock,anchor+Vector2(-41,37),Vector2(66,338),Vector2(.5,0),.019*cos(2*now),Color("a5847c"))
+	draw_set_transform(anchor,.0,Vector2(1-.7*pull,1+.025*pull))
+	draw_texture_rect(props.door,Rect2(-80,0,80,418),false,Color("d4cbb0").darkened(.24*pull))
+	draw_set_transform(Vector2.ZERO)
+	var tag:=anchor+Vector2(-65*(1-.7*pull),197*(1+.025*pull))
+	var ring:float=.07*sin(now*3.21)+.54*peek*sin(14*now)
+	glow(tag,Vector2(104,153),Color(1,.45,.26,.14+.31*peek))
+	sprite(props.key,tag,Vector2(20,43),Vector2(.49,.14),ring,Color("f5ded4"))
+	for i in 4:
+		if i==2:draw_set_transform(anchor,.0,Vector2(1-.7*pull,1+.025*pull))
+		else:draw_set_transform(Vector2(X+42+83*i,239))
+		var p:=Vector2(-40,80) if i==2 else Vector2.ZERO
+		draw_rect(Rect2(p.x-18,p.y-10,36,20),Color("593c28"))
+		draw_rect(Rect2(p.x-16.5,p.y-9,33,17),Color("b6a084"))
+		draw_string(LETTERS,p+Vector2(-17,5),str(402+i),HORIZONTAL_ALIGNMENT_CENTER,34,14,Color("341e18"))
+		draw_set_transform(Vector2.ZERO)
+
+func broadcast(plate:Texture2D):
+	# The same empty rows as in the cinema momentarily emerge from static.
+	var tv:=Vector2(21386,396)
+	var flash:float=stage.window(vx,21457,21483,21524,21545)
+	var snow:=.11+.26*absf(sin(now*26))
+	glow(tv,Vector2(191,143),Color(.49,.81,.98,.12+.14*snow))
+	if flash>0:
+		draw_texture_rect_region(props.filmrow,Rect2(tv.x-33,tv.y-23,68,46),Rect2(112,0,476,333),Color(.76,.87,.93,flash))
+	for i in 11:
+		var p:=tv+Vector2(15*sin(i+now*26),21*sin(4.31*i+31*now))
+		draw_line(p-Vector2(17,0),p+Vector2(17,0),Color(.76,.93,1,.23+snow*.55),1.24)
+	var fan:=Vector2(21540.5,383.3)
+	var p:=PackedVector2Array()
+	var uv:=PackedVector2Array()
+	for i in 32:
+		var spoke:=Vector2.from_angle(i*TAU/32)
+		p.append(fan+spoke*44)
+		uv.append((Vector2(272,383)+spoke.rotated(-now*5.6)*43)/plate.get_size())
+	draw_polygon(p,PackedColorArray([Color(1,1,1,.77)]),uv,plate)
+	for i in 12:
+		var n:=Vector2.from_angle(i*PI/12)*46
+		draw_line(fan+n,fan-n,Color(.32,.24,.16,.82),.83,true)
+	draw_circle(fan,8,Color("64452e"))
+	draw_arc(fan-Vector2(1,1),6,PI,TAU,8,Color("c1a175"),.95,true)
+
+func wigs(plate:Texture2D):
+	# Five heads, one after another. The faces are a sliver sampled
+	# from the protagonist's own eyes. One keeps watching after she passes.
+	for i in 5:
+		var source:Vector2=[Vector2(440,282),Vector2(508,282),Vector2(573,282),Vector2(446,365),Vector2(514,365)][i]
+		var p:=Vector2(21260,-5)+source*Vector2(1.03125,1.013889)
+		var looked:=smoothstep(21739+56*i,21836+56*i,vx)
+		if i!=4:looked*=1-smoothstep(21966+43*i,22064+43*i,vx)
+		var src:=Rect2(source.x-27,source.y-33,54,62)
+		var dir:=.83*sin(3.3*now+i*1.52)+.85*sin(1.26*now)
+		draw_set_transform(p-Vector2(0,1),.058*looked+.011*dir)
+		draw_texture_rect_region(plate,Rect2(-28,-33,56,63),src)
+		draw_set_transform(Vector2.ZERO)
+		if looked>0:
+			# Feather the eye sockets into the plaster, preserving its
+			# original cheek, jaw line and shadows.
+			var face:Texture2D=paper.head2
+			var centre:=p+Vector2(.33+3.4*looked,1)
+			for side in [-1,1]:
+				var socket:=centre+Vector2(5.35*side,0.17*side)
+				var points:=PackedVector2Array([socket])
+				var pos:=Vector2(.668+side*.114,.577)
+				var uv:=PackedVector2Array([pos])
+				var ink:=Color(.9,.78,.72,looked)
+				var colors:=PackedColorArray([ink])
+				var indices:=PackedInt32Array()
+				for k in 16:
+					var dir_eye:=Vector2.from_angle(k*TAU/16)
+					points.append(socket+dir_eye*Vector2(6.5,4.05))
+					uv.append(pos+dir_eye*Vector2(.117,.09))
+					colors.append(Color(ink,0))
+					indices.append_array([0,k+1,1+(k+1)%16])
+				# The small pupil, caught light and shadow below the lid
+				# remain readable at the resolution of a phone screen.
+				var pupil:=socket+Vector2(.72,0)
+				RenderingServer.canvas_item_add_triangle_array(get_canvas_item(),indices,points,colors,uv,[],[],face.get_rid())
+				draw_line(socket+Vector2(-3.6,-.24),socket+Vector2(3.6,-.6),Color(.13,.084,.072,.82*looked),1.2,true)
+				draw_circle(pupil,1.69,Color(.084,.057,.043,.96*looked))
+				draw_circle(pupil-Vector2(-.85,.49),.71,Color(.96,.84,.72,.88*looked))
+			draw_line(centre+Vector2(-2.4,7.3),centre+Vector2(2,7.4),Color(.26,.071,.067,.63*looked),1.13,true)
 
 func rail():
 	if express!=null:

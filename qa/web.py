@@ -116,6 +116,21 @@ def check(a, url):
         look=wait_scene('look',lambda im: direction(im)<-5)
         assert diff(walk,look)>4,'Hold failed'
         if a.mobile:
+            if a.rotate_hold:
+                page.set_viewport_size(portrait_dims)
+                page.wait_for_selector('#turn',state='visible',timeout=8000)
+                challenge([],'touchEnd')
+                page.wait_for_timeout(760)
+                page.set_viewport_size(dims)
+                page.wait_for_selector('#turn',state='hidden',timeout=8000)
+                page.wait_for_timeout(920)
+                pause_look=snap('pause-look')
+                page.wait_for_timeout(600)
+                assert diff(pause_look,snap('pause-look-still'))<1
+                press(True)
+                page.wait_for_timeout(680)
+                look=wait_scene('resume-look',lambda im: direction(im)<-5 and diff(im,pause_look)>4)
+                print('Resumed the interrupted hold')
             challenge([1,2],'touchStart')
             page.wait_for_timeout(420)
             challenge([2],'touchEnd')
@@ -205,11 +220,12 @@ def main():
     ap.add_argument('--mobile',action='store_true')
     ap.add_argument('--retry',action='store_true')
     ap.add_argument('--start-portrait',action='store_true')
+    ap.add_argument('--rotate-hold',action='store_true')
     ap.add_argument('--dpr',type=float,default=1.0)
     ap.add_argument('--engine',choices=['chromium','firefox','webkit'],default='chromium')
     ap.add_argument('--headed',action='store_true',help='Use a real display or Xvfb')
     a=ap.parse_args()
-    if a.start_portrait:
+    if a.start_portrait or a.rotate_hold:
         a.mobile=True
     if a.mobile and a.engine!='chromium':
         ap.error('Touch event emulation requires Chromium CDP. Other engines use keyboard and mouse.')

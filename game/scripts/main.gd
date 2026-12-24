@@ -64,18 +64,30 @@ func on_resize():
 		elif not compact:
 			stage.actor.material=null
 	portrait=orientation!=null and orientation.matches
-	if portrait and run.mode in [Run.Mode.WALK,Run.Mode.HIT] and not suspended:
-		interrupt()
+	if portrait:
+		enter_portrait()
+
+func clear_buttons():
+	held.clear()
+	tap=false
+	down=false
+	confirm=-1
+
+func enter_portrait():
+	if run.mode in [Run.Mode.WALK,Run.Mode.HIT]:
+		if not suspended:interrupt()
+	else:
+		# The release can happen over the orientation notice instead of
+		# the canvas. It must not confirm a menu card after rotation.
+		clear_buttons()
+		render_state()
 
 func interrupt(during_hold:=false):
 	if not suspended:
 		was_holding=down or during_hold
 		suspended=run.mode in [Run.Mode.WALK,Run.Mode.HIT]
 		sound.pause(true)
-	held.clear()
-	tap=false
-	down=false
-	confirm=-1
+	clear_buttons()
 	render_state()
 
 func _notification(what:int):
@@ -108,10 +120,7 @@ func check_background():
 			interrupt()
 		else:
 			# Do not let a touch from a hidden title/loss card confirm.
-			held.clear()
-			down=false
-			confirm=-1
-			tap=false
+			clear_buttons()
 			if not page.hidden:sound.pause(false)
 
 func _input(event:InputEvent) -> void:
