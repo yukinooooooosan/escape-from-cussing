@@ -10,6 +10,7 @@ const WAVE:=354.0
 const DOOR:=1740.0
 const TREE:=5920.0
 const BENCH:=8032.0
+const FIRST_FOOTSTEP:=9630.0
 const SPEED:=150.0
 const STALL:=13060.0
 const STALL_OPEN:=STALL-208
@@ -85,7 +86,7 @@ var saw_face:=false
 var recording:=-1.0
 var shade_x:=0.0
 var shade_opacity:=0.0
-var shade_walk:=0.0
+var shade_rest:=0.0
 var shade_front:=0.0
 var shade_recoil:=0.0
 var gaze_side:=false
@@ -143,7 +144,7 @@ func begin(at:=0.0):
 	saw_face=false
 	recording=-1
 	shade_opacity=0
-	shade_walk=0
+	shade_rest=0
 	shade_front=0
 	shade_recoil=0
 	gaze_side=false
@@ -666,10 +667,12 @@ func park(dt:float):
 			if b.t>=2.30: b.spent=true
 		else: pursuit(b,dt)
 	if x>9460 and once("chain"): cue("chain",x+370,-2)
-	if x>9630 and x<10052 and once("feet"):
+	if x>FIRST_FOOTSTEP and x<10052 and once("feet"):
 		say("follower",2.62)
 		cue("heavy",x-312,-2)
-	if x>=9780 and x<10062 and motion.press_time>=.35:
+	# A player who reacts to the anomalous step on the last tread should
+	# already meet the man's eyes, even before the explicit prompt.
+	if x>FIRST_FOOTSTEP and x<10062 and motion.press_time>=.35:
 		var seen:=beat("gaze")
 		seen.start=minf(seen.start,x)
 
@@ -680,23 +683,30 @@ func pursuit(b:Beat,dt:float):
 	if not b.resolved:
 		shade_x=x-gap
 		shade_opacity=smoothstep(0,.34,b.t)
-		shade_walk=b.t*5.2+x/164
 		if motion.sight>=.77 and motion.look>.92: b.stop+=dt
 		else: b.stop=0
+		# Meet the player's gaze before the recoil and its subtitle.
+		shade_front=move_toward(shade_front,1.0 if b.stop>0 else 0.0,dt*6.25)
 		if pulse<=0:
 			pulse=.73
 			cue("pulse",x,-2)
 		if b.stop>.38:
 			b.resolved=true
 			b.stop=b.t
+			# Remember exactly where he stopped. The player may have run
+			# several strides beyond the start of the encounter by now.
+			shade_rest=shade_x
 			cue("cloth",shade_x)
 			say("backs",1.67)
 		elif gap<66: lose("gaze")
 	else:
 		var s:=b.t-b.stop
 		shade_recoil=smoothstep(0,.33,s)
-		shade_front=1
+		shade_front=1.0-smoothstep(.0,.22,s)
 		shade_opacity=1.0-smoothstep(1.29,2.23,s)
-		shade_x=b.start+ (x-b.start)*(1.0-smoothstep(0,.66,s))-(385.0-b.stop*103.0)-141.0*smoothstep(.1,.98,s)
-		shade_walk=(b.stop*5.2+x/164)-3.4*s
+		# Step back onto a real tread and finish in double support.
+		var mark:=floori(T.phase(shade_rest-66.0))
+		var tread:=T.anchor(mark)
+		var width:=T.HALF if T.stair(tread) else T.STEP
+		shade_x=lerpf(shade_rest,tread-width*.44,smoothstep(.07,1.18,s))
 		if s>=2.31: b.spent=true

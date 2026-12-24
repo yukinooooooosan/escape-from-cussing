@@ -83,7 +83,9 @@ func refresh() -> void:
 	cx=lerpf(cx,12320,window(vx,12330,12840,13103,13609))
 	cx=lerpf(cx,14880,window(vx,14961,15421,15525,15974))
 	cx=lerpf(cx,18720,window(vx,18548,19018,19092,19574))
-	cy=-T.level(vx)*T.RISE*.32
+	# Let the camera descend a little later than the leading foot. On a
+	# prompt turn the upper landing and the pursuer's face stay in frame.
+	cy=-T.level(vx-135*smoothstep(T.DOWN-84,T.DOWN+260,vx))*T.RISE*.32
 	ride=window(vx,24620,25648,27241,28110)
 	cy+=ride*(1.7*sin(now*8.7)+.73*sin(now*14))
 	if run.mode==Run.Mode.HIT:
@@ -173,9 +175,7 @@ func population():
 			parallel.queue_redraw()
 	stranger.visible=run.shade_opacity>.001
 	if stranger.visible:
-		stranger.position=Vector2(run.shade_x,T.FLOOR)
-		stranger.stride=1.0-run.shade_recoil*.62
-		stranger.phase=run.shade_walk
+		stranger.follow(run.shade_x,run.shade_recoil)
 		stranger.stare=run.shade_front
 		stranger.time=now
 		stranger.recoil=run.shade_recoil

@@ -13,7 +13,7 @@ PASS
 compare
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-plates=39 different=0 read + upload + readback in ms 990 compared to 982
+plates=39 different=0 read + upload + readback in ms 832 compared to 830
 
 pose_checks
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
@@ -70,17 +70,22 @@ delay=0.6 caught=true t=0.55 misses=0 retest=false
 delay=0.0 caught=false t=2.31666666666666 misses=1 retest=true
 bench tests failures=0
 
+follower
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+pursuit 30 cases, samples=7368 speed=4.216796875 rise=1.5103759765625 slip=0.00195336341858 failures=0
+
 input
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-input checks=35 failures=0
+input checks=39 failures=0
 
 windows
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
 bench sampled success 0..16 in steps of 1/30 s
 gaze sampled success 0..66 in steps of 1/30 s
-timing checks=354 failures=0
+timing checks=359 failures=0
 
 run
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
@@ -143,3 +148,8 @@ Immediate departure
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
 {"fps":10,"input":[[10,true,"title"],[20,false,"start"],[78,true,"BYE"],[98,false,"BYE"],[565,true,"FREE"],[573,false,"FREE"],[805,true,"FREE"],[819,false,"FREE"],[1015,true,"FREE"],[1057,false,"STALL"],[1224,true,"FREE"],[1225,false,"SEAT"],[1449,true,"FREE"],[1496,false,"BATH"]],"last":2601,"samples":{"1037":"STALL_220","1079":"x13220","113":"x00520","1137":"x14200","1273":"x16244","1384":"x18110","1470":"BATH_212","1493":"BATH_446","1570":"x19790","1631":"VANITY_101","1655":"VANITY_341","1710":"x21250","1812":"x22950","1942":"x25650","2023":"x27000","2096":"x28550","2167":"x29750","2260":"x31200","2293":"x31700","236":"x02460","2362":"x33120","2425":"x35000","2486":"x36850","2601":"LIGHT","379":"x04860","440":"x05890","543":"x07430","667":"x08820","746":"x09460","85":"BYE_185","893":"x11166","986":"x12570"}}
+
+Seven retries
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+{"fps":10,"input":[[10,true,"title"],[20,false,"start"],[78,true,"BYE"],[98,false,"BYE"],[266,true,"FREE"],[278,false,"FREE"],[618,true,"retry_bench"],[621,false,"retry_bench"],[651,true,"FREE"],[660,false,"FREE"],[955,true,"retry_gaze"],[958,false,"retry_gaze"],[1008,true,"FREE"],[1022,false,"FREE"],[1260,true,"retry_late"],[1263,false,"retry_late"],[1306,true,"FREE"],[1333,false,"STALL"],[1369,true,"retry_early"],[1371,false,"retry_early"],[1414,true,"FREE"],[1456,false,"STALL"],[1623,true,"FREE"],[1799,false,"SEAT"],[1834,true,"retry_row"],[1837,false,"retry_row"],[1876,true,"FREE"],[2036,false,"SEAT"],[2269,true,"FREE"],[2300,false,"BATH"],[2336,true,"retry_room"],[2338,false,"retry_room"],[2376,true,"FREE"],[2423,false,"BATH"],[2638,true,"FREE"],[2644,false,"FREE"],[2756,true,"FREE"],[2762,false,"FREE"],[3361,true,"CHASE"],[3365,false,"CHASE"],[3400,true,"retry_hands"],[3403,false,"retry_hands"]],"last":3713,"samples":{"1096":"x11166","113":"x00520","1189":"x12570","1247":"lost_late","1268":"retry_late","1328":"STALL_220","1355":"lost_early","1376":"retry_early","1478":"x13220","1536":"x14200","1687":"SEAT_640","1765":"SEAT_1430","1821":"lost_row","1842":"retry_row","2092":"x16244","2203":"x18110","2290":"BATH_212","2322":"lost_room","2343":"retry_room","236":"x02460","2420":"BATH_446","2497":"x19790","2558":"VANITY_101","2582":"VANITY_341","2637":"x21250","2748":"x22950","2889":"x25650","2970":"x27000","3042":"x28550","3114":"x29750","3207":"x31200","3239":"x31700","3308":"x33120","3387":"lost_hands","3408":"retry_hands","3537":"x35000","3598":"x36850","3713":"LIGHT","395":"x04860","457":"x05890","559":"x07430","605":"lost_bench","626":"retry_bench","755":"x08820","834":"x09460","85":"BYE_185","942":"lost_gaze","963":"retry_gaze"}}
