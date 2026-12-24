@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">
+<link rel="icon" href="data:,">
+<title>スマホで遊ぶ　〜Escape from Cruising〜</title>
+<style>
+*{box-sizing:border-box} body{margin:0;min-height:100vh;display:grid;place-items:center;
+color:#f9ead9;background:radial-gradient(ellipse at 65% 0,#391e24,#110c0d 72%);
+font:16px/1.8 system-ui,sans-serif}
+main{margin:28px auto;width:min(90%,872px)}
+header{padding-bottom:16px;border-bottom:1px solid #704242;color:#edb783;letter-spacing:.14em}
+h1,h2,header{font-family:"Yu Mincho","Noto Serif CJK JP",serif;font-weight:500}
+h1{font-size:clamp(26px,4vw,44px);line-height:1.55;margin:.1em 0 .4em}
+h2{font-size:19px;color:#f4aa98;margin:.82em 0 .2em}
+header span{display:block;font-style:italic;font-family:Georgia,serif;font-size:18px;color:#e49a88}
+section{display:grid;grid-template-columns:1fr minmax(255px,360px);gap:38px;margin:32px 0;align-items:center}
+svg{width:100%;display:block;border:1px solid #e8daca}p{margin:0}
+aside{font-size:14px;color:#d7c5bb;border-top:1px solid #704242;padding-top:18px}
+a{font-family:ui-monospace,monospace;word-break:break-all;color:#f3d5a2;display:block;margin-bottom:1.2em}
+@media(max-width:720px){section{display:flex;flex-direction:column;gap:16px}svg{max-width:315px}main{max-width:520px}}
+</style>
+<main>
+<header>女装ハッテン場からの脱出 <span>〜Escape from Cruising〜</span></header>
+<section>
+<div><h1>スマホで遊ぶ</h1>
+<h2>一　カメラで読み取る</h2>
+<p>PCとスマホを同じ家庭内Wi-Fiにつなぎ、QRコードを読み取ってブラウザで開きます。</p>
+<h2>二　横向きにして、タップ</h2>
+<p>音量を控えめに。雨の店先が見えたら一度押して離します。バーで声を掛けられたら、長押しで振り向いてください。</p>
+<h2>三　遊び終えたら</h2>
+<p>PCの起動用ターミナルで Ctrl+C を押すと、このリンクは失効します。</p>
+</div>
+{{QR}}
+</section>
+<aside>今回だけの接続先<a rel="noreferrer" href="{{URL}}">{{URL}}</a>
+暗号化のない家庭内通信です。リンクとQRコードは手元に保管してください。公衆Wi-Fiでは使わないでください。<br>
+つながらない場合は、VPNやゲスト用Wi-Fiの利用状況と、PCで選んだアドレスを確認してください。</aside>
+</main>
+</html>
