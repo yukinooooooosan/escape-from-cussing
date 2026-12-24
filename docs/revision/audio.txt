@@ -1,0 +1,28 @@
+Game audio at output connections. Context = secure, width, height, DPR.
+False = ordinary HTTP emulation. True = loopback server. No real phone.
+
+chromium 154.0.8037.57
+Context [False, 667, 375, 2]
+Opening {'max': 0, 'count': 7, 'active': 0, 'nodes': [['GainNode', 'running', False], ['ScriptProcessorNode', 'running', False]]}
+Walking {'max': 0.2644166350364685, 'count': 52, 'active': 52, 'nodes': [['GainNode', 'running', False], ['ScriptProcessorNode', 'running', False]]}
+Visible page requests ['index.html', 'index.icon.png', 'index.js', 'index.pck', 'index.png', 'index.wasm']
+Errors []
+Context [True, 667, 375, 2]
+Opening {'max': 0, 'count': 10, 'active': 0, 'nodes': [['GainNode', 'running', True], ['AudioWorkletNode', 'running', True]]}
+Walking {'max': 0.3850865364074707, 'count': 43, 'active': 43, 'nodes': [['GainNode', 'running', True], ['AudioWorkletNode', 'running', True]]}
+Visible page requests ['index.html', 'index.icon.png', 'index.js', 'index.pck', 'index.png', 'index.wasm']
+Errors []
+PASS
+
+webkit 26.5
+Context [False, 844, 390, 1]
+Opening {'max': 0, 'count': 23, 'active': 0, 'nodes': [['GainNode', 'running', False], ['ScriptProcessorNode', 'running', False]]}
+Walking {'max': 0.36125433444976807, 'count': 102, 'active': 102, 'nodes': [['GainNode', 'running', False], ['ScriptProcessorNode', 'running', False]]}
+Visible page requests ['index.html', 'index.js', 'index.pck', 'index.png', 'index.wasm']
+Errors []
+Context [True, 844, 390, 1]
+Opening {'max': 0, 'count': 21, 'active': 0, 'nodes': [['GainNode', 'running', True], ['AudioWorkletNode', 'running', True]]}
+Walking {'max': 0.3547365069389343, 'count': 95, 'active': 95, 'nodes': [['GainNode', 'running', True], ['AudioWorkletNode', 'running', True]]}
+Visible page requests ['index.audio.position.worklet.js', 'index.audio.worklet.js', 'index.html', 'index.js', 'index.pck', 'index.png', 'index.wasm']
+Errors []
+PASS

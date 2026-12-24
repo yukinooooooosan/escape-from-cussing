@@ -1,0 +1,25 @@
+Godot 4.8 stable, clean import of source at 018f750
+Headless results match (wall time for reading WebP excluded).
+Byte-identical *.jpg images: 73 and matching frame index
+Byte-identical *.png images: 48 and matching frame index
+
+Release PCK bytes 30519776, rebuilt PCK bytes 30519424
+Web files outside PCK match after validating the declared pack sizes.
+Pack files: 425 byte-identical: 423
+Scripts: 16 WebP: 25
+Only the generated root node ID differs in main.scn
+UID cache entries for path-loaded backgrounds: 9
+cinema_a.webp cinema_b.webp cinema_c.webp park_a.webp park_b.webp park_c.webp park_d.webp salon_a.webp salon_b.webp
+PASS
+
+Rebuilt Web release
+chromium 154.0.8037.57
+Ready after 5.845 s
+canvas {'width': 844, 'height': 390, 'dpr': 1, 'vendor': 'Google Inc.', 'preserved': True}
+Resumed the interrupted hold
+Multitouch held until last finger
+Pause drift 0.0
+Focus drift 0.0
+Tab drift 0.0
+retry (844, 390) left 9.6 right 42.6
+PASS

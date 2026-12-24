@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>女装ハッテン場からの脱出　改訂版のプレイ記録と動作検証</title>
+<style>
+:root {color-scheme:dark;--paper:#f6e6d9;--rose:#efa895;--dim:#ccbab5;--rule:#50353c;--base:#151013;--wine:#28181f;--gray:#271f23}
+* {box-sizing:border-box}
+body {margin:0;background:var(--base);color:var(--paper);font:16px/1.9 "Hiragino Sans","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif;overflow-wrap:anywhere}
+main {margin:0 auto;width:min(93%,1050px);padding:clamp(14px,3vw,36px) 0}
+h1,h2,h3,header p,.hero b {font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;line-height:1.6}
+h1 {font-size:clamp(21px,4vw,44px);margin:.16em 0 0;font-weight:600;letter-spacing:.06em}
+h2 {border-top:1px solid var(--rule);margin:2.4em 0 .8em;padding-top:1.2em;color:var(--rose);font-size:clamp(22px,3vw,30px)}
+h3 {margin:2.3em 0 .8em;font-size:clamp(19px,2.6vw,24px)}
+h4 {margin:0 0 .8em;color:var(--rose)}
+h4 span {color:var(--dim);font-weight:400;font-size:.92em}
+header,nav {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:.4em 1.2em}
+header {padding-bottom:1.3em}
+header span {font-size:.85em;color:var(--dim);align-self:end}
+header small {letter-spacing:.18em;font-size:clamp(10px,1.2vw,13px);color:var(--rose)}
+header p {margin:0;color:var(--dim);letter-spacing:.1em}
+.hero {display:grid;grid-template-columns:2fr 1fr;align-items:stretch;border:1px solid var(--rule);background:linear-gradient(120deg,#190f12,#331b23)}
+img {width:100%;height:auto;display:block;background:#070607}
+.hero>div {display:grid;grid-template-rows:repeat(3,1fr);padding:0 10%}
+.hero>div>div {display:flex;flex-direction:column;justify-content:center}
+.hero>div>div+div {border-top:1px solid #53333b}
+.hero b {color:var(--rose);font-size:clamp(23px,3vw,34px)}
+.hero span {color:var(--paper);font-size:clamp(12px,1.4vw,15px);line-height:1.6}
+nav {border-bottom:1px solid var(--rule);padding:1em 0;line-height:1.6;font-size:.94em}
+nav a {display:block;color:var(--dim);padding:.3em 0;text-decoration:none}
+a {color:var(--rose);text-underline-offset:5px}
+a:hover,summary:hover {color:white}
+article {max-width:920px;margin:2em auto}
+p,li,td {color:#e1d5d1}
+strong {color:var(--paper)}
+li {margin:.6em 0}
+ul {padding-left:1.4em}
+table {border-collapse:collapse;width:100%;font-size:.95em;line-height:1.75}
+tr {border-bottom:1px solid var(--rule)}
+th,td {padding:.68em .9em;text-align:left;vertical-align:top}
+th {background:var(--wine);color:var(--rose)}
+td:first-child {width:24%}
+td[style] {white-space:nowrap;color:var(--paper);font-variant-numeric:tabular-nums}
+:is(h2,h3,button):target {outline:1px solid var(--rose);outline-offset:4px}
+[id] {scroll-margin-block:10vh}
+h2:target,h3:target {outline:0}
+.shots,.pair {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px 14px;margin:1.4em 0}
+.pair {grid-template-columns:repeat(2,minmax(0,1fr));margin:.6em 0}
+.recovery {padding:1.3em 0;border-top:1px solid var(--rule)}
+button {color:inherit;background:var(--gray);min-width:0;border:1px solid var(--rule);font:inherit;cursor:pointer;padding:6px 16px}
+button:hover,button:focus-visible {outline:2px solid var(--rose);outline-offset:2px}
+.still {border:0;padding:0;cursor:zoom-in;text-align:left;font-size:14px}
+.still span {display:flex;gap:0 .86em;padding:.55em .8em;align-items:baseline;flex-wrap:wrap}
+.still b {font:12px/1.65 ui-monospace,monospace;color:var(--rose)}
+details {border-top:1px solid var(--rule);margin:0;padding:.6em 0}
+summary {color:var(--rose);cursor:pointer;min-height:40px;display:list-item;padding:4px}
+pre {white-space:pre-wrap;font-size:13px;color:var(--dim);background:#0d0b0d;padding:1em;overflow:auto;max-height:50vh}
+dialog {color:var(--paper);width:min(97vw,1300px);max-width:100vw;border:0;max-height:98dvh;padding:0;background:#09080a}
+dialog::backdrop {background:rgba(6,3,6,.96)}
+dialog img {max-height:calc(95dvh - 66px);object-fit:contain}
+.controls {display:flex;align-items:center;gap:.45em;padding:.4em;background:var(--gray);line-height:1.35}
+.controls button {min-height:42px;white-space:nowrap;flex-shrink:0;padding:4px 14px}
+.controls span {flex:1;font-size:15px;padding:0 .7em}
+footer {border-top:1px solid var(--rule);margin:3em auto .7em;text-align:center;font-size:14px;letter-spacing:.12em}
+footer a {display:inline-block;padding:.7em 1em}
+@media (max-width:800px) {
+ .hero {display:block}
+ .hero>div {grid-template-columns:repeat(3,1fr);padding:0;grid-template-rows:auto}
+ .hero>div>div {padding:.8em 1em}
+ .hero>div>div+div {border-top:0;border-left:1px solid var(--rule)}
+ .shots {grid-template-columns:repeat(2,minmax(0,1fr))}
+ nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-size:14px;gap:.4em;text-align:center}
+}
+@media (max-width:560px) {
+ body {font-size:15px}
+ .hero>div>div {padding:.5em .55em .8em;justify-content:flex-start}
+ .hero b {font-size:5.2vw}
+ .hero span {font-size:12px}
+ .pair {grid-template-columns:1fr;gap:10px}
+ .shots {gap:11px 8px}
+ .still span {font-size:13px;line-height:1.5}
+ .shots b {display:block;width:100%}
+ th,td {padding:.55em .38em;font-size:13px}
+ .controls span {font-size:12px;padding:0 .1em}
+ .controls button {font-size:14px;padding:4px 11px}
+ nav {font-size:13px}
+}
+@media print {
+ :root {color-scheme:light}
+ body,main {background:white!important;color:black!important;font-size:10pt}
+ p,th,td,h1,h2,h3,h4,li,strong,header span,header small,header p,.hero b,.hero span,h4 span,button,a {color:black!important}
+ nav,dialog,details,footer {display:none!important}
+ header,.hero,button,th {background:white}
+ th,td {padding:4px}
+ .recovery,.still,table {break-inside:avoid}
+ h2,h3,h4 {break-after:avoid}
+}
+</style></head>
+<body>
+<main id="top">
+<!--CONTENT-->
+<footer><a href="#top">冒頭へ戻る</a></footer>
+</main>
+<dialog id="viewer" aria-labelledby="caption">
+<img id="photo" alt="">
+<div class="controls"><button id="prev" aria-label="前の画像">←</button><button id="next" aria-label="次の画像">→</button>
+<span id="caption" aria-live="polite"></span><button id="close">閉じる</button></div>
+</dialog>
+<script>
+const buttons=[...document.querySelectorAll('.still')];
+const viewer=document.getElementById('viewer'), photo=document.getElementById('photo');
+let current=0;
+function display(index){
+ current=(index+buttons.length)%buttons.length;
+ const entry=buttons[current], picture=entry.querySelector('img');
+ photo.src=picture.src;
+ photo.alt=picture.alt;
+ const when=entry.querySelector('b').textContent;
+ document.getElementById('caption').textContent=when+'　'+picture.alt;
+ if(!viewer.open)viewer.showModal();
+}
+buttons.forEach((el,n)=>el.addEventListener('click',()=>display(n)));
+document.querySelectorAll('a[href^="#"]').forEach(link=>{
+ const target=buttons.findIndex(el=>el.id===link.hash.slice(1));
+ if(target>=0)link.addEventListener('click',event=>{event.preventDefault();display(target)});
+});
+document.getElementById('prev').onclick=()=>display(current-1);
+document.getElementById('next').onclick=()=>display(current+1);
+document.getElementById('close').onclick=()=>viewer.close();
+viewer.addEventListener('keydown',evt=>{
+ if(evt.key==="ArrowLeft")display(current-1);
+ if(evt.key==="ArrowRight")display(current+1);
+});
+viewer.addEventListener('click',evt=>{if(evt.target===viewer)viewer.close()});
+</script></body></html>

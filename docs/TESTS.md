@@ -82,6 +82,8 @@ Playwright、PATH 上の Chromium、および Playwright 版 Firefox と WebKit 
 ```sh
 web=outputs/expanded/Hatten-web/web
 python3 qa/web_perf.py --build "$web"
+python3 qa/mobile_audio.py --build "$web" --out outputs/audio
+python3 qa/mobile_audio.py --engine webkit --width 844 --height 390 --dpr 1 --build "$web" --out outputs/audio
 python3 qa/web.py --build "$web" --mobile --start-portrait --rotate-hold --retry --out outputs/touch
 python3 qa/web.py --file outputs/Hatten.html --mobile --dpr 2 --start-portrait --rotate-hold --out outputs/single
 python3 qa/web.py --build "$web" --engine webkit --headed --retry --out outputs/webkit
@@ -91,7 +93,18 @@ python3 qa/by_sight.py --build "$web" --gallery outputs/gallery --out outputs/vi
 
 - `web.py` は本編の出力ファイルをそのまま使う。長押し中の縦持ち、横に戻した後の押し直し、2本指から1本だけ離す操作、別タブ、フォーカス・ページ凍結と復帰、ベンチで捕まった後の再開を画像で比較する。単体 HTML は最初の1応答を読み終えてからオフラインに切り替える。
 - `by_sight.py` はゲームの内部時計・座標・入力列を使わず、表示された WebGL キャンバスの画像から次の操作を決める。文字の領域、立ち上がる男、ベッド上の姿、終幕の手と題字を検出し、タッチ入力を送る。各入力には検出後の待ち時間があり、画像の取得、ブラウザへの配送や描画の遅れも加わる。ここでの秒数は実経過時間。再スタート後のバーまで試す。失敗時は検出候補と最終画面を保管する。端末、負荷、描画設定で成否が変わり得る。
+- `mobile_audio.py` はスマホ相当の Chromium と WebKit で既存のゲームの音を観測する。一般の HTTP では予約ドメイン night.test 宛てのページ要求をブラウザ内で受け止め、展開したファイルを渡す。PC 用の試験は出力内の AudioWorklet が独立してモジュールを読むため、127.0.0.1 のサーバーを使う。音声出力直前のノードに AnalyserNode を並列で接続し、開始画面1.4秒とタップ後7.2秒を観測する。観測にマイクや新しい音源は使わない。一般の HTTP での動作はブラウザとそのバージョンに依存する。
 - `web_perf.py` は起動してからバーで8.5秒の `requestAnimationFrame` 間隔を測る。ゲームの固有 fps やスマホの実測 fps の代用にはしない。
+
+### 別の作業コピーから出力した Web と照合
+
+新規ソースを別フォルダーに展開し、初回インポートと Web 書き出しを行う。検証ログは画像や音を含まない。比較の両側とも本作を Godot 4.8 stable で作ったものを使う。
+
+```sh
+python3 qa/compare_web.py outputs/expanded/Hatten-web/web build/web
+```
+
+配布物の Web 9ファイルを比較する。HTML に書かれた容量の数字は、対応する PCK の実サイズと一致していることを先に検査する。通常のファイルと展開した各項目はバイト比較。唯一のルートノードに Godot が自動付与する番号、UID の並び、Keep にした背景の過去の登録だけを区別する。ステージでは WebP をファイル名から読み、UID を参照しない。背景そのものに1バイトでも違いがあれば失敗する。変更点があるときは配布版と作業中のどちらに変更を含めるかを調べる。
 
 ### 進行を揃えた再生
 
@@ -111,13 +124,15 @@ WebKit では保持した描画バッファの再転送で問題があったた�
 
 ## 6　実画面集と企画書
 
-原画キットの基準画像、上で撮影した映像・実画面を使う。実画面集はローカル単体 HTML。企画書は python-docx、Noto Sans CJK JP、Noto Serif CJK JP、LibreOffice を使用した。
+原画キットの基準画像、上で撮影した映像・実画面を使う。実画面集はローカル単体 HTML。実画面付きの検証結果には pandoc、Pillow を使用。企画書は python-docx、Noto Sans CJK JP、Noto Serif CJK JP、LibreOffice を使用した。
 
 ```sh
 python3 tools/review.py outputs/gallery --movie outputs/night.avi --poses outputs/poses --details outputs/changes --output outputs --reference ../Hatten-originals/hand/hatten-escape/reference --cover outputs/cover --prints outputs/prints
 python3 qa/report.py outputs/Cruising-review.html --out outputs/review-test
+python3 tools/verification.py outputs/failures outputs/Cruising-verification.html
+python3 qa/verification.py outputs/Cruising-verification.html --out outputs/verification
 python3 tools/booklet.py outputs/gallery outputs
 soffice --headless --convert-to pdf --outdir outputs outputs/Cruising-plan.docx
 ```
 
-`qa/report.py` は PC・縦長・横長でスクロール幅、場面送り、コマ送り、速度、再生、2枚のスライド比較、失敗と再開、全画像のデコードを検査する。PDF は15ページであることと、第9ページのサロン、画面、見出し・本文の対応を開いて確認する。
+`qa/report.py` は PC・縦長・横長でスクロール幅、場面送り、コマ送り、速度、再生、2枚のスライド比較、失敗と再開、全画像のデコードを検査する。`qa/verification.py` は5つの画面サイズで検証資料の全41枚を拡大表示し、矢印キーやタップによる画像の移動、ログの展開、リンクを確認する。PDF は15ページであることと、第9ページのサロン、画面、見出し・本文の対応を開いて確認する。

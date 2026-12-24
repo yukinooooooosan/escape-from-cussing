@@ -46,6 +46,7 @@
 | Hatten-linux.zip | Linux x86-64、OpenGL 3.3 以上。展開先で `chmod +x Hatten.x86_64` の後に `./Hatten.x86_64` を実行します。 |
 | Cruising-source.zip | このソース、加工済み素材、テストと開発文書。Godot で開けます。 |
 | Cruising-originals.zip | 制作時の原画や音から再加工するための別添。起動、通常の編集、書き出しには不要です。 |
+| Cruising-verification.html | 自動タッチの記録、失敗7通りと復帰、検証ログと残る課題を収録した単体ページです。 |
 | Cruising-plan.pdf・.docx | サロンを含む全区間の企画書。第9ページに女装サロン。 |
 | Cruising-review.html | 実画面、演技のコマ送り、基準画との比較。収録内容に結末を含みます。 |
 
