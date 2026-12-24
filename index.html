@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0c0508">
-<title>女装ハッテン場からの脱出（仮）</title>
+<title>女装ハッテン場からの脱出 〜Escape from Cruising〜</title>
 <style>
 * { box-sizing: border-box; }
 html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#070507;
@@ -42,7 +42,16 @@ p { font-size:clamp(14px,2.8vh,19px); letter-spacing:.13em; margin:9px; max-widt
 </div>
 <script src="index.js"></script>
 <script>
-const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":19545676,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+// A tab can be frozen before the next Godot frame runs. Remember even
+// a complete hide/show cycle between frames, then require a fresh action.
+document.cruisingPause = 0;
+function rememberInterruption() { document.cruisingPause++; }
+window.addEventListener("blur", rememberInterruption, true);
+window.addEventListener("pagehide", rememberInterruption, true);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) rememberInterruption();
+});
+const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":30519776,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const engine = new Engine(config);
 const curtain = document.getElementById('status');
 const bar = document.getElementById('meter');
