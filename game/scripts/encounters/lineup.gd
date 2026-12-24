@@ -1,0 +1,30 @@
+extends RefCounted
+## Bind scripts by role. Pass overrides when constructing a Run for rehearsal.
+enum Action {FREE, STOOL, BYE, STALL, SEAT, BATH, VANITY, BOARD, ARRIVE, CHASE}
+const DEFAULTS={
+	"bench":preload("bench.gd"),
+	"gaze":preload("gaze.gd"),
+	"stall":preload("stall.gd"),
+	"seat":preload("seat.gd"),
+	"bath":preload("bath.gd"),
+}
+var holds:Dictionary={}
+var park:Dictionary={}
+
+func _init(replacements:Dictionary):
+	for role in replacements:assert(DEFAULTS.has(role),"Unknown role "+str(role))
+	for role in DEFAULTS:
+		var rule=replacements.get(role,DEFAULTS[role]).new()
+		if role in ["bench","gaze"]:
+			park[role]=rule
+		else:
+			rule.action=Action[role.to_upper()]
+			holds[rule.action]=rule
+
+func try_enter(r,dt:float):
+	for rule in holds.values():
+		if rule.accepts(r):
+			r.start_action(rule.action,dt)
+			rule.entered(r)
+			return
+

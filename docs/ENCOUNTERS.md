@@ -1,0 +1,21 @@
+# ギミックの差し替え方
+
+本編の設定は `game/scripts/encounters/lineup.gd` の DEFAULTS。各役に対して一つのスクリプトを割り当てる。例えば次の二行に差し替えると、読書だけのベンチと、座らずに通れる映画館になる。元に戻すには bench.gd と seat.gd に戻す。
+
+```gdscript
+"bench":preload("quiet_bench.gd"),
+"seat":preload("optional_seat.gd"),
+```
+
+比較用に同じプロセスで別の設定を走らせる場合は `qa/swaps.gd` のように `Run.new({"seat":preload("res://scripts/encounters/optional_seat.gd")})` を使う。別のプレイに設定を持ち込まない。リトライ時には同じ規則を使い、進行状態は Run.begin で初期化する。規則にプレイ中の状態を保持しない。
+
+## 既存の演技を使う場合
+
+- ベンチと追手は Beat が経過時間と解決状態を持つ。advance で更新し、prompt で案内を返す。ベンチの人物の描画は draw_actor で選ぶ。座面、地形、追手のポーズは引き続き描画側で扱う。
+- 個室・空席・シャワーは hold.gd を継承する。configure の引数は受付開始・終了のワールド X、自動停止、停止時の台詞 ID、操作案内、台詞の秒数。approach は前進した時、entered は押した瞬間、advance は動作中、missed は通過判定で呼ぶ。進行と入力は 60 Hz。離した時は最後に表示済みの時刻で判定する。判定を描画やオーディオに書かない。
+- 失敗時は r.lose、離脱開始は r.depart、演技終了は r.finish。台詞と失敗時の表示は dialogue.gd。背景画像に操作案内やプレイヤーを合成しない。
+- 受付幅だけを変える場合は configure を変更。位置自体は positions.gd を参照。建具・床・カメラの位置、衣装引き継ぎ、セーブ地点、特殊な手足の演技が変わる場合は、それぞれ interiors、stage、journey、actor などの更新も必要。新しい動作は Action に追加する。
+
+## 確認
+
+`python3 qa/check.py --import-project` と `python3 qa/subtitles.py`。既定版の通し入力は標準の難易度専用。別ルールの検証は swaps.gd に例を追加する。新しい日本語は DIALOGUE.md に記載し `python3 tools/typeface.py` で書体を更新する。描画順と衣装の隠れ方は gallery と occlusion の実描画で検査する。

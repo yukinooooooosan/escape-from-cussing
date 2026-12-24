@@ -1,0 +1,38 @@
+extends "res://scripts/encounters/positions.gd"
+## The rule owns its interaction interval. Run owns time, input and animation.
+const T=preload("res://scripts/terrain.gd")
+var action:int
+var start:float
+var stop:float
+var mandatory:bool
+var line:String
+var hint:String
+var duration:float
+
+func configure(a:float,b:float,block:bool,text:String,guide:String,seconds:=1.81):
+	start=a
+	stop=b
+	mandatory=block
+	line=text
+	hint=guide
+	duration=seconds
+
+func accepts(r)->bool:
+	return r.x>=start and r.x<=stop and not r.triggered.has(action)
+
+func waiting(r)->bool:
+	return mandatory and r.x==stop and not r.triggered.has(action)
+
+func prompt(r)->String:
+	if r.action!=r.Action.FREE:return ""
+	return hint if waiting(r) else ""
+
+func approach(r,old:float):
+	if mandatory and r.cross_at(old,stop) and not r.triggered.has(action):
+		r.x=stop
+		r.age=0
+		if not line.is_empty():r.say(line,duration)
+
+func entered(_r):pass
+func missed(_r):pass
+

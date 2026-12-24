@@ -41,26 +41,13 @@ static func guide(r:Run)->String:
 			if r.wave_age<0:
 				return "画面を長押しして、振り向く"
 			if r.out_time<0: return "離すと、また歩き出す"
-		Run.Action.STALL:
-			if r.out_time>=0: return ""
-			if r.age>=Run.STALL_SAFE: return "離して、外へ"
-			if r.age<1.55: return "そのまま、隠れる"
 		Run.Action.FREE:
-			if r.waiting() and r.x==Run.BATH: return "長押しでシャワーを浴びる"
-			if r.waiting() and r.x==Run.SEAT: return "長押しで空席に座る"
-			if r.x>=Run.STALL_OPEN and r.x<=Run.STALL_END and not r.handoff:
-				return "長押しで個室に入る"
-			if r.x>Run.STALL_OPEN-256 and r.x<Run.STALL_OPEN and r.motion.press_time>.65:
-				return "離して、個室の前まで進む"
-			if r.x>Run.BENCH-640 and r.x<Run.BENCH-200:
-				var b:=r.beat("bench")
-				if b.resolved: return "指を離して、通り抜ける" if r.pressed else ""
-				if b.t<0:
-					if r.motion.press_time>.65: return "離して、もう少し近づく"
-					return "腰が浮いたら、長押しで止まる"
-				if r.pressed: return "そのまま、待つ"
-			if r.x>9780 and r.x<10580 and not r.beat("gaze").resolved:
-				return "後ろの足音に、振り向く"
+			for rule in r.slots.park.values():
+				var tip:String=rule.prompt(r)
+				if tip!="": return tip
+	for rule in r.slots.holds.values():
+		var tip:String=rule.prompt(r)
+		if tip!="":return tip
 	return ""
 
 static func line(r:Run)->String:

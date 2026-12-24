@@ -4,7 +4,7 @@ from fontTools.ttLib import TTFont
 from pathlib import Path
 import sys
 root=Path(__file__).resolve().parents[1]
-texts=''.join(g.read_text() for g in (root/'game/scripts').glob('*.gd'))
+texts=''.join(g.read_text() for g in (root/'game/scripts').rglob('*.gd'))
 texts+=''.join(chr(i) for i in range(32,127))+'　、。「」『』……（仮）※0123456789一二三四五六七八九十〇：―／　⁂　〜！？？'
 texts+=''.join(chr(i) for i in range(0x3041,0x3097))+''.join(chr(i) for i in range(0x30a1,0x30ff))
 source=Path(sys.argv[1] if len(sys.argv)>1 else '/usr/share/fonts/opentype/noto')

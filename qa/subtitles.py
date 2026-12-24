@@ -25,13 +25,13 @@ def check():
     for title, hint in hints.values():
         assert '| ' + title + ' | ' + hint + ' |' in inventory, (title, hint)
     visible = []
-    for name in ('dialogue.gd', 'cards.gd'):
+    for name in ('dialogue.gd', 'cards.gd', *sorted((SCRIPTS/'encounters').glob('*.gd'))):
         src = (SCRIPTS / name).read_text(encoding='utf8')
         visible.extend(s for s in re.findall(r'"([^"\n]+)"', src) if not s.isascii())
     assert not set(v for v in visible if v not in inventory), [v for v in visible if v not in inventory]
     print(len(spoken), 'story cues,', len(hints), 'loss cards and',
           len(set(visible)), 'distinct Japanese strings match DIALOGUE.md')
-    all_text = ''.join(p.read_text(encoding='utf8') for p in SCRIPTS.glob('*.gd'))
+    all_text = ''.join(p.read_text(encoding='utf8') for p in SCRIPTS.rglob('*.gd'))
     codes = {ord(c) for c in all_text if ord(c) > 127}
     latin = set(map(ord, 'Escape from Cruising0123456789'))
     for name in ('mincho', 'inscription'):

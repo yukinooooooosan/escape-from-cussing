@@ -5,21 +5,28 @@ const T=preload("res://scripts/terrain.gd")
 const Gait=preload("res://scripts/gait.gd")
 const Motion=preload("res://scripts/motion.gd")
 enum Mode {TITLE, WALK, HIT, LOST, LIGHT}
-enum Action {FREE, STOOL, BYE, STALL, SEAT, BATH, VANITY, BOARD, ARRIVE, CHASE}
+const Marks=preload("res://scripts/encounters/positions.gd")
+const Slots=preload("res://scripts/encounters/lineup.gd")
+const Action=Slots.Action
+var slots:Slots
+
+func _init(replacements:Dictionary={}):
+	slots=Slots.new(replacements)
+
 const WAVE:=354.0
 const DOOR:=1740.0
 const TREE:=5920.0
-const BENCH:=8032.0
-const FIRST_FOOTSTEP:=9630.0
+const BENCH:=Marks.BENCH
+const FIRST_FOOTSTEP:=Marks.FIRST_FOOTSTEP
 const SPEED:=150.0
-const STALL:=13060.0
-const STALL_OPEN:=STALL-208
-const STALL_END:=STALL+34
-const SWITCH_SHOES:=2.73
-const STALL_SAFE:=3.84
-const SEAT:=15516.0
-const LIMIT:=17.6
-const BATH:=19072.0
+const STALL:=Marks.STALL
+const STALL_OPEN:=Marks.STALL_OPEN
+const STALL_END:=Marks.STALL_END
+const SWITCH_SHOES:=Marks.SWITCH_SHOES
+const STALL_SAFE:=Marks.STALL_SAFE
+const SEAT:=Marks.SEAT
+const LIMIT:=Marks.LIMIT
+const BATH:=Marks.BATH
 const VANITY:=20471.0
 const BOARD:=24620.0
 const ABOARD:=25648.0
@@ -386,14 +393,7 @@ func tick(dt:float,hold:bool):
 	pulse=move_toward(pulse,0,dt)
 	var use:=hold and not require_up
 	var pushed:=edge and not require_up
-	if action==Action.FREE:
-		if x>=STALL_OPEN and x<=STALL_END and not triggered.has(Action.STALL) and pushed:
-			start_action(Action.STALL,dt)
-			cue("creak",STALL)
-		elif x>=SEAT-80 and x<=SEAT and pushed and not triggered.has(Action.SEAT):
-			start_action(Action.SEAT,dt)
-		elif x>=BATH-50 and x<=BATH and pushed and not triggered.has(Action.BATH):
-			start_action(Action.BATH,dt)
+	if action==Action.FREE and pushed: slots.try_enter(self,dt)
 	if action==Action.CHASE: chase(dt,use,pushed)
 	else:
 		var still:=action!=Action.FREE or waiting()
@@ -420,7 +420,7 @@ func tick(dt:float,hold:bool):
 		if action not in [Action.STALL,Action.BATH,Action.BOARD,Action.ARRIVE]: checkpoint=maxf(checkpoint,save)
 	street(dt)
 	if x>5900 and x<12100: park(dt)
-	if x>=STALL_OPEN and x<13600 and not triggered.has(Action.STALL) and x>STALL_END: lose("late")
+	for slot in slots.holds.values(): slot.missed(self)
 	if recording>=0:recording+=dt
 	if x>20660 and x<21590 and motion.sight>.84 and not saw_face:
 		saw_face=true
@@ -438,12 +438,15 @@ func step():
 
 func waiting()->bool:
 	if action!=Action.FREE: return false
-	return (x==SEAT and not triggered.has(Action.SEAT)) or (x==BATH and not triggered.has(Action.BATH))
+	for slot in slots.holds.values():
+		if slot.waiting(self):return true
+	return false
 
 func cross_at(a:float,b:float)->bool:
 	return a<b and x>=b
 
 func arrival(old:float):
+	for slot in slots.holds.values(): slot.approach(self,old)
 	# Automatic beats and stop points are clamped to exact world coordinates.
 	if cross_at(old,WAVE):
 		x=WAVE
@@ -455,16 +458,6 @@ func arrival(old:float):
 		taxi_age=0
 		cue("taxi",x+200,-4)
 	elif cross_at(old,11450): cue("buzz",x+233)
-	elif cross_at(old,STALL_OPEN-411): cue("heavy",STALL)
-	elif cross_at(old,STALL_OPEN-224): say("stall",2.65)
-	elif cross_at(old,SEAT) and not triggered.has(Action.SEAT):
-		x=SEAT
-		age=0
-		say("stand",1.81)
-	elif cross_at(old,BATH) and not triggered.has(Action.BATH):
-		x=BATH
-		age=0
-		say("water",1.8)
 	elif cross_at(old,VANITY):
 		x=VANITY
 		start_action(Action.VANITY)
@@ -508,6 +501,9 @@ func steps_inside(dt:float):
 
 func special(dt:float,use:bool):
 	if action in [Action.STALL,Action.BATH]:steps_inside(dt)
+	if slots.holds.has(action):
+		slots.holds[action].advance(self,dt,use)
+		return
 	match action:
 		Action.STOOL:
 			if age>=.97 and once("stool"): cue("creak",x,-4)
@@ -520,57 +516,6 @@ func special(dt:float,use:bool):
 			if wave_age>=0 and not use and out_time<0: out_time=0
 			if out_time>=.28 and wave_age>=1.05:
 				finish()
-		Action.STALL:
-			if out_time<0 and not use:
-				if age-dt<STALL_SAFE-0.00001: lose("early");return
-				depart()
-				cue("creak",STALL,-3)
-			if age>=.85 and once("click"): cue("key",STALL)
-			if age>=1.73 and once("handle"):
-				cue("latch",STALL+34)
-				say("breath",1.64)
-			if age>=SWITCH_SHOES: handoff=true
-			if age>=STALL_SAFE and once("safe"):
-				cue("heavy",STALL-278)
-				say("gone",2.03)
-			if out_time>=1.28:
-				x=STALL+32
-				last_step=floori(T.phase(x))
-				finish()
-		Action.SEAT:
-			if out_time<0:
-				if not use:
-					depart()
-					film_length=age-dt
-					left_seat=0
-					if film_length>.39: cue("chair_up",x,-1)
-				elif age>=LIMIT-.0000001: lose("row")
-				elif age>=3.75 and once("camera"): say("movie",2.8)
-				elif age>=10.12 and once("close"): say("strange",1.94)
-				elif age>=14.55 and once("notice"): say("eyes",1.75)
-				if use and age>=.35 and once("seat"): cue("chair",x,-2)
-				for i in [3.6,6.3,8.7,11.2,13.1,15.0,16.7]:
-					if use and age>=i and once("seat_"+str(i)): cue("chair_up" if i<5 or i>15 else "chair",x+375*cos(i*3),-1.5)
-			elif out_time>.29+.83*smoothstep(.0,1.1,age-out_time):
-				finish()
-		Action.BATH:
-			if out_time<0:
-				# Judge the last displayed fixed state, before advancing time.
-				if not use:
-					if absent():
-						leaving_bath=0
-						depart()
-						cue("cloth",x,-2)
-					else:
-						lose("room")
-				else:
-					var was:=absent()
-					bath_time+=dt
-					if was!=absent():
-						cue("buzz",x+465,-1)
-						if absent() and once("dent"): say("dent",1.88)
-						if not absent(): speech=""
-			if out_time>=1.77: finish()
 		Action.VANITY:
 			if age>=1.74 and once("bulb"): cue("buzz",x,-1)
 			if age>=2.11: active_salon=true
@@ -648,24 +593,8 @@ func street(dt:float):
 func park(dt:float):
 	for b in events:
 		if b.spent: continue
-		if x<b.start and b.t<0:
-			if b.kind=="bench" and b.start-x<119 and not b.warn:
-				b.warn=true
-				cue("creak",BENCH)
-			# The waist starts to lift before the lunge. A stopped player
-			# in that last fraction of a stride can already provoke it.
-			if b.kind!="bench" or b.start-x>33 or motion.press_time<.175: continue
-		b.t=0 if b.t<0 else b.t+dt
-		if b.kind=="bench":
-			if b.t>=.55 and b.t<.75 and absf(x-b.target)<=.10*SPEED+.01:
-				lose("bench")
-				return
-			if b.t>=.75 and not b.resolved:
-				b.resolved=true
-				cue("cloth",b.target)
-				misses+=1
-			if b.t>=2.30: b.spent=true
-		else: pursuit(b,dt)
+		slots.park[b.kind].advance(self,b,dt)
+		if mode!=Mode.WALK:return
 	if x>9460 and once("chain"): cue("chain",x+370,-2)
 	if x>FIRST_FOOTSTEP and x<10052 and once("feet"):
 		say("follower",2.62)
@@ -675,38 +604,3 @@ func park(dt:float):
 	if x>FIRST_FOOTSTEP and x<10062 and motion.press_time>=.35:
 		var seen:=beat("gaze")
 		seen.start=minf(seen.start,x)
-
-func pursuit(b:Beat,dt:float):
-	var gap:=385.0-b.t*103.0
-	if b.t<=0 or (fposmod(b.t,.66)<dt and not b.resolved):
-		cue("scrape",x-maxf(20,gap),2)
-	if not b.resolved:
-		shade_x=x-gap
-		shade_opacity=smoothstep(0,.34,b.t)
-		if motion.sight>=.77 and motion.look>.92: b.stop+=dt
-		else: b.stop=0
-		# Meet the player's gaze before the recoil and its subtitle.
-		shade_front=move_toward(shade_front,1.0 if b.stop>0 else 0.0,dt*6.25)
-		if pulse<=0:
-			pulse=.73
-			cue("pulse",x,-2)
-		if b.stop>.38:
-			b.resolved=true
-			b.stop=b.t
-			# Remember exactly where he stopped. The player may have run
-			# several strides beyond the start of the encounter by now.
-			shade_rest=shade_x
-			cue("cloth",shade_x)
-			say("backs",1.67)
-		elif gap<66: lose("gaze")
-	else:
-		var s:=b.t-b.stop
-		shade_recoil=smoothstep(0,.33,s)
-		shade_front=1.0-smoothstep(.0,.22,s)
-		shade_opacity=1.0-smoothstep(1.29,2.23,s)
-		# Step back onto a real tread and finish in double support.
-		var mark:=floori(T.phase(shade_rest-66.0))
-		var tread:=T.anchor(mark)
-		var width:=T.HALF if T.stair(tread) else T.STEP
-		shade_x=lerpf(shade_rest,tread-width*.44,smoothstep(.07,1.18,s))
-		if s>=2.31: b.spent=true

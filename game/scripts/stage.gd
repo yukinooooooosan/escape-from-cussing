@@ -277,9 +277,7 @@ func park():
 		if on_screen(lamp[0]):streetlight(lamp[0],lamp[1],power)
 	if on_screen(BENCH,580):
 		bench(BENCH)
-		var b:=run.beat("bench")
-		if b.spent: reader(BENCH-25,592,268)
-		else: reach(b)
+		run.slots.park.bench.draw_actor(self,run.beat("bench"))
 	if on_screen(9170,660):
 		for i in 24:
 			var w:=sin(i*4.51+now*2.34)
