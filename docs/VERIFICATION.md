@@ -104,4 +104,4 @@ Web の再出力では WASM、画像、音、スクリプト、書体が一致�
 
 iPhone Safari、Android Chrome、スマホの実カメラと Wi-Fi 越しの転送、Windows と macOS、初見の人による手動プレイは未検証です。特に公園で最初の動作が読めるか、映画で自分から席を立てるか、浴室で空いたベッドを見分けられるかを観察してください。詳しくは [残る課題](../KNOWN_ISSUES.md) を参照してください。
 
-改訂版はローカルで作成しました。既存の GitHub と GitHub Pages に変更はありません。
+配布物の作成後、2026年12月24日の依頼で [GitHub Pages](https://yukinooooooosan.github.io/escape-from-cussing/) に Web 出力を公開しました。公開ブランチは gh-pages の 1f06fd3 です。配信された11ファイルを取得し、手元の出力およびライセンスと一致することを確認しました。

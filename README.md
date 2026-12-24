@@ -27,6 +27,10 @@
 
 ## Web 版で遊ぶ
 
+[GitHub Pages でプレイ](https://yukinooooooosan.github.io/escape-from-cussing/)。スマホは横向きにして読み込みを待ち、雨の店先で一度タップしてください。公開版は女装サロンを含む改訂版です。
+
+### PC でローカル起動する場合
+
 配布物の **Hatten-web.zip** を PC で丸ごと展開します。Python 3.9 以降と WebGL 2 対応ブラウザを使います。追加パッケージは不要です。下表のコマンドは展開した `Hatten-web` フォルダーで実行します。終了は起動した端末で Ctrl+C。
 
 | 遊ぶ場所 | Windows | macOS・Linux |
@@ -94,4 +98,4 @@ python3 qa/check.py --import-project --log outputs/checks.txt
 | [PROGRESS](PROGRESS.md)・[ROADMAP](ROADMAP.md) | 開発経緯と復元地点、残る試験 |
 | [KNOWN_ISSUES](KNOWN_ISSUES.md) | 動作条件と制約 |
 
-改訂版はローカルで制作しています。公開中の GitHub Pages やリモートは更新していません。Godot と同梱ライブラリの表記は [GODOT.txt](licenses/GODOT.txt)、書体は [OFL.txt](licenses/OFL.txt)、QR コードの生成用ライブラリは [QR.txt](licenses/QR.txt) に収録しています。
+改訂版の Web 出力を gh-pages で公開しました。ソースの作業ブランチはローカルの revision/cruising です。Godot と同梱ライブラリの表記は [GODOT.txt](licenses/GODOT.txt)、書体は [OFL.txt](licenses/OFL.txt)、QR コードの生成用ライブラリは [QR.txt](licenses/QR.txt) に収録しています。
