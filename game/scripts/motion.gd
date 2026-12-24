@@ -84,3 +84,8 @@ func tick(d: float, press: bool, cycle: float, high: bool, low: float, waiting :
 
 func damp(current: float, goal: float, rate: float, dt: float) -> float:
 	return lerpf(current,goal,1.0-exp(-rate*dt))
+
+func reset_still() -> void:
+	_drive=0
+	walk=0
+	walk_speed=0

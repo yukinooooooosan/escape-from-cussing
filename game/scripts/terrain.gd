@@ -6,8 +6,8 @@ const HALF := STEP * 0.5
 const RISE := 24.0
 const STEPS := 8
 const FLIGHT := HALF * STEPS
-const UP := 188.0 * STEP
-const DOWN := 207.0 * STEP
+const UP := 508.0 * STEP
+const DOWN := 527.0 * STEP
 const FLOOR := 622.0
 const SIZE := STEP / 136.0
 

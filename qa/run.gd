@@ -1,69 +1,70 @@
 extends SceneTree
-const Run = preload("res://scripts/journey.gd")
-const Inputs = preload("controls.gd")
-var faults:=0
+const Run=preload("res://scripts/journey.gd")
+const C=preload("controls.gd")
+var errors:=0
+var checked:=0
 
-func check(value:bool,label:String):
-	if not value:
-		faults+=1
+func require(ok:bool,label:String):
+	checked+=1
+	if not ok:
+		errors+=1
 		printerr("FAIL ",label)
 
-func replay(mirror:bool,delay:float,dt:float,verbose:bool):
+func play(omit:String,watch:float,rate:int,delay:float,divert:bool,recover:=false):
 	var r:=Run.new()
 	r.begin()
-	var count:=0
-	var was:=false
-	var stamps:=[]
-	for i in int(300/dt):
-		var down:=Inputs.hold(r,mirror,delay)
-		if down and not was:
-			count+=1
-			stamps.append([r.moment,snappedf(r.alive_time,.1),roundi(r.x)])
-		r.tick(dt,down)
-		was=down
-		if r.mode!=Run.Mode.WALK:break
-	print("finish=",Run.Mode.keys()[r.mode]," cause=",r.cause," time=",snappedf(r.alive_time,.01)," presses=",count," x=",roundi(r.x)," dt=",dt," delay=",delay)
-	if verbose: print(stamps)
-	check(r.mode==(Run.Mode.MIRROR if mirror else Run.Mode.DAWN),"ending "+r.cause)
-	check(r.alive_time>=180 and r.alive_time<=300,"duration")
-	check(r.misses==1,"bench clear")
+	var dt:=1.0/rate
+	var sequence:Array=[]
+	var before:=-1
+	var got:=false
+	var recovered:=false
+	var down:=false
+	var changes:=0
+	var steps:=0
+	var total:=0.0
+	for i in range(rate*365):
+		var b:=C.hold(r,watch,delay,omit if not got else "",divert)
+		if b!=down:
+			if b: changes+=1
+			down=b
+		var first_dress:=r.dress
+		r.tick(dt,b)
+		if before!=r.action:
+			if r.action!=0: sequence.append(Run.Action.keys()[r.action])
+			before=r.action
+		if first_dress!=r.dress:
+			if r.dress==Run.WEAR_OFFICE:
+				require(r.action==Run.Action.STALL and abs(r.stall_x()-Run.STALL)<4,"foot timing")
+			if r.dress==Run.WEAR_PRIVATE: require(r.mirror_black()>.97,"salon flash")
+			steps+=1
+		total+=dt
+		if r.mode==Run.Mode.LOST:
+			require(not got and r.cause==omit,"wrong failure "+r.cause+" expected "+omit)
+			got=true
+			if not recover or recovered: break
+			var save:=r.checkpoint
+			r.retry()
+			require(save==r.x and r.mode==Run.Mode.WALK and r.retries==1 and r.speech=="","restore")
+			recovered=true
+		if r.mode==Run.Mode.LIGHT: break
+	require(got==(not omit.is_empty()),"missing failure "+omit)
+	if omit=="" or recover:
+		require(r.mode==Run.Mode.LIGHT,"no finish %s x %.1f action %s" % [omit,r.x,Run.Action.keys()[r.action]])
+		require(r.no_hairpiece and r.shoe_count==0 and r.no_bag,"lost items")
+	if omit=="":
+		require(total>180 and total<300,"pacing")
+		require(steps==4,"dress count "+str(steps))
+		require(r.hawk_response==(1 if divert else 2),"optional bystander")
+		require(sequence==["STOOL","BYE","STALL","SEAT","BATH","VANITY","BOARD","ARRIVE","CHASE"],"visits "+str(sequence))
+	print("scenario=%s rate=%d film=%.2f response=%.2f t=%.2f presses=%d checkpoint=%d end=%s" % [omit,rate,watch,delay,total,changes,r.checkpoint,Run.Mode.keys()[r.mode]])
 
 func _init():
-	replay(false,.35,1.0/60,true)
-	replay(true,.42,1.0/60,false)
-	for dt in [1.0/30,1.0/60,1.0/120]:
-		for delay in [.16,.47]:
-			replay(false,delay,dt,false)
-	for how in ["walk","spam","hold"]:
-		var r:=Run.new()
-		r.begin()
-		for k in 60*290:
-			r.tick(1.0/60,how=="hold" or (how=="spam" and k%12<6))
-			if r.mode!=Run.Mode.WALK: break
-		print(how," cause=",r.cause," x=",roundi(r.x))
-		check(r.x<Run.CHOICE,"no trivial win")
-	var chart:=Run.new()
-	chart.begin()
-	for b in chart.events:
-		if b.kind=="demo": continue
-		var r:=Run.new()
-		var start:=0.0
-		for save in Run.SAVES:
-			if save<=b.start: start=save
-		r.begin(start)
-		for i in 60*25:
-			var bad:bool=b.kind=="heavy" or b.kind=="lift" or b.kind=="guest"
-			r.tick(1./60,bad and r.x>=b.target-4 if b.kind!="heavy" else r.x>=b.start+3)
-			if r.mode==Run.Mode.LOST:break
-		check(r.cause==b.kind and r.mode==Run.Mode.LOST,"die at "+b.kind)
-		# Fresh checkpoint must leave enough runway and all triggers armed.
-		var cp:=r.checkpoint
-		check(cp==start,"save point for "+b.kind+" %d != %d" % [cp,start])
-		r.retry()
-		check(r.mode==Run.Mode.WALK and r.x==cp and r.cause=="","retry "+b.kind)
-		for i in 60*25:
-			r.tick(1./60,Inputs.hold(r))
-			if r.x>b.target+150 or r.mode!=Run.Mode.WALK: break
-		check(r.mode==Run.Mode.WALK and r.x>b.target+150,"resume "+b.kind)
-	print("failures=",faults)
-	quit(int(faults>0))
+	play("",8.8,60,.35,true)
+	play("",.0,60,.18,false)
+	for rate in [30,60,120]:
+		for delay in [.1,.49]:
+			play("",16.8,rate,delay,true)
+	for why in ["bench","gaze","late","early","row","room","hands"]:
+		play(why,7.0,60,.35,false,true)
+	print("checks=",checked," errors=",errors)
+	quit(int(errors>0))

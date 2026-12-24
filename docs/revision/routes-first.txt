@@ -1,0 +1,18 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+scenario= rate=60 film=8.80 response=0.35 t=282.52 presses=9 checkpoint=31660 end=LIGHT
+scenario= rate=60 film=0.00 response=0.18 t=269.17 presses=6 checkpoint=31660 end=LIGHT
+scenario= rate=30 film=16.80 response=0.10 t=290.30 presses=9 checkpoint=31660 end=LIGHT
+scenario= rate=30 film=16.80 response=0.49 t=290.87 presses=9 checkpoint=31660 end=LIGHT
+scenario= rate=60 film=16.80 response=0.10 t=290.10 presses=9 checkpoint=31660 end=LIGHT
+scenario= rate=60 film=16.80 response=0.49 t=290.67 presses=9 checkpoint=31660 end=LIGHT
+scenario= rate=120 film=16.80 response=0.10 t=290.02 presses=9 checkpoint=31660 end=LIGHT
+scenario= rate=120 film=16.80 response=0.49 t=290.62 presses=9 checkpoint=31660 end=LIGHT
+scenario=bench rate=60 film=7.00 response=0.35 t=281.77 presses=6 checkpoint=31660 end=LIGHT
+scenario=gaze rate=60 film=7.00 response=0.35 t=285.22 presses=6 checkpoint=31660 end=LIGHT
+scenario=late rate=60 film=7.00 response=0.35 t=283.50 presses=6 checkpoint=31660 end=LIGHT
+scenario=early rate=60 film=7.00 response=0.35 t=285.43 presses=7 checkpoint=31660 end=LIGHT
+scenario=row rate=60 film=7.00 response=0.35 t=300.58 presses=7 checkpoint=31660 end=LIGHT
+scenario=room rate=60 film=7.00 response=0.35 t=285.98 presses=7 checkpoint=31660 end=LIGHT
+scenario=hands rate=60 film=7.00 response=0.35 t=291.60 presses=7 checkpoint=31660 end=LIGHT
+checks=121 errors=0
