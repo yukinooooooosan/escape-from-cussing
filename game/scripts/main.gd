@@ -15,6 +15,7 @@ var held:={}
 var confirm:=-1
 var suspended:=false
 var pending_frame:=false
+var tap:=false
 var portrait:=false
 var was_holding:=false
 var closing:=false
@@ -70,6 +71,7 @@ func interrupt():
 		suspended=run.mode in [Run.Mode.WALK,Run.Mode.HIT]
 		sound.pause(true)
 	held.clear()
+	tap=false
 	down=false
 	confirm=-1
 	render_state()
@@ -109,7 +111,12 @@ func _input(event:InputEvent) -> void:
 	else: held.erase(key)
 	var prev:=down
 	down=!held.is_empty()
-	if cancelled: confirm=-1
+	if cancelled:
+		confirm=-1
+		if prev and not down and run.mode==Run.Mode.WALK:
+			interrupt()
+			was_holding=true
+			return
 	if suspended:
 		# Resume the old hold on touch-down, the old walk on release.
 		if not cancelled and ((down and was_holding) or (prev and not down)):
@@ -117,7 +124,8 @@ func _input(event:InputEvent) -> void:
 			sound.pause(false)
 		return
 	if not prev and down:
-		if run.mode in [Run.Mode.TITLE,Run.Mode.LOST] or (run.mode in [Run.Mode.DAWN,Run.Mode.MIRROR] and run.mode_time>3.4):
+		if run.mode==Run.Mode.WALK: tap=true
+		if run.mode in [Run.Mode.TITLE,Run.Mode.LOST] or (run.mode==Run.Mode.LIGHT and run.mode_time>5.2):
 			confirm=run.mode
 	if prev and not down:
 		if confirm==run.mode:
@@ -127,7 +135,7 @@ func _input(event:InputEvent) -> void:
 					run.begin()
 					sound.play("cloth",0,-6)
 				Run.Mode.LOST: run.retry()
-				Run.Mode.DAWN, Run.Mode.MIRROR: run.title()
+				Run.Mode.LIGHT: run.title()
 		confirm=-1
 
 func _physics_process(dt:float):
@@ -137,7 +145,8 @@ func _physics_process(dt:float):
 			interrupt()
 	if suspended or portrait:
 		return
-	run.tick(dt,down)
+	run.tick(dt,down or tap)
+	tap=false
 	sound.tick(run,dt)
 	pending_frame=true
 
@@ -154,12 +163,12 @@ func render_state():
 	if live:
 		stage.refresh()
 		lens.set_shader_parameter("sight",run.motion.sight)
-		lens.set_shader_parameter("pivot",(run.x-stage.cx)/1280)
-		lens.set_shader_parameter("eyes",Vector2((run.x-stage.cx)/1280,.41+run.motion.crouch*.095))
+		lens.set_shader_parameter("pivot",(stage.actor.position.x-stage.cx)/1280)
+		lens.set_shader_parameter("eyes",Vector2((stage.actor.position.x-stage.cx)/1280,.41+run.motion.crouch*.095))
 		lens.set_shader_parameter("tick",run.clock)
 		lens.set_shader_parameter("threat",1.0 if run.mode==Run.Mode.HIT else 0.0)
 		lens.set_shader_parameter("veil",.64 if run.mode==Run.Mode.LOST else 0.0)
-		lens.set_shader_parameter("dawn",smoothstep(29080,30160,run.x))
+		lens.set_shader_parameter("dawn",stage.ambient())
 	cards.waiting=suspended
 	cards.hand=down and confirm==run.mode
 	cards.queue_redraw()

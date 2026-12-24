@@ -1,111 +1,118 @@
 extends SceneTree
-## Real input for menu transitions, fixed-rate stepping between captures.
-## No test script is included in a shipping Godot build.
+## Draw the exact same game that ships. Simulate between frames, submitting
+## touch down/up pairs to the game, then save the real Godot framebuffer.
 const Game=preload("res://scripts/main.gd")
 const Run=preload("res://scripts/journey.gd")
+const Text=preload("res://scripts/dialogue.gd")
 const Controls=preload("controls.gd")
-const DT:=1.0/60.0
-const MARKS:=[1,196,491,865,1150,1450,1690,2110,2320,2780,3170,3362,3530,3770,4260,4690,4880,5240,5570,5924,6170,6580,7210,7520,7810,8140,8630,9230,9650,10100,10600,10970,11500,12090,12332,12580,13210,13680,14100,14550,14910,15255,15488,15760,16020,16380,16950,17390,17730,18280,18650,19000,19390,19605,19740,19952,20200,20760,21190,21490,21780,22050,22300,22560,22850,23330,23890,24300,24870,25280,25820,26180,26500,26820,27100,27460,27750,27970,28330,28600,28910,29150,29450,29765,30010]
-const SELECTED:=[
-	"title","x00196","x00491","x01150","x01450","02410_fitting_029",
-	"x03770","x04690","05015_locker_058","x06580","x07210","x07520",
-	"07695_bench_007","07695_bench_029","07695_bench_058","07695_bench_082",
-	"x07810","x08630","08910_swing_058","10202_wc_058","x11500",
-	"x12580","12800_fingers_058","x13680","14110_guest_082","x15255",
-	"15367_beam_153","15367_beam_188","17860_lift_058","x19740",
-	"20235_gaze_058","20235_gaze_082","x21780","x22850","23710_gaze_058",
-	"25538_double_058","x26820","x27460","28065_gate_058","x29150",
-	"x29450","x30010","morning","dawn","mirror090","mirror303","hit","retry","retried"
-]
+const DT:=1.0/60
+const MARKS:=[52,300,580,820,1180,1460,1650,1740,1990,2160,2460,2670,2950,3310,3570,3860,4020,4450,4870,5280,5610,5830,5920,6020,6290,6610,6950,7160,7440,7610,7830,8130,8460,8820,9240,9570,9830,10100,10600,10920,11290,11641,12080,12470,12750,12942,13144,13350,13593,13863,14200,14533,14912,15228,15439,15660,15920,16200,16658,17000,17330,17660,18120,18536,18818,19230,19633,19980,20341,20531,20770,21064,21359,21740,22030,22352,22680,22928,23200,23580,24080,24420,25730,26010,26390,26730,27150,28122,28510,29008,29400,29930,30230,30540,30760,31010,31328,31540,31891,32201]
+const MOMENTS:={
+	"STOOL":[.57,1.43,1.94],"BYE":[.32,1.29,1.47,1.89,2.61,3.34],
+	"STALL":[.19,.54,.82,1.24,1.84,2.50,2.67,2.716,2.73,2.75,2.82,3.13,3.57,3.95,4.42,4.89,5.24],
+	"SEAT":[.21,.58,.98,1.39,3.62,4.59,5.92,7.54,9.38,10.95,12.72,14.19,15.92,16.62,17.11,17.5],
+	"BATH":[.22,.72,1.12,2.6,3.47,4.21,4.43,4.98,5.42,6.04,6.61],
+	"VANITY":[.32,1.34,1.81,2.11,2.49,2.8,3.31,3.96],
+	"BOARD":[.35,1.09,1.48,1.51,2.1,2.51,2.94],
+	"ARRIVE":[.73,1.47,1.52,2.3,2.64],
+	"CHASE":[.23,.72,1.42,2.57,3.51,4.72,5.69,5.96,6.18,6.63,7.5,8.58,9.73,10.16,10.42,10.76,11.25,12.34,13.17,14.23,15.06,15.63,16.38,16.84,17.38,18.54,19.66,20.38,21.32,21.84]
+}
 var game:=Game.new()
-var run:=game.run
-var out:=OS.get_environment("TEST_OUT")
+var r:=game.run
+var output:=OS.get_environment("TEST_OUT")
 var args:=OS.get_cmdline_user_args()
-var snaps:=0
+var marks:={}
+var frames:=0
+var tab:FileAccess
+var prefix:=""
 
-func _initialize(): call_deferred("test")
+func _initialize():call_deferred("test")
+
 func snap(label:String):
-	if args.has("--selected") and label not in SELECTED: return
+	if marks.has(label):return
+	marks[label]=true
+	if args.has("--selected") and label not in ["title","x00580","BYE_0189","hawk_0160","x04020","x05280","x05920","x06610","bench_0047","x08820","gaze_0110","x11641","STALL_0184","STALL_0273","STALL_0395","x13144","x14200","SEAT_0459","SEAT_1419","x18120","BATH_0260","BATH_0443","x19633","VANITY_0331","x21740","x22928","x26010","x29930","x31891","CHASE_0618","CHASE_1125","CHASE_1530","CHASE_1854","LIGHT_0250","lost_room"]:return
+	if args.has("--wardrobe") and not ("STALL" in label or "VANITY" in label or "BATH" in label or label in ["x05830","x05920","x06020"]):return
+	prefix=label
 	game.render_state()
 	await RenderingServer.frame_post_draw
 	var im:=root.get_texture().get_image()
-	im.save_png(out+"/"+label+".png")
-	snaps+=1
+	tab.store_line("%d\t%s\t%.4f\t%.4f\t%d\t%s\t%s\t%s\t%.3f"%[frames,label,r.x,r.alive_time,r.dress,Run.Action.keys()[r.action],Text.line(r),Text.guide(r),r.age])
+	frames+=1
+	im.save_png(output+"/"+label+".png")
+	if frames%25==0: print("Saved ",frames," ",label)
 
-func key(down:bool):
+func press(down:bool):
 	var e:=InputEventScreenTouch.new()
-	e.position=Vector2(241,165)
 	e.index=0
+	e.position=Vector2(246,168)
 	e.pressed=down
 	game._input(e)
 
 func tick(down:bool):
-	if game.down!=down: key(down)
-	run.tick(DT,game.down)
+	if down!=game.down:press(down)
+	game._physics_process(DT)
+
+func series(label:String,t:float,points:Array):
+	for n in points:
+		if t<n:break
+		var key:="%s_%04d"%[label,roundi(n*100)]
+		if not marks.has(key):await snap(key)
 
 func test():
-	if out=="": out=ProjectSettings.globalize_path("res://../outputs/gallery")
-	DirAccess.make_dir_recursive_absolute(out)
+	if output=="": output=ProjectSettings.globalize_path("res://../outputs/gallery")
+	DirAccess.make_dir_recursive_absolute(output)
+	tab=FileAccess.open(output+"/frames.tsv",FileAccess.WRITE)
 	root.add_child(game)
 	game.set_physics_process(false)
+	game.set_process(false)
 	game.sound.muted=true
-	for i in 107: tick(false)
+	for k in 96: tick(false)
 	await snap("title")
-	key(true)
+	press(true)
 	await snap("down")
-	key(false)
-	if run.mode!=Run.Mode.WALK:
-		printerr("title failed")
-		quit(1)
-		return
-	if args.has("--title"):
-		await snap("walk")
-		quit(0)
-		return
-	var index:=0
-	var last:=""
-	var stop_at:=999999.0
-	if args.size()>=2:
-		run.begin(float(args[0]))
-		stop_at=float(args[1])
-		while index<MARKS.size() and MARKS[index]<run.x: index+=1
-	for i in 18500:
-		tick(Controls.hold(run))
-		if run.mode!=Run.Mode.WALK: break
-		if run.x>stop_at:
-			print("section: ",run.x," captures: ",snaps)
-			quit(0)
+	press(false)
+	var next:=0
+	for step in 19500:
+		var hold:=Controls.hold(r,16.49)
+		if r.action==Run.Action.STALL: hold=r.age<4.29
+		if r.action==Run.Action.BATH: hold=r.age<5.09
+		tick(hold)
+		if next<MARKS.size() and r.x>=MARKS[next]:
+			await snap("x%05d"%int(MARKS[next]))
+			next+=1
+		var name:String=Run.Action.keys()[r.action]
+		if MOMENTS.has(name):await series(name,r.age,MOMENTS[name])
+		if r.waiting():await snap("standing" if r.x==Run.SEAT else "vacant")
+		if r.hawk_age>=0 and r.hawk_age<3.6:await series("hawk",r.hawk_age,[.22,1.6,2.9])
+		if r.beat("bench").t>=0 and not r.beat("bench").spent:await series("bench",r.beat("bench").t,[.01,.14,.29,.47,.61,.81,1.19,1.42,1.74,2.17])
+		if r.beat("gaze").t>=0 and not r.beat("gaze").spent:await series("gaze",r.beat("gaze").t,[.13,.64,1.10,1.62,2.02,2.52])
+		if r.mode==Run.Mode.LIGHT:
+			await series("LIGHT",r.mode_time,[.04,.89,2.50,6.91])
+			if r.mode_time>=7:break
+		if r.mode in [Run.Mode.HIT,Run.Mode.LOST]:
+			printerr("Unexpected ",r.cause," after ",prefix," ",r.x)
+			quit(1)
 			return
-		if index<MARKS.size() and run.x>=MARKS[index]:
-			await snap("x%05d"%MARKS[index])
-			index+=1
-		for b in run.events:
-			if b.spent or b.t<0 or b.t>4.2: continue
-			var frame:=roundi(b.t*60)
-			if frame in [7,29,58,82,116] or (b.kind=="beam" and frame in [153,188,203,223]):
-				await snap("%05d_%s_%03d"%[roundi(b.start),b.kind,frame])
-	if run.mode!=Run.Mode.DAWN:
-		printerr("replay failed ",run.x," ",run.cause)
-		quit(1)
-		return
-	await snap("morning")
-	for i in 321: tick(false)
-	await snap("dawn")
-	key(true)
-	key(false)
-	print("after ending: ",run.mode)
-	run.begin(29200)
-	for i in 601:
-		tick(Controls.hold(run,true))
-		if run.mode==Run.Mode.MIRROR and roundi(run.mode_time*60) in [7,90,303]:
-			await snap("mirror%03d"%roundi(run.mode_time*60))
-	run.begin(7300)
-	for i in 375:
-		tick(false)
-		if run.mode==Run.Mode.HIT and roundi(run.mode_time*60)==10: await snap("hit")
-	await snap("retry")
-	key(true)
-	key(false)
-	await snap("retried")
-	print("retry: ",run.mode," ",run.x," captures: ",snaps)
-	quit(0 if run.mode==Run.Mode.WALK and run.x==7300 else 1)
+	print("end=",Run.Mode.keys()[r.mode]," time=",r.alive_time)
+	if r.mode!=Run.Mode.LIGHT: quit(1);return
+	if not args.has("--wardrobe"):
+		for sample in [["bench",7430],["gaze",9640],["late",12355],["early",12355],["row",15000],["room",18560],["hands",31800]]:
+			press(false)
+			r.begin(float(sample[1]))
+			var reason:String=sample[0]
+			for frame in 2250:
+				tick(Controls.hold(r,1.0,.23,reason))
+				if r.mode==Run.Mode.HIT and r.mode_time>.42:await snap("hit_"+reason)
+				if r.mode==Run.Mode.LOST and r.mode_time>.56:
+					await snap("lost_"+reason)
+					press(true)
+					press(false)
+					for k in 32: tick(false)
+					await snap("retry_"+reason)
+					break
+			if r.retries!=1:printerr("missing ",reason);quit(1);return
+	tab.close()
+	print("Gallery ",frames," frames")
+	game.sound.shutdown()
+	quit(0)

@@ -90,6 +90,7 @@ var shade_front:=0.0
 var shade_recoil:=0.0
 var gaze_side:=false
 var pulse:=0.0
+var taxi_age:=-1.0
 var train_time:=-1.0
 var coach_time:=-1.0
 var passing:=false
@@ -147,6 +148,7 @@ func begin(at:=0.0):
 	gaze_side=false
 	pulse=0
 	bath_time=0
+	taxi_age=-1
 	train_time=-1
 	coach_time=-1
 	passing=false
@@ -308,6 +310,7 @@ func tick(dt:float,hold:bool):
 	age+=dt
 	if out_time>=0: out_time+=dt
 	if wave_age>=0: wave_age+=dt
+	if taxi_age>=0: taxi_age+=dt
 	if train_time>=0: train_time+=dt
 	if coach_time>=0: coach_time+=dt
 	pulse=move_toward(pulse,0,dt)
@@ -376,7 +379,9 @@ func arrival(old:float):
 		say("bye",2.12)
 	elif cross_at(old,DOOR-65): cue("bell",DOOR)
 	elif cross_at(old,DOOR+97): cue("close",DOOR,-3)
-	elif cross_at(old,4052): cue("taxi",x+200,-4)
+	elif cross_at(old,3810):
+		taxi_age=0
+		cue("taxi",x+200,-4)
 	elif cross_at(old,11450): cue("buzz",x+233)
 	elif cross_at(old,STALL_OPEN-225): cue("heavy",STALL)
 	elif cross_at(old,STALL_OPEN-94): say("stall",2.31)

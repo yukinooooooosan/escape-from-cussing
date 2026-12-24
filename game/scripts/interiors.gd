@@ -1,0 +1,224 @@
+extends "res://scripts/mesh_art.gd"
+## Continuous gestures in public and private rooms. Front faces of doors
+## and partitions are drawn by Screens after the actor, before the visitor.
+const Run=preload("res://scripts/journey.gd")
+const FACE=preload("res://ui/inscription.otf")
+const DOOR=Rect2(12983,177,191,373)
+const DOOR_SRC=Rect2(663,180,186,367)
+var stage
+var run:Run
+var props:Dictionary
+var people:Dictionary
+var t:=0.0
+var vx:=0.0
+
+func refresh():
+	run=stage.run
+	props=stage.props
+	people=stage.people
+	t=run.clock
+	vx=run.x
+	queue_redraw()
+
+func glow(p:Vector2,size:Vector2,col:Color):
+	draw_texture_rect(props.glow,Rect2(p-size*.5,size),false,col)
+
+func _draw():
+	if run==null:return
+	if vx>11500 and vx<14000 and stage.plates.has(10): toilet()
+	if vx>12800 and vx<18020: theater()
+	if vx>16670 and vx<20500: hotel()
+
+func openness()->float:
+	if run.action!=Run.Action.STALL:
+		return .0 if run.handoff else .22
+	var inside:=run.progress_in(.035,.27)
+	var close:=run.progress_in(.71,.46)
+	var out:=smoothstep(.0,.44,run.out_time)*(1-smoothstep(.83,1.28,run.out_time))
+	return .22+.78*inside-close+.97*out
+
+func toilet():
+	var opacity:float=.14*stage.power+.064*cos(t*22)
+	for x in [12722,13286]:
+		glow(Vector2(x,46),Vector2(563,229),Color(.54,1,.83,opacity))
+		glow(Vector2(x,637),Vector2(366,128),Color(.42,.92,.78,opacity*.76))
+	var u:=openness()
+	glow(Vector2(13072,584),Vector2(324,46),Color(.014,.038,.023,.77))
+	draw_rect(DOOR,Color("101b1b"))
+	draw_rect(Rect2(12986,181,184,365),Color("192a29"))
+	for j in 9:
+		draw_line(Vector2(12985,202+j*39),Vector2(13174,202+j*39),Color(.014,.05,.06,.31),1.8)
+	glow(Vector2(13077,509),Vector2(197,82),Color(.14,.36,.33,.17))
+	if u>.001:
+		draw_line(Vector2(12988,176),Vector2(12988,550),Color("484d3a"),3.0)
+	if run.action!=Run.Action.STALL or run.age<.63 or run.out_time>.63:
+		draw_panel(self,u)
+	for i in 3:
+		var x:=12706+i*277
+		var p:=Vector2(x+8,346)
+		var safe:=i==1 and run.action!=Run.Action.STALL and not run.handoff
+		if i==1: p.x+=u*176
+		if i!=1 or run.action!=Run.Action.STALL:
+			draw_rect(Rect2(p-Vector2(7,5),Vector2(14,10)),Color("403f37"))
+			draw_rect(Rect2(p-Vector2(5,3),Vector2(10,6)),Color("6ed39d") if safe else Color("9a473f"))
+		if safe:
+			glow(p,Vector2(94,86),Color(.4,1,.63,.49))
+			var pos:=Vector2(13084,267)
+			draw_rect(Rect2(pos-Vector2(32,18),Vector2(64,36)),Color("21423a"))
+			draw_rect(Rect2(pos-Vector2(29,15),Vector2(58,30)),Color("a0bfab"),false)
+			draw_string(FACE,pos+Vector2(-30,8),"空室",HORIZONTAL_ALIGNMENT_CENTER,60,22,Color("e4e9c2"))
+	for j in 2:
+		if run.action==Run.Action.STALL:
+			var feet:=Vector2(12736+j*552,565)
+			var ink:=Color(.16,.17,.18,.91*run.progress_in(2.3+j*.72,.33))
+			var shoe:Texture2D=stage.stranger.boot
+			for k in 2:
+				sprite(shoe,feet+Vector2(k*29,6),Vector2(37,16),Vector2(.16,1),.053,ink)
+
+func draw_panel(target:Node2D,u:float):
+	var rect:=DOOR
+	rect.size.x*=1.0-u*.958
+	rect.position.x=DOOR.end.x-rect.size.x
+	var rattle:=.0
+	if run.action==Run.Action.STALL and run.out_time<0:
+		rattle=2.85*sin(44*run.age)*exp(-pow((run.age-1.93)/.186,2))
+	rect.position.x+=rattle
+	var tint:=Color.WHITE.lerp(Color("57605e"),u)
+	target.draw_texture_rect_region(stage.plates[10],rect,DOOR_SRC,tint)
+	target.draw_line(rect.position,Vector2(rect.position.x,rect.end.y),Color("778073"),3)
+	target.draw_line(Vector2(rect.position.x,rect.end.y),rect.end,Color("493d33"),3)
+	if run.action==Run.Action.STALL:
+		target.draw_rect(Rect2(rect.position+Vector2(4,166),Vector2(11,7)),Color("bd5d43"))
+		target.draw_line(rect.position+Vector2(17,188),rect.position+Vector2(30,188+rattle*2),Color(.64,.61,.49,.76),3.6,true)
+
+func theater():
+	if stage.on_screen(14224,792):
+		glow(Vector2(14245,251),Vector2(243,272),Color(.97,.48,.21,.17*stage.power))
+		glow(Vector2(14756,150),Vector2(149,98),Color(.28,.93,.46,.21*stage.power))
+		var center:=Vector2(14543,255)
+		for i in 2:
+			var needle:=Vector2.from_angle(-1.54+(t*.17 if i else -t*.016))*(38.0 if i else 24.0)
+			draw_line(center,center+needle,Color("301b19"),1.75,true)
+		sprite(props.reel,Vector2(14171,296),Vector2(52,52),Vector2(.5,.5),t*.87,Color("ab9f8d"))
+	if stage.on_screen(15520,760): auditorium()
+	if stage.on_screen(16800,717):
+		var flick:=.18+.062*sin(t*26)
+		glow(Vector2(16923,147),Vector2(203,178),Color(.93,.94,1,flick))
+		var beam:=PackedVector2Array([Vector2(16928,142),Vector2(16928,156),Vector2(16194,489),Vector2(16194,82)])
+		draw_polygon(beam,PackedColorArray([Color(.84,.9,1,flick),Color(.84,.92,1,flick),Color(.64,.68,1,0),Color(.71,.78,1,0)]))
+		# One patron remains after the film. The other seats are empty.
+		if run.triggered.has(Run.Action.SEAT):
+			var back:=Vector2(16602,541)
+			sprite(people.crowd2,back,Vector2(111,221),Vector2(.5,1),0,Color("5e5357"))
+			if vx>16700 and vx<17120 and run.motion.sight>.65:
+				sprite(people.crowd0,Vector2(17042,564),Vector2(117,254),Vector2(.5,1),0,Color("858382"))
+
+func auditorium():
+	var in_seat:=run.action==Run.Action.SEAT
+	var held:=run.age if in_seat else -.1
+	if in_seat and run.out_time>=0: held-=run.out_time
+	var u:=run.seat_weight()
+	var center:=Vector2(15515,215)
+	var flick:=.026*sin(t*27.4)+.018*cos(t*47)
+	glow(center,Vector2(901,434),Color(.88,.92,1,.27+flick))
+	var cuts:=[.0,1.35,5.52,8.74,12.85,15.38]
+	var film:=0
+	for i in cuts.size():
+		if held>=cuts[i]:film=i
+	var still:Texture2D=props[["film_a","filmnight","filmtaxi","film_a","filmrow","film_b"][film]]
+	var shot:=maxf(0.0,held-cuts[film])
+	var film_frame:=floorf(t*18)
+	var pan:=.5+.5*cos(shot*.47+film*.88)
+	var crop:=.94-.078*smoothstep(0,4.2,shot)
+	var size:=still.get_size()
+	var aim:=size*(1-crop)*Vector2(pan,.57)
+	var bump:=Vector2(.72*sin(film_frame*59.6),1.2*cos(film_frame*22.1))
+	var shutter:=exp(-pow((shot-.062)/.046,2))*float(film>0)
+	var area:=Rect2(15194,80,645,279)
+	draw_texture_rect_region(still,area,Rect2(aim+bump,size*crop),Color(.83,.92,1,.77+.115*u+flick-.38*shutter))
+	for i in 5:
+		var scratch:float=area.position.x+fposmod(53+film_frame*(.5+i*8),638)
+		draw_line(Vector2(scratch,80),Vector2(scratch+3,359),Color(.98,.9,.78,.034+.08*pow(sin(i+t*24),8)),.74,true)
+	glow(center,Vector2(684,318),Color(.93,.96,1,.074+shutter*.22))
+	var rise:=smoothstep(.0,.79,run.out_time)
+	# Front and rear rows have separate parallax and lighting. At first
+	# there is an obvious empty path out to the right.
+	for j in 10:
+		var k:=j-5
+		var base:=Vector2(15563+104*k,534)
+		sprite(props.seat,base,Vector2(104,158),Vector2(.5,1),0,Color("6b606b"))
+		var start:float=[16.26,14.52,10.86,7.94,11.4,13.90,10.65,12.57,15.04,16.16][j]
+		var a:=smoothstep(start,start+.68,held)
+		if a>.01:
+			crowd((j+1)%5,base,232,a,.06*sin(.88*t+j),Color(.65,.64,.74,a))
+	for j in 9:
+		var k:=j-4
+		var x:=Run.SEAT-24+141*k
+		var base:=Vector2(x,616)
+		glow(base,Vector2(151,24),Color(.011,.012,.02,.91))
+		var color:=Color("f3c6a9") if k==0 else Color("90808a")
+		sprite(props.seat,base,Vector2(152,231),Vector2(.5,1),0,color)
+		if k==0:
+			var bounce:=.0 if run.out_time<0 else sin(run.out_time*15)*exp(-run.out_time*3.2)
+			draw_texture_rect_region(props.seat,Rect2(x-53,542+u*7-bounce*8,109,31+5*bounce),Rect2(26,125,99,40),color)
+			if not in_seat and not run.triggered.has(Run.Action.SEAT):
+				glow(Vector2(x,468),Vector2(217,321),Color(.94,.76,.53,.18+.046*sin(t*2.61)))
+	var fade:=1.0-rise
+	if not in_seat:return
+	# The nearest man first vacates his actual seat. Sit up, sidestep
+	# across the empty chair and settle on the cushion beside the player.
+	var step1:=smoothstep(2.81,3.96,held)
+	var step2:=smoothstep(4.63,6.26,held)
+	var x:=Run.SEAT+399-145*step1-137*step2
+	var weight:=sin(step1*PI)+sin(step2*PI)
+	var base:=Vector2(x,609)
+	crowd(1,base,302+49*weight,1.0,-.072*step2-.036*weight,Color(.96,.84,.76,fade))
+	for j in 7:
+		var start:float=[7.56,9.14,11.51,13.1,14.8,15.8,16.52][j]
+		var p:float=[-1,-3,2,-2,3,-4,4][j]
+		var arrive:=smoothstep(start-.45,start+.33,held)
+		if arrive>.0:
+			var dx:=p*141-24+signf(p)*42*(1-arrive)
+			crowd([0,4,2,1,3,0,1][j],Vector2(Run.SEAT+dx,615),297,arrive,-.055*signf(p),Color(1,.83,.71,arrive*fade))
+
+func crowd(id:int,p:Vector2,h:float,a:float,tilt:float,c:Color):
+	var tx:Texture2D=people["crowd"+str(id)]
+	var wh:=Vector2(h*tx.get_width()/tx.get_height(),h+27*(1-a)+1.9*cos(2.48*t+id))
+	glow(p,Vector2(h*.71,24),Color(.015,.013,.011,c.a*.79))
+	sprite(tx,p,wh,Vector2(.5,1),tilt+.011*sin(2.1*t+p.x),c)
+
+func hotel():
+	for n in [[17509,245],[17931,231],[18070,349],[18232,117],[19389,218],[19889,218]]:
+		var x:float=n[0]
+		if stage.on_screen(x):
+			glow(Vector2(x,n[1]),Vector2(311,303),Color(1,.27,.34,(.16+.047*cos(t*2+x))*stage.power))
+	if not stage.on_screen(19400,784): return
+	var shower:=run.action==Run.Action.BATH
+	var time:=run.shower_cycle()
+	var man:=true
+	if shower: man=not run.absent()
+	elif run.triggered.has(Run.Action.BATH) and vx<19485:man=false
+	if vx>=Run.BATH and vx<20000 and not shower and not run.triggered.has(Run.Action.BATH) and not run.waiting(): man=false
+	var pos:=Vector2(19644,596)
+	var indented:=.66 if man else 1-smoothstep(4.35,6.88,time)*.51
+	glow(pos-Vector2(0,124),Vector2(248,39),Color(.12,.027,.06,indented))
+	if man:
+		var jump:=run.mode_time if run.cause=="room" else 0.0
+		var rising:=smoothstep(0,.32,jump)
+		var id:=0 if time<1.13 else 1
+		if rising>.24: id=2
+		var h:float=[256,288,337][id]
+		var tex:Texture2D=people["guest"+str(id)]
+		pos.x-=rising*287
+		var w:=h*tex.get_width()/tex.get_height()
+		sprite(tex,pos,Vector2(w,h+2.0*sin(t*2.41)),Vector2(.5,1),-.08*rising,Color("d6b5aa"))
+		glow(pos,Vector2(166,34),Color(.08,.022,.034,.72))
+	# A television flicker briefly lowers the room light. The two sconces
+	# remain on, and the darkening never hides the man.
+	var blink:=exp(-pow((time-2.6)/.23,2))
+	draw_rect(Rect2(19276,14,720,582),Color(.08,.02,.12,.26*blink))
+	var tv:=Vector2(19912,387)
+	glow(tv,Vector2(260,182),Color(.69,.8,1,.22*(1-blink)+.03*sin(18*t)))
+	for i in 8:
+		var a:=tv+Vector2(-41,cos(i*2.14+46*t)*23)
+		draw_line(a,a+Vector2(79,0),Color(.92,.91,1,.17*(1-blink)),1.48)

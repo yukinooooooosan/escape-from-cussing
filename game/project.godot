@@ -2,7 +2,7 @@
 config_version=5
 
 [application]
-config/name="女装ハッテン場からの脱出（仮）"
+config/name="女装ハッテン場からの脱出 〜Escape from Cruising〜"
 config/icon="res://ui/key.png"
 boot_splash/image="res://ui/key.png"
 boot_splash/fullsize=false

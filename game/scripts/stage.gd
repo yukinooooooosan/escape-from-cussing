@@ -1,152 +1,209 @@
 extends "res://scripts/mesh_art.gd"
-const T = preload("res://scripts/terrain.gd")
-const Run = preload("res://scripts/journey.gd")
-const A = preload("res://scripts/actor.gd")
-const S = preload("res://scripts/stranger.gd")
-const BENCH := Run.BENCH
+## World layout and camera. Every plate has a foreground partner that
+## hides its join: a door jamb, utility pole, sakura, stall or train body.
+const T=preload("res://scripts/terrain.gd")
+const Run=preload("res://scripts/journey.gd")
+const A=preload("res://scripts/actor.gd")
+const S=preload("res://scripts/stranger.gd")
+const BENCH:=Run.BENCH
 const Plates=preload("res://scripts/plates.gd")
-const WALLS := [
-	"salon_a","salon_b","salon_c","locker_a","locker_b",
-	"park_b","park_a","park_d","park_c","park_a",
-	"cinema_a","cinema_b","cinema_a","cinema_c",
-	"tower_a","tower_b","tower_c","tower_b",
-	"dream_a","dream_b","locker_b","dream_c","gate","dawn","dawn_b"
+const WALLS:=[
+	"bar","foyer","alley","crossing","konbini",
+	"park_b","park_a","pond","park_d","park_c",
+	"wc","cinema_c","cinema_b","cinema_a",
+	"hotelhall","hotel","salon_a","salon_b",
+	"station","station_b","train","train","station_b","shutters","fence"
 ]
-const ORIGIN := -480.0
-var run: Run
-var actor := A.new()
-var rooms := preload("res://scripts/rooms.gd").new()
-var masking := preload("res://scripts/screens.gd").new()
-var runner := S.new()
-var stranger := S.new()
-var props := {}
-var plates := {}
-var people := {}
-var foreground := Node2D.new()
-var cx := 0.0
-var cy := 0.0
-var vx := 0.0
-var now := 0.0
-var focus := 0.0
-var power := 1.0
-var camera_lag := 0.0
+const ORIGIN:=-480.0
+var run:Run
+var actor:=A.new()
+var rooms:=preload("res://scripts/rooms.gd").new()
+var special:=preload("res://scripts/interiors.gd").new()
+var masking:=preload("res://scripts/screens.gd").new()
+var runner:=S.new()
+var stranger:=S.new()
+var props:={}
+var plates:={}
+var people:={}
+var foreground:=Node2D.new()
+var cx:=0.0
+var cy:=0.0
+var vx:=0.0
+var now:=0.0
+var focus:=0.0
+var power:=1.0
+var ride:=0.0
+var dark:=0.0
+var cold:=0.0
+var near_changed:=false
 
 func _ready() -> void:
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	for n in ["bench","seat","trunk","leaves","curtain","pillar","glow","pool","haze","grad","grain","mist","door","bank","lift","gate","frock","reel","key","tread","film_a","film_b"]:
+	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	for n in ["bench","seat","trunk","trunk_front","branch","leaves","curtain","pillar","glow","pool","haze","grad","grain","mist","reel","key","film_a","film_b","taxi0","taxi1","stool","filmnight","filmtaxi","filmrow"]:
 		props[n]=load("res://art/props/"+n+".png")
 	for i in 8: people[i]=load("res://art/people/reach%d.png"%i)
-	for name in ["claw","fingers","welcome","fist"]: people[name]=load("res://art/people/"+name+".png")
+	for name in ["friend0","friend1","friend2","red","hawk0","hawk1","hawk2","crowd0","crowd1","crowd2","crowd3","crowd4","guest0","guest1","guest2","hand0","hand1","hand2","hand3","hand4","hand5"]:
+		people[name]=load("res://art/people/"+name+".png")
 	rooms.stage=self
+	special.stage=self
+	masking.stage=self
 	add_child(rooms)
+	add_child(special)
 	add_child(stranger)
 	add_child(actor)
-	add_child(runner)
-	runner.visible=false
-	masking.stage=self
 	add_child(masking)
+	add_child(runner)
 	add_child(foreground)
 	foreground.draw.connect(front)
 
+func window(x:float,a:float,b:float,c:float,d:float)->float:
+	return smoothstep(a,b,x)*(1-smoothstep(c,d,x))
+
+func ambient()->float:
+	# In fixed rooms both edges matter. Keep the bed, other spectators and
+	# the visitor readable behind the reflected pool of light.
+	return maxf(.28*window(vx,-610,-320,1720,2080),maxf(.73*window(vx,12130,12700,13170,13600),maxf(.77*window(vx,14850,15280,15740,16220),maxf(.91*window(vx,18300,18980,19570,20050),smoothstep(30650,32250,vx)*.86))))
+
 func refresh() -> void:
-	now = run.clock
-	vx = run.x
-	focus = run.motion.sight
-	camera_lag = 96.0*focus
-	cx = vx-482.0-camera_lag
-	cy = -T.level(vx)*T.RISE
+	now=run.clock
+	vx=run.x
+	focus=run.motion.sight
+	var center:=482.0+96*focus+111*smoothstep(31450,32250,vx)+84*run.running()
+	cx=maxf(ORIGIN,vx-center)
+	cx=lerpf(cx,12320,window(vx,12330,12840,13103,13609))
+	cx=lerpf(cx,14880,window(vx,14961,15421,15525,15974))
+	cx=lerpf(cx,18720,window(vx,18548,19018,19092,19574))
+	cy=-T.level(vx)*T.RISE
+	ride=window(vx,24620,25648,27241,28110)
+	cy+=ride*(1.7*sin(now*8.7)+.73*sin(now*14))
 	if run.mode==Run.Mode.HIT:
-		var strength := exp(-run.mode_time*6.3)
-		cx += sin(run.mode_time*95.0)*11.0*strength
-		cy += cos(run.mode_time*64.0)*8.0*strength
-	position = Vector2(-cx,-cy)
-	var tile := floori((cx-ORIGIN)/1280)
+		var strength:=exp(-run.mode_time*6.3)
+		cx+=sin(run.mode_time*95.0)*11.0*strength
+		cy+=cos(run.mode_time*64.0)*8.0*strength
+	position=Vector2(-cx,-cy)
+	var tile:=floori((cx-ORIGIN)/1280)
+	# Keep one preceding and one upcoming plate. No GPU cost proportional
+	# to the number of locations, even after a restart from the last train.
 	for i in plates.keys():
 		if i<tile-1 or i>tile+2: plates.erase(i)
 	for i in range(tile-1,tile+3):
 		if i>=0 and i<WALLS.size() and i not in plates:
-			plates[i]=Plates.picture(WALLS[i])
-	power=1.0-0.20*pow(maxf(0.0,sin(now*1.43)),35.0)*(.5+.5*cos(now*27.5))
-	actor.position = Vector2(vx,T.FLOOR-T.level(vx)*T.RISE)
-	actor.ground_x = vx
-	actor.motion = run.motion
-	actor.dress = run.dress
-	var warm := 0.0
-	for lamp in [158,1668,2720,4014,5275,7994,8721,10931,11833,13100,14240,15665,16850,18120,19150,20310,22200,22900,24510,25770,27125,28320]:
-		warm = maxf(warm,maxf(0.0,1.0-absf(lamp-vx)/354.0)*power)
-	warm=maxf(warm,smoothstep(28900,29800,vx))
-	actor.edge_light=warm
-	actor.modulate=Color("d7cfd7").lerp(Color("fff5e4"),warm)
-	if vx<3440 or (vx>22500 and vx<27680): actor.modulate*=Color("fff2ed")
-	if vx>14790 and vx<15950 and run.held_in_cover(): actor.modulate*=Color("9b8c9a")
-	actor.fallen=smoothstep(0,0.3,run.mode_time) if run.mode==Run.Mode.HIT else float(run.mode==Run.Mode.LOST)
-	actor.pose()
-	stranger.visible=run.shade_opacity>0.001
+			if i>0 and WALLS[i]==WALLS[i-1] and plates.has(i-1):
+				plates[i]=plates[i-1]
+			else: plates[i]=Plates.picture(WALLS[i])
+	power=1.0-.22*pow(maxf(0.0,sin(now*1.43)),35.0)*(.5+.5*cos(now*27.5))
+	dark=smoothstep(28110,Run.DARK,vx)
+	cold=window(vx,5870,6250,12300,12700)+window(vx,22250,22660,24000,24550)
+	actor.position=Vector2(vx,T.FLOOR-T.level(vx)*T.RISE)
+	actor.scale=Vector2.ONE*T.SIZE
+	var shade:=0.0
+	if run.action==Run.Action.STALL:
+		var inside:=run.progress_in(.16,.77)*(1-smoothstep(.10,.91,run.out_time))
+		var exit:=smoothstep(.11,1.2,run.out_time)
+		actor.position+=Vector2(run.stall_offset()+32*exit,-43*inside)
+		actor.scale*=1-.128*inside
+		shade=inside*.29
+	if run.action==Run.Action.SEAT:
+		actor.position.x+=(Run.SEAT-run.entry_x)*smoothstep(0,.91,run.age)*run.seat_weight()
+	if run.action==Run.Action.BATH:
+		var in_shower:=run.progress_in(.04,.81)*(1-smoothstep(.15,1.52,run.out_time))
+		actor.position+=Vector2(-53,-65)*in_shower
+		actor.scale*=1-.13*in_shower
+		shade=.91*in_shower
+	var warm:=0.0
+	for lamp in [-64,178,1312,1668,2720,4014,5275,7994,8721,10931,11833,13100,14240,15665,16850,18120,19150,20630,22200,22900,24510,25770,27125,28320]:
+		warm=maxf(warm,maxf(0.0,1.0-absf(lamp-vx)/354.0)*power)
+	actor.edge_light=warm+.48*dark
+	actor.modulate=Color("dad4d8").lerp(Color("fff4e5"),warm)
+	if vx<3440: actor.modulate*=Color("ffede1")
+	actor.modulate=actor.modulate.lerp(Color("d4e3fd"),cold*.46)
+	actor.modulate=actor.modulate.lerp(Color("fff2de"),dark*.6)
+	if shade>0: actor.modulate=actor.modulate.lerp(Color("091521"),shade)
+	actor.fallen=smoothstep(0,.32,run.mode_time) if run.mode==Run.Mode.HIT else float(run.mode==Run.Mode.LOST)
+	actor.act(run)
+	population()
+	rooms.refresh()
+	special.refresh()
+	masking.refresh()
+	queue_redraw()
+	foreground.queue_redraw()
+
+func population():
+	stranger.visible=run.shade_opacity>.001
 	if stranger.visible:
-		stranger.position=Vector2(run.shade_x,T.FLOOR+T.height(run.shade_x))
-		stranger.stride=clampf(absf(run.shade_walk)*5,0,1)
+		stranger.position=Vector2(run.shade_x,T.FLOOR)
+		stranger.stride=1.0-run.shade_recoil*.62
 		stranger.phase=run.shade_walk
 		stranger.stare=run.shade_front
 		stranger.time=now
 		stranger.recoil=run.shade_recoil
-		stranger.modulate=Color(1.25,1.22,1.14,run.shade_opacity)
+		stranger.modulate=Color(1.38,1.38,1.27,run.shade_opacity)
 		stranger.queue_redraw()
-	rooms.refresh()
-	masking.refresh()
-	var dash:=run.beat("wc")
-	runner.visible=dash.t>=0.13 and dash.t<2.2
+	# The visitor walks across the foreground. Both trouser cuffs are in
+	# front of the gap when the journey clock changes shoes.
+	var stall:=run.action==Run.Action.STALL
+	runner.visible=vx>=12445 and vx<13350 and (stall or not run.handoff)
 	if runner.visible:
-		# The figure is coming towards the viewer, then across the path.
-		var u:=smoothstep(.13,2.21,dash.t)
-		var t:=smoothstep(.2,1.34,dash.t)
-		var size:=.34+.49*t+1.02*smoothstep(1.18,2.18,dash.t)
-		runner.position=Vector2(10383+204*pow(u,3),536+88*t+392*smoothstep(1.34,2.26,dash.t))
-		runner.scale=Vector2(.78,1)*size
-		runner.phase=dash.t*9.7
-		runner.stride=1.12
-		runner.stare=1.0-smoothstep(1.54,1.97,dash.t)
+		var u:=run.age if stall else -.5
+		var x:=run.stall_x()
+		var looking:=window(u,.72,1.31,1.92,2.27)
+		var mask:=window(u,2.29,2.62,2.94,3.29)
+		runner.position=Vector2(x-33+mask*7,651)
+		runner.scale=Vector2(-1.28,1.21)
+		runner.phase=(x-Run.STALL)/47.0+1.56
+		runner.stride=1-.91*looking
+		runner.stare=looking
 		runner.time=now
-		runner.reaching=sin(t*2.3)*.64
-		runner.modulate=Color(1.33,1.27,1.16,smoothstep(.13,.52,dash.t)*(1-smoothstep(1.63,2.2,dash.t)))
+		runner.reaching=.85*looking+.6*float(run.mode!=Run.Mode.WALK)
+		runner.mask_feet=mask
+		runner.modulate=Color(.91,.91,.98,smoothstep(12445,12675,vx))
 		runner.queue_redraw()
-	queue_redraw()
-	foreground.queue_redraw()
 
 func _draw() -> void:
-	if run==null: return
+	if run==null:return
+	if dark>.0: draw_rect(Rect2(cx-40,-10,1360,750),Color.BLACK)
+	if dark>=1: return
 	for i in WALLS.size():
 		if i in plates:
-			var px := ORIGIN+1280*i
+			var px:=ORIGIN+1280*i
 			if on_screen(px+640,680):
 				plate(plates[i],px,i)
 	if vx>5090 and vx<13100: park()
 
-func plate(tex:Texture2D, px:float, index:int) -> void:
-	# Fade into the adjoining plate on a twenty-pixel mottled seam.
-	var p := PackedVector2Array()
-	var c := PackedColorArray()
-	var uv := PackedVector2Array()
-	var ids := PackedInt32Array()
+func plate(tex:Texture2D,px:float,index:int) -> void:
+	var p:=PackedVector2Array()
+	var c:=PackedColorArray()
+	var uv:=PackedVector2Array()
+	var ids:=PackedInt32Array()
 	for j in 16:
-		var t := j/15.0
-		var tree := index>=5 and index<=9
-		var dx := (1.0-smoothstep(0.0,0.31,t))*sin(now*0.82+j*.78)*2.7 if tree else 0.0
-		var l := -16.0+3.6*sin(j*2.3)
-		var edges := [l,16.0,1260.0,1300.0]
+		var t:=j/15.0
+		var tree:=index>=5 and index<=9
+		var dx:=(1.0-smoothstep(0.0,.31,t))*sin(now*.82+j*.78)*2.9 if tree else .0
+		var l:=-16.0+3.6*sin(j*2.3)
+		var edges:=[l,16.0,1260.0,1300.0]
 		for k in 4:
-			var x: float = edges[k]
-			var y:=t*720.0
-			if index==16: y-=192
-			if index==15 or index==17: y=t*912.0-192.0
+			var x:float=edges[k]
+			var y:=t*730.0-5.0
 			p.append(Vector2(px+x+dx,y))
-			var u := (x+20)/1320
-			uv.append(Vector2(1.0-u if index in [9,17] else u,t))
+			var u:=(x+20)/1320
+			uv.append(Vector2(1.0-u if index in [21,22] else u,t))
 			var alpha:=0.0 if k==0 and index>0 else 1.0
-			var tint:=Color("df9eb6") if index==20 else Color.WHITE
+			var tint:=Color.WHITE
+			if index==22: tint=Color("b8c6e5")
+			if index>=22:
+				# From the platform to the last lamp the sky goes first.
+				# The road retains specular highlights for a few more steps.
+				var sky:=smoothstep(28130,30740,vx)
+				var face:=smoothstep(29033,31380,vx)
+				var road:=smoothstep(30035,Run.DARK,vx)
+				var loss:=lerpf(lerpf(sky,face,smoothstep(.22,.54,t)),road,smoothstep(.71,.89,t))
+				tint*=Color(1-loss,1-loss*.98,1-loss*.92)
+				alpha*=1-smoothstep(30980,Run.DARK,vx)
 			c.append(Color(tint,alpha))
-			var a: int=j*4+k
+			var a:int=j*4+k
 			if k<3 and j<15: ids.append_array([a,a+1,a+4,a+4,a+1,a+5])
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(),ids,p,c,uv,[],[],tex.get_rid())
+
 
 func on_screen(x: float, margin := 230.0) -> bool:
 	return x>cx-margin and x<cx+1280+margin
@@ -154,10 +211,10 @@ func on_screen(x: float, margin := 230.0) -> bool:
 func glow(where: Vector2, size: Vector2, tint: Color, kind := "glow") -> void:
 	draw_texture_rect(props[kind],Rect2(where-size*.5,size),false,tint)
 
-func park() -> void:
-	for x in [5970,7200,8480,9760,11040]:
+func park():
+	for x in [7200,8480,9760,11040]:
 		if on_screen(x):
-			sprite(props.trunk,Vector2(x-20,580),Vector2(358,681),Vector2(.44,1),.045,Color("77767b"))
+			sprite(props.trunk,Vector2(x-20,580),Vector2(360,681),Vector2(.44,1),.045,Color("77767b"))
 	if on_screen(6145):
 		glow(Vector2(6145,321),Vector2(391,438),Color(.82,1,.48,.13*power))
 		glow(Vector2(6145,619),Vector2(367,137),Color(.81,1,.45,.13*power))
@@ -167,38 +224,38 @@ func park() -> void:
 		var y:=401+31*t*t
 		ellipse(Vector2(7041,y),Vector2(1.5,3.0),Color("97b2baca"))
 		glow(Vector2(7041,433),Vector2(21,4),Color(.86,.94,1,.62*(1-smoothstep(0,.19,t))))
-	for lamp in [[7252,151],[7998,110],[8710,115],[10944,225],[11523,110],[12260,151]]:
-		if not on_screen(lamp[0]): continue
-		var dark := 1.0-run.blackout() if lamp[0]==7252 else 1.0
-		streetlight(lamp[0],lamp[1],power*dark)
-	if on_screen(BENCH,560):
+	for lamp in [[7998,110],[9995,120],[12218,226]]:
+		if on_screen(lamp[0]):streetlight(lamp[0],lamp[1],power)
+	if on_screen(BENCH,580):
 		bench(BENCH)
-		seat(BENCH+234)
-	if on_screen(9080,780):
-		# Far-off headlights move in pairs behind the bushes, between
-		# the swings' first warning and the public convenience.
-		var traffic:=fposmod(now+1.6,12.7)*.38
-		if traffic<1 and (vx<8740 or vx>9100):
-			var amount:=sin(PI*traffic)*smoothstep(41,175,absf(vx-8935))
-			var center:=Vector2(9582-837*traffic,358+6*traffic)
-			for dx in [-27,27]:
-				var p:=center+Vector2(dx,0)
-				glow(p,Vector2(108,53),Color(.96,.9,.72,.15*amount))
-				glow(p,Vector2(13,8),Color(1,.92,.87,.74*amount))
-			glow(center+Vector2(-54,38),Vector2(377,99),Color(.82,.85,.68,.1*amount))
-	if on_screen(9080,480): swing(9092)
-	if on_screen(10400,480): restroom(10395)
-	for x in [11318,11442,11770,11885,12000,12115,12230]:
-		if on_screen(x): seat(x)
-	if on_screen(11442) and run.chair_filled: reader(11442,596,241)
-	if on_screen(12000): reader(12000,596,241)
-	for b in run.events:
-		if b.kind=="bench" and not b.spent and on_screen(BENCH,620): reach(b)
-	# Low banks of vapour, animated independently of the walk.
+		var b:=run.beat("bench")
+		if b.spent: reader(BENCH-25,592,268)
+		else: reach(b)
+	if on_screen(9170,660):
+		for i in 24:
+			var w:=sin(i*4.51+now*2.34)
+			glow(Vector2(9250+w*22,355+i*3),Vector2(88+47*w,2+i%4),Color(1,.77,.41,.41+.3*w))
+		glow(Vector2(9268,143),Vector2(275,271),Color(.96,.91,.65,.11))
+		# A further shadow walks on the far side of the pond, then
+		# remains in the water for a moment after its owner has gone.
+		var glimpse:=window(vx,8600,8760,8990,9270)
+		var other:=window(vx,8690,8820,9250,9500)
+		var px:=8795+(vx-8560)*.40
+		var tint:=Color(.32,.33,.43,glimpse)
+		sprite(people.hawk2,Vector2(px,345),Vector2(18,61),Vector2(.5,1),.04*sin(now*4.8),tint)
+		for i in 7:
+			var y:=346+i*10.0
+			draw_texture_rect_region(people.hawk2,Rect2(px-9+sin(i*2+now*2.17)*3,y,18,-9),Rect2(0,i*64,138,64),Color(.08,.1,.11,.77*other))
+	if on_screen(10534,480):swing(10534)
+	if on_screen(11680):
+		var light:=smoothstep(11397,11445,vx)
+		glow(Vector2(11680,363),Vector2(423,510),Color(.014,.029,.032,.86*(1-light)),"pool")
+		glow(Vector2(11680,255),Vector2(428,231),Color(.83,1,.7,.26*light*power))
 	for k in range(-1,4):
-		var x: float = floorf((cx-now*12)/638.0)*638+638*k+now*12
+		var x:float=floorf((cx-now*12)/638.0)*638+638*k+now*12
 		if x>5550 and x<12400:
-			draw_texture_rect(props.mist,Rect2(x,439+23*sin(now*0.39),640,181),false,Color(.66,.78,.79,.075))
+			draw_texture_rect(props.mist,Rect2(x,439+23*sin(now*.39),640,181),false,Color(.66,.78,.79,.075))
+
 
 func streetlight(x:float, y:float, intensity:float) -> void:
 	var p := Vector2(x,y)
@@ -272,7 +329,22 @@ func reach(b: Run.Beat) -> void:
 			placed=b.target+18.0
 			scale_y=.627
 		y+=17.0*smoothstep(.38,.63,t)
-	var vanish:=smoothstep(1.04,1.37,t)
+	# He catches his balance, checks whether anyone noticed and
+	# pretends to be reading the screen again. Never retrigger.
+	if t>=1.31:
+		phase=5
+		placed=lerpf(BENCH-174,BENCH-144,smoothstep(1.31,1.62,t))
+		y=606
+		fall=0
+		scale_y=.538
+	if t>=1.62:
+		phase=4 if t<1.93 else 0
+		placed=BENCH-124
+		shift=0
+		anticipation=1-smoothstep(1.62,2.14,t)
+		y=594
+		scale_y=.5 if phase==4 else .55
+	var vanish:=smoothstep(2.19,2.40,t)
 	var tex:Texture2D=people[phase]
 	var wh:=tex.get_size()*scale_y
 	var anchor:=Vector2(placed+shift+13*fall,y)
@@ -310,9 +382,7 @@ func reach(b: Run.Beat) -> void:
 	strip(tex,pts,tint,c)
 
 func swing(x:float):
-	var t := -1.0
-	for b in run.events:
-		if b.kind=="swing": t=b.t
+	var t:=fposmod(now+2.84,8.3)-1.0
 	for s in [-1,1]:
 		var a:=Vector2(x+s*152,222)
 		for b in [-1,1]:
@@ -350,22 +420,9 @@ func swing(x:float):
 			# The empty seat cuts through petals on the path.
 			for j in 9:
 				var z:float=clampf((t-1.1)*(.78+.043*j),0,1)
-				var p:=Vector2(9045+(23+17*j)*sin(j*1.7)*z,606-(84+j*11)*sin(z*PI)*.75)
+				var p:=Vector2(x-56+(23+17*j)*sin(j*1.7)*z,606-(84+j*11)*sin(z*PI)*.75)
 				draw_line(p,p+Vector2(5.5*cos(j+7*z),5.3*sin(j+9*z)),Color(.98,.68,.62,(1-z)*.93),2.9,true)
 		glow(Vector2(bob.x,564+absf(theta)*51),Vector2(177+absf(theta)*70,23),Color(.05,.04,.06,.95))
-
-func restroom(x:float):
-	var t:=-1.0
-	for b in run.events:
-		if b.kind=="wc": t=b.t
-	var bright:=smoothstep(-0.05,0.1,t)
-	glow(Vector2(x,367),Vector2(466,566),Color(.014,.029,.032,.84*(1-bright)),"pool")
-	glow(Vector2(x,260),Vector2(452,249),Color(.83,1,.70,.28*bright))
-	glow(Vector2(x,577),Vector2(364,118),Color(.94,1,.70,.17*bright))
-	if t>=0 and t<2.0:
-		var v:=smoothstep(0.13,.93,t)
-		glow(Vector2(x,531+76*v),Vector2(106,242),Color(.024,.02,.028,v),"pool")
-		glow(Vector2(x,547+62*v),Vector2(95+88*v,35),Color(.011,.012,.018,v))
 
 func front() -> void:
 	if vx>5150 and vx<13050:

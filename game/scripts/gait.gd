@@ -27,6 +27,13 @@ var load_shift := 0.0
 var shoe_mix := 0.0
 var floor_world := 0.0
 var step_left := 0
+# Performance layers are set by Actor. Zero keeps the walking solver exact.
+var sit:=0.0
+var run:=0.0
+var stagger:=0.0
+var soles:=Vector2.ONE
+var fold:=0.0
+var perched:=false
 
 func place(x: float, walk: float, heel: float, crouch: float, turn: float, breath: float, brake: float) -> void:
 	shoe_mix = heel
@@ -41,6 +48,12 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 	for i in 2:
 		var local_phase := fposmod(phase+i,2)
 		place_foot(legs[i],floori(phase-local_phase+0.5),local_phase,x,walk,heel,stairs)
+		if run>0:
+			sprint(legs[i],local_phase,soles[i],run)
+		elif soles[i]<1:
+			legs[i].ankle.y+=(1-soles[i])*6.1
+		if sit>0:
+			sit_down(legs[i],i)
 	var bob := cos(step_time*TAU-0.79)*lerpf(4.65,3.55,heel)
 	var midfoot := (legs[0].ankle.x+legs[1].ankle.x)*0.5
 	# Transition to a balanced stance by moving the pelvis over the feet.
@@ -48,6 +61,16 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 	var lift := -260.0 - heel*5.4 + 8.0*maxf(smoothstep(T.UP-68,T.UP+38,x)*(1.0-smoothstep(T.UP+T.FLIGHT-10,T.UP+T.FLIGHT+58,x)),smoothstep(T.DOWN-68,T.DOWN+38,x)*(1.0-smoothstep(T.DOWN+T.FLIGHT-10,T.DOWN+T.FLIGHT+58,x)))
 	hip = Vector2(-3.0+load_shift*0.6 + sin(cycle*2.0-0.6)*2.7*walk + 7.0*brake - (23.0+11.0*(1.0-walk))*crouch,
 		lift+(bob+2.2)*walk + 3.0*brake + (58.0+35.0*(1.0-walk))*crouch + 3.0*turn + 0.7*breath)
+	if sit>0:
+		hip=hip.lerp(Vector2(-42 if not perched else -34,-148 if not perched else -189)+Vector2(0,.64*breath),sit)
+	hip+=Vector2(-10,20)*fold
+	if run>0:
+		# Takeoff comes just before the other foot lands. During flight the
+		# pelvis rises while the swinging knee passes the loaded one.
+		var down:=cos(step_time*TAU-1.78)
+		hip=hip.lerp(Vector2(-11.0+4.0*sin(cycle*2.0),-255.0+11.8*down-3.7*heel),run)
+		hip+=Vector2(21,43)*stagger
+		sway=lerpf(sway,cos(cycle-.46),run)
 	# A foot on the lower tread bounds the maximum reachable height.
 	for i in 2:
 		var l: Leg = legs[i]
@@ -122,3 +145,42 @@ func place_foot(l: Leg, n: int, f: float, x: float, walk: float, heel: float, st
 	l.contact = Vector2((center-x)/T.SIZE-31.0+pivot_x,(ground_y-floor_world)/T.SIZE - free_lift*walk)
 	l.foot_origin = l.contact - l.pivot.rotated(l.foot_angle)
 	l.ankle = l.foot_origin + Vector2(15.0,-ankle_height).rotated(l.foot_angle)
+
+
+func sit_down(leg:Leg,i:int) -> void:
+	# The front foot steps out to act as a brake. The rear foot folds
+	# under the stool; the same support becomes the push-off for standing.
+	var a:=smoothstep(.0,.83,sit)
+	var lift:=sin(a*PI)*13.0
+	var aim:=Vector2(56.0 if i==0 else 85.0,0)
+	if perched: aim.x-=43
+	leg.foot_origin=leg.foot_origin.lerp(aim,a)-Vector2(0,lift)
+	leg.foot_angle=lerpf(leg.foot_angle,0,a)
+	leg.contact=leg.foot_origin+leg.pivot.rotated(leg.foot_angle)
+	leg.ankle=leg.foot_origin+Vector2(15,-23-6*shoe_mix).rotated(leg.foot_angle)
+	leg.weight=1.0-smoothstep(0,11,lift)
+	leg.planted=lift<.05
+
+func sprint(leg:Leg,f:float,sole:float,drive:float) -> void:
+	# Motion is expressed in stride units: on support the contact travels
+	# back one world pixel for every pixel of forward displacement. Once
+	# off the ground the heel folds up before the knee comes through.
+	var launch:=.731
+	var u:=clampf((f-launch)/(2.0-launch),0,1)
+	var push:=smoothstep(.31,launch,f)
+	var step:=u*u*(3.0-2.0*u)
+	var lift:=pow(maxf(0,sin(PI*u)),1.44)*(87.0+34*cos(PI*u))
+	var center:=(.447-f+step*2.0)*T.STEP/T.SIZE - 32.0*sin(u*TAU)
+	var angle:=lerpf(-.202,0,smoothstep(.0,.139,f))+.52*push
+	angle+=.63*sin(PI*smoothstep(0,.89,u))
+	angle=lerpf(angle,-.202,smoothstep(.38,.976,u))
+	var pivot:=Vector2(lerpf(57,10,1.0-push+smoothstep(.36,.8,u)),0)
+	var hit:=Vector2(center-31+pivot.x,-lift)
+	var orig:=hit-pivot.rotated(angle)
+	leg.foot_origin=leg.foot_origin.lerp(orig,drive)
+	leg.foot_angle=lerpf(leg.foot_angle,angle,drive)
+	leg.pivot=leg.pivot.lerp(pivot,drive)
+	leg.contact=leg.foot_origin+leg.pivot.rotated(leg.foot_angle)
+	leg.ankle=leg.foot_origin+Vector2(15,-17.2-11.8*sole).rotated(leg.foot_angle)
+	leg.weight=lerpf(leg.weight,smoothstep(0,.11,f)*(1-smoothstep(launch-.16,launch,f)),drive)
+	if drive>.5:leg.planted=f<=launch

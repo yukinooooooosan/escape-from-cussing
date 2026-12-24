@@ -4,7 +4,9 @@ extends Node
 const GAIN := {
 	"heel":-9,"heel2":-9,"loafer":-12,"loafer2":-12,"heavy":-10,"heavy2":-10,
 	"cloth":-6,"creak":-7,"key":-6,"scrape":-6,"chain":-7,"bang":-10,
-	"close":-9,"bell":-11,"pulse":-14,"buzz":-5,"sting":-6
+	"close":-9,"bell":-11,"pulse":-14,"buzz":-5,"sting":-6,
+	"taxi":-12,"latch":-5,"chair":-9,"chair_up":-5,"pass":-10,
+	"knock":-9,"softstep":-7,"softstep2":-10,"exhale":-2
 }
 var samples := {}
 var loops := {}
@@ -17,7 +19,7 @@ var muted := false
 
 func _ready() -> void:
 	for file in GAIN: samples[file] = load("res://audio/"+file+".wav")
-	for file in ["hall","park","reel","dawn"]:
+	for file in ["pub","night","park","hall","reel","runningwater","platform","inside"]:
 		var p := AudioStreamPlayer.new()
 		p.stream=load("res://audio/"+file+".ogg")
 		p.volume_db = -75
@@ -32,7 +34,7 @@ func _ready() -> void:
 
 func play(id: String, dx := 0.0, db := 0.0, rate := 1.0) -> void:
 	if muted: return
-	if id in ["heel","loafer","heavy"]:
+	if id in ["heel","loafer","heavy","softstep"]:
 		alternates[id] = not alternates.get(id,false)
 		if alternates[id]: id += "2"
 	var source := players[n]
@@ -43,6 +45,9 @@ func play(id: String, dx := 0.0, db := 0.0, rate := 1.0) -> void:
 	source.pitch_scale=rate
 	source.play()
 
+func band(x:float,a:float,b:float,c:float,d:float)->float:
+	return smoothstep(a,b,x)*(1-smoothstep(c,d,x))
+
 func tick(run,dt: float):
 	if muted: return
 	if run.mode==run.Mode.TITLE:
@@ -51,11 +56,22 @@ func tick(run,dt: float):
 			p.volume_db=-75
 		return
 	var x: float=run.x
-	var open_air := smoothstep(5580,6300,x)*(1.0-smoothstep(11520,12575,x))
-	var cinema := smoothstep(11520,12575,x)*(1.0-smoothstep(17100,17860,x))
-	var dawn := smoothstep(28540,30040,x)
-	var room := clampf(1.0-open_air-cinema-dawn,0,1)
-	var goals := {"hall":room*.17,"park":open_air*.33,"reel":cinema*.21,"dawn":dawn*.20}
+	var cinema:=band(x,13005,13930,17230,17830)
+	var bath:float=0
+	if run.action==run.Action.BATH:
+		bath=smoothstep(.17,1.35,run.bath_time)*(1-smoothstep(0,.76,run.out_time))
+	var goals:={
+		"pub":.44*(1-smoothstep(1510,2060,x)),
+		"night":.21*band(x,1640,2130,5340,6240),
+		"park":.35*band(x,5430,6150,11850,12860)+.11*band(x,28500,29000,29650,30960),
+		"hall":.29*band(x,11890,12680,13150,14100)+.18*band(x,16960,17950,22120,22890),
+		"reel":cinema*.27,
+		"runningwater":bath*.62,
+		"platform":.29*band(x,22200,22930,24650,25530)+.20*band(x,27172,27860,28400,29490),
+		"inside":.31*band(x,24420,25503,27165,27958)
+	}
+	if run.mode in [run.Mode.HIT,run.Mode.LOST]:
+		for name in goals: goals[name]*=.23
 	for name in loops:
 		var player:AudioStreamPlayer=loops[name]
 		var aim:float=goals[name]*gain
@@ -67,7 +83,8 @@ func tick(run,dt: float):
 		var rate:=1.0
 		if cue[0] in ["heel","loafer"]:
 			db -= cinema*7.0
-			if cue[0]=="loafer": rate=0.80
+			if cue[0]=="loafer": rate=.77 if run.dress!=run.WEAR_ROBE else 1.05
+			db-=smoothstep(29870,31400,x)*(1-smoothstep(32250,32550,x))*14.0
 			rate*=1+.021*sin(run.clock*11.2)
 		play(cue[0],cue[1]-x,db,rate)
 
@@ -77,6 +94,9 @@ func pause(quiet: bool):
 	muted=quiet
 
 func flush():
+	for p in loops.values():
+		p.stop()
+		p.volume_db=-75
 	for p in players: p.stop()
 
 func shutdown() -> void:

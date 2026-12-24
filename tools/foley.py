@@ -41,9 +41,17 @@ def emit(n,rate,d,loop=False):
     if loop:
         subprocess.run(['ffmpeg','-loglevel','error','-y','-i',str(path),'-c:a','libvorbis','-q:a','5',str(path.with_suffix('.ogg'))],check=True)
         path.unlink()
+if '--cruising' in sys.argv:
+    cuts={
+      'chair':('chair',.45,1.41),'chair_up':('chair',1.92,2.91),
+      'latch':('latch',1.47,2.59),'knock':('latch',4.52,5.78),
+      'taxi':('night',2.11,6.97),'pass':('pass',3.25,8),
+      'softstep':('rush',.275,.53),'softstep2':('rush',.55,.82),
+      'exhale':('exhale',.10,7.96)}
 for name,(take,start,end) in cuts.items():
     rate,d=read(take)
     emit(name,rate,d[round(rate*start):round(rate*end)])
-for name in ('hall','park','reel','dawn'):
+beds=('pub','night','runningwater','platform','inside') if '--cruising' in sys.argv else ('hall','park','reel','dawn')
+for name in beds:
     rate,d=read(name)
     emit(name,rate,d,True)
