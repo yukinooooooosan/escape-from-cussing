@@ -43,14 +43,14 @@ func title():
 	var t:=run.clock
 	draw_texture_rect(title_art,FULL,false)
 	var hum:=.24+.037*sin(4.11*t)+.1*pow(maxf(0,cos(t*2.27)),58)
-	splash(Vector2(704,174),Vector2(436,166),Color(1,.22,.19,hum))
-	splash(Vector2(826,360),Vector2(122,142),Color(1,.68,.29,.29+.052*sin(2.1*t)))
+	splash(Vector2(574,154),Vector2(436,166),Color(1,.31,.54,hum))
+	splash(Vector2(719,348),Vector2(122,142),Color(1,.68,.29,.29+.052*sin(2.1*t)))
 	# Rain on the last lit storefront. Its reflection trembles in the road.
 	for i in 64:
 		var p:=Vector2(fposmod(i*161.14-t*53,1280),fposmod(i*89.76+t*(467+i%9*19),775)-27)
 		draw_line(p,p+Vector2(-2,13+(i%11)),Color(.9,.91,1,.051+(i%5)*.015),.6,true)
 	for i in 16:
-		splash(Vector2(704+sin(i*4.05+t*.85)*35,602+i*8),Vector2(200+56*sin(i+5*t),5),Color(.96,.22,.14,.14))
+		splash(Vector2(574+sin(i*4.05+t*.85)*35,602+i*8),Vector2(200+56*sin(i+5*t),5),Color(.96,.22,.14,.14))
 	splash(Vector2(640,671),Vector2(1480,304),Color(.028,.014,.024,.96))
 	prompt("押してはじめる",640,602,1)
 	line("登場人物は全員成人です",640,668,21,Color("d3b8a2"))

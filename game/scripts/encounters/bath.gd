@@ -21,3 +21,9 @@ func advance(r,dt:float,use:bool):
 				if r.absent() and r.once("dent"): r.say("dent",1.88)
 				if not r.absent(): r.speech=""
 	if r.out_time>=1.77: r.finish()
+
+func draw_room(view):
+	if view.vx>16670 and view.vx<20500:view.hotel()
+
+func draw_front(view):
+	if view.x>18100 and view.x<20000:view.glass()

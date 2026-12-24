@@ -3,8 +3,8 @@ extends "res://scripts/mesh_art.gd"
 ## and partitions are drawn by Screens after the actor, before the visitor.
 const Run=preload("res://scripts/journey.gd")
 const FACE=preload("res://ui/inscription.otf")
-const DOOR=Rect2(12983,177,191,373)
-const DOOR_SRC=Rect2(663,180,186,367)
+const DOOR=Run.Marks.STALL_DOOR
+const DOOR_SRC=Run.Marks.STALL_SOURCE
 var stage
 var run:Run
 var props:Dictionary
@@ -25,9 +25,8 @@ func glow(p:Vector2,size:Vector2,col:Color):
 
 func _draw():
 	if run==null:return
-	if vx>11500 and vx<14000 and stage.plates.has(10): toilet()
-	if vx>12800 and vx<18020: theater()
-	if vx>16670 and vx<20500: hotel()
+	for rule in run.slots.holds.values():
+		rule.draw_room(self)
 
 func openness()->float:
 	if run.action!=Run.Action.STALL:
@@ -39,8 +38,8 @@ func openness()->float:
 
 func toilet():
 	var opacity:float=.14*stage.power+.064*cos(t*22)
-	for x in [12722,13286]:
-		glow(Vector2(x,46),Vector2(563,229),Color(.54,1,.83,opacity))
+	for x in [12937,13451]:
+		glow(Vector2(x,38),Vector2(563,229),Color(.54,1,.83,opacity))
 		glow(Vector2(x,637),Vector2(366,128),Color(.42,.92,.78,opacity*.76))
 	var u:=openness()
 	glow(Vector2(13072,584),Vector2(324,46),Color(.014,.038,.023,.77))
@@ -94,12 +93,14 @@ func draw_panel(target:Node2D,u:float):
 func theater():
 	if stage.on_screen(14224,792):
 		glow(Vector2(14245,251),Vector2(243,272),Color(.97,.48,.21,.17*stage.power))
-		glow(Vector2(14756,150),Vector2(149,98),Color(.28,.93,.46,.21*stage.power))
-		var center:=Vector2(14543,255)
+		glow(Vector2(14793,126),Vector2(149,98),Color(.28,.93,.46,.21*stage.power))
+		var center:=Vector2(14579,85)
 		for i in 2:
 			var needle:=Vector2.from_angle(-1.54+(t*.17 if i else -t*.016))*(38.0 if i else 24.0)
 			draw_line(center,center+needle,Color("301b19"),1.75,true)
-		sprite(props.reel,Vector2(14171,296),Vector2(52,52),Vector2(.5,.5),t*.87,Color("ab9f8d"))
+		# A tiny moving shadow behind the ticket window.
+		var moving:float=stage.window(vx,13843,13942,14143,14219)
+		glow(Vector2(14068+moving*186,267),Vector2(95,170),Color(.013,.015,.026,.75*moving))
 	if stage.on_screen(15520,760): auditorium()
 	if stage.on_screen(16800,717):
 		var flick:=.18+.062*sin(t*26)
@@ -124,7 +125,7 @@ func auditorium():
 	var film:=0
 	for i in cuts.size():
 		if held>=cuts[i]:film=i
-	var still:Texture2D=props[["film_a","filmnight","filmtaxi","film_a","filmrow","film_b"][film]]
+	var still:Texture2D=props[["film_a","filmnight","filmtaxi","filmpark","filmrow","film_b"][film]]
 	var shot:=maxf(0.0,held-cuts[film])
 	var film_frame:=floorf(t*18)
 	var pan:=.5+.5*cos(shot*.47+film*.88)
@@ -221,11 +222,13 @@ func crowd(id:int,p:Vector2,h:float,a:float,tilt:float,c:Color):
 
 # Use the exact plate transform on both sides of the actor. Crop each
 # sliding panel at the frame instead of squashing the handles.
-const GLASS:=Rect2(18748.47,97.40,495.0,444.08)
+const GLASS:=Run.Marks.GLASS
 func panels(target:CanvasItem,tint:Color):
 	var travel:=run.shower_open()*169
 	for right in [false,true]:
-		var source:=Rect2(295 if right else 47,101,232 if right else 248,438)
+		var source:=Run.Marks.GLASS_SOURCE
+		if right:source.position.x+=248
+		source.size.x=232 if right else 248
 		var view:=Rect2(GLASS.position.x+(255.75+travel if right else 0),GLASS.position.y,source.size.x*1.03125-travel,GLASS.size.y)
 		if not right:source.position.x+=travel/1.03125
 		source.size.x-=travel/1.03125
@@ -251,7 +254,7 @@ func shower_doors():
 	panels(self,Color.WHITE)
 
 func hotel():
-	for n in [[17509,245],[17931,231],[18070,349],[18232,117],[19389,218],[19889,218]]:
+	for n in [[17509,245],[17931,231],[18070,349],[18232,117],[19401,331],[19892,331]]:
 		var x:float=n[0]
 		if stage.on_screen(x):
 			glow(Vector2(x,n[1]),Vector2(311,303),Color(1,.27,.34,(.16+.047*cos(t*2+x))*stage.power))
@@ -280,8 +283,8 @@ func hotel():
 	# remain on, and the darkening never hides the man.
 	var blink:=exp(-pow((time-2.6)/.23,2))
 	draw_rect(Rect2(19276,14,720,582),Color(.08,.02,.12,.26*blink))
-	var tv:=Vector2(19912,387)
+	var tv:=Vector2(19960,330)
 	glow(tv,Vector2(260,182),Color(.69,.8,1,.22*(1-blink)+.03*sin(18*t)))
 	for i in 8:
-		var a:=tv+Vector2(-41,cos(i*2.14+46*t)*23)
-		draw_line(a,a+Vector2(79,0),Color(.92,.91,1,.17*(1-blink)),1.48)
+		var a:=tv+Vector2(-24,cos(i*2.14+46*t)*23)
+		draw_line(a,a+Vector2(48,0),Color(.92,.91,1,.17*(1-blink)),1.48)

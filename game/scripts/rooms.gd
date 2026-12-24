@@ -42,12 +42,18 @@ func _draw():
 			draw_circle(p,1.3+.44*cos(t),Color(1,.85,.7,.27+.12*sin(t)))
 
 func bar():
-	for lamp in [[15,75],[207,152],[522,107],[957,177],[1215,333],[1500,231],[1783,203],[1963,332]]:
+	for lamp in [[-331,100],[-124,147],[199,132],[482,118],[896,162],[1241,113],[1608,372],[1834,94]]:
 		var x:int=lamp[0]
 		if stage.on_screen(x):
 			var flick:=.17+.041*cos(now*2.61+x)+.009*cos(now*16+x)
 			glow(Vector2(x,lamp[1]),Vector2(294,270),Color(1,.53,.17,flick))
 			glow(Vector2(x,557),Vector2(365,109),Color(.99,.47,.19,flick*.39))
+	if stage.on_screen(563):
+		# A notification lights up on the plugged-in phone after the goodbye.
+		var ping:float=stage.window(run.wave_age,.14,.25,1.36,2.11)
+		var handset:=Vector2(575,361)
+		glow(handset,Vector2(171,102),Color(.46,.76,1,.28*ping))
+		draw_colored_polygon(PackedVector2Array([handset+Vector2(-28,0),handset+Vector2(8,-4),handset+Vector2(32,0),handset+Vector2(-2,4)]),Color(.6,.84,.96,.72*ping))
 	if stage.on_screen(80,540):
 		# The companion has been there from the start. The wave only
 		# comes after the protagonist actually turns back to her.
@@ -92,12 +98,12 @@ func bar():
 			draw_line(Vector2(1914-w,146),Vector2(1914-w,600),Color(.58,.36,.18,open),2.1,true)
 
 func street():
-	for n in [[2267,256],[2537,349],[2890,307],[3104,344],[3541,211],[3742,204],[4395,198],[4743,114],[5076,271],[5539,193],[5720,300]]:
+	for n in [[2184,241],[2457,226],[2898,359],[3263,233],[3633,209],[4036,267],[4485,344],[4832,224],[5196,229],[5650,251]]:
 		var x:float=n[0]
 		if not stage.on_screen(x):continue
 		var t:=power*.18+.042*cos(now*3+x)
 		var cool:=x>4650 or int(x)%2==0 and x>3070
-		var light:=Color(.34,.83,1,t) if cool else Color(1,.15,.18,t)
+		var light:=Color(.34,.83,1,t) if cool else Color(1,.49,.27,t)
 		glow(Vector2(x,n[1]),Vector2(249,295),light)
 		for i in 7:
 			var wave:=sin(i*4.15+now*2.52+x)
@@ -160,8 +166,8 @@ func salon():
 			draw_set_transform(Vector2.ZERO)
 			sprite(paper.bag,h+Vector2(0,28).rotated(-swing),Vector2(62,42),Vector2(.5,.5),-swing)
 		for i in 6:
-			var p:=Vector2(20633+74*(1 if i%2 else -1),241+floori(i/2.0)*47)
-			glow(p,Vector2(87,119),Color(.98,.32,.44,.38*power*intensity))
+			var p:=Vector2(20633+81*(1 if i%2 else -1),241+floori(i/2.0)*47)
+			glow(p,Vector2(87,119),Color(1,.76,.46,.38*power*intensity))
 		lockers()
 		var sign:=Vector2(20741,181)
 		draw_set_transform(sign,-.055)
@@ -176,11 +182,24 @@ func salon():
 			if stage.on_screen(21771):wigs(stage.plates[17])
 		var bulb:=Vector2(22153,201)
 		glow(bulb,Vector2(345,403),Color(.95,.31,.36,.24*power))
-		var mirror:=Vector2(22003,341)
+		var mirror:=Vector2(22020,285)
 		if run.saw_face:
 			var watch:=smoothstep(21866,22105,vx)
 			var shade:=Color(Color("645454"),.61*smoothstep(.21,.64,run.recording))
 			var where:=mirror+Vector2(3+7*watch,.62*sin(now*1.12))
+			# The robe stays on the other side of the glass. Fade its hem
+			# into the dark reflection before reaching the bottom rail.
+			var cloth_points:=PackedVector2Array()
+			var cloth_tones:=PackedColorArray()
+			for j in 9:
+				var u:=j/8.0
+				for side in [-1,1]:
+					cloth_points.append(where+Vector2(side*(40+13*u),134+117*u))
+					cloth_tones.append(Color(shade,shade.a*(1-smoothstep(.39,.99,u))))
+			strip(paper.terry,cloth_points,cloth_tones)
+			for side in [-1,1]:
+				sprite(paper.robe_cuff,where+Vector2(side*45,91),Vector2(29,103),Vector2(.5,.5),-.045*side,shade)
+			sprite(paper.robe_f,where+Vector2(0,87),Vector2(100,126),Vector2(.5,.5),.013,shade)
 			sprite(paper.head3,where,Vector2(77,73),Vector2(.51,.5),.047*watch,Color(shade,shade.a*(1-watch)))
 			sprite(paper.smile,where,Vector2(77,73),Vector2(.51,.5),.047*watch,Color(shade,shade.a*watch))
 
@@ -217,7 +236,7 @@ func lockers():
 
 func broadcast(plate:Texture2D):
 	# The same empty rows as in the cinema momentarily emerge from static.
-	var tv:=Vector2(21386,396)
+	var tv:=Vector2(21379,336)
 	var flash:float=stage.window(vx,21457,21483,21524,21545)
 	var snow:=.11+.26*absf(sin(now*26))
 	glow(tv,Vector2(191,143),Color(.49,.81,.98,.12+.14*snow))
@@ -226,16 +245,16 @@ func broadcast(plate:Texture2D):
 	for i in 11:
 		var p:=tv+Vector2(15*sin(i+now*26),21*sin(4.31*i+31*now))
 		draw_line(p-Vector2(17,0),p+Vector2(17,0),Color(.76,.93,1,.23+snow*.55),1.24)
-	var fan:=Vector2(21540.5,383.3)
+	var fan:=Vector2(21514,331)
 	var p:=PackedVector2Array()
 	var uv:=PackedVector2Array()
 	for i in 32:
 		var spoke:=Vector2.from_angle(i*TAU/32)
-		p.append(fan+spoke*44)
-		uv.append((Vector2(272,383)+spoke.rotated(-now*5.6)*43)/plate.get_size())
+		p.append(fan+spoke*36)
+		uv.append((Vector2(246,332)+spoke.rotated(-now*5.6)*35)/plate.get_size())
 	draw_polygon(p,PackedColorArray([Color(1,1,1,.77)]),uv,plate)
 	for i in 12:
-		var n:=Vector2.from_angle(i*PI/12)*46
+		var n:=Vector2.from_angle(i*PI/12)*37
 		draw_line(fan+n,fan-n,Color(.32,.24,.16,.82),.83,true)
 	draw_circle(fan,8,Color("64452e"))
 	draw_arc(fan-Vector2(1,1),6,PI,TAU,8,Color("c1a175"),.95,true)
@@ -244,7 +263,7 @@ func wigs(plate:Texture2D):
 	# Five heads, one after another. The faces are a sliver sampled
 	# from the protagonist's own eyes. One keeps watching after she passes.
 	for i in 5:
-		var source:Vector2=[Vector2(440,282),Vector2(508,282),Vector2(573,282),Vector2(446,365),Vector2(514,365)][i]
+		var source:Vector2=[Vector2(389,144),Vector2(476,144),Vector2(569,148),Vector2(386,267),Vector2(477,267)][i]
 		var p:=Vector2(21260,-5)+source*Vector2(1.03125,1.013889)
 		var looked:=smoothstep(21739+56*i,21836+56*i,vx)
 		if i!=4:looked*=1-smoothstep(21966+43*i,22064+43*i,vx)
@@ -261,7 +280,7 @@ func wigs(plate:Texture2D):
 			for side in [-1,1]:
 				var socket:=centre+Vector2(5.35*side,0.17*side)
 				var points:=PackedVector2Array([socket])
-				var pos:=Vector2(.668+side*.114,.577)
+				var pos:=Vector2(.642+side*.109,.503)
 				var uv:=PackedVector2Array([pos])
 				var ink:=Color(.9,.78,.72,looked)
 				var colors:=PackedColorArray([ink])
@@ -292,16 +311,18 @@ func rail():
 	if vx<29100:
 		for x in [22708,23171,23701,24031,24968,25446,26630,27494,27827,28772]:
 			if stage.on_screen(x):
-				glow(Vector2(x,94),Vector2(473,217),Color(1,.74,.39,.15*power))
-				glow(Vector2(x,624),Vector2(464,125),Color(1,.68,.4,.093))
+				glow(Vector2(x,94),Vector2(473,217),Color(.72,.87,1,.15*power))
+				glow(Vector2(x,624),Vector2(464,125),Color(.73,.88,1,.093))
 	# The second hand retreats a notch each second. At the other
 	# platform even the minute hand goes backwards.
-	for x in [24810,27990]:
+	for x in [24398,28180]:
 		if not stage.on_screen(x,56): continue
 		var p:=Vector2(x,196)
-		# Cover the baked-in hands only, retaining the painted numerals.
+		draw_line(p-Vector2(0,149),p,Color("353942"),7)
+		draw_circle(p,37,Color("252933"))
+		# Reverse the platform clock in whole-second ticks.
 		for r in range(33,0,-1):
-			var tint:=Color("b58958").lerp(Color("ffda96"),1.0-r/33.0)
+			var tint:=Color("878379").lerp(Color("f3ebd5"),1.0-r/33.0)
 			draw_circle(p,r,Color(tint,.49 if r>27 else 1.0))
 		for k in 12:
 			var dir:=Vector2.from_angle(k*PI/6)
@@ -318,7 +339,7 @@ func rail():
 			var o:int=25120+row*1280
 			if not stage.on_screen(o+640,710):continue
 			for i in 3:
-				var x:float=o+179+254*i if row==0 else o+1101-254*i
+				var x:float=o+194+201*i if row==0 else o+1086-201*i
 				for j in 6:
 					var f:=fposmod(-now*(1.48+j*.24)+i*.17+j*.33,1)
 					glow(Vector2(x-89+178*f,300+(j%3)*26+sin(i*6+j)*8),Vector2(73+17*j,7),Color(.99,.65,.29,(.23+.18*cos(i+now))*sin(PI*f)))
@@ -344,13 +365,13 @@ func rail():
 					sprite(people.cross_mask,Vector2(x,250),Vector2(47,62),Vector2(.5,.5),-.017,Color(.69,.77,.89,.49*blink))
 			for i in 7:
 				var px:float=([125,235,345,456,566,675,788][i]+20)*1280.0/1320.0-20
-				var hook:=Vector2(o+px if row==0 else o+1280-px,102)
+				var hook:=Vector2(o+px if row==0 else o+1280-px,86)
 				var delta:=.147*sin(now*2.5+i*.15)+.061*sin(now*1.62)
 				sprite(props.strap,hook,Vector2(52,105),Vector2(.5,.0),delta,Color("f5e4da"))
 	if stage.on_screen(30415,1260):
-		var opacity:=1-smoothstep(30186,31036,vx)
-		glow(Vector2(30398,162),Vector2(330,417),Color(1,.66,.28,.35*opacity))
-		glow(Vector2(30398,599),Vector2(530,181),Color(1,.75,.38,.17*opacity))
+		var opacity:=1-smoothstep(30586,31376,vx)
+		glow(Vector2(30991,52),Vector2(330,417),Color(1,.66,.28,.35*opacity))
+		glow(Vector2(30991,599),Vector2(530,181),Color(1,.75,.38,.17*opacity))
 		if vx>30570:
 			var person:=Color(.52,.45,.48,stage.window(vx,30570,30693,30799,30946))
 			sprite(people.red,Vector2(31128,577),Vector2(89,260),Vector2(.5,1),.01,person)

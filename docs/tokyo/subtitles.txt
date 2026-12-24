@@ -1,0 +1,3 @@
+21 story cues, 7 loss cards and 57 distinct Japanese strings match DIALOGUE.md
+mincho 388 entries covering all 158 non-ASCII characters + title
+inscription 388 entries covering all 158 non-ASCII characters + title

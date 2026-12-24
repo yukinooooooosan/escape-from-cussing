@@ -36,10 +36,8 @@ func _draw():
 		var pivot:=Vector2(11412,85)
 		sprite(props.branch,pivot,Vector2(653,311),Vector2(.45,.38),-.15+.022*sin(1.84*t),Color("ac9eaf"))
 		sprite(props.branch,pivot+Vector2(-54,88),Vector2(566,183),Vector2(.36,.38),.071+.026*sin(1.52*t),Color("cfa6ad"))
-	if run.action==A.STALL and run.age>=.63 and run.release_progress()<=.63:
-		stage.special.draw_panel(self,stage.special.openness())
-	if x>14880 and x<16880: edge_row()
-	if x>18100 and x<20000: glass()
+	for rule in run.slots.holds.values():
+		rule.draw_front(self)
 	if coach!=null:carriages()
 	if run.action==A.CHASE: finale()
 
@@ -146,7 +144,9 @@ func glass():
 		var v:=i/18.0
 		var veil:=a*(.15+.835*smoothstep(.0,.87,v))
 		var low:=Rect2(dest.position.x,325+12*i,dest.size.x,12.3)
-		var src:=Rect2(47,325.48+11.836*i,480,12.13)
+		var src:=Run.Marks.GLASS_SOURCE
+		src.position.y+=224.48+11.836*i
+		src.size.y=12.13
 		draw_texture_rect_region(stage.plates[15],low,src,Color(.81,.98,1,veil))
 	light(Vector2(18940,419),Vector2(541,257),Color(.82,.97,.98,.32*water))
 	light(Vector2(19011,252),Vector2(390,443),Color(.68,.88,.86,.18*water))

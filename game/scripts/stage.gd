@@ -12,7 +12,7 @@ const WALLS:=[
 	"park_b","park_a","pond","park_d","park_c",
 	"wc","cinema_c","cinema_b","cinema_a",
 	"hotelhall","hotel","salon_a","salon_b",
-	"station","station_b","train","train","station_b","shutters","fence"
+	"station","station_b","train","return","arrival","shutters","fence"
 ]
 const ORIGIN:=-480.0
 var run:Run
@@ -40,7 +40,7 @@ var cold:=0.0
 
 func _ready() -> void:
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	for n in ["bench","seat","trunk","trunk_front","branch","leaves","curtain","glow","pool","grad","grain","mist","reel","film_a","film_b","taxi0","taxi1","stool","filmnight","filmtaxi","filmrow","bridge","strap","tread","sconce","hotel_door","cloaks","lintel","partition","girder","pole","bank","door","key","frock"]:
+	for n in ["bench","seat","trunk","trunk_front","branch","leaves","curtain","glow","pool","grad","grain","mist","filmpark","film_a","film_b","taxi0","taxi1","stool","filmnight","filmtaxi","filmrow","bridge","strap","tread","sconce","hotel_door","cloaks","lintel","partition","girder","pole","bank","door","key","frock"]:
 		props[n]=load("res://art/props/"+n+".png")
 	for i in 8: people[i]=load("res://art/people/reach%d.png"%i)
 	for name in ["friend0","friend1","friend2","red","hawk0","hawk1","hawk2","crowd0","crowd1","crowd2","crowd3","crowd4","rise0","rise1","rise2","rise3","guest0","guest1","guest2","hand0","hand1","hand2","hand3","hand4","hand5","rear0","rear1","rear2","rear3","rear4","cross_face","cross_mask","cross_shirt","cross_arm","cross_leg","cross_boot"]:
@@ -80,9 +80,9 @@ func refresh() -> void:
 	var center:=482.0+96*focus+111*smoothstep(31450,32250,vx)+84*run.running()
 	center+=112*window(vx,28,301,395,916)
 	cx=maxf(ORIGIN,vx-center)
-	cx=lerpf(cx,12320,window(vx,12330,12840,13103,13609))
-	cx=lerpf(cx,14880,window(vx,14961,15421,15525,15974))
-	cx=lerpf(cx,18720,window(vx,18548,19018,19092,19574))
+	for shot in Run.Marks.SHOTS:
+		var bounds:Vector4=shot[0]
+		cx=lerpf(cx,shot[1],window(vx,bounds.x,bounds.y,bounds.z,bounds.w))
 	# Let the camera descend a little later than the leading foot. On a
 	# prompt turn the upper landing and the pursuer's face stay in frame.
 	cy=-T.level(vx-135*smoothstep(T.DOWN-84,T.DOWN+260,vx))*T.RISE*.32
@@ -228,14 +228,20 @@ func plate(tex:Texture2D,px:float,index:int) -> void:
 		var tree:=index>=5 and index<=9
 		var dx:=(1.0-smoothstep(0.0,.31,t))*sin(now*.82+j*.78)*2.9 if tree else .0
 		var l:=-16.0+3.6*sin(j*2.3)
-		var edges:=[l,16.0,1260.0,1300.0]
+		var edges:=[l,28.0,1252.0,1300.0]
 		for k in 4:
 			var x:float=edges[k]
 			var y:=t*730.0-5.0
 			if index in [6,7,8]:y=t*796.0-69.0
 			p.append(Vector2(px+x+dx,y))
 			var u:=(x+20)/1320
-			uv.append(Vector2(1.0-u if index in [21,22] else u,t))
+			# Distant apartments move more slowly than the bank. Hold
+			# the tree seams and walkable ground in world space.
+			if index in [5,6,7,8] and k in [1,2]:
+				var depth:float=[.34,.18,1.0,.22][index-5]
+				var drift:=clampf((cx+640-(px+640))*.032,-26,26)
+				u-=depth*drift*(1.0-smoothstep(.25,.72,t))/1320
+			uv.append(Vector2(1.0-u if index==21 else u,t))
 			var alpha:=0.0 if k==0 and index>0 else 1.0
 			var tint:=Color.WHITE
 			if index==22: tint=Color("b8c6e5")
@@ -264,16 +270,16 @@ func park():
 	for x in [7200,8480,9760,11040]:
 		if on_screen(x):
 			sprite(props.trunk,Vector2(x-20,580),Vector2(360,681),Vector2(.44,1),.045,Color("77767b"))
-	if on_screen(6145):
-		glow(Vector2(6145,321),Vector2(391,438),Color(.82,1,.48,.13*power))
-		glow(Vector2(6145,619),Vector2(367,137),Color(.81,1,.45,.13*power))
+	if on_screen(6000):
+		glow(Vector2(6000,321),Vector2(391,438),Color(.65,.85,1,.13*power))
+		glow(Vector2(6000,619),Vector2(367,137),Color(.6,.79,1,.13*power))
 	if on_screen(6734): reader(6734,565,225)
-	if on_screen(7047):
+	if on_screen(11954):
 		var t:=fposmod(now*.74,1.0)
-		var y:=401+31*t*t
-		ellipse(Vector2(7041,y),Vector2(1.5,3.0),Color("97b2baca"))
-		glow(Vector2(7041,433),Vector2(21,4),Color(.86,.94,1,.62*(1-smoothstep(0,.19,t))))
-	for lamp in [[7998,110],[9995,120],[12218,226]]:
+		var y:=441+19*t*t
+		ellipse(Vector2(11954,y),Vector2(1.5,3.0),Color("97b2baca"))
+		glow(Vector2(11954,460),Vector2(21,4),Color(.86,.94,1,.62*(1-smoothstep(0,.19,t))))
+	for lamp in [[8068,69],[9890,64],[11236,103]]:
 		if on_screen(lamp[0]):streetlight(lamp[0],lamp[1],power)
 	if on_screen(BENCH,580):
 		bench(BENCH)
@@ -281,7 +287,7 @@ func park():
 	if on_screen(9170,660):
 		for i in 24:
 			var w:=sin(i*4.51+now*2.34)
-			glow(Vector2(9250+w*22,355+i*3),Vector2(88+47*w,2+i%4),Color(1,.77,.41,.41+.3*w))
+			glow(Vector2(9250+w*22,355+i*3),Vector2(88+47*w,2+i%4),Color(.67,.82,.96,.24+.12*w))
 		glow(Vector2(9268,143),Vector2(275,271),Color(.96,.91,.65,.11))
 		# A further shadow walks on the far side of the pond, then
 		# remains in the water for a moment after its owner has gone.
@@ -312,7 +318,7 @@ func bridge():
 	for i in 15:
 		var ripple:=sin(i*4.99+now*1.61)
 		glow(Vector2(9140+53*ripple,560+i*9),Vector2(147+77*cos(i+now),4),Color(.76,.64,.44,.26+.18*ripple))
-	draw_texture_rect(props.bridge,Rect2(8345,134,1562,700),false,Color("afa4a5"))
+	draw_texture_rect(props.bridge,Rect2(8345,134,1562,700),false,Color("b0bdd2"))
 	for j in 2:
 		# Wet sleepers abut the first riser, fanning into the path.
 		# Vary opacity along both axes to keep the pavement reflections.
@@ -328,7 +334,7 @@ func bridge():
 					var u:=n/12.0
 					var d:float=u*(317+15*k+19*sin(k+1.5))
 					var a:=alpha*(1-smoothstep(.33,.99,u))*(1-.35*smoothstep(672,723,y))
-					var ink:Color=Color("a97b62").lerp(Color("675354"),.29*k)
+					var ink:Color=Color("7a828d").lerp(Color("525662"),.29*k)
 					if h>0: ink=ink.darkened(.14+.10*h)
 					pts.append(Vector2(edge_x+outward*(d-1),y))
 					colors.append(Color(ink,a))
@@ -336,15 +342,15 @@ func bridge():
 			var lip:=Vector2(edge_x,619.0+29*k)
 			for n in 9:
 				var q:=lip+Vector2(n*outward*28,0)
-				draw_line(q,q+Vector2(outward*28,0),Color(.83,.66,.44,.53*alpha*(1-smoothstep(3,9,n))),1.8,true)
+				draw_line(q,q+Vector2(outward*28,0),Color(.67,.8,1,.53*alpha*(1-smoothstep(3,9,n))),1.8,true)
 			var joint:=lip+Vector2(outward*(68+k%2*60),0)
 			draw_line(joint,joint+Vector2(0,27),Color(.075,.04,.05,alpha),1.6)
 			for n in 4:
 				var glint:=Vector2(outward*(52+86*sin(n+k*3.2)*.46),9+n*4)
-				glow(lip+glint,Vector2(51,4),Color(1,.73,.47,.09*alpha))
-	for p in [Vector2(8435,466),Vector2(9020,249),Vector2(9232,249),Vector2(9818,466)]:
-		glow(p,Vector2(263,273),Color(1,.58,.19,.29+.024*cos(7.4*now+p.x)))
-		glow(p,Vector2(64,53),Color(1,.79,.43,.45))
+				glow(lip+glint,Vector2(51,4),Color(.73,.85,1,.09*alpha))
+	for p in [Vector2(8432,494),Vector2(9022,276),Vector2(9228,276),Vector2(9815,493)]:
+		glow(p,Vector2(263,273),Color(.76,.89,1,.26+.024*cos(7.4*now+p.x)))
+		glow(p,Vector2(64,53),Color(.81,.92,1,.35))
 
 func streetlight(x:float, y:float, intensity:float) -> void:
 	var p := Vector2(x,y)
@@ -352,12 +358,12 @@ func streetlight(x:float, y:float, intensity:float) -> void:
 	if intensity<0.99:
 		glow(p,Vector2(520,524),Color(.005,.013,.014,(1.0-intensity)*.99),"pool")
 		glow(Vector2(x,604),Vector2(367,210),Color(.025,.035,.045,(1.0-intensity)*.84),"pool")
-	glow(p,Vector2(387,345),Color(1,.66,.29,(.165+fleck)*intensity))
-	glow(Vector2(x,593),Vector2(617,215),Color(1,.65,.37,.058*intensity))
+	glow(p,Vector2(387,345),Color(.72,.88,1,(.165+fleck)*intensity))
+	glow(Vector2(x,593),Vector2(617,215),Color(.62,.82,1,.08*intensity))
 	for i in 7:
 		var ripple := sin(i*46.5+now*2.2)
 		var pt:=Vector2(x+sin(i*2.31)*31,562+i*13.8)
-		glow(pt,Vector2(75+ripple*49,6),Color(1,.87,.49,intensity*(.24+.13*ripple)))
+		glow(pt,Vector2(75+ripple*49,6),Color(.7,.86,1,intensity*(.24+.13*ripple)))
 	for k in 4:
 		var f:=now*(1.34+k*.15)+x+k*5.41
 		var a:=p+Vector2(66*sin(f)+22*cos(f*3.3),28+57*cos(f*.8)+11*sin(f*2.0))

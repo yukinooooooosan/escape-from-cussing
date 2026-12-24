@@ -41,3 +41,10 @@ func advance(r,dt:float,use:bool):
 		r.x=STALL+32
 		r.last_step=floori(T.phase(r.x))
 		r.finish()
+
+func draw_room(view):
+	if view.vx>11500 and view.vx<14000 and view.stage.plates.has(10):view.toilet()
+
+func draw_front(view):
+	if view.run.action==action and view.run.age>=.63 and view.run.release_progress()<=.63:
+		view.stage.special.draw_panel(view,view.stage.special.openness())

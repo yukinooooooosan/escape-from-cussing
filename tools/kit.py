@@ -2,7 +2,7 @@
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED, ZIP_STORED
 import argparse
-from rebuild import PLATES, SHEETS, FOLEY, CRUISING_ART, CRUISING_FOLEY
+from rebuild import PLATES, SHEETS, FOLEY, CRUISING_ART, CRUISING_FOLEY, TOKYO_ART
 
 def main():
     ap=argparse.ArgumentParser()
@@ -11,6 +11,7 @@ def main():
     ap.add_argument("--revision",type=Path,help="By default, originals/revision")
     a=ap.parse_args()
     files=[Path(n+'.png') for n in PLATES+SHEETS]
+    files.extend(Path("tokyo")/(n+".png") for n in TOKYO_ART)
     files.extend(Path("hand/hatten-escape/reference")/(n+".png") for n in ("salon","park"))
     files.extend(Path("sound")/(n+".wav") for n in FOLEY)
     revision=a.revision or a.originals/'revision'
@@ -31,7 +32,7 @@ def main():
 編集用です。ゲームの実行、Godot での編集やエクスポートには不要です。
 画像生成で制作した原画と Sound の未編集の効果音・環境音に加え、
 hand 以下には提供されたサロンと夜の公園の基準画像が入っています。
-revision/art に今回の追加原画、revision/sound に追加の録音が入っています。
+tokyo に東京版の追加原画、revision/art と revision/sound に前回の追加素材が入っています。
 旧版の素材も、元の部品や過去の検査に使うため収録しています。
 制作素材、基準画像を第三者へ無断で提供しないでください。
 

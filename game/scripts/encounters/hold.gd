@@ -35,4 +35,5 @@ func approach(r,old:float):
 
 func entered(_r):pass
 func missed(_r):pass
-
+func draw_room(_view):pass
+func draw_front(_view):pass

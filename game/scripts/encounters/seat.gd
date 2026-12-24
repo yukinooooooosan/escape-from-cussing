@@ -19,3 +19,9 @@ func advance(r,dt:float,use:bool):
 			if use and r.age>=i and r.once("seat_"+str(i)): r.cue("chair_up" if i<5 or i>15 else "chair",r.x+375*cos(i*3),-1.5)
 	elif r.out_time>.29+.83*smoothstep(.0,1.1,r.age-r.out_time):
 		r.finish()
+
+func draw_room(view):
+	if view.vx>12800 and view.vx<18020:view.theater()
+
+func draw_front(view):
+	if view.x>14880 and view.x<16880:view.edge_row()
