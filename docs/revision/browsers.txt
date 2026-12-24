@@ -1,0 +1,166 @@
+[packages3]
+Archives, manual, licenses and embedded PCK/WASM verified.
+index.apple-touch-icon.png image/png 55899
+index.audio.position.worklet.js text/javascript 2968
+index.audio.worklet.js text/javascript 7298
+index.html text/html; charset=utf-8 4496
+index.icon.png image/png 112511
+index.js text/javascript 282807
+index.pck application/octet-stream 30519776
+index.png image/png 112511
+index.wasm application/wasm 32012415
+Loopback launcher verified.
+
+[mobilecard3]
+Local address selection and installed modules verified.
+PC-only invitation and separate allowlist, 5 unrelated requests rejected.
+Decoded screenshot 1152 850
+Decoded screenshot 1366 768
+Decoded screenshot 560 860
+From the QR code to the bar, changed brightness 21.07
+In-memory blob requests 2
+Served ['index.audio.position.worklet.js', 'index.audio.worklet.js', 'index.html', 'index.icon.png', 'index.js', 'index.pck', 'index.png', 'index.wasm']
+Launcher and offline QR on loopback PASS. Physical camera and Wi-Fi untested.
+
+[linux3]
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+difference 22.35
+difference 26.48
+Native keyboard and close PASS
+
+[rot3]
+chromium 154.0.8037.57
+Ready after 7.049 s
+canvas {'width': 844, 'height': 390, 'dpr': 1, 'vendor': 'Google Inc.', 'preserved': True}
+look (844, 390) left 53.5 right 19.4
+resume-look (844, 390) left 53.8 right 19.6
+Resumed the interrupted hold
+second-finger (844, 390) left 53.4 right 19.5
+Multitouch held until last finger
+release (844, 390) left 25.0 right 43.7
+Pause drift 0.0
+Focus drift 0.0
+Other tab [False, False]
+Pause signals before / after tab switch 2 [4, False]
+Tab drift 0.0
+retry (844, 390) left 9.6 right 40.9
+PASS
+
+[offline3]
+chromium 154.0.8037.57
+Ready after 18.893 s
+canvas {'width': 1688, 'height': 780, 'dpr': 2, 'vendor': 'Google Inc.', 'preserved': True}
+look (1688, 780) left 54.0 right 19.6
+resume-look (1688, 780) left 54.2 right 19.7
+Resumed the interrupted hold
+second-finger (1688, 780) left 53.8 right 19.6
+Multitouch held until last finger
+release (1688, 780) left 25.8 right 45.7
+Pause drift 0.0
+Focus drift 0.0
+Other tab [False, False]
+Pause signals before / after tab switch 2 [4, False]
+Tab drift 0.0
+PASS
+
+[wk3]
+webkit 26.5
+Ready after 25.138 s
+canvas {'width': 1280, 'height': 720, 'dpr': 1, 'vendor': 'Apple Computer, Inc.', 'preserved': False}
+look (1280, 720) left 53.6 right 19.3
+release (1280, 720) left 25.6 right 45.8
+retry (1280, 720) left 9.1 right 47.7
+PASS
+
+[fx3]
+firefox 153.0
+Ready after 24.726 s
+canvas {'width': 1280, 'height': 720, 'dpr': 1, 'vendor': '', 'preserved': True}
+look (1280, 720) left 54.0 right 19.4
+release (1280, 720) left 24.3 right 45.0
+retry (1280, 720) left 9.3 right 45.6
+PASS
+
+[poses3]
+chromium 154.0.8037.57
+finish {'frame': 120, 'count': 4, 'done': True, 'elapsed': 19082.6}
+39 browser frames and strip verified
+
+[long3]
+chromium 154.0.8037.57
+finish {'frame': 2806, 'count': 20, 'done': True, 'elapsed': 223174.36800000002}
+Ending light image error 2.28, lettering error 6.86
+
+[immediate3]
+chromium 154.0.8037.57
+finish {'frame': 2602, 'count': 14, 'done': True, 'elapsed': 620125.3}
+Ending light image error 1.01, lettering error 0.73
+
+[mistakes3]
+chromium 154.0.8037.57
+finish {'frame': 3714, 'count': 42, 'done': True, 'elapsed': 195642.1}
+Recovered frames ['lost_bench', 'retry_bench', 'lost_gaze', 'retry_gaze', 'lost_late', 'retry_late', 'lost_early', 'retry_early', 'lost_row', 'retry_row', 'lost_room', 'retry_room', 'lost_hands', 'retry_hands']
+Ending light image error 2.28, lettering error 6.86
+
+[observe3]
+Chromium 154.0.8037.57 844x390, screenshot feedback
+saw start 0.15 4.811
+saw friend 5.74 0.257
+touch press 6.05
+saw wave 6.57 0.256
+touch release 6.89
+saw bench 52.7 0.23
+saw rising 54.08 0.5
+touch press 54.43
+saw miss 55.18 0.247
+touch release 55.6
+saw footsteps 77.28 0.242
+touch press 77.67
+saw averted 78.76 0.137
+touch release 79.12
+saw stall 100.08 0.252
+touch press 100.38
+saw past 104.54 0.253
+touch release 104.85
+saw empty-seat 121.88 0.261
+touch press 122.27
+saw neighbor 133.18 0.261
+touch release 133.46
+saw bath 156.32 0.252
+touch press 156.6
+saw occupied 157.9 3.91
+saw vacant 161.64 4.874
+touch release 162.05
+saw mirror 177.86 0.207
+saw last-train 208.06 0.282
+saw black 238.86 0.016
+saw hands 249.59 1.5
+saw last-title 270.37 3.122
+Played to title on visible cues in 270.37 wall seconds
+saw again 275.2 0.046
+saw returned 275.4 4.818
+saw second-friend 280.58 0.257
+Screen-only input and second start PASS 875 observations
+
+[perf3]
+Chromium 154.0.8037.57 ready in 6.61 s
+WebGL2 SwiftShader landscape, 844x390 CSS px at 1x
+203 intervals, 23.84 callbacks/s, median 33.4 ms, p95 66.7 ms, max 166.6 ms
+
+[webkitfull3]
+webkit 26.5
+finish {'frame': 2806, 'count': 20, 'done': True, 'elapsed': 155748}
+Ending light image error 0.14, lettering error 0.19
+
+[firefoxfull3]
+firefox 153.0
+finish {'frame': 2806, 'count': 20, 'done': True, 'elapsed': 142225.06}
+Ending light image error 0.14, lettering error 0.19
+
+[review4]
+desktop {'width': 1440, 'chapters': 11, 'shots': 66, 'motion': 15, 'mistakes': 7, 'frames': 778, 'bad': 0}
+Decoded 870 images
+phone {'width': 390, 'chapters': 11, 'shots': 66, 'motion': 15, 'mistakes': 7, 'frames': 778, 'bad': 0}
+horizontal {'width': 844, 'chapters': 11, 'shots': 66, 'motion': 15, 'mistakes': 7, 'frames': 778, 'bad': 0}
+Interactive review PASS

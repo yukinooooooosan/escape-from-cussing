@@ -79,7 +79,7 @@ def main():
             assert page.locator('#place').inner_text()=='女装バー'
             click('#prev')
             assert page.locator('#place').inner_text()=='暗闇と光'
-            click('#motionlist button:nth-child(6)')
+            click('#motionlist button:text-is("鏡台")')
             click('#marks button:nth-child(2)')
             assert page.locator('#scrub').input_value()=='17'
             click('#speed')
@@ -124,7 +124,7 @@ def main():
                 bad:[...document.images].filter(a=>a.naturalWidth===0).length
             })""")
             print(name,dimensions,flush=True)
-            assert dimensions==dict(width=w,chapters=11,shots=66,motion=8,mistakes=7,frames=457,bad=0)
+            assert dimensions==dict(width=w,chapters=11,shots=66,motion=15,mistakes=7,frames=778,bad=0)
             if name=='desktop':
                 page.set_default_timeout(60000)
                 checked=page.evaluate("""async () => {

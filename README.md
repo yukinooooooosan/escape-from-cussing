@@ -1,60 +1,66 @@
-# 女装ハッテン場からの脱出（仮）
+# 女装ハッテン場からの脱出 〜Escape from Cruising〜
 
-> そろそろ帰ろうと思った。ただ、それだけだった。
+> 「もう帰っちゃうの？」
 
-![夜桜の下を歩く主人公と、街灯の下のベンチ。Godotの実行画面](docs/screens/park.webp)
+![雨の夜の行きつけの店。Godot の起動画面](docs/screens/title.webp)
 
-古いサロンのカーテンを開けると、そこは夜桜の公園だった。靴音が二人分に増える。背後を見たとき、目の前の扉が闇に沈む。
+いつもの店で手を振って、終電に乗って、家まで歩く。それだけのはずだった。止まっても続く足音、空いているのに埋まっていく隣の席。何度、振り向くことになるだろう。
 
-Godot 4.8 stable / GDScript / 2D Compatibility / 1280 × 720。横画面で遊ぶ、約4分のワンボタンホラー。登場人物は全員成人です。局所的な明滅、突然の接近や物音、短い画面の揺れを含みます。音量を控えめにしてから始めてください。
+横画面で遊ぶ日本語のワンボタン心理ホラー。**約4〜5分**。登場人物は全員成人です。暗い場面、局所的な明滅、急な物音や接近、短い揺れを含みます。最初は音量を控えめにしてください。
 
 ## 遊び方
 
-**押している間、足を止めて振り向きます。離すと前を向いて歩きます。**
+1. 雨の店先で一度押して離します。画面のタッチ、左クリック、スペース、Enter のうち一つを使います。
+2. 店で友人が呼び止めたら、**長押しして振り向き、手を振ったら離す**。主人公は自分で歩きます。
+3. 途中で押している間は立ち止まり、背後を見ます。視線に少し遅れて光が動きます。個室、座席、シャワーでは同じ長押しで中に入り、離すとその場を出ます。
+4. 捕まったらヒントを読んで、もう一度押して離します。少し前からやり直せます。白地に題名が出たらクリアです。
 
-![小画面の Web 版で、歩行中に止まり、顔から順に振り向いて復帰する様子](docs/screens/mobile.webp)
+![横画面の WebGL 版から採取した振り向きと復帰の連続コマ](docs/screens/mobile.webp)
 
-画面のどこかをタッチするか、左クリック、スペース、Enter のどれか一つを使います。表題で一度押して離すと始まります。階段と低い通路では主人公が自分で体勢を変えます。
+台詞送りは不要です。持ち替えや別タブへの移動で止まったら横向きに戻し、「画面を押して再開」ならタップ、「長押しで再開」なら再び長押しします。再開地点はプレイ中だけ記憶します。制限時間はありません。
 
-- 体が止まった後も視線は動き続けます。止まる位置、振り向く長さ、振り向かずに進む判断が大切です。
-- 捕まったら画面のヒントを読んで、もう一度押して離してください。少し手前に戻れます。
-- スマートフォンでは端末を横向きにしてください。途中で画面を縦にしたり別のタブへ移ったりしたら、横画面に戻して一度押すと再開できます。
-- 制限時間はありません。最後の選択によって結末が変わります。再開地点はその回のプレイ中だけ有効です。
+| 友人との別れ | 繁華街 |
+|---|---|
+| ![バーの友人に手を振る](docs/screens/bar.webp) | ![雨上がりの大通り](docs/screens/street.webp) |
+| 夜桜の公園 | 月の下の橋 |
+| ![ベンチから伸びる腕](docs/screens/bench.webp) | ![池に架かる橋の階段](docs/screens/stairs.webp) |
 
-| サロン | 名画座 |
-| --- | --- |
-| ![サロンの洗面台と古いブラウン管](docs/screens/salon.webp) | ![赤い背もたれの陰で光が通り過ぎるのを待つ](docs/screens/cover.webp) |
+## Web 版で遊ぶ
 
-## 配布版を遊ぶ
+配布物の **Hatten-web.zip** を PC で丸ごと展開します。Python 3.9 以降と WebGL 2 対応ブラウザを使います。追加パッケージは不要です。下表のコマンドは展開した `Hatten-web` フォルダーで実行します。終了は起動した端末で Ctrl+C。
 
-配布物は別添です。リポジトリを取得した場合は次の「Godot から起動する」へ進んでください。
+| 遊ぶ場所 | Windows | macOS・Linux |
+|---|---|---|
+| この PC | `Play-PC.cmd` または `py -3 play_web.py` | `python3 play_web.py` |
+| 同じ家庭内 Wi-Fi のスマホ | `Play-Phone.cmd` または `py -3 play_web.py --phone` | `python3 play_web.py --phone` |
 
-| ファイル | 手順 |
-| --- | --- |
-| Hatten-web.zip | 展開した Hatten-web フォルダで `python3 play_web.py` を実行。Windows は `py play_web.py`。WebGL 2 対応ブラウザで開きます。 |
-| Hatten.html | ゲームを内蔵した単体 HTML です。WebGL 2 と DecompressionStream が使えるブラウザ向けです。直接開けない場合は上の ZIP の手順を使ってください。 |
-| Hatten-linux.zip | Linux x86-64 で展開し、`chmod +x Hatten.x86_64` を実行してから `./Hatten.x86_64` を起動します。 |
-| Hatten-source.zip | 同じ版のソースと加工済みの絵・音、文書、テストが入っています。 |
-| Hatten-originals.zip | 原画や音源から再加工する人向けです。実行、通常の編集、書き出しには不要です。 |
+**スマホでは** PC と同じ信頼できる家庭内 Wi-Fi に接続し、PC に出た QR コードを読み、端末を横向きにします。遊び終わるまで PC 側のプログラムを開いておきます。接続先が複数ある場合は PC の Wi-Fi のプライベート IPv4 を選びます。ネットワークやファイアウォールによっては端末間の接続が制限されます。
 
-起動ツールは Python 標準ライブラリを使い、その PC だけからアクセスできる 127.0.0.1 で動作します。終了は Ctrl+C。別の端末からはこの URL に接続できません。
+通常の起動は PC 内限定です。`--phone` 指定時だけ、選択したプライベート IPv4 でゲームのファイルを配信します。QR は PC 上で作り、アドレスは起動ごとに変わります。HTTP の通信は暗号化されません。公衆 Wi-Fi や共有回線、ルーターのポート開放は避け、リンクは人に渡さないでください。スマホ実機での確認は今後の課題です。USB 接続した Android 用の手順も配布 ZIP の README.txt にあります。
 
-スマートフォンの実機で確認するときは、端末内で Web 版のファイルを開けるローカル HTTP サーバーを使用します。Android の開発環境がある場合は、USB デバッグを許可した自分の端末を接続して、PC で `python3 play_web.py --port 8765 --no-browser` を実行します。別の端末ウィンドウで `adb reverse tcp:8765 tcp:8765` を実行すると、端末の Chrome から `http://127.0.0.1:8765/` を開けます。終了後は `adb reverse --remove tcp:8765` で接続を解除します。実機でのこの手順は未検証です。
+### ほかの配布物
 
-## Godot から起動する
+| ファイル | 用途 |
+|---|---|
+| Hatten.html | データを内蔵した単体版。WebGL 2 と DecompressionStream に対応する PC ブラウザ向けです。直接開けない環境では上の ZIP を使ってください。 |
+| Hatten-linux.zip | Linux x86-64、OpenGL 3.3 以上。展開先で `chmod +x Hatten.x86_64` の後に `./Hatten.x86_64` を実行します。 |
+| Cruising-source.zip | このソース、加工済み素材、テストと開発文書。Godot で開けます。 |
+| Cruising-originals.zip | 制作時の原画や音から再加工するための別添。起動、通常の編集、書き出しには不要です。 |
+| Cruising-plan.pdf・.docx | サロンを含む全区間の企画書。第9ページに女装サロン。 |
+| Cruising-review.html | 実画面、演技のコマ送り、基準画との比較。収録内容に結末を含みます。 |
 
-Godot 4.8 stable 標準版で [game/project.godot](game/project.godot) をインポートし、読み込みが終わったら F5 でプロジェクトを実行します。初回インポートには時間がかかります。
+## Godot で開く
 
-コマンドはこの README がある場所から実行します。
+**Godot 4.8 stable 標準版**で [game/project.godot](game/project.godot) をインポートして F5 を押します。初回の素材読み込みが終わるまで待ってください。GDScript、2D Compatibility、1280×720 基準。ゲームの実行に Python は不要です。コマンドはこの README のある場所で実行します。
 
 ```sh
 godot --headless --path game --import
 godot --path game
 ```
 
-## ローカルで書き出す
+### ローカルで書き出す
 
-Godot と同じ版のエクスポートテンプレートを導入します。Web 版はスレッドなしの WebGL 2、Linux 版は PCK を埋め込んだ x86-64 実行ファイルです。
+同じ版のエクスポートテンプレートを導入します。Web はスレッドなし、Linux は実行ファイルに PCK を埋め込む設定です。下記は POSIX シェル用です。
 
 ```sh
 mkdir -p build/web build/linux
@@ -63,7 +69,7 @@ godot --headless --path game --export-release Linux "$PWD/build/linux/Hatten.x86
 python3 tools/play_web.py --dir build/web
 ```
 
-Web 版は書き出したファイル群を同じディレクトリに置いて HTTP で開きます。Ctrl+C で終了した後、必要なら配布用ファイルを作れます。Python 3.12 で検査しています。
+Ctrl+C で終了後、配布ファイルを作れます。通常の Web 出力はフォルダー一式を HTTP 経由で開きます。`index.html` 単独では動きません。
 
 ```sh
 python3 tools/offline.py build/web build/Hatten.html
@@ -71,24 +77,20 @@ python3 tools/package_build.py build outputs
 python3 qa/distribution.py outputs
 ```
 
-## テスト
+### テストと引き継ぎ
 
 ```sh
 python3 qa/check.py --import-project --log outputs/checks.txt
 ```
 
-1回目の起動、足の接地、途中で離したときの復帰、危険の判定とリトライ、再開を含むプレイ時間、二つの結末を調べます。補助コードは game の外にあり、エクスポートには入りません。描画試験、録画、ブラウザの通し試験、測定結果は [検証手順と結果](docs/TESTS.md) にあります。
-
-## 制作を続ける
+[検証結果](docs/VERIFICATION.md) と [追試の手順](docs/TESTS.md) で、自動入力の条件と、実機で未確認の範囲を確認できます。各文書には攻略情報を含みます。
 
 | 文書 | 内容 |
-| --- | --- |
-| [AGENTS.md](AGENTS.md) | 再開前に読むこと、変更時の検査 |
-| [DESIGN.md](DESIGN.md) | 順路、演技、視界、各事件の判定と分岐。攻略情報を含みます。 |
-| [ASSETS.md](ASSETS.md) | 原画、効果音、加工ツール、フォントの再生成 |
-| [PROGRESS.md](PROGRESS.md) | 開発の経緯、観察した問題と修正内容 |
-| [ROADMAP.md](ROADMAP.md) | フェーズ別の復元地点と今後の実機確認 |
-| [KNOWN_ISSUES.md](KNOWN_ISSUES.md) | 資料の版、対応環境、残る制約 |
-| [検証手順と結果](docs/TESTS.md) | ローカルでの追試と計測条件 |
+|---|---|
+| [AGENTS](AGENTS.md)・[再開用プロンプト](docs/RESUME.txt) | 作業前の確認事項 |
+| [DESIGN](DESIGN.md)・[DIALOGUE](DIALOGUE.md) | 順路、演技、判定と復帰、台詞の条件 |
+| [ASSETS](ASSETS.md) | 原画、効果音、ライセンス、再加工手順 |
+| [PROGRESS](PROGRESS.md)・[ROADMAP](ROADMAP.md) | 開発経緯と復元地点、残る試験 |
+| [KNOWN_ISSUES](KNOWN_ISSUES.md) | 動作条件と制約 |
 
-このプロジェクトは非公開です。Godot と同梱ライブラリの表記は [GODOT.txt](licenses/GODOT.txt)、フォントのライセンスは [OFL.txt](licenses/OFL.txt) にあります。
+改訂版はローカルで制作しています。公開中の GitHub Pages やリモートは更新していません。Godot と同梱ライブラリの表記は [GODOT.txt](licenses/GODOT.txt)、書体は [OFL.txt](licenses/OFL.txt)、QR コードの生成用ライブラリは [QR.txt](licenses/QR.txt) に収録しています。

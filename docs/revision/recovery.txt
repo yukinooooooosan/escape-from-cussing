@@ -1,0 +1,15 @@
+lost_bench     expected  4.90 nearest different 19.56
+lost_gaze      expected  5.64 nearest different 19.10
+lost_late      expected  3.63 nearest different 19.30
+lost_early     expected  6.01 nearest different 19.20
+lost_row       expected  5.50 nearest different 25.33
+lost_room      expected  4.06 nearest different 21.03
+lost_hands     expected 15.98 nearest different 25.74
+retry_bench    expected 16.51 nearest different 18.80
+retry_gaze     expected 17.75 nearest different 19.13
+retry_late     expected 10.74 nearest different 32.59
+retry_early    expected 10.74 nearest different 32.59
+retry_row      expected 10.32 nearest different 27.62
+retry_room     expected 10.87 nearest different 27.44
+retry_hands    expected  1.37 nearest different 31.13
+14 failure/retry frames match the expected scene groups.

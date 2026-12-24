@@ -1,0 +1,56 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+Press 116 STOOL x 0.0 at 0.0
+Mode WALK at 138 x 0.0 clock 0.01666666666667
+Stage STOOL t=2.3 x=0.0
+Stage FREE t=4.45 x=0.0
+Stage BYE t=6.933 x=354.0
+Press 481 BYE x 354.0 at 5.73
+Stage FREE t=10.267 x=354.0
+Crossed 1990 at 21.017
+Press 1601 FREE x 2943.0 at 24.4
+Crossed 5920 at 46.1
+Crossed 7600 at 57.3
+Press 3497 FREE x 7747.8 at 56.0
+Press 4943 FREE x 10115.0 at 80.1
+Crossed 11190 at 91.4
+Crossed 12320 at 98.933
+Press 6203 FREE x 12988.2 at 101.1
+Stage STALL t=103.4 x=12988.25
+Stage FREE t=108.883 x=13092.0
+Crossed 13600 at 112.083
+Press 7453 FREE x 15516.0 at 121.93
+Stage SEAT t=124.233 x=15516.0
+Stage FREE t=141.333 x=15516.0
+Crossed 17440 at 152.95
+Press 9804 FREE x 19072.0 at 161.12
+Stage BATH t=163.417 x=19072.0
+Stage FREE t=169.917 x=19072.0
+Crossed 20000 at 177.117
+Stage VANITY t=180.683 x=20471.0
+Stage FREE t=184.8 x=20471.0
+Press 11376 FREE x 21250.2 at 187.32
+Crossed 22560 at 198.317
+Press 12081 FREE x 23071.1 at 199.07
+Stage BOARD t=211.417 x=24620.0
+Crossed 25120 at 212.917
+Stage FREE t=214.45 x=25648.0
+Stage ARRIVE t=224.1 x=27241.0
+Crossed 28110 at 225.6
+Stage FREE t=227.133 x=28110.0
+Crossed 30240 at 240.1
+Crossed 31490 at 248.267
+Stage CHASE t=253.233 x=32250.0
+Mode LIGHT at 16526 x 37730.4664183282 clock 273.15000000008
+Complete LIGHT 9 presses, 273.15000000008 s
+--------------------------------------------------------------------------------
+Done recording movie at path: night30.avi
+8458 frames at 30 FPS (movie length: 00:04:41:28), recorded in 00:11:48 (39% of real-time speed).
+CPU render time: 42.77 seconds (average: 5.06 ms/frame)
+GPU render time: 266.47 seconds (average: 31.50 ms/frame)
+Encoding time: 214.20 seconds (average: 25.33 ms/frame)
+--------------------------------------------------------------------------------

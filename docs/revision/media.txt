@@ -1,0 +1,12 @@
+File, frames, video seconds, audio seconds, chapters (optional), bytes (optional)
+Cruising-salon.mp4 1038 34.600000 34.600000 3 18735812
+Cruising-playthrough.mp4 8458 281.933333 281.933000 13 97249724
+Cruising-preview.mp4 1623 54.100000 54.100000
+
+preview
+length 54.101 peak -9.5 dBFS
+all peak -9.5 rms L/R -32.8 -33.3
+
+salon
+length 34.603 peak -11.2 dBFS
+all peak -11.2 rms L/R -33.5 -35.1

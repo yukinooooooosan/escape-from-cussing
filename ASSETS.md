@@ -1,63 +1,62 @@
 # 素材台帳
 
-基準は提供 ZIP 内の reference/salon.png と reference/park.png。成人主人公の足線は画面高の 86.4%、身長は約 53%。絵と判定を分ける。原画は未加工のまま開発用ディレクトリに保管し、ゲームには加工済みのレイヤーのみを入れる。
+## 使うファイルと保管場所
 
-- 画像生成で制作した原画は背景・表題・結末の23点と人物・衣装・小道具・映写用などの13点。基準画を参照して作成し、画面ごとに検品した。原画は静止画で、動作はコードとリグで制作。
-- 音は Sound で生成した非音楽の環境音と効果音を使用。
-- 試験画面は qa/actor.gd の比較用背景のみ。本編の円と文字は撤去。
+ゲームの実行に必要な絵、音、書体はすべて `game/` に収録した。外部の画像サーバーや素材サービスへアクセスしない。別添の **Cruising-originals.zip** は制作素材の再加工用。展開後のフォルダー名はツールとの互換性のため `Hatten-originals` になっている。
 
-## 主人公
+| 出所 | 別添の場所 | 内容 |
+|---|---|---|
+| 引き継ぎ資料 | hand/hatten-escape/reference/ | salon.png、park.png。いずれも画像を開いて比較した。提供された公園の絵からベンチ、赤い椅子、手前の木と枝、木目も加工した |
+| 画像生成で制作した原画36点 | 直下の PNG | 前の版で制作した顔、衣装、四肢、ベンチの男、追手、サロン、夜桜、映画館など。旧版用の絵も保管 |
+| 画像生成で制作した追加原画36点 | revision/art/ | 16枚の背景原画、私服とスーツの座り姿、ローブ、短い髪の各方向、振る手、ウィッグ、街の人、観客、駅の人物、通過する男、映写用の絵、扉と橋など |
+| Sound の効果音・環境音16本 | sound/ | 靴音、背後の足音、金具、布、ベル、鎖、室内、公園、映写機などの WAV |
+| Sound の追加素材10本 | revision/sound/ | 椅子、吐息、車内、鍵、夜道、通過音、ホーム、店内、水音、走る音の WAV |
 
-画像生成で原画 heads、paperdoll、arms を用意。tools/cutouts.py で輪郭を抽出し、接線の色を内側から延長、まぶたのレタッチ、脚用 UV 素材への加工を行った。game/art/actor/ に PNG とインポート設定を収録。左右の横顔は別々の絵。追加の expressions と tools/expressions.py で左斜めの中間姿勢、まぶた、驚き、笑う鏡像を仕上げ、計 7 角度を使う。表情、腰、腕の前後関係と靴の接地を別々に制御。
+音楽は使用していない。台詞・内面とタイトルコールは文字。音は既存の生成素材から切り出し、つなぎ、音量と再生速度を調整した。人物と舞台は本作用に制作。引き継ぎ資料や制作原画を無断で再配布しない。
 
-## 夜の公園
+## 加工した素材
 
-- 支給の park.png からベンチと赤い椅子、手前の植栽、木目を切り出した。画像生成で無人画 4 枚、男性の 7 姿勢と携帯を持つ別人、追手の関節パーツ、柱・幕・樹木を制作。tools/stage_art.py で独立レイヤー化した。
-- 環境用のグロー・湯気は描画用濃度マスク。光、蛾、花びら、遊具はゲーム内で動かす。
-- tools/foley.py は Sound で作成した靴、重い足、衣擦れ、錠、息づかいに似た換気音、映画映写機などの録音から必要な箇所を抽出、接続、音量調整する。game/audio 内は実行用の WAV と Ogg。音楽なし。
+| 場所 | 本編での使い方 | 加工手順 |
+|---|---|---|
+| game/art/actor/ | 左右別の横顔を含む7角度、まばたき、表情、短髪、肘と手指、靴底、布、バッグ、座位と疾走の差分 | tools/cutouts.py、expressions.py、wardrobe.py、night_art.py |
+| game/art/people/ | バーの友人、ナンパの男、追手、通りすがり、ベンチの男の姿勢、映画館で移る男と観客、ベッドの客、終幕の手 | stage_art.py、night_art.py |
+| game/art/back/ | 背景など39枚の WebP を保管。旧版の未使用分も含む。改訂版は起動画面と25区画の絵を使い、車両などを繰り返す | stage_art.py、night_art.py、plates.gd |
+| game/art/props/ | 幹、桜、ベンチ、戸とノブ、鏡、橋、カーテン、スクリーン、座席、タクシー、釣り革、霧と光の濃度マスク | stage_art.py、night_art.py |
+| game/audio/ | 効果音26本の WAV と環境音9本の Ogg を保管。改訂版で使う環境音は8本。旧版の dawn.ogg は書き出し対象外 | foley.py、sound.gd |
+| game/ui/ | 鍵のアイコン、明朝体2種、Web の読み込み・横向き案内 | ImageMagick、typeface.py、web.html |
 
-## 室内と紙面
+左右に対応する手足や袖を個別に切り、端の色を延長し、テクスチャを貼ったメッシュに沿わせた。ゲーム内の動作は GDScript で支持足、膝、重心、目、顎、肩、腕の順に組み、髪と服は遅れを別に持つ。4衣装は私服、セーラー服、スーツ、白いローブ。キャラクターの高さは通常およそ画面の53%、足線は下端から約14%。背景に対する輪郭と足元の光は [実画面](docs/screens/) で確認できる。
 
-- 画像生成で用意した無人の絵を WebP にし、縁をなじませて連結。鏡、扉、鍵、服、手、椅子、階段、映写光には別の層がある。タイトルと鏡の結末は専用の描き下ろし用原画に組版。動作や接触は GDScript。
-- tools/typeface.py で Noto Serif CJK JP Regular / Bold を使用文字に絞って別名のサブセット化。台詞追加時に再実行。フォントは licenses/OFL.txt を参照。
+## 仮素材と旧版の区別
 
-## 衣装と追加素材
+- 稼働中の本編に仮の絵やデバッグ用グリッドはない。姿勢検査の骨、基準線、無地の床は `qa/` のみ。画像生成由来の看板の細かな文字には不鮮明な箇所がある。進行判断に必要な文字はゲーム内で組んだ。
+- 古い衣装と結末、部屋などは再加工と履歴のためソースに残した。両方の出力で `game/export_presets.cfg` の除外フィルターを適用する。ロッカーの絵に使う素材まで外さないよう、変更時はサロンと映画館の実画面も確認する。
+- 背景だけはインポート設定を Keep とし、両プリセットで `art/back/*.webp` を明示的に含める。`plates.gd` が必要になったときに復号する。`stage.gd` はカメラの前後にある最大4区画を保持する。
 
-tools/wardrobe.py で jackets、skirts の原画を加工。サロンの生成りと臙脂、ロッカーの水色とチェック、公園の白襟の紺セーラー、名画座のベルベットとレース、非常階段のニット、悪夢の花柄。出口で最初の服に戻る。ピン、リボン、スカーフ、ベルト、口金の異なる鞄も部位ごとに描く。
+## 再加工
 
-- 追加の reachB は tools/stage_art.py の acting で分解。姿勢の時系列は reach0, 4, 1, 5, 2, 3, 6。reach7 が電話を持つ男。
-- ロード画面とアイコンは crest の鍵。ロッカーで繰り返す 404 の番号や「撮影禁止」の表示はゲーム側で組む。名画座用の projection は2コマに分解し、映写膜の明滅とタイミングを合わせる。
-- 動作中の本編には試験図形や欠損時の仮画像を使っていない。立ち姿や環境の比較用グリッドは qa/ だけに置く。
-- エンジンとサードパーティのライセンスを tools/notices.gd から licenses/GODOT.txt に出力。素材を配布する際は licenses/ の 2 文書を同梱する。
+**作業中の変更を保存して、別の作業用コピーで行う。** `tools/rebuild.py` は加工済み素材を上書きする。再現性だけを確かめたい場合、最初のコマンドは一時フォルダーを使い、手元の素材に書き込まない。
 
-## 現行のファイルと再加工手順
+```sh
+python3 qa/materials.py ../Hatten-originals
+```
 
-| 場所 | 実行用素材 | 再加工 |
-| --- | --- | --- |
-| game/art/actor/ | 成人主人公の顔、まぶた、腕、袖、靴、髪、衣装と布 | cutouts.py、expressions.py、wardrobe.py |
-| game/art/people/ | ベンチの男、手、背後の人影 | stage_art.py |
-| game/art/back/ | 連結用の背景21枚、表題と鏡の結末 | stage_art.py と plates.gd |
-| game/art/props/ | 椅子、樹木、ドア、階段、映写フィルム、光の濃度マスク | stage_art.py |
-| game/audio/ | 室内、公園、映写機、朝のループ4本と短い効果音17本 | foley.py |
-| game/ui/ | 専用の鍵の絵、明朝体2種、Web 起動画面 | ImageMagick、typeface.py、web.html |
-
-Godot プロジェクト内には加工済み素材をすべて収録した。ゲーム中の仮素材は残っていない。骨や位置を点検する線とグリッドはテスト専用。
-
-### 原画と音から作り直す
-
-別添の Hatten-originals.zip を作業用コピーの隣に展開する。画像生成による36点の原画、提供された2点の基準画、Sound の16本の WAV、説明書を収録。提供元の企画書、生成サービスの内部データ、継続用のファイルは同梱していない。加工済みの絵と音を上書きするため、元の作業ツリーで未保存の変更がある場合は新しいコピーで試す。
-
-- 検証環境は Linux、Python 3.12.14、Pillow 12.3.0、NumPy 2.3.5、SciPy 1.17.0、fontTools 4.61.1、FFmpeg 7.1.5、ImageMagick 7.1.1。
-- `NotoSerifCJK-Regular.ttc` と `NotoSerifCJK-Bold.ttc` の日本語フェイスを使用。標準の検索先は `/usr/share/fonts/opentype/noto`。異なる場合は `--fonts` でディレクトリを指定する。
+一式を作り直す場合は次を使う。
 
 ```sh
 python3 tools/rebuild.py ../Hatten-originals
 godot --headless --path game --import
 python3 qa/check.py
+python3 qa/subtitles.py
 ```
 
-絵だけなら `--skip-audio` を付ける。台詞だけ変えたら `python3 tools/typeface.py` の missing が空のことを確認して再インポートする。音だけなら `python3 tools/foley.py ../Hatten-originals/sound`。同じ環境でキットから再制作し、ファイルの比較で加工後の画像、フォント、WAV の一致を確認した。Ogg はストリーム番号が変わるため、4本とも FFmpeg で16ビット PCM にデコードして比較した。
+- 検証環境は Linux、Python 3.12.14、Pillow 12.3.0、NumPy 2.3.5、SciPy 1.17.0、fontTools 4.61.1、FFmpeg 7.1.5、ImageMagick 7.1.1。Noto Serif CJK JP の Regular、Bold を使う。標準は `/usr/share/fonts/opentype/noto`。再生成・照合ツールの `--fonts` で TTC の場所を変更できる。
+- 音を変えない場合は `tools/rebuild.py` に `--skip-audio` を付ける。音だけの再加工は `python3 tools/foley.py ../Hatten-originals/sound` と `python3 tools/foley.py ../Hatten-originals/revision/sound --cruising`。Ogg のストリーム番号は作成ごとに変わるためデコード後の32ビット浮動小数点 PCM を照合する。[照合記録](docs/revision/materials.txt) は全245点一致。
+- 台詞の変更時は `python3 tools/typeface.py` で両書体を作り直し、missing が空であることを確認する。`game/scripts/*.gd` から文字を収集。外部に文章を移したら収集対象と `qa/subtitles.py` も更新する。[文字照合](docs/revision/subtitles.txt) も参照。
 
-### 背景の取り扱い
+## ライセンス
 
-背景だけは Godot のインポート設定を Keep にして WebP のまま格納する。`game/export_presets.cfg` の両プリセットで `art/back/*.webp` を含める。`plates.gd` が必要な画像だけ読み込み、カメラ周辺の区間を保持する。`qa/compare.gd` で23枚の復号結果を元の画素と比較できる。
+- [GODOT.txt](licenses/GODOT.txt) に Godot と同梱ライブラリの表記を保存した。使用版を変更したら `tools/notices.gd` で更新する。
+- [OFL.txt](licenses/OFL.txt) は Noto Serif CJK JP のライセンス。使用字に絞り、書体名を Rouge JP に変更して収録した。
+- [QR.txt](licenses/QR.txt) は ReportLab 由来の QR エンコーダーの著作権表示と条件。PC で QR コードを作るため `tools/vendor/` に必要な部分を同梱した。起動時のライブラリ取得は不要。
+- 書き出した ZIP には `licenses/` を同梱する。ゲーム、原画、基準画の利用権と、上記のエンジンや書体のライセンスは個別に扱う。

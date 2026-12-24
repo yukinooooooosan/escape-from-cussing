@@ -1,142 +1,123 @@
-# 検証手順と結果
+# 改訂版の検証手順
 
-2026年12月24日（UTC）、Godot 4.8.stable.official.6b1d9928d の標準版と同版のテンプレートを使用。Compatibility、1280×720、物理処理60 Hz。描画は Xvfb と Mesa llvmpipe、Web は Chromium の WebGL 2。すべてローカルで実施した。
+検証済みの数値と制約は [VERIFICATION.md](VERIFICATION.md)、残る問題は [KNOWN_ISSUES.md](../KNOWN_ISSUES.md)。ここでは新しい作業コピーから同じ条件を作る。各コマンドはリポジトリのルートで実行する。生成先には空のフォルダーを選ぶ。旧7区間の試験は [過去の記録](legacy/TESTS.md) に保管している。
 
-## 通しプレイと失敗
+## 1　環境と初回読み込み
 
-| 条件 | ゲーム内の所要時間 | 結果 |
-| --- | ---: | --- |
-| 予兆から0.35秒で入力 | 239.27 秒 | 朝帰り、本編中11回の押下 |
-| 予兆から0.42秒で入力、最後に振り向く | 234.78 秒 | 鏡の向こう、本編中12回の押下 |
-| 3回失敗して各2.5秒ヒントを読む | 269.98 秒 | 朝帰り |
-| 5回失敗して各2.5秒ヒントを読む | 275.65 秒 | 朝帰り |
-| 10回失敗して各2.5秒ヒントを読む | 325.92 秒 | 朝帰り |
-
-表題で決定してから結末に入るまでを計測。映写光だけは座席の位置に合わせて入力している。これは自動入力による測定で、初見の人の所要時間には幅がある。録画には表題と結末の余韻も含む。
-
-- 30・60・120 Hz の数値試験で反応遅延0.16秒、0.47秒の計6条件を完走。無入力、最初から押し続ける、0.1秒ずつ押して離す連打を試し、290秒以内に脱出できないことを確認した。
-- 14か所の危険を一つずつ失敗させ、各再開地点から正しい入力で通過した。再開地点は開始位置を含めて15か所。最初のロッカーは予告用の安全な例である。
-- ベンチは無操作と予兆から0.60秒後の押下で接触し、予兆直後と0.35秒後の押下で空振りした。空振り後にもう一度立ち止まっても、相手は復活しない。
-- 位置と時刻の境界検査37項目、入力や割り込みの検査21項目を通過。座席の中心より74 px 手前なら回避でき、86 px 手前では光に当たった。光の通過中に離すと失敗し、通過後なら再開できた。
-
-## 反復できる検査
-
-新しいコピーのルートで実行する。Godot 4.8 と Python 3 が必要。基本検査は追加の Python パッケージを使わない。
+Godot 4.8 stable 標準版と、同じ版の Web・Linux 用エクスポートテンプレートを使う。動作検査の Python は3.12.14。ヘッドレスの基本検査は標準ライブラリのみ。字幕は fontTools、画像は Pillow、信号と画面の比較は NumPy、ブラウザは Playwright 1.62、QR 読取りは libzbar を使った。制作素材から再加工する場合は [ASSETS.md](../ASSETS.md) 参照。
 
 ```sh
+godot --version
 python3 qa/check.py --import-project --log outputs/checks.txt
+python3 qa/subtitles.py
 ```
 
-[記録した出力](checks.txt) も参照。入力トレースには分岐に至る操作列が含まれる。
+- 初回インポート、ゲーム起動、AnimationPlayer の動作確認、WebP 復号、平地・階段・低姿勢、短押し・中断・再入力、敷居・ノブ・バッグ、ベンチと追手の判定、入力、全シナリオ、リトライ、低い描画頻度を順に試す。失敗・スクリプトエラー・リークで異常終了する。
+- `qa/windows.gd` は判定の1コマ前後で、個室、早出、即退席、男の在席、不在の開始・終了、退出中の再出現、最後の押下などを確認する。`qa/controls.gd` は検証用の操作方針で本編には含まれない。`qa/learning.gd` のヒント読みは1回2.5秒と仮定。
+- 低頻度試験の `qa/cadence.gd` は60Hz の物理時計に対して入力が届く位置をずらす。実機の性能を測る試験ではない。
+- `qa/subtitles.py` は [DIALOGUE.md](../DIALOGUE.md) の台詞と使用中の文字を照合する。GDScript の文言を更新した後は台詞一覧と二書体を確認。描画で最初の2行と最後の題字も見る。
 
-| テスト | 主な検査 |
-| --- | --- |
-| qa/turn_smoke | AnimationPlayer の0度、15度、30度の補間 |
-| qa/compare.gd | 背景、表題、結末の23枚を復号し、読込後の画素の不一致0枚 |
-| qa/pose_checks.gd | 平地、上り下り、低姿勢、両方の靴で52,368フレーム分。接地点の誤差は最大0.002 px、階段の膝の移動は最大11.0634 px/フレーム |
-| qa/motion_limits.gd | 途中解除・押し直し計420通り。60 Hz での旋回の中間点は顔0.283秒、肩0.383秒、腰0.500秒。視界の98%反転は0.700秒 |
-| qa/bench.gd、qa/windows.gd | ベンチの手の不動点、回避後の反応、危険の始点と終点、結末の短押しと長押し |
-| qa/input.gd | 接触のキャンセル、同時タッチ、離したときの誤決定、保留と復帰 |
-| qa/run.gd、qa/learning.gd | 通し、結末、失敗、再開、時間の集計 |
-| qa/cadence.gd | 画面に予兆が現れる時刻と入力の遅れを分離。ベンチ176通りと通し48通りを検査 |
-| qa/trace.gd | Web のフレーム単位で送る入力の時刻を出力 |
+## 2　実画面の撮影
 
-### 表示の遅れとベンチの判定
-
-物理処理は60 Hz。画面に出た手掛かりに応じて操作すると仮定し、画面に相当する観測を1、2、3、4、6物理フレームおきに行った。例えば10 Hzなら、物理処理が6回進んでから次の表示になる。物理処理と表示のずれを0〜5フレームの全通り試す。観測から操作が届くまでの時間は押す側と離す側に等しく加えた。
-
-表の数は、予兆が現れた時点からの入力の遅れに対して、空振りする組み合わせの数を示す。初見のプレイヤーの成功確率を表すものではない。
-
-| 操作の遅れ | 60 Hz | 30 Hz | 20 Hz | 15 Hz | 10 Hz |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 0.35秒 | 1/1 | 2/2 | 3/3 | 4/4 | 6/6 |
-| 0.45秒 | 1/1 | 2/2 | 3/3 | 4/4 | 6/6 |
-| 0.50秒 | 1/1 | 2/2 | 3/3 | 3/4 | 3/6 |
-| 0.55秒 | 0/1 | 0/2 | 0/3 | 0/4 | 0/6 |
-
-ベンチだけでは入力遅れ11通りと表示のずれ計16通りを組み合わせた。通しでは0.20、0.35、0.45秒の遅れで計48通り。全条件で朝の結末まで進み、所要時間は241.87〜242.37秒。全区間で手掛かりを正しく判別できる自動入力を用いた。キーを離す時刻も遅らせるため、先の表とは操作列が異なる。
-
-## 実画面と音
-
-描画可能な環境を使う。Linux で画面が無い場合は Xvfb、ソフトウェア描画なら Mesa を利用できる。下記は Bash での例。テスト用のスクリプトはゲームの外側から読み込む。
+画面を持つ Godot を使う。Linux でデスクトップがない場合は Xvfb と Mesa llvmpipe を組み合わせる。例として別端末で `Xvfb :96 -screen 0 1800x1024x24 -nolisten tcp -noreset` を起動し、空いている同じ番号を `export DISPLAY=:96 LIBGL_ALWAYS_SOFTWARE=1` で指定する。この制作環境では `source /workspace/tools/env` 後、必要なら `/workspace/tools/x/usr/bin/Xvfb` を使う。ブラウザと録画を同一画面で競合させない。
 
 ```sh
-mkdir -p outputs/stills
-TEST_OUT="$PWD/outputs/stills" godot --path game --audio-driver Dummy --script "$PWD/qa/gallery.gd" -- --selected
-godot --path game --write-movie "$PWD/outputs/dawn.avi" --disable-vsync --fixed-fps 30 --script "$PWD/qa/movie.gd"
-godot --path game --write-movie "$PWD/outputs/turn.avi" --disable-vsync --fixed-fps 30 --script "$PWD/qa/movie.gd" -- --section 15 850 --turn
-python3 qa/levels.py --dawn outputs/dawn.avi
-python3 tools/preview.py outputs/dawn.avi outputs/turn.avi outputs/preview.mp4
-python3 qa/levels.py outputs/preview.mp4
-ffmpeg -i outputs/dawn.avi \
-  -vf 'scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709' \
-  -c:v libx264 -threads 2 -preset fast -crf 19 -maxrate 2900k -bufsize 5800k \
-  -c:a aac -b:a 144k -movflags +faststart outputs/Hatten-playthrough.mp4
-python3 qa/levels.py --dawn outputs/Hatten-playthrough.mp4
+mkdir -p outputs
+TEST_OUT="$PWD/outputs/gallery" godot --path game --audio-driver Dummy --disable-vsync --script "$PWD/qa/gallery.gd" -- --jpg
+TEST_OUT="$PWD/outputs/prints" godot --path game --audio-driver Dummy --disable-vsync --script "$PWD/qa/gallery.gd" -- --selected
+TEST_OUT="$PWD/outputs/changes" godot --path game --audio-driver Dummy --disable-vsync --script "$PWD/qa/changes.gd" -- --jpg
+TEST_OUT="$PWD/outputs/cover" godot --path game --audio-driver Dummy --disable-vsync --script "$PWD/qa/occlusion.gd"
 ```
 
-- 追跡対象のファイルからソース ZIP を作成し、別のフォルダで初回インポートから再実行した。シーンを改めて描画し、49枚すべての PNG が配布用の画面集とバイト単位で一致した。同じ Godot と仮想画面を使った結果で、別の GPU やフォント処理では画素差が生じることがある。
-- 通しの録画は表題で画面を押して離し、以降はタッチイベントだけを本編に送り、判定座標を直接設定しない。もう一方の通し録画には最後に `-- --mirror` を追加する。
-- `--section` は一部の場面を調べるための指定。短い録画では長押し、振り向き途中の解除、ごく短いタップを順に試す。本編への操作の記録は `qa/movie.gd` で確認できる。
-- `gallery.gd` では通しの各地点と発生時刻を指定し、さらに鏡の分岐とベンチの失敗を個別に再現する。選抜した49枚を保存した。ファイル名の x はゲーム内の位置、末尾の3桁は危険の予兆から経過した物理フレーム数。
-- 音量検査には NumPy と FFmpeg を使用。動画のフレームと音を確認し、左右の波形、ピークと無音も検査した。音楽と収録台詞は使っていない。
-- 配布用の通し映像は 1280×720、30 fps、7,441フレーム。映像248.033秒、音声248.033秒。紹介映像は1,133フレームで映像37.767秒、音声37.766秒。両方とも H.264 と AAC 48 kHz ステレオ。デコードした左右のサンプルのピークは通し映像が −13.8 dBFS、紹介映像が −9.5 dBFS。紹介映像のカット間は短くフェードし、全体を4 dB持ち上げた。
-- 制作記録を再作成する場合は、元画像のキットの展開先を確認する。次の操作は `docs/screens` の基準画像を更新するため、作業用コピーで行う。
+| 別途確認する動作 | `--script` で指定するもの | 引数例 |
+|---|---|---|
+| 4衣装の連続コマ、骨、階段 | qa/actor.gd | `-- --wardrobe --video`、`-- --ik --stairs` |
+| 12通りの歩相で停止 | qa/stance.gd | なし |
+| 姿勢の比較台 | qa/rehearsal.gd | なし |
+| 3地点から座る、即退席 | qa/changes.gd | `-- --sitting --jpg` |
+| 間合いの違う振り向き | qa/first_step.gd | `-- --jpg` |
+| ノブと出入り | qa/thresholds.gd | `-- --jpg` |
+| サロンの手元 | qa/vanity.gd | `-- --jpg` |
+
+テストごとに `TEST_OUT` を変える。通しの [frames.tsv](revision/frames.tsv) と別撮りの [details.tsv](revision/details.tsv) の列は、通し番号、採取名、進行位置、プレイ秒、衣装、動作、台詞、操作案内、動作開始からの秒。衣装は0私服、1セーラー、2スーツ、3ローブ。ファイル名の数字は採取目標で、実測には表の値を使う。
+
+`qa/occlusion.gd` は同じポーズ・時刻で主人公だけを非表示にした画像と比較する。隠れたコマの差分が0、前後に見えるコマは180画素より多いことを確認。個室では入口3地点で最初の靴と次の靴の切替コマ自体も確認する。[画素数の記録](revision/occlusion.tsv) を参照。
+
+## 3　通し録画、短編と音
+
+専用のディスプレイで本編の入力・描画・音を実行する。録画中のフォーカス喪失は検査失敗にする。録画に約900 MB の空きが必要。FFmpeg と ffprobe を使う。カット位置は今回の30 fps の既定ルート用で、判定や尺を変えた場合は時刻を測り直す。
 
 ```sh
-python3 tools/review.py outputs/stills --turn outputs/turn.avi --reference ../Hatten-originals/hand/hatten-escape/reference --output outputs
-python3 qa/report.py outputs/Hatten-report.html --out outputs/report
+godot --path game --write-movie "$PWD/outputs/night.avi" --disable-vsync --fixed-fps 30 --script "$PWD/qa/movie.gd"
+python3 qa/levels.py outputs/night.avi --whole
+python3 tools/films.py outputs/night.avi outputs
+python3 tools/preview.py outputs/night.avi outputs/Cruising-preview.mp4
+python3 qa/levels.py outputs/Cruising-playthrough.mp4 --whole
+python3 qa/levels.py outputs/Cruising-salon.mp4
+python3 qa/levels.py outputs/Cruising-preview.mp4
 ```
 
-## 書き出したファイルの検査
+動画は本編の音のまま。ダイジェストでは切り替わりの短いフェードを使う。開始画面が無音、左右に環境音があり、黒い道には弱い足音、手が去った後には呼吸が残ることを数値と試聴で見る。[録画の時刻](revision/movie.txt)、[音量](revision/levels.txt)、[MP4 変換後](revision/mp4-levels.txt)、[章と時間](revision/media.txt) を参照。
 
-[README の書き出し手順](../README.md) の後に実行する。Python 3.12、Pillow、Playwright 1.62 と PATH 上の Chromium を使用。Linux 用の入力試験は Xvfb、libX11、libXtst、xwininfo、xprop を使う。配布用 Web、Linux、単体 HTML にはテスト用コードを入れていない。
+## 4　配布物の作成と別フォルダーでの起動
+
+[README の書き出し手順](../README.md) で `build/` と `outputs/` を用意してから実行。Linux 試験は Xvfb、libX11、libXtst、xwininfo、xprop を使う。Xvfb のパスを明示するには `qa/native.py` に `--xvfb 実行ファイルのパス` を付ける。
 
 ```sh
 python3 qa/distribution.py outputs
-python3 qa/web.py --build build/web --retry --out outputs/browser
-python3 qa/web.py --file outputs/Hatten.html --mobile --retry --out outputs/touch
-python3 qa/web.py --build build/web --start-portrait --dpr 2 --out outputs/double
-python3 qa/web_replay.py --build build/web --poses --out outputs/poses
-python3 qa/web_perf.py --build build/web
-python3 qa/web_replay.py --build build/web --mirror --out outputs/mirror
-python3 qa/web_replay.py --build build/web --mobile --out outputs/dawn
-python3 qa/native.py build/linux/Hatten.x86_64 --out outputs/linux
+mkdir -p outputs/expanded
+unzip outputs/Hatten-web.zip -d outputs/expanded
+unzip outputs/Hatten-linux.zip -d outputs/expanded
+chmod +x outputs/expanded/Hatten-linux/Hatten.x86_64
+python3 qa/native.py outputs/expanded/Hatten-linux/Hatten.x86_64 --out outputs/native
+python3 qa/phone.py outputs/expanded/Hatten-web --out outputs/phone
 ```
 
-- Web 通常起動では表題、前進、振り向き、復帰、失敗と再開の順に画像を点検。明暗が逆転し、失敗時の文字が出たことを判別してから操作する。端末回転試験では844×390から390×844に変更して復帰。再開操作前の2枚の輝度差は0だった。
-- Web 通し検査は書き出した WASM と PCK を使用。ローカルの HTML が渡す起動引数に固定描画刻みを加え、DOM にキーまたはタッチのイベントを送る。物理処理は60 Hz。10 fps 設定では1回の描画ごとに6回分の物理処理を進める。結末の文字と画面全体をネイティブのキャプチャと比較し、途中の画面も目視する。設定した時間刻みは端末の実測速度を表さない。
-- 管理環境では直接の file スキームを検査できない。単体 HTML は最初の HTML のみローカルから読み、オフラインに切り替えて検査した。
-- Linux 版は別の仮想ディスプレイでキーを送り、表題から歩行、振り向き、復帰、ウィンドウの終了まで確認した。
+起動試験では既存のユーザーの画面に触れず、専用の X11 画面を作る。QR の検査は PC 内の接続に限定し、アドレスの選択、PC 限定の招待画面、読取後のリンクを検査する。LAN 内の実際の端末での追試は [README](../README.md) 参照。
 
-## ブラウザの互換性と小画面
+## 5　ブラウザ
 
-- Chromium 154.0.8037.57 では横画面 844×390 と縦画面 390×844 を切り替えた。画素比1倍、2倍の両方でテストした。2倍の描画面は 1688×780。先に縦向きで立ち上げ、案内が出ている間のタッチで本編が始まらないことも確認した。
-- 低解像度の Web 版で、従来の描画、画面サイズでの描画、人物の縮小処理を切った場合、その中間の4方式を比較。表題を押し、39コマ分の歩行と振り向き、復帰を同じタイミングで切り出した。髪の線がぎらつく方式と輪郭がぼやける方式を避け、人物だけを0.67段精細な側に調整した。8コマの抜粋を [mobile.webp](screens/mobile.webp) に収録。再取得は `qa/web_replay.py --poses` で行う。
-- `qa/web_perf.py` は通常の Web 版を開き、最初のサロンで約8.5秒間、ブラウザの `requestAnimationFrame` の呼び出し間隔を集計する。収録や通し試験を行っていないときの単独測定で、変更前は秒間11.74回、変更後の2回は17.74回と23.86回。中央値は66.7 msから50.0 ms、33.4 msに変化した。SwiftShader による CPU 描画で、試行ごとの差が大きい。画面が実際に更新された回数や実機での速度までは測定していない。
-- Firefox 153 と WebKit 26.5 は Linux 版 Playwright のブラウザを Xvfb 上で起動。キーとマウスで表題、歩行、振り向き、復帰、試着室での失敗、リトライを確認した。iPhone 版 Safari、Android 版 Chrome は未確認。
+Playwright、PATH 上の Chromium、および Playwright 版 Firefox と WebKit を用意する。すべて PC 内限定の HTTP。Firefox と WebKit は Linux の仮想画面でウィンドウ表示。Chromium ではソフトウェア WebGL 2、844×390 CSS px のタッチを使用。描画と動画変換を同時に走らせると速度が大きく変わる。特に更新間隔は単独測定する。
 
 ```sh
-python3 qa/web.py --engine firefox --headed --build build/web --retry --out outputs/firefox
-python3 qa/web.py --engine webkit --headed --build build/web --retry --out outputs/webkit
-python3 qa/web_replay.py --engine webkit --headed --mirror --build build/web --out outputs/webkit-end
+web=outputs/expanded/Hatten-web/web
+python3 qa/web_perf.py --build "$web"
+python3 qa/web.py --build "$web" --mobile --start-portrait --rotate-hold --retry --out outputs/touch
+python3 qa/web.py --file outputs/Hatten.html --mobile --dpr 2 --start-portrait --rotate-hold --out outputs/single
+python3 qa/web.py --build "$web" --engine webkit --headed --retry --out outputs/webkit
+python3 qa/web.py --build "$web" --engine firefox --headed --retry --out outputs/firefox
+python3 qa/by_sight.py --build "$web" --gallery outputs/gallery --out outputs/visible
 ```
 
-### 配布版の最後の画面
+- `web.py` は本編の出力ファイルをそのまま使う。長押し中の縦持ち、横に戻した後の押し直し、2本指から1本だけ離す操作、別タブ、フォーカス・ページ凍結と復帰、ベンチで捕まった後の再開を画像で比較する。単体 HTML は最初の1応答を読み終えてからオフラインに切り替える。
+- `by_sight.py` はゲームの内部時計・座標・入力列を使わず、表示された WebGL キャンバスの画像から次の操作を決める。文字の領域、立ち上がる男、ベッド上の姿、終幕の手と題字を検出し、タッチ入力を送る。各入力には検出後の待ち時間があり、画像の取得、ブラウザへの配送や描画の遅れも加わる。ここでの秒数は実経過時間。再スタート後のバーまで試す。失敗時は検出候補と最終画面を保管する。端末、負荷、描画設定で成否が変わり得る。
+- `web_perf.py` は起動してからバーで8.5秒の `requestAnimationFrame` 間隔を測る。ゲームの固有 fps やスマホの実測 fps の代用にはしない。
 
-最終の Web 版 ZIP を展開し、タイトルで一度押して離すところから、結末の表示後5秒までイベントを送った。2種類の入力で異なる結末になることを確認した。途中の14地点と結末を目視し、最後の絵を320×180のグレースケールに正規化して Godot の基準画像とも比較した。表は0〜255の階調で、画素ごとの明るさの差の絶対値を平均したもの。
+### 進行を揃えた再生
 
-| ブラウザと入力 | 表示領域 | 結末 | 全画面の差 | 文字周辺の差 |
-| --- | --- | --- | ---: | ---: |
-| Chromium、タッチ | 844×390 | 朝帰り | 1.89 | 4.51 |
-| WebKit、スペースキー | 1280×720 | 鏡の向こう | 0.21 | 0.25 |
+```sh
+python3 qa/web_replay.py --build "$web" --poses --out outputs/poses
+python3 qa/web_replay.py --build "$web" --mobile --out outputs/long
+python3 qa/web_replay.py --build "$web" --quick --out outputs/quick
+python3 qa/web_replay.py --build "$web" --mobile --failures --out outputs/failures
+python3 qa/recovery.py outputs/failures --gallery outputs/gallery
+python3 qa/web_replay.py --build "$web" --engine webkit --headed --out outputs/long-webkit
+python3 qa/web_replay.py --build "$web" --engine firefox --headed --out outputs/long-firefox
+```
 
-![WebKitのキー操作とChromiumのタッチ操作を14か所で比較](screens/browsers.jpg)
+この試験だけは HTML の起動引数に `--fixed-fps` を足す。WASM と PCK は配布したものを使用する。入力を事前に `qa/trace.gd` で組み、ブラウザでタッチまたはスペースを送る。10 fps 相当では描画1回に対して60Hz の物理処理6回。振り向きだけは15 fps 相当で39枚。クリアは画面全体と題字周辺の輝度差で検査。失敗7種のときはヒントと再開直後の14枚を独立に撮影した Godot 画像のグループと照合する。トイレの直進と早出だけは同じ場所に戻る。
 
-横に並ぶ2枚のうち、左は WebKit、右は Chromium。1段に2地点を収録。両方とも目標位置を通過した後の画面を取得するため、足の位置や映写光の時刻には数フレームの差がある。
+WebKit では保持した描画バッファの再転送で問題があったため、`game/ui/web.html` が Apple 系の vendor で保持なしの WebGL 2 を先に確保する。試験では `preserveDrawingBuffer` の値を確認する。配布テンプレートの更新時には通常起動、入力、画像の読み戻しと終了を再確認する。
 
-### WebKit 26.5 の画面転送
+## 6　実画面集と企画書
 
-最初は画面を転送するたびに `glBlitFramebuffer` の `INVALID_OPERATION` が出た。Godot を使わない WebGL 2 の試験で、オフスクリーンの色を描画面に転送し、元の描画先を選び直すと、前の画面を保持する設定で12フレーム中11回再現した。保持を切ると0回。エンジンの代替描画処理に固定する案では、表題から先の画面が更新されなかった。
+原画キットの基準画像、上で撮影した映像・実画面を使う。実画面集はローカル単体 HTML。企画書は python-docx、Noto Sans CJK JP、Noto Serif CJK JP、LibreOffice を使用した。
 
-本編は毎回描き直すため、WebKit が使うキャンバスを `game/ui/web.html` で先に作り、`preserveDrawingBuffer` を無効にした。テンプレートの JavaScript や WASM には手を加えず、Godot で通常どおり書き出せる。再度書き出した配布用 ZIP の展開先で実行し、コンテキストの保持設定が false、WebGL エラーが0件、リトライまでの画面が正しいことを確認した。
+```sh
+python3 tools/review.py outputs/gallery --movie outputs/night.avi --poses outputs/poses --details outputs/changes --output outputs --reference ../Hatten-originals/hand/hatten-escape/reference --cover outputs/cover --prints outputs/prints
+python3 qa/report.py outputs/Cruising-review.html --out outputs/review-test
+python3 tools/booklet.py outputs/gallery outputs
+soffice --headless --convert-to pdf --outdir outputs outputs/Cruising-plan.docx
+```
+
+`qa/report.py` は PC・縦長・横長でスクロール幅、場面送り、コマ送り、速度、再生、2枚のスライド比較、失敗と再開、全画像のデコードを検査する。PDF は15ページであることと、第9ページのサロン、画面、見出し・本文の対応を開いて確認する。

@@ -1,0 +1,15 @@
+length 281.941 peak -9.1 dBFS
+title peak -140.0 rms L/R -140.0 -140.0
+bar peak -10.8 rms L/R -31.2 -31.3
+street peak -14.8 rms L/R -32.2 -33.2
+park peak -12.9 rms L/R -35.2 -33.5
+stall peak -13.9 rms L/R -29.9 -31.6
+cinema peak -15.9 rms L/R -36.4 -36.3
+hotel peak -9.1 rms L/R -32.8 -34.1
+salon peak -14.9 rms L/R -34.2 -36.2
+station peak -13.8 rms L/R -30.3 -33.6
+train peak -14.8 rms L/R -31.5 -29.7
+home peak -16.6 rms L/R -36.9 -39.5
+black peak -33.0 rms L/R -62.4 -62.4
+chase peak -13.8 rms L/R -39.1 -39.6
+light peak -18.8 rms L/R -48.9 -48.9
