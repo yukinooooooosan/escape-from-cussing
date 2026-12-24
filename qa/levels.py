@@ -5,10 +5,12 @@ import subprocess
 
 import numpy as np
 
-# These times refer to the uncut Dawn route captured by qa/movie.gd.
-DAWN = [('title', .2, 2.), ('salon', 2.4, 28), ('lockers', 29, 47),
-        ('park', 49, 92), ('cinema', 95, 133), ('tower', 136, 178),
-        ('nightmare', 181, 220), ('exit', 223, 241)]
+# Times for the default, uncut qa/movie.gd run at 30 fps.
+ROUTE = [('title', .2, 1.80), ('bar', 2.30, 19.50), ('street', 21, 45),
+         ('park', 46.55, 98.5), ('stall', 100.2, 112), ('cinema', 114, 152.90),
+         ('hotel', 153, 177), ('salon', 178, 197.4), ('station', 198.4, 212),
+         ('train', 214.5, 224.0), ('home', 228, 242), ('black', 249, 253),
+         ('chase', 254, 268.3), ('light', 269, 281)]
 
 
 def db(amp):
@@ -22,7 +24,7 @@ def rms(samples):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('movie')
-    parser.add_argument('--dawn', action='store_true', help='Report the uncut Dawn route by area.')
+    parser.add_argument('--whole', action='store_true', help='Report the uncut default playthrough by area.')
     args = parser.parse_args()
     rate = 48000
     raw = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', args.movie,
@@ -34,14 +36,16 @@ def main():
     peak = float(np.abs(data).max())
     print('length', round(seconds, 3), 'peak', db(peak), 'dBFS')
     assert peak < 1., 'Full scale reached'
-    if args.dawn:
-        assert seconds >= DAWN[-1][-1], 'Dawn analysis needs the complete playthrough'
-    for name, a, b in (DAWN if args.dawn else [('all', 0, seconds)]):
+    if args.whole:
+        assert seconds >= ROUTE[-1][-1], 'Route analysis needs the complete playthrough'
+    for name, a, b in (ROUTE if args.whole else [('all', 0, seconds)]):
         section = data[round(rate * a):round(rate * b)]
         left, right = rms(section[:, 0]), rms(section[:, 1])
         print(name, 'peak', db(float(abs(section).max())), 'rms L/R', left, right)
-        if name != 'title':
+        if name not in ['title', 'light', 'black']:
             assert min(left, right) > -50, f'Unexpected quiet channel in {name}'
+        if name in ['light', 'black']:
+            assert min(left, right) > -72, f'No steps or breathing in {name}'
 
 
 if __name__ == '__main__':

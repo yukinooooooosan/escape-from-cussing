@@ -1,0 +1,6 @@
+Reproduced from empty folders: 245 files
+.ogg 9 PCM identical
+.otf 2 byte identical
+.png 169 byte identical
+.wav 26 byte identical
+.webp 39 byte identical

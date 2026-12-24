@@ -3,7 +3,7 @@ from PIL import Image, ImageDraw
 import sys
 from pathlib import Path
 src=Path(sys.argv[1])
-runs=[(list(range(0,86,6)),5),(list(range(96,156,4)),5),(list(range(166,226,4)),5)]
+runs=[(list(range(0,90,6)),5),(list(range(96,186,6)),5),(list(range(156,246,6)),5)]
 for j,(frames,n) in enumerate(runs):
     result=Image.new('RGB',(n*244,((len(frames)+n-1)//n)*424))
     for i,k in enumerate(frames):

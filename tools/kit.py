@@ -2,33 +2,41 @@
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED, ZIP_STORED
 import argparse
-from rebuild import PLATES, SHEETS
+from rebuild import PLATES, SHEETS, FOLEY, CRUISING_ART, CRUISING_FOLEY
 
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("originals",type=Path)
     ap.add_argument("output",type=Path)
+    ap.add_argument("--revision",type=Path,help="By default, originals/revision")
     a=ap.parse_args()
     files=[Path(n+'.png') for n in PLATES+SHEETS]
     files.extend(Path("hand/hatten-escape/reference")/(n+".png") for n in ("salon","park"))
-    files.extend(Path("sound")/(n+".wav") for n in
-        "shoes pursuer metal wood creak bang scrape bell buzz swing sting heartbeat hall park reel dawn".split())
-    for n in files:
-        if not (a.originals/n).is_file(): raise FileNotFoundError(n)
+    files.extend(Path("sound")/(n+".wav") for n in FOLEY)
+    revision=a.revision or a.originals/'revision'
+    files={n:a.originals/n for n in files}
+    for folder,names,ext in [('art',CRUISING_ART,'.png'),('sound',CRUISING_FOLEY,'.wav')]:
+        for n in names:
+            path=Path(folder)/(n+ext)
+            files[Path("revision")/path]=revision/path
+    for path in files.values():
+        if not path.is_file():raise FileNotFoundError(path)
     a.output.parent.mkdir(parents=True,exist_ok=True)
     with ZipFile(a.output,'w') as z:
         for n in files:
-            z.write(a.originals/n,'Hatten-originals/'+n.as_posix(),
+            z.write(files[n],'Hatten-originals/'+n.as_posix(),
                     compress_type=ZIP_STORED if n.suffix=='.png' else ZIP_DEFLATED)
-        z.writestr('Hatten-originals/README.txt',"""女装ハッテン場からの脱出（仮）　制作素材
+        z.writestr('Hatten-originals/README.txt',"""女装ハッテン場からの脱出 〜Escape from Cruising〜　制作素材
 
 編集用です。ゲームの実行、Godot での編集やエクスポートには不要です。
 画像生成で制作した原画と Sound の未編集の効果音・環境音に加え、
 hand 以下には提供されたサロンと夜の公園の基準画像が入っています。
+revision/art に今回の追加原画、revision/sound に追加の録音が入っています。
+旧版の素材も、元の部品や過去の検査に使うため収録しています。
 制作素材、基準画像を第三者へ無断で提供しないでください。
 
 別途ソース一式を展開し、作業用コピーのルートで次を実行してください。
-    python tools/rebuild.py ../Hatten-originals
+    python3 tools/rebuild.py ../Hatten-originals
 加工済みの絵と音を上書きするので、先に変更を保存してください。
 依存関係や個別の再加工手順はソース側の ASSETS.md を参照してください。
 """)

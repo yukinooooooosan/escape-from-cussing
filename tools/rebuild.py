@@ -13,6 +13,13 @@ PLATES=("salon_a salon_b salon_c locker_a locker_b park_a park_b park_c park_d "
         "dream_c gate dawn dawn_b title mirror").split()
 SHEETS="paperdoll heads arms expressions man reachB watcher frames hands jackets skirts crest projection".split()
 
+CRUISING_ART=("alley audience bar bridge coach cross crossing crowdB fence filmnight "
+              "filmrow filmtaxi flood foyer friend front guest hotel hotelhall jamb "
+              "konbini pond portals salute short shutters sit stand station station_b "
+              "street taxi train trunk ward wc").split()
+FOLEY="shoes pursuer metal wood creak bang scrape bell buzz swing sting heartbeat hall park reel dawn".split()
+CRUISING_FOLEY="chair exhale inside latch night pass platform pub runningwater rush".split()
+
 def execute(*command):
     subprocess.run(command,check=True,cwd=ROOT)
 
@@ -24,20 +31,25 @@ def main():
     args=ap.parse_args()
     src=args.sources.resolve()
     required=[src/(n+'.png') for n in PLATES+SHEETS]
+    revision=src/'revision'
+    required+=[revision/'art'/(n+'.png') for n in CRUISING_ART]
     required+=[src/'hand/hatten-escape/reference/park.png']
     required+=[args.fonts/f'NotoSerifCJK-{weight}.ttc' for weight in ('Regular','Bold')]
     if not args.skip_audio:
-        required+=[src/'sound'/(n+'.wav') for n in
-            'shoes pursuer metal wood creak bang scrape bell buzz swing sting heartbeat hall park reel dawn'.split()]
+        required+=[src/'sound'/(n+'.wav') for n in FOLEY]
+        required+=[revision/'sound'/(n+'.wav') for n in CRUISING_FOLEY]
     missing=[str(p) for p in required if not p.is_file()]
     if missing:
         ap.error('Missing source files: '+' '.join(missing))
+    (ROOT/'game/ui').mkdir(exist_ok=True,parents=True)
     for code in ['cutouts','expressions','wardrobe']:
         execute(sys.executable,'tools/'+code+'.py',src)
     execute(sys.executable,'tools/stage_art.py',src,'props','interior','acting','film',*PLATES)
+    execute(sys.executable,'tools/night_art.py',revision/'art')
     execute('magick',src/'crest.png','-resize','256x256','-depth','8','-strip','game/ui/key.png')
     execute(sys.executable,'tools/typeface.py',args.fonts.resolve())
     if not args.skip_audio:
         execute(sys.executable,'tools/foley.py',src/'sound')
+        execute(sys.executable,'tools/foley.py',revision/'sound','--cruising')
 
 if __name__=='__main__': main()

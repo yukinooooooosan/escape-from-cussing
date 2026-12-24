@@ -20,7 +20,7 @@ def check(output):
                 assert all(item.startswith(name+'/') and '..' not in Path(item).parts for item in package.namelist())
                 package.extractall(tmp)
             root=Path(tmp)/name
-            assert '女装ハッテン場からの脱出' in (root/'README.txt').read_text(encoding='utf8')
+            assert '女装ハッテン場からの脱出 〜Escape from Cruising〜' in (root/'README.txt').read_text(encoding='utf8')
             for license in ['GODOT.txt','OFL.txt']:
                 assert (root/'licenses'/license).stat().st_size>1000
         linux=Path(tmp)/'Hatten-linux/Hatten.x86_64'
