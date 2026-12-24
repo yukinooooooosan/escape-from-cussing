@@ -1,0 +1,33 @@
+Chromium on Linux, emulated CSS viewport and DPR. Values are differences of average pixel brightness.
+Touch viewport 960x412-1
+Edges [(932, 384), (28, 28)]
+ready right minus left 5.01
+friend right minus left 21.88
+stop right minus left -34.31
+drag right minus left -34.38
+resume right minus left 17.72
+PASS 960x412-1
+Touch viewport 568x320-1
+Edges [(540, 292), (28, 28)]
+ready right minus left 4.92
+friend right minus left 21.82
+stop right minus left -34.32
+drag right minus left -34.44
+resume right minus left 17.3
+PASS 568x320-1
+Touch viewport 1024x768-1
+Edges [(996, 740), (28, 28)]
+ready right minus left 4.88
+friend right minus left 21.73
+stop right minus left -34.39
+drag right minus left -34.39
+resume right minus left 18.89
+PASS 1024x768-1
+Touch viewport 932x430-3
+Edges [(904, 402), (28, 28)]
+ready right minus left 4.84
+friend right minus left 22.14
+stop right minus left -34.19
+drag right minus left -34.09
+resume right minus left 18.05
+PASS 932x430-3

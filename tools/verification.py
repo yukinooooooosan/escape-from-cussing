@@ -132,7 +132,7 @@ def document(folder):
             content.append('<details id="issues"><summary>未確認の環境と制約を読む</summary>'
                            + markdown(issues) + '</details>')
     evidence = ['<h3>検証ログ</h3>']
-    for file,label in [('browsers.txt','ブラウザと起動用 QR'),('recovery.txt','失敗画面と復帰先'),
+    for file,label in [('browsers.txt','ブラウザと起動用 QR'),('thumb.txt','画面端の操作'),('recovery.txt','失敗画面と復帰先'),
                        ('checks.txt','Godot の進行、姿勢、境界'),('occlusion.tsv','靴と衣装の遮蔽'),
                        ('materials.txt','素材の再生成'),('subtitles.txt','字幕と書体'),
                        ('rebuild.txt','ソースからの再出力'),('audio.txt','タッチ後の音声信号'),

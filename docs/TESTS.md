@@ -82,6 +82,7 @@ Playwright、PATH 上の Chromium、および Playwright 版 Firefox と WebKit 
 ```sh
 web=outputs/expanded/Hatten-web/web
 python3 qa/web_perf.py --build "$web"
+python3 qa/thumb.py --build "$web" --out outputs/thumb
 python3 qa/mobile_audio.py --build "$web" --out outputs/audio
 python3 qa/mobile_audio.py --engine webkit --width 844 --height 390 --dpr 1 --build "$web" --out outputs/audio
 python3 qa/web.py --build "$web" --mobile --start-portrait --rotate-hold --retry --out outputs/touch
@@ -91,6 +92,7 @@ python3 qa/web.py --build "$web" --engine firefox --headed --retry --out outputs
 python3 qa/by_sight.py --build "$web" --gallery outputs/gallery --out outputs/visible
 ```
 
+- `thumb.py` は幅の狭い568×320、横に長い960×412、タブレット相当の1024×768、932×430のDPR 3で、画面端から28 CSS px の位置を押す。右下でゲームを開始し、左上から長押し、対角線上を滑らせ、離す。黒帯の内外のタッチも含め、友人の呼びかけ、明暗の反転、指が移動した時の停止、歩行再開、ページの意図しないスクロールを検査する。
 - `web.py` は本編の出力ファイルをそのまま使う。長押し中の縦持ち、横に戻した後の押し直し、2本指から1本だけ離す操作、別タブ、フォーカス・ページ凍結と復帰、ベンチで捕まった後の再開を画像で比較する。単体 HTML は最初の1応答を読み終えてからオフラインに切り替える。
 - `by_sight.py` はゲームの内部時計・座標・入力列を使わず、表示された WebGL キャンバスの画像から次の操作を決める。文字の領域、立ち上がる男、ベッド上の姿、終幕の手と題字を検出し、タッチ入力を送る。各入力には検出後の待ち時間があり、画像の取得、ブラウザへの配送や描画の遅れも加わる。ここでの秒数は実経過時間。再スタート後のバーまで試す。失敗時は検出候補と最終画面を保管する。端末、負荷、描画設定で成否が変わり得る。
 - `mobile_audio.py` はスマホ相当の Chromium と WebKit で既存のゲームの音を観測する。一般の HTTP では予約ドメイン night.test 宛てのページ要求をブラウザ内で受け止め、展開したファイルを渡す。PC 用の試験は出力内の AudioWorklet が独立してモジュールを読むため、127.0.0.1 のサーバーを使う。音声出力直前のノードに AnalyserNode を並列で接続し、開始画面1.4秒とタップ後7.2秒を観測する。観測にマイクや新しい音源は使わない。一般の HTTP での動作はブラウザとそのバージョンに依存する。
