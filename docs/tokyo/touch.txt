@@ -1,0 +1,28 @@
+Ready after 5.433 s
+portrait-start (390, 844) left 0.0 right 0.0
+canvas {'width': 844, 'height': 390, 'dpr': 1, 'vendor': 'Google Inc.', 'preserved': True}
+title (844, 390) left 66.3 right 62.1
+walk (844, 390) left 28.2 right 55.6
+walk (844, 390) left 27.6 right 61.5
+look (844, 390) left 62.0 right 24.1
+pause-look (844, 390) left 17.1 right 8.6
+pause-look-still (844, 390) left 17.1 right 8.6
+resume-look (844, 390) left 62.5 right 24.2
+Resumed the interrupted hold
+second-finger (844, 390) left 62.8 right 24.1
+Multitouch held until last finger
+release (844, 390) left 24.2 right 60.4
+portrait (390, 844) left 0.0 right 0.0
+pause (844, 390) left 9.0 right 15.8
+pause2 (844, 390) left 9.0 right 15.8
+Pause drift 0.0
+resume (844, 390) left 26.1 right 60.0
+blurred (844, 390) left 9.6 right 14.8
+focused (844, 390) left 9.6 right 14.8
+resumed-focus (844, 390) left 29.4 right 35.2
+Pause signals before / after tab switch 2 [4, False]
+tab (844, 390) left 9.8 right 13.1
+tab-still (844, 390) left 9.8 right 13.1
+Tab drift 0.0
+tab-resumed (844, 390) left 29.2 right 70.5
+PASS

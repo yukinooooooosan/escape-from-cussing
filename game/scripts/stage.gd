@@ -273,7 +273,11 @@ func park():
 	if on_screen(6000):
 		glow(Vector2(6000,321),Vector2(391,438),Color(.65,.85,1,.13*power))
 		glow(Vector2(6000,619),Vector2(367,137),Color(.6,.79,1,.13*power))
-	if on_screen(6734): reader(6734,565,225)
+	if on_screen(6734):
+		# The first visitor sits closer to the map, beyond the path.
+		glow(Vector2(6754,554),Vector2(347,24),Color(.02,.026,.04,.85))
+		sprite(props.bench,Vector2(6754,555),Vector2(269,181),Vector2(.5,1),0,Color("9698ac"))
+		reader(6734,565,225)
 	if on_screen(11954):
 		var t:=fposmod(now*.74,1.0)
 		var y:=441+19*t*t

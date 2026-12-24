@@ -1,12 +1,17 @@
 # 素材台帳
 
+## 東京版を再加工する場合
+
+東京版の絵だけなら、作業用コピーで `python3 tools/tokyo.py ../Hatten-originals/tokyo` を実行する。通常の実行には素材集は不要。各原画の分割、扉と手が重なる座標への補正、画面内の表示、色調、切り抜き、表情、橋の段の間隔はこのスクリプトにまとめた。元の PNG は変更しない。B案の左の全身像が通常の横顔、右の大きな顔が斜め顔と映画の最初のカット。衣装と関節は従来の人形を継続使用。東京版の[再生成検査](docs/tokyo/materials.txt)で全248点が一致した。
+
 ## 使うファイルと保管場所
 
-ゲームの実行に必要な絵、音、書体はすべて `game/` に収録した。外部の画像サーバーや素材サービスへアクセスしない。別添の **Cruising-originals.zip** は制作素材の再加工用。展開後のフォルダー名はツールとの互換性のため `Hatten-originals` になっている。
+ゲームの実行に必要な絵、音、書体はすべて `game/` に収録した。外部の画像サーバーや素材サービスへアクセスしない。別添の **Tokyo-originals.zip** は制作素材の再加工用。展開後のフォルダー名はツールとの互換性のため `Hatten-originals` になっている。
 
 | 出所 | 別添の場所 | 内容 |
 |---|---|---|
 | 引き継ぎ資料 | hand/hatten-escape/reference/ | salon.png、park.png。いずれも画像を開いて比較した。提供された公園の絵からベンチ、赤い椅子、手前の木と枝、木目も加工した |
+| 東京版の原画14点 | tokyo/ | B案、追加の表情と短髪、すみれと繁華街、各区間の背景、劇中映画、歩道橋。加工は tools/tokyo.py |
 | 画像生成で制作した原画36点 | 直下の PNG | 前の版で制作した顔、衣装、四肢、ベンチの男、追手、サロン、夜桜、映画館など。旧版用の絵も保管 |
 | 画像生成で制作した追加原画36点 | revision/art/ | 16枚の背景原画、私服とスーツの座り姿、ローブ、短い髪の各方向、振る手、ウィッグ、街の人、観客、駅の人物、通過する男、映写用の絵、扉と橋など |
 | Sound の効果音・環境音16本 | sound/ | 靴音、背後の足音、金具、布、ベル、鎖、室内、公園、映写機などの WAV |
@@ -20,7 +25,7 @@
 |---|---|---|
 | game/art/actor/ | 左右別の横顔を含む7角度、まばたき、表情、短髪、肘と手指、靴底、布、バッグ、座位と疾走の差分 | tools/cutouts.py、expressions.py、wardrobe.py、night_art.py |
 | game/art/people/ | バーの友人、ナンパの男、追手、通りすがり、ベンチの男の姿勢、映画館で移る男と観客、ベッドの客、終幕の手 | stage_art.py、night_art.py |
-| game/art/back/ | 背景など39枚の WebP を保管。旧版の未使用分も含む。改訂版は起動画面と25区画の絵を使い、車両などを繰り返す | stage_art.py、night_art.py、plates.gd |
+| game/art/back/ | 背景など41枚の WebP を保管。旧版の未使用分も含む。東京版は店先、25区画、車体の計27枚を使用 | stage_art.py、night_art.py、plates.gd |
 | game/art/props/ | 幹、桜、ベンチ、戸とノブ、鏡、橋、カーテン、スクリーン、座席、タクシー、釣り革、霧と光の濃度マスク | stage_art.py、night_art.py |
 | game/audio/ | 効果音26本の WAV と環境音9本の Ogg を保管。改訂版で使う環境音は8本。旧版の dawn.ogg は書き出し対象外 | foley.py、sound.gd |
 | game/ui/ | 鍵のアイコン、明朝体2種、Web の読み込み・横向き案内 | ImageMagick、typeface.py、web.html |
@@ -50,9 +55,9 @@ python3 qa/check.py
 python3 qa/subtitles.py
 ```
 
-- 検証環境は Linux、Python 3.12.14、Pillow 12.3.0、NumPy 2.3.5、SciPy 1.17.0、fontTools 4.61.1、FFmpeg 7.1.5、ImageMagick 7.1.1。Noto Serif CJK JP の Regular、Bold を使う。標準は `/usr/share/fonts/opentype/noto`。再生成・照合ツールの `--fonts` で TTC の場所を変更できる。
-- 音を変えない場合は `tools/rebuild.py` に `--skip-audio` を付ける。音だけの再加工は `python3 tools/foley.py ../Hatten-originals/sound` と `python3 tools/foley.py ../Hatten-originals/revision/sound --cruising`。Ogg のストリーム番号は作成ごとに変わるためデコード後の32ビット浮動小数点 PCM を照合する。[照合記録](docs/revision/materials.txt) は全245点一致。
-- 台詞の変更時は `python3 tools/typeface.py` で両書体を作り直し、missing が空であることを確認する。`game/scripts/*.gd` から文字を収集。外部に文章を移したら収集対象と `qa/subtitles.py` も更新する。[文字照合](docs/revision/subtitles.txt) も参照。
+- 検証環境は Linux、Python 3.12.14、Pillow 12.3.0、NumPy 2.3.5、SciPy 1.17.0、fontTools 4.61.1、FFmpeg 7.1.5、ImageMagick 7.1.1。Noto Serif CJK JP の Regular、Bold と Noto Sans CJK JP の Regular を使う。標準は `/usr/share/fonts/opentype/noto`。再生成・照合ツールの `--fonts` で TTC の場所を変更できる。
+- 音を変えない場合は `tools/rebuild.py` に `--skip-audio` を付ける。音だけの再加工は `python3 tools/foley.py ../Hatten-originals/sound` と `python3 tools/foley.py ../Hatten-originals/revision/sound --cruising`。Ogg のストリーム番号は作成ごとに変わるためデコード後の32ビット浮動小数点 PCM を照合する。[照合記録](docs/revision/materials.txt) は東京版の前に行った全245点の照合。
+- 台詞の変更時は `python3 tools/typeface.py` で両書体を作り直し、missing が空であることを確認する。`game/scripts/**/*.gd` から文字を収集。外部に文章を移したら収集対象と `qa/subtitles.py` も更新する。[文字照合](docs/revision/subtitles.txt) も参照。
 
 ## ライセンス
 

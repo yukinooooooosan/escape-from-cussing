@@ -1,0 +1,57 @@
+chromium 154.0.8037.57
+log key 10 true title
+log key 20 false start
+log key 78 true BYE
+capture BYE_185 85 87
+log key 98 false BYE
+capture x00520 113 116
+capture x02460 236 238
+log key 266 true FREE
+log key 278 false FREE
+capture x04860 395 396
+capture x05890 457 460
+capture x07430 559 560
+log key 581 true FREE
+log key 589 false FREE
+capture x08820 683 683
+capture x09460 762 763
+log key 822 true FREE
+log key 836 false FREE
+capture x11166 909 911
+capture x12570 1003 1007
+log key 1032 true FREE
+capture STALL_220 1054 1055
+log key 1074 false STALL
+capture x13220 1096 1097
+capture x14200 1154 1157
+log key 1241 true FREE
+capture SEAT_640 1305 1306
+capture SEAT_1430 1383 1386
+log key 1401 false SEAT
+capture x16244 1457 1457
+capture x18110 1568 1568
+log key 1634 true FREE
+capture BATH_212 1655 1655
+log key 1681 false BATH
+capture BATH_446 1678 1680
+capture x19790 1755 1757
+capture VANITY_101 1816 1819
+capture VANITY_341 1840 1841
+log key 1896 true FREE
+log key 1902 false FREE
+capture x21250 1895 1897
+log key 2014 true FREE
+capture x22950 2006 2008
+log key 2020 false FREE
+capture x25650 2147 2152
+capture x27000 2228 2230
+capture x28550 2300 2306
+capture x29750 2372 2373
+capture x31200 2465 2470
+capture x31700 2497 2505
+capture x33120 2566 2566
+capture x35000 2630 2631
+capture x36850 2690 2690
+capture LIGHT 2805 2805
+finish {'frame': 2806, 'count': 20, 'done': True, 'elapsed': 252689.804}
+Ending light image error 2.28, lettering error 6.86

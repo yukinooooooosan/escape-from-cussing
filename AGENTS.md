@@ -1,5 +1,7 @@
 # 制作を再開する人へ
 
+現在は revision/tokyo。B案の顔の形はそのまま使う。横顔・斜め顔のマスクは tools/tokyo.py。今回の検証は [東京版](docs/TOKYO.md)、ギミックは [役割別の登録](docs/ENCOUNTERS.md) を先に確認。前版のログと区別する。
+
 1. [README](README.md)、[PROGRESS](PROGRESS.md)、[KNOWN_ISSUES](KNOWN_ISSUES.md) を読んでから、[検証結果](docs/VERIFICATION.md)、[DESIGN](DESIGN.md)、[DIALOGUE](DIALOGUE.md)、[ASSETS](ASSETS.md)、[検証手順](docs/TESTS.md) を確認する。
 2. `git status --short --branch` で手元の変更を確認する。進捗と残る制約を更新し、復元可能な節目をコミットする。過去の版の確認には別の作業ツリーを使う。
 3. `game/project.godot` が本編。Godot 4.8 stable 標準版、Compatibility、GDScript、1280×720 の設計座標。画面比率の違いは黒帯で合わせる。Web はスレッドなし。低解像度のブラウザでは描画だけを縮小し、座標を維持する。

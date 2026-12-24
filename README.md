@@ -1,5 +1,7 @@
 # 女装ハッテン場からの脱出 〜Escape from Cruising〜
 
+**東京版**　平成初期の内装が残る、現在の東京を舞台にしています。 [実画面と動作確認](docs/TOKYO.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
+
 > 「もう帰っちゃうの？」
 
 ![雨の夜の行きつけの店。Godot の起動画面](docs/screens/title.webp)
@@ -22,12 +24,12 @@
 | 友人との別れ | 繁華街 |
 |---|---|
 | ![バーの友人に手を振る](docs/screens/bar.webp) | ![雨上がりの大通り](docs/screens/street.webp) |
-| 夜桜の公園 | 月の下の橋 |
+| 夜桜の公園 | 団地の灯りと池の橋 |
 | ![ベンチから伸びる腕](docs/screens/bench.webp) | ![池に架かる橋の階段](docs/screens/stairs.webp) |
 
 ## Web 版で遊ぶ
 
-[GitHub Pages でプレイ](https://yukinooooooosan.github.io/escape-from-cussing/)。スマホは横向きにして読み込みを待ち、雨の店先で一度タップしてください。公開版は女装サロンを含む改訂版です。
+[GitHub Pages でプレイ](https://yukinooooooosan.github.io/escape-from-cussing/)。スマホは横向きにして読み込みを待ち、雨の店先で一度タップしてください。公開版は東京版への美術変更前のものです。今回の画面で遊ぶには下のローカル版を使います。
 
 ### PC でローカル起動する場合
 
@@ -48,11 +50,10 @@
 |---|---|
 | Hatten.html | データを内蔵した単体版。WebGL 2 と DecompressionStream に対応する PC ブラウザ向けです。直接開けない環境では上の ZIP を使ってください。 |
 | Hatten-linux.zip | Linux x86-64、OpenGL 3.3 以上。展開先で `chmod +x Hatten.x86_64` の後に `./Hatten.x86_64` を実行します。 |
-| Cruising-source.zip | このソース、加工済み素材、テストと開発文書。Godot で開けます。 |
-| Cruising-originals.zip | 制作時の原画や音から再加工するための別添。起動、通常の編集、書き出しには不要です。 |
-| Cruising-verification.html | 自動タッチの記録、失敗7通りと復帰、検証ログと残る課題を収録した単体ページです。 |
-| Cruising-plan.pdf・.docx | サロンを含む全区間の企画書。第9ページに女装サロン。 |
-| Cruising-review.html | 実画面、演技のコマ送り、基準画との比較。収録内容に結末を含みます。 |
+| Tokyo-source.zip | このソース、加工済み素材、テストと開発文書。Godot で開けます。 |
+| Tokyo-originals.zip | 制作時の原画や音から再加工するための別添。起動、通常の編集、書き出しには不要です。 |
+| Tokyo.mp4 | 東京版の各場面を抜粋した確認動画です。 |
+| Tokyo-stages.jpg | 12場面の比較用シートです。 |
 
 ## Godot で開く
 
@@ -88,7 +89,7 @@ python3 qa/distribution.py outputs
 python3 qa/check.py --import-project --log outputs/checks.txt
 ```
 
-[検証結果](docs/VERIFICATION.md) と [追試の手順](docs/TESTS.md) で、自動入力の条件と、実機で未確認の範囲を確認できます。各文書には攻略情報を含みます。
+[東京版の検証結果](docs/TOKYO.md) と [追試の手順](docs/TESTS.md) で、自動入力の条件と、実機で未確認の範囲を確認できます。各文書には攻略情報を含みます。
 
 | 文書 | 内容 |
 |---|---|
@@ -98,4 +99,4 @@ python3 qa/check.py --import-project --log outputs/checks.txt
 | [PROGRESS](PROGRESS.md)・[ROADMAP](ROADMAP.md) | 開発経緯と復元地点、残る試験 |
 | [KNOWN_ISSUES](KNOWN_ISSUES.md) | 動作条件と制約 |
 
-改訂版の Web 出力を gh-pages で公開しました。ソースの作業ブランチはローカルの revision/cruising です。Godot と同梱ライブラリの表記は [GODOT.txt](licenses/GODOT.txt)、書体は [OFL.txt](licenses/OFL.txt)、QR コードの生成用ライブラリは [QR.txt](licenses/QR.txt) に収録しています。
+改訂版の Web 出力を gh-pages で公開しました。この版の作業ブランチはローカルの revision/tokyo です。Godot と同梱ライブラリの表記は [GODOT.txt](licenses/GODOT.txt)、書体は [OFL.txt](licenses/OFL.txt)、QR コードの生成用ライブラリは [QR.txt](licenses/QR.txt) に収録しています。
