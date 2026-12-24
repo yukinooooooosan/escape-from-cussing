@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0c0508">
+<title>$GODOT_PROJECT_NAME</title>
+<style>
+* { box-sizing: border-box; }
+html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#070507;
+  color:#ead6be; font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;
+  overscroll-behavior:none; touch-action:none; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+canvas { outline:none; display:block; touch-action:none; }
+#status, #turn { position:fixed; inset:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; text-align:center; z-index:2;
+  background:radial-gradient(ellipse at 50% 45%,#200a10,#090508 58%,#020102); }
+#status[hidden], #turn { display:none; }
+#key { width:min(25vw,31vh,198px); height:auto; mask-image:radial-gradient(ellipse farthest-side,#000 62%,#000e 80%,transparent);
+  -webkit-mask-image:radial-gradient(ellipse farthest-side,#000 62%,#000e 80%,transparent); }
+#rail { width:min(54vw,315px); height:2px; background:#472c2d; margin:4vh auto 2vh; }
+#meter { height:100%; background:#d4a573; width:0; transition:width .2s ease; }
+p { font-size:clamp(14px,2.8vh,19px); letter-spacing:.13em; margin:9px; max-width:min(82vw,550px); line-height:1.8; }
+#turn svg { width:72px; margin:0 auto 18px; }
+@media (orientation:portrait) { #turn { display:flex; z-index:3; } }
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="押している間、振り向きます。指を離すと自動で歩きます。"></canvas>
+<div id="status" role="status">
+ <img id="key" alt="" src="$GODOT_SPLASH">
+ <div id="rail"><div id="meter"></div></div>
+ <p id="notice">読み込み中</p>
+</div>
+<div id="turn">
+ <svg viewBox="0 0 76 60" fill="none" stroke="#cea478" stroke-width="1.8">
+  <rect x="4" y="22" width="68" height="34" rx="5"/><path d="M11 36v7M24 15a22 22 0 0 1 36 0M51 14l10 2 1-10"/>
+ </svg>
+ <p>画面を横にしてください</p>
+</div>
+<script src="$GODOT_URL"></script>
+<script>
+const config = $GODOT_CONFIG;
+const engine = new Engine(config);
+const curtain = document.getElementById('status');
+const bar = document.getElementById('meter');
+const message = document.getElementById('notice');
+function failed(error) {
+  console.error(error);
+  document.getElementById('rail').hidden = true;
+  message.textContent = 'ゲームを読み込めませんでした。WebGL 2 に対応したブラウザで開いてください。';
+}
+const missing = Engine.getMissingFeatures({threads: $GODOT_THREADS_ENABLED});
+if (missing.length > 0) {
+  failed(missing);
+} else {
+  engine.startGame({
+    onProgress(current,total) {
+      if (total>0) bar.style.width = Math.min(100,current*100/total)+'%';
+    }
+  }).then(() => {
+    curtain.hidden = true;
+    document.getElementById('canvas').focus({preventScroll:true});
+  }).catch(failed);
+}
+document.addEventListener('contextmenu', (event) => event.preventDefault());
+</script>
+</body>
+</html>

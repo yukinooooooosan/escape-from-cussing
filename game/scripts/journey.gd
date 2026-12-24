@@ -48,7 +48,7 @@ var shade_recoil := 0.0
 var shade_front := 0.0
 var sign := 0
 var look_away := false
-var returned := false
+var chair_filled := false
 var eye_contact := 0.0
 var invitation := 0.0
 var moment := ""
@@ -120,7 +120,7 @@ func begin(at := 0.0) -> void:
 	shade_recoil=0
 	sign=0
 	look_away=false
-	returned=false
+	chair_filled=false
 	eye_contact=0
 	invitation=0
 	moment=""
@@ -192,13 +192,17 @@ func tick(dt: float, hold: bool) -> void:
 	for save in SAVES:
 		if save>x: break
 		checkpoint=maxf(checkpoint,save)
-	if motion.sight>.81 and not look_away:
+	if motion.sight>.87 and not look_away:
 		look_away=true
-		if x<420 or (x>22560 and x<23060): sign=mini(sign+1,2)
+		if x<343 or (x>22560 and x<23060): sign=mini(sign+1,2)
+		if x>10740 and x<11148: chair_filled=true
 		if x>6650 and x<7110: ambient_eye=true
 	if motion.sight<.16: look_away=false
 	if x>=1470 and x<1740: memory=true
 	if x>=CHOICE:
+		if invitation==0:
+			cue("heel",x-356,-6)
+			cue("cloth",x-295,-1.5)
 		invitation+=dt
 		if motion.sight>.79:
 			eye_contact+=dt

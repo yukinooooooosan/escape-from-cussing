@@ -25,7 +25,8 @@ var _velocity := Vector4.ZERO
 var breath := 0.0
 var shrug := 0.0
 var crouch := 0.0
-var shock := 0.0
+var grip := 0.0
+var glance := 0.0
 
 func reset(high: bool) -> void:
 	heel = float(high)
@@ -56,7 +57,13 @@ func tick(d: float, press: bool, cycle: float, high: bool, low: float, waiting :
 	heel = move_toward(heel,float(high),d*4.5)
 	crouch = low
 	breath = sin(clock*2.42) + sin(clock*4.84-0.6)*0.16
-	shrug = pow(maxf(0.0,cos(clock*1.16-2.5)),18.0)*(1.0-walk)
+	# First listen with the chin raised. After a longer pause the free
+	# shoulder relaxes and the other hand draws up the bag by its strap.
+	var still := smoothstep(.91,1.15,press_time)*(1.0-walk)
+	var tug := pow(maxf(0.0,cos(press_time*1.39-3.62)),5.5)*still
+	grip = damp(grip,tug,10.5,d)
+	shrug = damp(shrug,pow(maxf(0.0,cos(press_time*1.16-2.45)),12.0)*still,11.0,d)
+	glance = damp(glance,still*sin(press_time*1.37-.45)*.83,6.0,d)
 	var head_rate := (look-old_face)/maxf(0.001,d)
 	var shoulder_rate := (shoulder-old_shoulder)/maxf(0.001,d)
 	# Hair, pleats, neckerchief and purse have different inertia and drag.

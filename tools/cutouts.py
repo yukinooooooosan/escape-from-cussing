@@ -12,7 +12,7 @@ out=Path(__file__).resolve().parents[1]/'game/art/actor'
 out.mkdir(parents=True,exist_ok=True)
 def sheet(n):
     return Image.open(src/(n+'.png')).convert("RGB")
-def part(img,box,name,w=0,threshold=182,extra=0,alpha=None):
+def part(img,box,name,w=0,threshold=182,extra=0,alpha=None,save=True):
     a=img.crop(box)
     g=np.asarray(a).astype(float)
     bg=np.percentile(g.reshape(-1,3),94,axis=0)
@@ -34,7 +34,7 @@ def part(img,box,name,w=0,threshold=182,extra=0,alpha=None):
     bbox=a.getbbox()
     a=a.crop(bbox)
     if w: a=a.resize((w,round(w*a.height/a.width)),Image.Resampling.LANCZOS)
-    a.save(out/(name+".png"),optimize=True)
+    if save: a.save(out/(name+".png"),optimize=True)
     print(name,np.array(bbox)+np.tile(box[:2],2),a.size)
     return a
 if __name__=='__main__':
@@ -64,17 +64,3 @@ if __name__=='__main__':
         a,b=idx[0]+1,idx[-1]-1
         rows.append(row[np.linspace(a,b,72).astype(int)])
     Image.fromarray(np.array(rows)).resize((68,298)).save(out/'silk.png')
-    # Shut eyelid on the two long-held poses. Skin gradients are cloned
-    # from the same face and recombined with the lash line.
-    for idx,(x,y,end) in [(0,(203,135,226)),(5,(26,131,54))]:
-        head=Image.open(out/f'head{idx}.png')
-        swatch=head.crop((x,y+19,end+1,y+39))
-        mask=Image.new('L',swatch.size)
-        ImageDraw.Draw(mask).rounded_rectangle((1,1,mask.width-2,18),4,255)
-        mask=mask.filter(ImageFilter.GaussianBlur(1.8))
-        head.paste(swatch,(x,y-3),mask)
-        brush=ImageDraw.Draw(head)
-        coords=[(203,134),(210,142),(218,145),(225,145)] if idx==0 else [(27,141),(35,142),(44,140),(54,134)]
-        brush.line(coords,fill=(52,33,28,255),width=3)
-        brush.line([coords[0],(213,144)] if idx==0 else [coords[-1],(43,143)],fill=(74,42,30,255),width=1)
-        head.save(out/f'blink{idx}.png')

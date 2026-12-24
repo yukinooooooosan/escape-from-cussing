@@ -55,6 +55,14 @@ def park():
     for n,r,w in [('face',(70,0,574,465),220),('mask',(599,0,966,471),198),('shirt',(1054,0,1430,496),196),('arm',(126,470,428,1024),123),('leg',(564,471,888,1024),121),('boot',(998,687,1536,1024),140)]:
         cutouts.part(ghost,r,'shade_'+n,w,threshold=142)
 
+def acting():
+    cutouts.out=actors
+    poses=cutouts.sheet('reachB')
+    for idx in range(4):
+        x=768*(idx%2)
+        y=512*(idx//2)
+        cutouts.part(poses,(x,y,x+768,y+512),'reach'+str(idx+4),threshold=163)
+
 def interior():
     im=Image.open(src/'locker_a.png')
     key=im.crop((851,474,882,537))
@@ -115,4 +123,5 @@ if __name__=='__main__':
     for arg in sys.argv[2:]:
         if arg=='props': park();gradients();borders()
         elif arg=='interior': interior()
+        elif arg=='acting': acting()
         else: makewall(arg)

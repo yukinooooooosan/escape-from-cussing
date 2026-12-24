@@ -47,14 +47,18 @@ func _init():
 	for b in chart.events:
 		if b.kind=="demo": continue
 		var r:=Run.new()
-		r.begin(b.start-39)
-		for i in 480:
+		var start:=0.0
+		for save in Run.SAVES:
+			if save<=b.start: start=save
+		r.begin(start)
+		for i in 60*25:
 			var bad:bool=b.kind=="heavy" or b.kind=="lift" or b.kind=="guest"
 			r.tick(1./60,bad and r.x>=b.target-4 if b.kind!="heavy" else r.x>=b.start+3)
 			if r.mode==Run.Mode.LOST:break
 		check(r.cause==b.kind and r.mode==Run.Mode.LOST,"die at "+b.kind)
 		# Fresh checkpoint must leave enough runway and all triggers armed.
 		var cp:=r.checkpoint
+		check(cp==start,"save point for "+b.kind+" %d != %d" % [cp,start])
 		r.retry()
 		check(r.mode==Run.Mode.WALK and r.x==cp and r.cause=="","retry "+b.kind)
 		for i in 60*25:

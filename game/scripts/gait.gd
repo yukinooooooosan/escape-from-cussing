@@ -16,6 +16,7 @@ class Leg:
 	var contact := Vector2.ZERO
 	var weight := 0.0
 	var landing := -1000
+	var half_step := 0.0
 
 var legs: Array[Leg] = [Leg.new(),Leg.new()]
 var hip := Vector2.ZERO
@@ -45,8 +46,8 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 	# Transition to a balanced stance by moving the pelvis over the feet.
 	load_shift = clampf(midfoot+12,-26,22)*(1.0-walk)
 	var lift := -260.0 - heel*5.4 + 8.0*maxf(smoothstep(T.UP-68,T.UP+38,x)*(1.0-smoothstep(T.UP+T.FLIGHT-10,T.UP+T.FLIGHT+58,x)),smoothstep(T.DOWN-68,T.DOWN+38,x)*(1.0-smoothstep(T.DOWN+T.FLIGHT-10,T.DOWN+T.FLIGHT+58,x)))
-	hip = Vector2(-3.0+load_shift*0.6 + sin(cycle*2.0-0.6)*2.7*walk + 7.0*brake - 17.0*crouch,
-		lift+(bob+2.2)*walk + 3.0*brake + 48.0*crouch + 3.0*turn + 0.7*breath)
+	hip = Vector2(-3.0+load_shift*0.6 + sin(cycle*2.0-0.6)*2.7*walk + 7.0*brake - (23.0+11.0*(1.0-walk))*crouch,
+		lift+(bob+2.2)*walk + 3.0*brake + (58.0+35.0*(1.0-walk))*crouch + 3.0*turn + 0.7*breath)
 	# A foot on the lower tread bounds the maximum reachable height.
 	for i in 2:
 		var l: Leg = legs[i]
@@ -82,6 +83,7 @@ func place_foot(l: Leg, n: int, f: float, x: float, walk: float, heel: float, st
 	var free_lift := sin(PI*u)*lerpf(29.0,22.0,heel)*(1.0 + 0.32*cos(PI*u))
 	if walk>=0.99999 or u<=0.0:
 		l.landing = -1000
+		l.half_step = 0.0
 	if climb != 0:
 		free_lift += 4.0*sin(PI*u)
 		# Latch which step receives the loose foot on the braking frame.
@@ -94,7 +96,14 @@ func place_foot(l: Leg, n: int, f: float, x: float, walk: float, heel: float, st
 			ground_y = lerpf(ground_y,T.height(tread_center),blend)
 			center = lerpf(center,tread_center,blend)
 	elif u>0 and u<1:
-		center += (x+8-center)*settle*0.13
+		# Catch the moving shoe just behind or ahead of the loaded ankle.
+		# Latch the side on braking, or it could switch mid-recovery.
+		if walk<0.99999 and l.landing==-1000:
+			l.landing=n+1
+			var gap:=center-T.anchor(n+1)
+			var sign_of_step:=-1.0 if gap<0 else 1.0
+			l.half_step=sign_of_step*maxf(24.0-absf(gap),0.0)
+		center += ((x+8-center)*.13+l.half_step)*settle
 	var roll_in := lerpf(-0.22,-0.12,heel)
 	var roll_out := lerpf(0.42,0.34,heel)
 	var pivot_x := 10.0

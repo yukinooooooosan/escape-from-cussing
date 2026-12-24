@@ -14,7 +14,11 @@ var down:=false
 var held:={}
 var confirm:=-1
 var suspended:=false
+var pending_frame:=false
+var portrait:=false
 var was_holding:=false
+var orientation: JavaScriptObject
+var page: JavaScriptObject
 
 func _ready():
 	add_child(sound)
@@ -28,23 +32,40 @@ func _ready():
 	add_child(shade)
 	cards.run=run
 	add_child(cards)
+	# A stretch-mode viewport stays 1280 x 720 when CSS rotates. Observe
+	# the very same media query as the HTML curtain instead of its pixels.
+	if OS.has_feature("web"):
+		var window:=JavaScriptBridge.get_interface("window")
+		orientation=window.matchMedia("(orientation: portrait)")
+		page=JavaScriptBridge.get_interface("document")
+	get_viewport().size_changed.connect(on_resize)
+	on_resize()
+	render_state()
+
+func on_resize():
+	portrait=orientation!=null and orientation.matches
+	if portrait and run.mode in [Run.Mode.WALK,Run.Mode.HIT] and not suspended:
+		interrupt()
+
+func interrupt():
+	if not suspended:
+		was_holding=down
+		suspended=run.mode in [Run.Mode.WALK,Run.Mode.HIT]
+		sound.pause(true)
+	held.clear()
+	down=false
+	confirm=-1
 	render_state()
 
 func _notification(what:int):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
 		if not is_node_ready(): return
-		if not suspended:
-			was_holding=down
-			suspended=run.mode in [Run.Mode.WALK,Run.Mode.HIT]
-			sound.pause(true)
-		held.clear()
-		down=false
-		confirm=-1
-		render_state()
+		interrupt()
 	elif what==NOTIFICATION_APPLICATION_FOCUS_IN or what==NOTIFICATION_APPLICATION_RESUMED:
 		if is_node_ready() and not suspended: sound.pause(false)
 
 func _input(event:InputEvent) -> void:
+	if orientation!=null and orientation.matches: return
 	var key:=-1
 	if event is InputEventScreenTouch: key=event.index
 	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT: key=-2
@@ -79,13 +100,21 @@ func _input(event:InputEvent) -> void:
 		confirm=-1
 
 func _physics_process(dt:float):
-	if suspended:
-		cards.waiting=true
-		cards.queue_redraw()
+	if orientation!=null:
+		if portrait!=orientation.matches: on_resize()
+		if page.hidden and not suspended and run.mode in [Run.Mode.WALK,Run.Mode.HIT]:
+			interrupt()
+	if suspended or portrait:
 		return
 	run.tick(dt,down)
 	sound.tick(run,dt)
-	render_state()
+	pending_frame=true
+
+func _process(_dt:float):
+	# Rendering can skip a physics tick without losing input or a sound cue.
+	if pending_frame:
+		pending_frame=false
+		render_state()
 
 func render_state():
 	var live:=run.mode!=Run.Mode.TITLE

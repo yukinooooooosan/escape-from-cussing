@@ -87,19 +87,24 @@ func vanity(x:float,sign:int,late:bool):
 		var pos:=Vector2(x+1,326+1.1*sin(t))
 		sprite(paper.blouse_f,pos+Vector2(0,34),Vector2(88,52),Vector2(.5,.5),0,color)
 		var head:int=3 if vx>x or late else 2
-		sprite(paper["head"+str(head)],pos-Vector2(0,21),Vector2(72,70),Vector2(.5,.5),sin(t*.77)*.029,color)
+		var face:Texture2D=paper.smile if late or sign==2 else paper["head"+str(head)]
+		sprite(face,pos-Vector2(0,21),Vector2(72,70),Vector2(.5,.5),sin(t*.77)*.029,color)
 		glow(pos,Vector2(163,153),Color(.98,.5,.52,.066+.05*sin(t)))
 	for i in 4:
 		var p:=Vector2(x+75*(1 if i%2 else -1),275+49*floori(i*.5))
 		var c:=Color(.067,.021,.034,.93) if i<sign else Color(.99,.31,.41,.47)
 		glow(p,Vector2(84,145),c)
-	var pos:=Vector2(x+158,194)
+	var pos:=Vector2(x+158 if late else x+311,167 if not late else 194)
 	draw_set_transform(pos,-.051)
 	draw_rect(Rect2(-56,-19,111,41),Color("100c0bb0"))
 	draw_rect(Rect2(-56,-21,111,39),Color("c1a485"))
 	draw_rect(Rect2(-52,-17,103,31),Color("66362f"),false,1.0)
+	# The inscription disappears before the swap. When checking
+	# behind us from the other side, the sign stays legible.
+	var hide:=smoothstep(.18,.81,run.motion.sight)*smoothstep(36,116,pos.x-vx)
 	var message:String=["撮影禁止","撮影可","撮影中"][sign]
-	draw_string(LETTERS,Vector2(-54,7),message,HORIZONTAL_ALIGNMENT_CENTER,108,21,Color("652e2b"))
+	draw_string(LETTERS,Vector2(-54,7),message,HORIZONTAL_ALIGNMENT_CENTER,108,21,Color(Color("652e2b"),1.0-hide))
+	draw_rect(Rect2(-56,-21,111,39),Color(.078,.047,.069,.72*hide))
 	draw_set_transform(Vector2.ZERO)
 
 func parlor():
@@ -129,7 +134,7 @@ func parlor():
 		var p:=center+Vector2(19*sin(clampf((vx-1480)/137,-1.0,1.0)),0)
 		sprite(paper.ruby,p+Vector2(0,67),Vector2(111,143),Vector2(.5,.5),0,c)
 		sprite(paper.blouse_f,p-Vector2(0,39),Vector2(77,85),Vector2(.5,.5),0,c)
-		sprite(paper.head3,p-Vector2(0,108),Vector2(69,63),Vector2(.5,.5),-.065,c)
+		sprite(paper.smile if run.memory and vx>1590 else paper.head3,p-Vector2(0,108),Vector2(69,63),Vector2(.5,.5),-.065,c)
 		glow(p,Vector2(126,337),Color(1,.58,.56,.14))
 	glow(Vector2(1672,187),Vector2(243,304),Color(1,.35,.26,.21*power))
 
@@ -155,6 +160,10 @@ func fitting(b:Run.Beat):
 	draw_rect(Rect2(x-149,199,298,348),Color("100a0e"))
 	sprite(props.grain,Vector2(x,198),Vector2(358,14),Vector2(.5,.5),0,Color("b79674"))
 	var tint:=Color(.88,.79,.7,1-.97*smoothstep(1.53,2,t))
+	var torso:=Vector2(x-6-25*shift,359)
+	sprite(stranger.shirt,torso,Vector2(97,153),Vector2(.5,.68),-.084,tint)
+	sprite(stranger.mask,torso+Vector2(-12,-94),Vector2(75,109),Vector2(.5,.69),-.142,tint)
+	sprite(stranger.arm,torso+Vector2(36,-51),Vector2(45,165),Vector2(.5,.16),-.13,tint)
 	for i in [-1,1]:
 		var foot:=Vector2(x+24*i-shift*(46-31*i),560-6*shift)
 		sprite(stranger.pants,foot,Vector2(53,187),Vector2(.5,.98),-.08*shift,tint)
@@ -243,15 +252,15 @@ func auditorium():
 		draw_line(Vector2(line_x,82),Vector2(line_x,363),Color(.32,.36,.43,.07+.05*sin(now*21+i*3.28)),1)
 	var b:=run.beat("guest")
 	var rise:=smoothstep(.0,.58,b.t)*(1-smoothstep(14403,14590,vx))
-	var p:=Vector2(14446,553)
+	var p:=Vector2(14446,577)
 	var shade:=Color("948683")
-	var mask_y:=p.y-193-94*rise
+	var mask_y:=p.y-193-106*rise
 	# The film runs a few seconds ahead of the audience.
 	var image_x:=screen.x+59*sin(now*.33)
 	var tint:=Color(.32,.35,.39,.62+fleck)
 	if vx<14031:
-		sprite(paper.blouse_f,Vector2(image_x,314),Vector2(139,104),Vector2(.5,.5),0,tint)
-		sprite(paper.head5,Vector2(image_x,191),Vector2(178,164),Vector2(.5,.5),-.052,tint)
+		sprite(paper.blouse_f,Vector2(image_x,311),Vector2(143,106),Vector2(.5,.5),0,tint)
+		sprite(paper.head4,Vector2(image_x,199),Vector2(169,148),Vector2(.5,.5),-.052,tint)
 	else:
 		sprite(stranger.mask,Vector2(image_x,218),Vector2(176,262),Vector2(.5,.5),.022,tint)
 	draw_string(LETTERS,Vector2(13969,322),"終 映",HORIZONTAL_ALIGNMENT_LEFT,185,32,Color("28232a96"))
@@ -262,7 +271,7 @@ func auditorium():
 			sprite(stranger.pants,p+Vector2(i*19,-24),Vector2(45,122+56*rise),Vector2(.5,1),i*.044,shade)
 			sprite(stranger.boot,p+Vector2(i*19,-6),Vector2(52,23),Vector2(.49,1),0,shade)
 		sprite(stranger.shirt,Vector2(p.x,mask_y+100),Vector2(81,119+26*rise),Vector2(.5,.5),-.079,shade)
-		sprite(stranger.arm,Vector2(p.x+28,mask_y+47),Vector2(44,157),Vector2(.5,.1),-.103,shade)
+		sprite(stranger.arm,Vector2(p.x+21,mask_y+56),Vector2(44,157),Vector2(.5,.1),-.087,shade)
 		sprite(stranger.mask,Vector2(p.x-5,mask_y+9),Vector2(62,90),Vector2(.5,.5),.12,shade)
 		var arm:=Vector2(p.x-15,mask_y+76)
 		sprite(people.welcome,arm,Vector2(155,65),Vector2(.97,.53),-1.28+rise*(.985+.08*sin(now*3.7)),shade)
@@ -277,7 +286,13 @@ func tower():
 	if stage.on_screen(19480,964):
 		neon(18896,65)
 		stairs(T.UP,true)
-	if stage.on_screen(20678,734):
+	if stage.on_screen(20678,740):
+		# The sides of the landing remain visible while the camera is
+		# between decks. Continue the rust-stained fascia across the void.
+		draw_rect(Rect2(20000,527,1280,215),Color("100e10"))
+		for i in 4:
+			draw_texture_rect(props.tread,Rect2(20000+320*i,524,321,148),false,Color("221c1c"))
+		draw_line(Vector2(20000,528),Vector2(21280,528),Color("33261f"),3,true)
 		neon(20294,-35)
 		var center:=Vector2(20814,-22)
 		glow(center,Vector2(236,303),Color(1,.12,.06,.163+.055*cos(now*4.5)))
@@ -321,8 +336,6 @@ func stairs(start:float,ascending:bool):
 		draw_line(Vector2(x,y+6),Vector2(x+52,y+6),Color("1c1918"),4,true)
 		draw_line(Vector2(x+(0 if ascending else 52),y+2),Vector2(x+(0 if ascending else 52),y+24),Color("5e5446"),1.1,true)
 	var top_x:=start+T.FLIGHT+T.HALF if ascending else start-T.HALF
-	if not ascending:
-		top_x=start-T.HALF
 	var w:=absf((20000 if ascending else 21280)-top_x)
 	if w>0:
 		var edge_x:=minf(top_x,20000 if ascending else 21280)
@@ -335,7 +348,7 @@ func sliding(b:Run.Beat,exit:bool):
 	var y:=233.0 if exit else 228.0
 	var t:=b.t
 	var first:=smoothstep(.02,.61,t)
-	var returning:=smoothstep(28130,28231,vx) if exit and t>=2.12 else 0.0
+	var returning:=smoothstep(28130,28231,vx)*smoothstep(2.29,2.74,t) if exit else 0.0
 	var close:=smoothstep(1.58,2.1,t) if exit else smoothstep(b.target+94,b.target+190,vx)
 	var open:=maxf(first*(1.0-close),returning)
 	var size:=Vector2(302,334) if exit else Vector2(237,341)
@@ -361,6 +374,11 @@ func sliding(b:Run.Beat,exit:bool):
 				var p:=Vector2(x+u*(49+15*j),y+58+49*j+7*cos(i*9+j)+.97*sin(now*3+i))
 				var c:=Color(.75,.64,.61) if j==0 else Color(.91,.84,.77)
 				draw_rect(Rect2(p.x-28,p.y+21,56,frame.end.y-p.y-21),Color("100f0f"))
+				var len:=frame.end.y-p.y-119
+				for side in [-1,1]:
+					sprite(stranger.pants,p+Vector2(16*side,119),Vector2(37,len-7),Vector2(.5,0),.008*side,c)
+					sprite(stranger.boot,Vector2(p.x+17*side,frame.end.y-6),Vector2(42,16),Vector2(.4,.8),0,c)
+				sprite(stranger.arm,p+Vector2(20,40),Vector2(39,137),Vector2(.33,.17),-.09,c)
 				sprite(stranger.shirt,p+Vector2(0,23),Vector2(86,147),Vector2(.5,0),0,c)
 				sprite(stranger.mask,p,Vector2(58+11*j,82+12*j),Vector2(.5,.5),.06*sin(i+now),c)
 				glow(p,Vector2(86,121),Color(1,.23,.12,.14))
@@ -418,4 +436,5 @@ func dream():
 	if stage.on_screen(29570,719):
 		var lantern:=Vector2(29466,342)
 		glow(lantern,Vector2(196,236),Color(.96,.46,.24,.09+.033*sin(4.6*now)))
-		draw_string(LETTERS,Vector2(29310,218),"サ ロ ン　東 光",HORIZONTAL_ALIGNMENT_CENTER,488,32,Color("c3956f"))
+		draw_string(LETTERS,Vector2(29298,207),"サ ロ ン",HORIZONTAL_ALIGNMENT_CENTER,238,27,Color("d8a072"))
+		draw_string(LETTERS,Vector2(29568,207),"東　光",HORIZONTAL_ALIGNMENT_CENTER,191,27,Color("d8a072"))

@@ -22,8 +22,8 @@ func test():
 		var a := A.new()
 		a.position=Vector2(155+i*311,594)
 		a.show_bones = args.has("--ik")
-		a.dress = i%2
-		a.motion.reset(a.dress==0)
+		a.dress = i+2 if args.has("--wardrobe") else i%2
+		a.motion.reset(a.dress not in [1,4])
 		a.ground_x = 0.0 if i<2 else 0.47*T.STEP
 		if args.has("--stairs"):
 			a.ground_x += T.UP if i<2 else T.DOWN
@@ -47,7 +47,7 @@ func test():
 			var a := casts[i]
 			var press := k>=100 and k<168
 			if k>247: press = k<265 or (k>316 and k<325)
-			a.motion.tick(1.0/60,press,a.gait.cycle,i%2==0,1.0 if args.has("--low") else 0.0)
+			a.motion.tick(1.0/60,press,a.gait.cycle,a.dress not in [1,4],1.0 if args.has("--low") else 0.0)
 			a.ground_x += (72.0 if args.has("--stairs") else 144.0)/60*a.motion.walk_speed
 			a.pose()
 		if k%6==0 or (args.has("--video") and k%2==0):

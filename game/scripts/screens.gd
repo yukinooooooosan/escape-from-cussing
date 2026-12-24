@@ -26,7 +26,7 @@ func _draw():
 		drape(props.curtain,Vector2(joint,-31),185,691,wind+gust,0,color)
 	if x<351: drape(props.curtain,Vector2(-518,-11),202,674,sin(now),0,Color("885e65"))
 	if stage.on_screen(Run.PROJECTOR,600): projector()
-	if x>22050 and x<30160.5: petals(x>28800)
+	if x>22050: petals(x>28800)
 	if x>28850: morning()
 	if x>14170 and x<14460 and run.cause=="guest":
 		splash(Vector2(x,439),Vector2(539,751),Color(.021,.009,.017,smoothstep(0,.94,run.mode_time)))
@@ -46,16 +46,21 @@ func projector():
 	if active>0:
 		var from:=Vector2(px+38,149)
 		var spot:=Vector2(px+511-598*u,620)
-		var end:=spot.lerp(from,.63) if safe and absf(spot.x-px)<161 else spot
+		var seeking:=smoothstep(2.45,2.94,b.t)*smoothstep(72,132,absf(x-px))
+		if not b.resolved and not safe: spot.x=lerpf(spot.x,x,seeking)
+		# As the cone reaches the covered chair its lower edge skims
+		# the brass crest. The rim, not the face, takes the glint.
+		var shield:float=(1.0-smoothstep(72,257,absf(spot.x-px))) if safe else 0.0
+		var end:=spot.lerp(from,.74*shield)
 		var f:=active*(.82+.08*sin(now*37.4))
-		var ray:=(end-from).normalized().orthogonal()
-		var width:=49.0 if end.y<420 else 132.0
+		var ray:=Vector2.RIGHT
+		var width:=lerpf(122.0,52.0,shield)
 		for i in 7:
 			var span:=ray*width*(1.0-.123*i)
 			draw_polygon(PackedVector2Array([from-ray*6,from+ray*6,end+span,end-span]),
 				PackedColorArray([Color(.89,.94,1,.102*f),Color(.89,.94,1,.102*f),Color(1,1,.87,.062*f),Color(1,1,.87,.062*f)]))
 		splash(from,Vector2(190,236),Color(.97,.89,.73,f*.69))
-		splash(end,Vector2(301,116),Color(.94,.88,.72,f*.54))
+		splash(end,Vector2(312,117-49*shield),Color(.94,.88,.72,f*.54))
 		for i in 44:
 			var p:=from.lerp(end,fposmod(i*.73+now*.036,1))
 			p+=Vector2(33*cos(i*4.11+now*.41),17*sin(i*9.4+now*.52))
@@ -63,15 +68,17 @@ func projector():
 	for side in [-1,0,1]:
 		var center:=Vector2(px+115*side,656)
 		var high:bool=side==0
-		var lift:=90.0 if high else 3.2*sin(now*2+side)
+		var lift:=133.0 if high else 23.0+3.2*sin(now*2+side)
 		splash(center,Vector2(160,31),Color(.025,.013,.016,.98))
 		var tint:=Color("f2b28c") if high else Color("785459")
 		if safe and high: tint=Color("ffdbaf")
-		sprite(props.seat,center,Vector2(174 if high else 133,219+lift),Vector2(.5,1),0,tint)
+		sprite(props.seat,center,Vector2(194 if high else 133,219+lift),Vector2(.5,1),0,tint)
 		if high:
-			var marked:=Vector2(px,356)
-			splash(marked,Vector2(216,66),Color(1,.49,.26,(.16+.09*sin(now*4.2)) if not safe else .33))
-			draw_arc(Vector2(px,411),53,PI*1.21,PI*1.79,24,Color("ffddb381"),2.2,true)
+			var marked:=Vector2(px,317)
+			var centered:=smoothstep(0,.2,b.t)*(1-smoothstep(3.58,3.9,b.t))*(1-smoothstep(58,91,absf(x-px)))
+			splash(marked,Vector2(216,66),Color(1,.49,.26,(.16+.17*centered+.09*sin(now*4.2)) if not safe else .33))
+			splash(Vector2(px,644),Vector2(213,38),Color(1,.54,.31,.45*centered))
+			draw_arc(Vector2(px-13,397),80,PI*1.33,PI*1.67,24,Color("ffddb381"),2.2,true)
 			draw_line(Vector2(px-57,641),Vector2(px+57,641),Color("efc198b8"),2.0,true)
 
 func petals(sun:bool):

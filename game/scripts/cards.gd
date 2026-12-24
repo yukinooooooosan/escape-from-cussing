@@ -106,8 +106,10 @@ func thought() -> String:
 	if x>3640 and x<4035: return "返したはずの、四〇四番。"
 	if x>6050 and x<6560: return "重い足音。歩けば離れていく。"
 	if x>11020 and x<11500: return "どこかで、観たことがある。"
-	if x>15050 and x<15530: return "光が来る。赤い背もたれの陰へ。"
-	if run.beat("beam").t>=0 and run.beat("beam").t<3.58 and run.held_in_cover(): return "息を止めて。"
+	if x>15050 and x<Run.PROJECTOR+77 and not run.beat("beam").resolved:
+		if x<Run.PROJECTOR-77: return "光が来る。赤い背もたれの陰へ。"
+		if run.held_in_cover(): return "息を止めて。"
+		return "……ここ。"
 	if x>19945 and x<20580 and not run.beat("gaze").resolved: return "靴を擦る音。目を合わせたら……"
 	if x>26875 and x<27370: return "私の服だ。"
 	if x>Run.CHOICE and run.invitation<4.15: return "「もう帰るの？」"
