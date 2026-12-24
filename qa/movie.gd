@@ -38,8 +38,7 @@ func begin():
 func finish(status:int):
 	ready=false
 	game.set_physics_process(false)
-	game.sound.flush()
-	for loop in game.sound.loops.values(): loop.stop()
+	game.sound.shutdown()
 	# Allow the mixer to release streams before destroying the context.
 	await create_timer(.16).timeout
 	quit(status)

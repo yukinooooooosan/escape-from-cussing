@@ -6,6 +6,17 @@ const Run=preload("res://scripts/journey.gd")
 const Controls=preload("controls.gd")
 const DT:=1.0/60.0
 const MARKS:=[1,196,491,865,1150,1450,1690,2110,2320,2780,3170,3362,3530,3770,4260,4690,4880,5240,5570,5924,6170,6580,7210,7520,7810,8140,8630,9230,9650,10100,10600,10970,11500,12090,12332,12580,13210,13680,14100,14550,14910,15255,15488,15760,16020,16380,16950,17390,17730,18280,18650,19000,19390,19605,19740,19952,20200,20760,21190,21490,21780,22050,22300,22560,22850,23330,23890,24300,24870,25280,25820,26180,26500,26820,27100,27460,27750,27970,28330,28600,28910,29150,29450,29765,30010]
+const SELECTED:=[
+	"title","x00196","x00491","x01150","x01450","02410_fitting_029",
+	"x03770","x04690","05015_locker_058","x06580","x07210","x07520",
+	"07695_bench_007","07695_bench_029","07695_bench_058","07695_bench_082",
+	"x07810","x08630","08910_swing_058","10202_wc_058","x11500",
+	"x12580","12800_fingers_058","x13680","14110_guest_082","x15255",
+	"15367_beam_153","15367_beam_188","17860_lift_058","x19740",
+	"20235_gaze_058","20235_gaze_082","x21780","x22850","23710_gaze_058",
+	"25538_double_058","x26820","x27460","28065_gate_058","x29150",
+	"x29450","x30010","morning","dawn","mirror090","mirror303","hit","retry","retried"
+]
 var game:=Game.new()
 var run:=game.run
 var out:=OS.get_environment("TEST_OUT")
@@ -14,6 +25,7 @@ var snaps:=0
 
 func _initialize(): call_deferred("test")
 func snap(label:String):
+	if args.has("--selected") and label not in SELECTED: return
 	game.render_state()
 	await RenderingServer.frame_post_draw
 	var im:=root.get_texture().get_image()

@@ -79,9 +79,14 @@ func pause(quiet: bool):
 func flush():
 	for p in players: p.stop()
 
-func _exit_tree() -> void:
+func shutdown() -> void:
+	muted=true
 	flush()
+	for p in players: p.stream=null
 	for p in loops.values():
 		p.stop()
 		p.stream=null
 	loops.clear()
+
+func _exit_tree() -> void:
+	shutdown()

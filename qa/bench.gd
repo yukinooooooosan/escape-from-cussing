@@ -7,7 +7,7 @@ func check(ok: bool, msg: String):
 		printerr("FAIL ",msg)
 		failures+=1
 func _init():
-	for delay in [-1.0,-0.5,0.35,0.60,0.0]:
+	for delay in [-1.0,-0.5,0.35,0.53,0.55,0.60,0.0]:
 		var r:=Run.new()
 		r.begin(7330.0)
 		var b: Run.Beat=r.beat("bench")
@@ -32,7 +32,7 @@ func _init():
 			if r.mode==Run.Mode.HIT: break
 		var failed:=r.mode==Run.Mode.HIT
 		print("delay=",delay," caught=",failed," t=",b.t," misses=",r.misses," retest=",rechecked)
-		check(failed==(delay<0 or delay>0.55),"timing")
+		check(failed==(delay<0 or delay>=0.55),"timing")
 		check(b.target==target,"moving target")
 		if not failed: check(b.spent and r.misses==1 and rechecked,"single activation")
 	print("bench tests failures=",failures)

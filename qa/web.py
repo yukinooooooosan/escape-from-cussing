@@ -16,14 +16,21 @@ ROOT=Path(__file__).resolve().parents[1]
 def check(a, url):
     errors=[]
     with sync_playwright() as p:
-        browser=p.chromium.launch(executable_path=shutil.which('chromium'),headless=True,
-             args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+        if a.engine=='chromium':
+            browser=p.chromium.launch(executable_path=shutil.which('chromium'),headless=not a.headed,
+                args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+        else:
+            engine=getattr(p,a.engine)
+            browser=engine.launch(headless=not a.headed,executable_path=engine.executable_path)
+        print(a.engine,browser.version,flush=True)
         dims=dict(width=844,height=390) if a.mobile else dict(width=1280,height=720)
-        context=browser.new_context(viewport=dims,has_touch=a.mobile,is_mobile=a.mobile,device_scale_factor=1)
+        portrait_dims=dict(width=390,height=844)
+        context=browser.new_context(viewport=portrait_dims if a.start_portrait else dims,
+                                    has_touch=a.mobile,is_mobile=a.mobile,device_scale_factor=a.dpr)
         # Managed Chromium may prohibit file navigation. In this mode the
         # loopback server serves only our HTML, then we go offline.
         page=context.new_page()
-        cdp=context.new_cdp_session(page)
+        cdp=context.new_cdp_session(page) if a.mobile else None
         def console(m):
             print(m.type,m.text[:260],flush=True)
             if m.type=='error' or 'SCRIPT ERROR' in m.text: errors.append(m.text[:260])
@@ -40,6 +47,23 @@ def check(a, url):
             light=lambda x: round(ImageStat.Stat(box.crop((x,18,x+90,154))).mean[0],1)
             print(label,im.size,'left',light(0),'right',light(230),flush=True)
             return box
+        def direction(im):
+            left=ImageStat.Stat(im.crop((0,18,90,154))).mean[0]
+            right=ImageStat.Stat(im.crop((230,18,320,154))).mean[0]
+            return right-left
+        def loss_card(im):
+            # Bright strokes of the first headline against the dimmed plate.
+            glyphs=im.crop((110,56,210,74))
+            return sum(glyphs.histogram()[181:])>65 and ImageStat.Stat(im).mean[0]<20
+        def wait_scene(label, valid, timeout=14):
+            deadline=time.monotonic()+timeout
+            while True:
+                current=snap(label)
+                if valid(current):
+                    return current
+                if time.monotonic()>deadline:
+                    raise AssertionError('Timed out waiting for '+label)
+                page.wait_for_timeout(830)
         def touch(down):
             cdp.send('Input.dispatchTouchEvent',dict(type='touchStart' if down else 'touchEnd',
                 touchPoints=[dict(x=365,y=162,id=1)] if down else []))
@@ -55,25 +79,42 @@ def check(a, url):
         t0=time.monotonic()
         page.goto(url,wait_until='domcontentloaded',timeout=45000)
         if a.file: context.set_offline(True)
-        page.wait_for_selector('#status[hidden]',state='attached',timeout=45000)
+        page.wait_for_function("""() => document.querySelector('#status').hidden ||
+                              document.querySelector('#rail').hidden""",timeout=65000)
+        if page.locator('#status').is_visible():
+            raise RuntimeError(page.locator('#notice').inner_text(),errors)
         print('Ready after',round(time.monotonic()-t0,3),'s',flush=True)
+        if a.start_portrait:
+            page.wait_for_selector('#turn',state='visible',timeout=8000)
+            snap('portrait-start')
+            page.touchscreen.tap(192,360)
+            page.set_viewport_size(dims)
+            page.wait_for_selector('#turn',state='hidden',timeout=8000)
         page.wait_for_timeout(1750)
+        info=page.locator('#canvas').evaluate("""e => ({
+            width:e.width, height:e.height, dpr:window.devicePixelRatio,
+            vendor:navigator.vendor,
+            preserved:e.getContext('webgl2').getContextAttributes().preserveDrawingBuffer
+        })""")
+        print('canvas',info,flush=True)
+        if info['vendor']=='Apple Computer, Inc.':
+            assert not info['preserved'],'WebKit should present a new drawing buffer'
         title=snap('title')
         assert ImageStat.Stat(title).stddev[0]>10
         tap()
         page.wait_for_timeout(1900)
-        walk=snap('walk')
+        walk=wait_scene('walk',lambda im: direction(im)>5)
         assert diff(title,walk)>7,'Title input failed'
         press(True)
         page.wait_for_timeout(1500)
-        look=snap('look')
+        look=wait_scene('look',lambda im: direction(im)<-5)
         assert diff(walk,look)>4,'Hold failed'
         press(False)
         page.wait_for_timeout(1300)
-        again=snap('release')
+        again=wait_scene('release',lambda im: direction(im)>5)
         assert diff(again,look)>4,'Release failed'
         if a.mobile:
-            page.set_viewport_size(dict(width=390,height=844))
+            page.set_viewport_size(portrait_dims)
             page.wait_for_timeout(1300)
             assert page.is_visible('#turn')
             snap('portrait')
@@ -89,11 +130,12 @@ def check(a, url):
             page.wait_for_timeout(1500)
             assert diff(frozen,snap('resume'))>4,'Resume failed'
         if a.retry:
-            page.wait_for_timeout(18000)
-            lost=snap('lost')
+            page.wait_for_timeout(12000)
+            lost=wait_scene('lost',loss_card,timeout=90)
+            page.wait_for_timeout(650)
             tap()
             page.wait_for_timeout(1700)
-            retry=snap('retry')
+            retry=wait_scene('retry',lambda im: not loss_card(im) and direction(im)>5 and ImageStat.Stat(im).mean[0]>23)
             assert diff(lost,retry)>4, 'Retry failed'
         browser.close()
     if errors:
@@ -108,7 +150,15 @@ def main():
     ap.add_argument('--out',type=Path,default=ROOT/'outputs')
     ap.add_argument('--mobile',action='store_true')
     ap.add_argument('--retry',action='store_true')
+    ap.add_argument('--start-portrait',action='store_true')
+    ap.add_argument('--dpr',type=float,default=1.0)
+    ap.add_argument('--engine',choices=['chromium','firefox','webkit'],default='chromium')
+    ap.add_argument('--headed',action='store_true',help='Use a real display or Xvfb')
     a=ap.parse_args()
+    if a.start_portrait:
+        a.mobile=True
+    if a.mobile and a.engine!='chromium':
+        ap.error('Touch event emulation requires Chromium CDP. Other engines use keyboard and mouse.')
     a.out.mkdir(parents=True,exist_ok=True)
     class OnePage(SimpleHTTPRequestHandler):
         def do_GET(self):

@@ -91,6 +91,15 @@ def interior():
         [81,4,90,11,87,27,93,38,124,50,130,62,141,131,138,151,133,161,142,177,132,183,117,166,122,157,116,127,111,103,105,126,126,203,139,279,149,319,117,333,87,336,87,359,112,372,112,383,50,383,51,376,73,365,77,333,52,331,10,320,23,245,42,125,42,101,34,137,33,163,29,182,18,178,19,157,20,149,17,133,23,63,26,54,42,49,63,43,68,36,74,36,74,21,72,15]])
     matte(im.crop((37,46,261,257)),'reel',[
         [9,110,15,75,31,42,51,23,90,9,132,11,166,22,194,51,207,76,211,120,201,154,187,173,161,193,124,206,86,203,51,186,27,162,14,137]])
+def film():
+    # The inner frame of the theater is 650 x 279 world pixels. Leave
+    # about 3% of the film around the edges for drift in the projector.
+    image=Image.open(src/'projection.png').convert('RGB')
+    for key,y in [('film_a',5),('film_b',632)]:
+        cel=image.crop((6,y,1248,y+595))
+        cel=cel.resize((700,333),Image.Resampling.LANCZOS)
+        cel.save(props/(key+'.png'),optimize=True)
+
 def makewall(name):
     image=Image.open(src/(name+'.png')).convert("RGB")
     if name=='dawn': image=image.crop((0,0,int(image.width*.90),image.height))
@@ -124,4 +133,5 @@ if __name__=='__main__':
         if arg=='props': park();gradients();borders()
         elif arg=='interior': interior()
         elif arg=='acting': acting()
+        elif arg=='film': film()
         else: makewall(arg)

@@ -7,7 +7,6 @@ import argparse
 import base64
 import gzip
 import html
-import json
 from pathlib import Path
 import re
 

@@ -54,6 +54,7 @@ var invitation := 0.0
 var moment := ""
 var accent := 0.0
 var spectators := 0.0
+var cut_age := -1.0
 var memory := false
 var heartbeat := 0.0
 var ambient_eye := false
@@ -126,6 +127,7 @@ func begin(at := 0.0) -> void:
 	moment=""
 	accent=0
 	spectators=0
+	cut_age=-1.0
 	memory=false
 	heartbeat=0
 	ambient_eye=false
@@ -199,6 +201,7 @@ func tick(dt: float, hold: bool) -> void:
 		if x>6650 and x<7110: ambient_eye=true
 	if motion.sight<.16: look_away=false
 	if x>=1470 and x<1740: memory=true
+	if x>14031 and x<15300: cut_age=0 if cut_age<0 else cut_age+dt
 	if x>=CHOICE:
 		if invitation==0:
 			cue("heel",x-356,-6)

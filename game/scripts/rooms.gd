@@ -247,23 +247,28 @@ func auditorium():
 	var screen:=Vector2(14242,219)
 	var fleck:=sin(now*27.7)*.023
 	glow(screen,Vector2(822,425),Color(.92,.93,1,.26+fleck))
+	# The film slips for two frames and cuts to a face in the stalls.
+	# Keep the old wall texture visible through the projector light.
+	var cut:=run.cut_age
+	var frame:=floorf(now*18)
+	var jitter:=Vector2(.93*sin(frame*59.6),1.1*cos(frame*22.1))
+	var offset:=Vector2(19+sin(now*.43)*12.0,11.0+cos(now*.82)*3.5)
+	var film:Texture2D=props.film_a if cut<.084 else props.film_b
+	var slip:=smoothstep(-.015,.083,cut)*(1.0-smoothstep(.083,.223,cut))
+	var area:=Rect2(13915,80,651,280)
+	draw_texture_rect_region(film,area,Rect2(offset+jitter+Vector2(0,slip*16),Vector2(658,282)),
+		Color(.79,.86,1,.79+fleck-.32*slip))
+	glow(screen,Vector2(649,365),Color(.86,.94,.95,.09+.12*slip))
 	for i in 7:
 		var line_x:=screen.x-294+89*i+sin(floor(now*6+i))*.8
-		draw_line(Vector2(line_x,82),Vector2(line_x,363),Color(.32,.36,.43,.07+.05*sin(now*21+i*3.28)),1)
+		draw_line(Vector2(line_x,82),Vector2(line_x,359),Color(.9,.87,.85,.043+.031*sin(now*21+i*3.28)),1)
+	if cut>=.15:
+		draw_string(LETTERS,Vector2(13964,315),"終 映",HORIZONTAL_ALIGNMENT_LEFT,185,31,Color(.93,.91,.89,.79*smoothstep(.15,.38,cut)))
 	var b:=run.beat("guest")
 	var rise:=smoothstep(.0,.58,b.t)*(1-smoothstep(14403,14590,vx))
 	var p:=Vector2(14446,577)
 	var shade:=Color("948683")
 	var mask_y:=p.y-193-106*rise
-	# The film runs a few seconds ahead of the audience.
-	var image_x:=screen.x+59*sin(now*.33)
-	var tint:=Color(.32,.35,.39,.62+fleck)
-	if vx<14031:
-		sprite(paper.blouse_f,Vector2(image_x,311),Vector2(143,106),Vector2(.5,.5),0,tint)
-		sprite(paper.head4,Vector2(image_x,199),Vector2(169,148),Vector2(.5,.5),-.052,tint)
-	else:
-		sprite(stranger.mask,Vector2(image_x,218),Vector2(176,262),Vector2(.5,.5),.022,tint)
-	draw_string(LETTERS,Vector2(13969,322),"終 映",HORIZONTAL_ALIGNMENT_LEFT,185,32,Color("28232a96"))
 	if rise<.03:
 		sprite(people[0],p,Vector2(161,248),Vector2(.5,1),0,shade)
 	else:

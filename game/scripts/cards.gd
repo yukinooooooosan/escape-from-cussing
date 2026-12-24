@@ -4,8 +4,9 @@ extends "res://scripts/mesh_art.gd"
 const Run=preload("res://scripts/journey.gd")
 const FONT=preload("res://ui/mincho.otf")
 const DISPLAY=preload("res://ui/inscription.otf")
-const TITLE=preload("res://art/back/title.webp")
-const MIRROR=preload("res://art/back/mirror.webp")
+const Plates=preload("res://scripts/plates.gd")
+var title_art:=Plates.picture("title")
+var mirror_art:=Plates.picture("mirror")
 const GLOW=preload("res://art/props/glow.png")
 const PAPER=Color("eedcca")
 const ROSE=Color("d7746a")
@@ -49,7 +50,7 @@ func _draw():
 
 func title():
 	var t:=run.clock
-	draw_texture_rect(TITLE,FULL,false)
+	draw_texture_rect(title_art,FULL,false)
 	splash(Vector2(280,24),Vector2(692,130),Color(1,.25,.24,.21+.06*sin(4.1*t)+.035*cos(16.2*t)))
 	splash(Vector2(683,237),Vector2(131,131),Color(1,.75,.41,.3+.12*sin(2.1*t)))
 	motes(675,0,179,720)
@@ -123,7 +124,7 @@ func ending():
 	var t:=run.mode_time
 	var other:=run.mode==Run.Mode.MIRROR
 	if other:
-		draw_texture_rect(MIRROR,FULL,false,Color(1,1,1,smoothstep(.05,.74,t)))
+		draw_texture_rect(mirror_art,FULL,false,Color(1,1,1,smoothstep(.05,.74,t)))
 		draw_rect(FULL,Color(.035,.013,.023,smoothstep(2.8,4.55,t)*.91))
 	else:
 		draw_rect(FULL,Color(.067,.044,.059,smoothstep(.82,2.91,t)*.6))

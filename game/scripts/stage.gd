@@ -4,6 +4,7 @@ const Run = preload("res://scripts/journey.gd")
 const A = preload("res://scripts/actor.gd")
 const S = preload("res://scripts/stranger.gd")
 const BENCH := Run.BENCH
+const Plates=preload("res://scripts/plates.gd")
 const WALLS := [
 	"salon_a","salon_b","salon_c","locker_a","locker_b",
 	"park_b","park_a","park_d","park_c","park_a",
@@ -32,7 +33,7 @@ var camera_lag := 0.0
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	for n in ["bench","seat","trunk","leaves","curtain","pillar","glow","pool","haze","grad","grain","mist","door","bank","lift","gate","frock","reel","key","tread"]:
+	for n in ["bench","seat","trunk","leaves","curtain","pillar","glow","pool","haze","grad","grain","mist","door","bank","lift","gate","frock","reel","key","tread","film_a","film_b"]:
 		props[n]=load("res://art/props/"+n+".png")
 	for i in 8: people[i]=load("res://art/people/reach%d.png"%i)
 	for name in ["claw","fingers","welcome","fist"]: people[name]=load("res://art/people/"+name+".png")
@@ -64,7 +65,7 @@ func refresh() -> void:
 		if i<tile-1 or i>tile+2: plates.erase(i)
 	for i in range(tile-1,tile+3):
 		if i>=0 and i<WALLS.size() and i not in plates:
-			plates[i]=load("res://art/back/"+WALLS[i]+".webp")
+			plates[i]=Plates.picture(WALLS[i])
 	power=1.0-0.20*pow(maxf(0.0,sin(now*1.43)),35.0)*(.5+.5*cos(now*27.5))
 	actor.position = Vector2(vx,T.FLOOR-T.level(vx)*T.RISE)
 	actor.ground_x = vx

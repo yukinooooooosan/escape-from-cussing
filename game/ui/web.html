@@ -54,6 +54,15 @@ const missing = Engine.getMissingFeatures({threads: $GODOT_THREADS_ENABLED});
 if (missing.length > 0) {
   failed(missing);
 } else {
+  // In WebKit 26.5, presenting a preserved canvas and rebinding the
+  // source FBO can produce INVALID_OPERATION on the next blit. This game
+  // redraws each frame. Create the non-preserved context once so the
+  // Emscripten renderer reuses it, without modifying the generated loader.
+  if (navigator.vendor === 'Apple Computer, Inc.') {
+    document.getElementById('canvas').getContext('webgl2', {
+      alpha: false, antialias: false, depth: true, preserveDrawingBuffer: false
+    });
+  }
   engine.startGame({
     onProgress(current,total) {
       if (total>0) bar.style.width = Math.min(100,current*100/total)+'%';

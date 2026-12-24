@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>女装ハッテン場からの脱出（仮）｜制作記録とゲーム画面の検証</title>
+<style>
+:root{--paper:#f1e2cc;--soft:#c2b2a7;--line:#543739;--petal:#efaca1;--deep:#130f12;--red:#72292d}
+*{box-sizing:border-box}
+html{background:#0e0b0e;color:var(--paper);font:16px/1.95 system-ui,sans-serif;overflow-wrap:anywhere;line-break:strict}
+body{margin:0;background:radial-gradient(ellipse 88% 670px at 20% 2%,#321a23,transparent);-webkit-text-size-adjust:100%}
+header,section,footer{width:min(93%,1072px);margin:auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:24px 0 18px}
+header a,footer a{color:var(--soft);text-decoration:none;font-size:14px} nav{display:flex;gap:22px;flex-wrap:wrap}
+h1,h2,h3,summary,.mincho{font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;font-weight:550}
+h1{font-size:clamp(16px,3vw,22px);margin:0;letter-spacing:.04em}
+h2{font-size:clamp(24px,4.3vw,38px);line-height:1.55;margin:.22em 0 .6em;letter-spacing:.045em;text-wrap:balance}
+h3{font-size:clamp(19px,2.7vw,23px);margin:0;line-height:1.6}
+p{margin:.6em 0;color:#d9cbc0;max-width:50em}
+b,strong{font-weight:600;color:var(--paper)}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+section:first-of-type{padding-top:0}
+a:hover{color:var(--petal)}
+figure{margin:0}img{display:block;width:100%;height:auto;background:#070609}
+figcaption,.small,footer{font-size:14px;color:var(--soft);letter-spacing:.02em}
+figure figcaption{margin-top:.55em}
+.web-turn{margin:24px 0 30px}
+.web-turn div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px}
+.cover{box-shadow:0 28px 70px #04030380;outline:1px solid #603b39;outline-offset:-1px}
+.intro{display:grid;grid-template-columns:1.1fr 1fr;gap:30px;margin-top:38px}
+.intro h2{font-size:clamp(22px,3vw,31px);margin:.38em 0 .24em}
+.eyebrow{color:var(--petal);font-size:13px;letter-spacing:.14em}
+.numbers{font:normal 17px/1.8 Georgia,serif;color:#dcab86;margin-right:12px}
+.ins{padding-left:26px;border-left:1px solid var(--line)}
+.ins b{color:var(--petal)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px 23px;margin:22px 0}
+.trip{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+button{appearance:none;background:#1b1517;color:var(--paper);font:inherit;font-size:15px;cursor:pointer;border:1px solid #644747;border-radius:2px;padding:8px 15px;line-height:1.7}
+button:hover,button:focus-visible,button[aria-pressed="true"]{background:var(--red);border-color:var(--petal);color:#fff3e6}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #ffc5b0;outline-offset:3px}
+button[aria-pressed="true"]{box-shadow:inset 0 -2px #f3afa3}
+#tourfig figcaption{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 22px;font-size:16px}
+#tourfig strong{color:var(--petal);font-size:20px}
+.rig{display:grid;grid-template-columns:minmax(260px,336px) 1fr;align-items:center;gap:5%}
+.rig figure{justify-self:center;width:min(100%,336px)}
+.rig img{border:1px solid var(--line);aspect-ratio:336/464}
+.controls{display:flex;align-items:center;gap:8px;margin:18px 0 4px;flex-wrap:wrap}
+#play{min-width:6em}
+output{font-variant-numeric:tabular-nums;color:#ffdbbc;font-size:14px}
+input{width:100%;accent-color:#e9a595;height:30px;cursor:ew-resize;margin:6px 0 13px}
+.jump{margin:0 0 12px}
+.jump button{padding:7px 10px}
+details{margin-top:26px;padding:14px 0;border-block:1px solid var(--line)}
+summary{cursor:pointer;line-height:1.6;letter-spacing:.02em;color:#efbbae;font-size:19px;padding:6px}
+summary:hover{color:white}
+dl{margin:24px 0}
+dl div{display:grid;grid-template-columns:12em 1fr;gap:2em;border-top:1px solid #4b3736;padding:16px 0}
+dt{color:#e6b2a2}dd{margin:0}
+code{font:15px/1.6 ui-monospace,monospace;background:#33292a;padding:2px 5px;color:#ffe3c5}
+.note{border-left:2px solid #8d4f4c;margin:24px 0 0;padding-left:18px}
+.key{color:var(--petal)}
+@media(max-width:730px){
+ .web-turn div{grid-template-columns:repeat(4,minmax(0,1fr))}
+ header,section,footer{width:91%}section{padding:36px 0}header{gap:5px;padding:15px 0}
+ .intro,.rig,.pair,#tourfig figcaption,dl div{grid-template-columns:1fr;gap:16px}
+ .intro{margin-top:19px}.ins{padding-left:16px}
+ .rig figure{grid-row:2;width:min(88%,292px)}
+ .rig .panel{display:contents}.rig .lead{grid-row:1}.rig .dial{grid-row:3}
+ .trip{gap:5px}.trip button{font-size:14px;padding:7px 10px}
+ #tourfig figcaption,dl div{gap:2px}nav{gap:15px}
+}
+@media print{html,body{color:#210e0b;background:white}p,strong,figcaption,dt,dd,h2,h3,.small,summary{color:#210e0b}
+section{break-before:auto}figure,dl div{break-inside:avoid}button,input,header nav{display:none}}
+</style>
+</head>
+<body>
+<header id="top">
+<h1>女装ハッテン場からの脱出（仮）</h1>
+<nav aria-label="目次"><a href="#acting">振り向き</a><a href="#places">舞台</a><a href="#test">検証</a><a href="#start">起動</a></nav>
+</header>
+<main>
+<section>
+<figure class="cover"><img data-still="title" width="1280" height="720" alt="ゲームの表題画面。化粧台の前で主人公が振り向いている"></figure>
+<div class="intro">
+<div><div class="eyebrow">制作記録　／　GODOT 4.8　・　16:9</div>
+<h2>そろそろ帰ろうと思った。</h2>
+<p>古いサロンを出て、濡れた石畳を踏む。<br>いつの間にか、ヒールの音が二人分になっている。</p>
+</div>
+<div class="ins"><p><b>押している間、振り向きます。</b><br>離せば前を向き、また歩き出します。画面に触れるか、マウスの左ボタン、スペース、Enter のどれか一つで遊べます。</p>
+<p class="small">約4分の短編ホラー。登場人物は全員成人です。局所的な明滅、突然の物音や接近、短い揺れがあります。</p></div>
+</div>
+<noscript>この記録の画面とコマ送りを見るには、JavaScript を有効にして開いてください。</noscript>
+</section>
+<section class="rig" id="acting">
+<figure><img id="pose" width="336" height="464" alt="実行映像から主人公の動きを切り出したコマ"><figcaption>本編の収録映像から切り出した連続画。<br>30 fps の収録から1コマおきに抽出。</figcaption></figure>
+<div class="panel">
+<div class="lead"><div class="eyebrow"><span class="numbers">01</span>歩行と振り向き</div>
+<h2>足が止まる。視線が遅れてついてくる。</h2>
+<p>押した瞬間に進行位置が決まります。支える脚は床に残り、浮いた靴が降ります。顎が動き、肩が返り、腰が追いつきます。髪と鞄が静まる頃には、背後の鏡に光が戻っています。</p></div>
+<div class="dial">
+<div class="controls"><button id="play" type="button">再生</button><button id="back" type="button" aria-label="前のコマ">−1</button><button id="next" type="button" aria-label="次のコマ">＋1</button><output id="time" for="scrub"></output></div>
+<input type="range" min="0" max="120" value="41" id="scrub" aria-label="動作のコマ送り">
+<div class="trip jump">
+<button data-frame="15">歩行</button><button data-frame="37">停止</button><button data-frame="42">振り向き</button><button data-frame="58">復帰</button><button data-frame="86">途中で離す</button>
+</div>
+<p class="small">スライダーで動きを追えます。ヒールとローファーで、接地時間、足先の傾き、歩く速さを変えました。顔は左右の横顔を含む7方向の差分を使っています。</p>
+</div>
+</div>
+</section>
+<section id="places">
+<div class="eyebrow"><span class="numbers">02</span>実際のゲーム画面</div>
+<h2>カーテンの先に、夜桜が咲いている。</h2>
+<p>七つの区間を暗転なしでつなぎました。照明が途切れるたびに、壁紙や服、足音が少しずつ変わります。</p>
+<div class="trip" id="pages" role="group" aria-label="場面を選ぶ"></div>
+<figure id="tourfig"><img width="1280" height="720" id="photo" alt=""><figcaption aria-live="polite"><strong id="place" class="mincho"></strong><span id="aside"></span></figcaption></figure>
+<details id="reference">
+<summary>提供された美術資料と本編を見比べる</summary>
+<div class="pair">
+<figure><img width="1280" height="720" data-still="ref_salon" alt="提供されたサロンの美術基準"><figcaption>基準画　／　salon.png</figcaption></figure>
+<figure><img width="1280" height="720" data-still="x00491" alt="本編のサロン"><figcaption>本編　／　サロンの照明と鏡</figcaption></figure>
+<figure><img width="1280" height="720" data-still="ref_park" alt="提供された公園の美術基準"><figcaption>基準画　／　park.png</figcaption></figure>
+<figure><img width="1280" height="720" data-still="x07520" alt="本編の夜の公園"><figcaption>本編　／　夜桜の下を歩く主人公</figcaption></figure></div>
+<p>基準画の人物の大きさと床の位置を合わせ、サロンは赤い蛍光灯の光、公園は琥珀色の街灯と濡れた路面を軸にしました。人物、前景、小物、照明が別々に動きます。</p>
+<p class="small">指定のリンク先で取得できた資料は v0.3 でした。差分が不明な箇所は今回の制作指示を優先しています。</p>
+</details>
+</section>
+<section id="bench">
+<div class="eyebrow"><span class="numbers">03</span>予兆と反応</div>
+<h2>あと一歩で、手が届く。</h2>
+<p>ベンチの男は、主人公がそのまま進めば届く場所へ手を伸ばします。腰が浮いた瞬間に足を止めると、指が空を切り、腕が落ちます。街灯が戻ると、ベンチは空になっています。</p>
+<div class="pair" id="contact"></div>
+<p class="small">予兆の0.35秒後に押した場合は回避でき、0.60秒後に押した場合は捕まります。公園の別の男はずっと携帯電話を見ています。</p>
+<details id="loss">
+<summary>捕まったときの画面を見る</summary>
+<div class="pair">
+<img data-still="retry" width="1280" height="720" alt="ベンチで捕まったときに表示される再開案内">
+<p>もう一度押して離すと、直前の目印まで戻ります。失敗した瞬間に押していた指を離しても、誤って再開しません。14か所の危険それぞれで捕まってから、再挑戦で通り抜けるところまで検査しました。</p>
+</div>
+</details>
+</section>
+<section id="test">
+<div class="eyebrow"><span class="numbers">04</span>検証記録</div>
+<h2>最後の足音まで。</h2>
+<figure class="web-turn">
+<div role="img" aria-label="横向きのWeb版で、右向きの歩行から左を見返し、再び歩き出すまでの8コマ">
+<img width="174" height="228" data-still="mobile0" alt="">
+<img width="174" height="228" data-still="mobile1" alt="">
+<img width="174" height="228" data-still="mobile2" alt="">
+<img width="174" height="228" data-still="mobile3" alt="">
+<img width="174" height="228" data-still="mobile4" alt="">
+<img width="174" height="228" data-still="mobile5" alt="">
+<img width="174" height="228" data-still="mobile6" alt="">
+<img width="174" height="228" data-still="mobile7" alt="">
+</div>
+<figcaption>タッチ入力を再現した Web 版。844×390 の画面で最初の振り向きを記録し、39コマから8コマを選びました。</figcaption>
+</figure>
+<p>Godot 4.8 stable の本編を起動し、描画したゲーム画面と録画を確認しました。時間は操作を再現したときのゲーム内の計測値で、表題や余韻の時間を除いています。</p>
+<dl>
+<div><dt>二つの結末</dt><dd>約3分59秒と約3分55秒。片方は本編中に11回、もう片方は12回押した例です。1回の失敗ごとに2.5秒ヒントを読む条件で、3回失敗すると約4分30秒、5回なら約4分36秒、10回なら約5分26秒でした。</dd></div>
+<div><dt>足裏と振り向き</dt><dd>52,368フレーム分の姿勢を調べ、支持脚の接地点のずれは最大0.002 px。30・60・120 Hz で途中解除と押し直しを含む420通りを検査しました。60 Hz では顔、肩、腰の旋回がそれぞれ約0.28、0.38、0.50秒で中間点を通り、視界の反転は約0.7秒でほぼ完了します。</dd></div>
+<div><dt>危険の判定</dt><dd>全14か所で失敗、復帰、通過を確認。映写光の当たる位置、追手の視線、鍵の閉まる時刻を含む37項目を検査しました。無操作、押し続け、一定周期の連打では脱出できません。</dd></div>
+<div><dt>ブラウザ</dt><dd>Chromium の WebGL 2 でPCと横向きタッチ入力を再現。通し検査では起動時の描画刻みを固定し、実際のキーとタッチのイベントを送って二つの結末を確認しました。通常の書き出しでも歩行、停止、明暗の反転、リトライを確認。縦向きに変えて横に戻した際は、再開操作までその場で待ちます。</dd></div>
+<div><dt>小さな画面</dt><dd>原寸のまま縮小する方法と、端末の描画サイズに合わせる方法を比較しました。主人公の目と袖がぼやけないよう、人物だけ縮小時に参照する原画の解像度を調整しています。画素比1倍と2倍で横画面と縦画面を切り替えました。</dd></div>
+<div><dt>ブラウザの違い</dt><dd>Linux 上の Firefox 153 と WebKit 26.5 でも、歩行、振り向き、捕まった後のリトライを確認。WebKit の画面転送時に発生したエラーは、前のフレームを保持しない設定で解消しました。iPhone の Safari は実機確認が残っています。</dd></div>
+<div><dt>Linux と配布物</dt><dd>Linux x86-64 版を展開し、仮想画面で起動、キー操作、終了を実施。Web 版のローカル起動、単体 HTML に埋め込んだエンジンとゲームデータの一致、素材からの再生成を確認しました。</dd></div>
+<div><dt>確認が残る環境</dt><dd>クラウドのソフトウェア描画で検証しました。実機のスマートフォン、Safari、実機スピーカー、端末ごとの表示速度と電池消費、初見プレイヤーの所要時間は未計測です。「もう帰るの？」は字幕と背後の物音で表現しています。</dd></div>
+</dl>
+<details id="ends">
+<summary>二つの結末と分岐条件を見る　<span class="small">結末の内容を含みます</span></summary>
+<div class="pair">
+<figure><img width="1280" height="720" data-still="dawn" alt="朝帰り"><figcaption>朝帰り　／　最後に呼び止められても歩き続ける。</figcaption></figure>
+<figure><img width="1280" height="720" data-still="mirror303" alt="鏡の向こう"><figcaption>鏡の向こう　／　朝の道で声の主を振り返る。</figcaption></figure>
+</div>
+</details>
+</section>
+<section id="start">
+<div class="eyebrow"><span class="numbers">05</span>遊び方と再開手順</div>
+<h2>ゲームを開く</h2>
+<p>表題で一度押して離すと歩き出します。横向きの画面で遊んでください。捕まったらヒントを読み、もう一度押して離してください。ゲームを閉じると再開地点はリセットされます。</p>
+<dl>
+<div><dt>Web 版</dt><dd>Hatten-web.zip を丸ごと展開して Hatten-web フォルダで <code>python3 play_web.py</code> を実行。Windows なら <code>py play_web.py</code> が使えます。WebGL 2 対応のブラウザが開きます。終了は端末で Ctrl+C です。</dd></div>
+<div><dt>単体 HTML</dt><dd>Hatten.html には絵、音、エンジンを内蔵しています。検証に使ったブラウザの管理設定でローカルファイルを直接開けないため、最初の HTML だけをローカル HTTP で読み込み、その後の通信を切って確認しました。</dd></div>
+<div><dt>Linux 版</dt><dd>Hatten-linux.zip を展開して <code>chmod +x Hatten.x86_64</code> を行い、<code>./Hatten.x86_64</code> を実行します。</dd></div>
+<div><dt>制作を続ける</dt><dd>Hatten-source.zip の <code>game/project.godot</code> を Godot 4.8 でインポートし、F5 で起動します。ソースだけで再生と再書き出しができます。原画や音の再加工には Hatten-originals.zip と ASSETS.md を使います。</dd></div>
+</dl>
+<p class="small note">この記録の画面は、基準画と明記した2枚を除き、Godot で実際に描画したゲームから収録しました。比較用に WebP へ圧縮しています。元の PNG は Hatten-screens.zip に入っています。</p>
+</section>
+</main>
+<footer><span>女装ハッテン場からの脱出（仮）　／　2026.12.24</span><a href="#top">先頭に戻る ↑</a></footer>
+<script>
+const media = /*EVIDENCE*/{};
+const el = id => document.getElementById(id);
+for(const node of document.querySelectorAll('[data-still]'))node.src=media.pictures[node.dataset.still];
+function room(index) {
+ const [id,place,caption]=media.tour[index];
+ el('place').textContent=place;
+ el('aside').textContent=caption;
+ el('photo').src=media.pictures[id];
+ el('photo').alt=place+'のゲーム画面';
+ Array.from(el('pages').children).forEach((item,i)=>item.setAttribute('aria-pressed',i===index?'true':'false'));
+}
+media.tour.forEach((item,i)=>{
+ const key=document.createElement('button');
+ key.type='button';key.textContent=item[1];key.onclick=()=>room(i);el('pages').append(key);
+});
+room(2);
+media.bench.forEach(([id,caption],i)=>{
+ const f=document.createElement('figure'),p=new Image(),label=document.createElement('figcaption');
+ p.src=media.pictures[id];p.alt=caption;p.width=1280;p.height=720;
+ label.textContent='0'+(i+1)+'　'+caption;
+ f.append(p,label);el('contact').append(f);
+});
+const range=el('scrub');
+let running=false,now=0,offset=0,handle=0;
+function pose(i) {
+ const n=Math.min(Math.max(0,i),media.poses.length-1);
+ range.value=n;
+ el('pose').src=media.poses[n];
+ const held=(n>=37&&n<57)||(n>=82&&n<87)||(n>=105&&n<107);
+ el('time').textContent=(n/15).toFixed(2)+' 秒　'+(held?'押している':'離している');
+}
+function stop(){cancelAnimationFrame(handle);running=false;el('play').textContent='再生'}
+function seek(i){stop();pose(i)}
+range.oninput=()=>seek(Number(range.value));
+el('back').onclick=()=>seek(Number(range.value)-1);
+el('next').onclick=()=>seek(Number(range.value)+1);
+for(const key of document.querySelectorAll('[data-frame]'))key.onclick=()=>seek(Number(key.dataset.frame));
+function step(t){
+ if(!running)return;
+ const i=offset+Math.floor(Math.max(0,t-now)*.015);
+ if(i!==Number(range.value))pose(i);
+ if(i>=120){stop();return}
+ handle=requestAnimationFrame(step);
+}
+el('play').onclick=()=>{
+ if(running){stop();return}
+ offset=Number(range.value);if(offset===120)offset=0;
+ running=true;now=performance.now();el('play').textContent='停止';handle=requestAnimationFrame(step);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+pose(41);
+</script>
+</body>
+</html>

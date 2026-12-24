@@ -17,11 +17,14 @@ var suspended:=false
 var pending_frame:=false
 var portrait:=false
 var was_holding:=false
+var closing:=false
 var orientation: JavaScriptObject
 var page: JavaScriptObject
 
 func _ready():
 	add_child(sound)
+	if OS.has_feature("pc"):
+		get_tree().auto_accept_quit=false
 	run.title()
 	stage.run=run
 	add_child(stage)
@@ -43,6 +46,20 @@ func _ready():
 	render_state()
 
 func on_resize():
+	# Small Web windows draw at the backing canvas size. Keep the
+	# stage coordinates at 1280x720 on all devices, including Retina.
+	if OS.has_feature("web"):
+		var pixels:=DisplayServer.window_get_size()
+		var compact:=minf(pixels.x/1280.0,pixels.y/720.0)<0.86
+		var mode:=Window.CONTENT_SCALE_MODE_CANVAS_ITEMS if compact else Window.CONTENT_SCALE_MODE_VIEWPORT
+		if get_window().content_scale_mode!=mode:
+			get_window().content_scale_mode=mode
+		if compact and stage.actor.material==null:
+			var face_filter:=ShaderMaterial.new()
+			face_filter.shader=preload("res://scripts/compact.gdshader")
+			stage.actor.material=face_filter
+		elif not compact:
+			stage.actor.material=null
 	portrait=orientation!=null and orientation.matches
 	if portrait and run.mode in [Run.Mode.WALK,Run.Mode.HIT] and not suspended:
 		interrupt()
@@ -58,11 +75,25 @@ func interrupt():
 	render_state()
 
 func _notification(what:int):
-	if what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
+	if closing: return
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready() and OS.has_feature("pc"):
+		close_window()
+	elif what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
 		if not is_node_ready(): return
 		interrupt()
 	elif what==NOTIFICATION_APPLICATION_FOCUS_IN or what==NOTIFICATION_APPLICATION_RESUMED:
 		if is_node_ready() and not suspended: sound.pause(false)
+
+func close_window():
+	# The audio mixer releases its playbacks on its own thread. Let it
+	# complete the stop before the main scene and the audio server exit.
+	closing=true
+	set_process_input(false)
+	set_physics_process(false)
+	set_process(false)
+	sound.shutdown()
+	await get_tree().create_timer(.17,true,false,true).timeout
+	get_tree().quit()
 
 func _input(event:InputEvent) -> void:
 	if orientation!=null and orientation.matches: return
