@@ -96,6 +96,9 @@ var coach_time:=-1.0
 var passing:=false
 var active_salon:=false
 var bath_time:=0.0
+var leaving_bath:=-1.0
+var film_length:=-1.0
+var left_seat:=-1.0
 var mirror_depart:=-1.0
 var in_frame:=false
 var chase_step:=0.0
@@ -149,6 +152,9 @@ func begin(at:=0.0):
 	gaze_side=false
 	pulse=0
 	bath_time=0
+	leaving_bath=-1
+	film_length=-1
+	left_seat=-1
 	mirror_depart=-1
 	taxi_age=-1
 	train_time=-1
@@ -254,6 +260,29 @@ func absent()->bool:
 	# Only a visibly vacant bed is safe, never the TV's blackout.
 	return shower_cycle()>=4.35 and shower_cycle()<7.18
 
+func release_progress()->float:
+	# Failures keep the logical clock frozen but the room reacts. The
+	# seized moment remains visible beneath the retry overlay.
+	if cause in ["early","room"]:
+		return minf(1.13,mode_time*2.32) if mode==Mode.HIT else 1.13
+	return out_time
+
+func lunge()->float:
+	if mode==Mode.LOST:return 1.0
+	return smoothstep(.035,.46,mode_time) if mode==Mode.HIT else .0
+
+func projection_time()->float:
+	if film_length>=0: return film_length
+	return age if action==Action.SEAT else -.1
+
+func bed_clock()->float:
+	# Once the release is accepted the bed continues its own cycle.
+	return fposmod(bath_time+maxf(0,leaving_bath),7.8)
+
+func bed_empty()->bool:
+	if leaving_bath<0:return action==Action.BATH and absent()
+	return bed_clock()>=4.35 and bed_clock()<7.18
+
 func stall_x()->float:
 	# The visitor pauses, then both trouser cuffs cross the changing shoes.
 	if action!=Action.STALL: return STALL+554-1.03*clampf(x-STALL_OPEN+172,0,435)
@@ -317,6 +346,8 @@ func tick(dt:float,hold:bool):
 	if taxi_age>=0: taxi_age+=dt
 	if train_time>=0: train_time+=dt
 	if mirror_depart>=0: mirror_depart+=dt
+	if leaving_bath>=0: leaving_bath+=dt
+	if left_seat>=0: left_seat+=dt
 	if coach_time>=0: coach_time+=dt
 	pulse=move_toward(pulse,0,dt)
 	var use:=hold and not require_up
@@ -334,9 +365,10 @@ func tick(dt:float,hold:bool):
 		var still:=action!=Action.FREE or waiting()
 		var turn:=use and (action==Action.FREE or action==Action.BYE)
 		if waiting(): turn=false
-		if action==Action.BYE and out_time>=0: turn=false
+		if action==Action.BYE and out_time>=0: turn=wave_age<.79
 		dress=costume()
-		motion.tick(dt,turn,T.phase(x)*PI,heels(),0,still)
+		var duck:=smoothstep(11161,11327,x)*(1-smoothstep(11418,11574,x))
+		motion.tick(dt,turn,T.phase(x)*PI,heels(),duck*.87,still)
 		if action==Action.FREE:
 			if not still:
 				var before:=x
@@ -359,7 +391,7 @@ func tick(dt:float,hold:bool):
 		saw_face=true
 		sign=1
 	if x>22560 and x<BOARD and motion.sight>.8: gaze_side=true
-	if x>=23400 and train_time<0:
+	if x>=23400 and x<BOARD and train_time<0:
 		train_time=0
 		cue("pass",x+520,-4)
 	if x>=ABOARD+49 and x<ALIGHT and once("coach"): say("train",2.5)
@@ -402,6 +434,12 @@ func arrival(old:float):
 		x=VANITY
 		start_action(Action.VANITY)
 		say("belong",1.53)
+	elif cross_at(old,22482):
+		cue("bell",22560,-6)
+	elif cross_at(old,19938):
+		cue("creak",20000,-5)
+	elif cross_at(old,17397):
+		cue("key",17440,-4)
 	elif cross_at(old,BOARD):
 		x=BOARD
 		start_action(Action.BOARD)
@@ -449,14 +487,16 @@ func special(dt:float,use:bool):
 			if out_time<0:
 				if not use:
 					depart()
-					if age>.39: cue("chair_up",x,-1)
+					film_length=age-dt
+					left_seat=0
+					if film_length>.39: cue("chair_up",x,-1)
 				elif age>=LIMIT: lose("row")
 				elif age>=3.75 and once("camera"): say("movie",2.8)
 				elif age>=10.12 and once("close"): say("strange",1.94)
 				elif age>=14.55 and once("notice"): say("eyes",1.75)
-				if age>=.35 and once("seat"): cue("chair",x,-2)
+				if use and age>=.35 and once("seat"): cue("chair",x,-2)
 				for i in [3.6,6.3,8.7,11.2,13.1,15.0,16.7]:
-					if age>=i and once("seat_"+str(i)): cue("chair_up" if i<5 or i>15 else "chair",x+375*cos(i*3),-1.5)
+					if use and age>=i and once("seat_"+str(i)): cue("chair_up" if i<5 or i>15 else "chair",x+375*cos(i*3),-1.5)
 			elif out_time>.29+.83*smoothstep(.0,1.1,age-out_time):
 				finish()
 		Action.BATH:
@@ -464,6 +504,7 @@ func special(dt:float,use:bool):
 				# Judge the last displayed fixed state, before advancing time.
 				if not use:
 					if absent():
+						leaving_bath=0
 						depart()
 						cue("cloth",x,-2)
 					else:

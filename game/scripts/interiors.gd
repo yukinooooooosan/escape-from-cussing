@@ -34,7 +34,7 @@ func openness()->float:
 		return .0 if run.handoff else .22
 	var inside:=run.progress_in(.035,.27)
 	var close:=run.progress_in(.71,.46)
-	var out:=smoothstep(.0,.44,run.out_time)*(1-smoothstep(.83,1.28,run.out_time))
+	var out:=smoothstep(.0,.44,run.release_progress())*(1-smoothstep(.83,1.28,run.release_progress()))
 	return .22+.78*inside-close+.97*out
 
 func toilet():
@@ -51,7 +51,7 @@ func toilet():
 	glow(Vector2(13077,509),Vector2(197,82),Color(.14,.36,.33,.17))
 	if u>.001:
 		draw_line(Vector2(12988,176),Vector2(12988,550),Color("484d3a"),3.0)
-	if run.action!=Run.Action.STALL or run.age<.63 or run.out_time>.63:
+	if run.action!=Run.Action.STALL or run.age<.63 or run.release_progress()>.63:
 		draw_panel(self,u)
 	for i in 3:
 		var x:=12706+i*277
@@ -80,7 +80,7 @@ func draw_panel(target:Node2D,u:float):
 	rect.size.x*=1.0-u*.958
 	rect.position.x=DOOR.end.x-rect.size.x
 	var rattle:=.0
-	if run.action==Run.Action.STALL and run.out_time<0:
+	if run.action==Run.Action.STALL and run.release_progress()<0:
 		rattle=2.85*sin(44*run.age)*exp(-pow((run.age-1.93)/.186,2))
 	rect.position.x+=rattle
 	var tint:=Color.WHITE.lerp(Color("57605e"),u)
@@ -115,8 +115,7 @@ func theater():
 
 func auditorium():
 	var in_seat:=run.action==Run.Action.SEAT
-	var held:=run.age if in_seat else -.1
-	if in_seat and run.out_time>=0: held-=run.out_time
+	var held:=run.projection_time()
 	var u:=run.seat_weight()
 	var center:=Vector2(15515,215)
 	var flick:=.026*sin(t*27.4)+.018*cos(t*47)
@@ -140,7 +139,7 @@ func auditorium():
 		var scratch:float=area.position.x+fposmod(53+film_frame*(.5+i*8),638)
 		draw_line(Vector2(scratch,80),Vector2(scratch+3,359),Color(.98,.9,.78,.034+.08*pow(sin(i+t*24),8)),.74,true)
 	glow(center,Vector2(684,318),Color(.93,.96,1,.074+shutter*.22))
-	var rise:=smoothstep(.0,.79,run.out_time)
+	var rush:=run.lunge() if run.cause=="row" else 0.0
 	# Front and rear rows have separate parallax and lighting. At first
 	# there is an obvious empty path out to the right.
 	for j in 10:
@@ -150,7 +149,9 @@ func auditorium():
 		var start:float=[16.26,14.52,10.86,7.94,11.4,13.90,10.65,12.57,15.04,16.16][j]
 		var a:=smoothstep(start,start+.68,held)
 		if a>.01:
-			crowd((j+1)%5,base,232,a,.06*sin(.88*t+j),Color(.65,.64,.74,a))
+			base.x+=36*signf(k)*(1-a)-9*signf(k)*rush
+			base.y+=11*sin(PI*a)
+			crowd((j+1)%5,base,230+13*sin(j*4.17),a,.038*sin(.88*t+j)-.14*rush*signf(k),Color(.65,.64,.74,smoothstep(.0,.43,a)))
 	for j in 9:
 		var k:=j-4
 		var x:=Run.SEAT-24+141*k
@@ -159,27 +160,58 @@ func auditorium():
 		var color:=Color("f3c6a9") if k==0 else Color("90808a")
 		sprite(props.seat,base,Vector2(152,231),Vector2(.5,1),0,color)
 		if k==0:
-			var bounce:=.0 if run.out_time<0 else sin(run.out_time*15)*exp(-run.out_time*3.2)
+			var bounce:=.0 if run.left_seat<0 else sin(run.left_seat*15)*exp(-run.left_seat*3.2)
 			draw_texture_rect_region(props.seat,Rect2(x-53,542+u*7-bounce*8,109,31+5*bounce),Rect2(26,125,99,40),color)
 			if not in_seat and not run.triggered.has(Run.Action.SEAT):
 				glow(Vector2(x,468),Vector2(217,321),Color(.94,.76,.53,.18+.046*sin(t*2.61)))
-	var fade:=1.0-rise
-	if not in_seat:return
-	# The nearest man first vacates his actual seat. Sit up, sidestep
-	# across the empty chair and settle on the cushion beside the player.
-	var step1:=smoothstep(2.81,3.96,held)
-	var step2:=smoothstep(4.63,6.26,held)
-	var x:=Run.SEAT+399-145*step1-137*step2
-	var weight:=sin(step1*PI)+sin(step2*PI)
-	var base:=Vector2(x,609)
-	crowd(1,base,302+49*weight,1.0,-.072*step2-.036*weight,Color(.96,.84,.76,fade))
+	# Do not dissolve the audience when she stands. The man finishes the
+	# step he has already started. No further seats can fill on release.
+	var move:=held
+	if run.left_seat>=0 and held>2.81:
+		move=minf(3.96 if held<4.63 else 6.26,held+run.left_seat)
+	neighbor(move,rush)
 	for j in 7:
 		var start:float=[7.56,9.14,11.51,13.1,14.8,15.8,16.52][j]
 		var p:float=[-1,-3,2,-2,3,-4,4][j]
 		var arrive:=smoothstep(start-.45,start+.33,held)
 		if arrive>.0:
-			var dx:=p*141-24+signf(p)*42*(1-arrive)
-			crowd([0,4,2,1,3,0,1][j],Vector2(Run.SEAT+dx,615),297,arrive,-.055*signf(p),Color(1,.83,.71,arrive*fade))
+			var dx:=p*141-24+signf(p)*(52*(1-arrive)-rush*21)
+			crowd([0,4,2,1,3,0,1][j],Vector2(Run.SEAT+dx,615+8*sin(j*21)),291+12*cos(j*2.3),arrive,-(.055+.122*rush)*signf(p),Color(.91,.79,.74,smoothstep(.0,.51,arrive)))
+
+func neighbor(held:float,close:float):
+	var step1:=clampf((held-2.81)/1.15,.0,1.0)
+	var step2:=clampf((held-4.63)/1.63,.0,1.0)
+	var weight:=sin(step1*PI)+sin(step2*PI)
+	var u:=step2 if held>=4.63 else step1
+	var x:=Run.SEAT+399-145*smoothstep(.18,.82,step1)-137*smoothstep(.18,.82,step2)
+	var base:=Vector2(x-17*close,610+3*weight)
+	var lean:=-.043*step2-.038*weight-.185*close
+	var tint:=Color("ebcfb6")
+	if u<.094 or u>.917:
+		crowd(1,base,302+48*weight,1.0,lean,tint)
+		return
+	var index:=0 if u<.24 else (1 if u<.369 else (2 if u<.66 else 3))
+	var img:Texture2D=people["rise"+str(index)]
+	var wh:=Vector2([156,155,190,151][index],306+59*weight)
+	if index==2: base.x+=9
+	glow(base,Vector2(240,29),Color(.023,.011,.014,.86))
+	# One toe remains loaded as the torso passes it. Then weight crosses
+	# onto the opposite leg before the trouser folds settle again.
+	var pts:=PackedVector2Array()
+	var col:=PackedColorArray()
+	for j in 13:
+		var v:=float(j)/12
+		for k in 7:
+			var z:=float(k)/6
+			var support:=smoothstep(.49,.98,v)
+			var pos:=Vector2(wh.x*(z-.5),wh.y*(v-1))
+			var foot:=smoothstep(.3,.61,z)
+			pos.x+=support*weight*lerpf(-41*(1-u),46*u,foot)
+			pos.x-=(1-support)*weight*(14.5+6.0*sin(u*TAU))
+			pos.y-=support*(1-foot)*9*sin(PI*smoothstep(.13,.51,u))
+			pts.append(base+pos.rotated(lean))
+			col.append(tint*Color(.86,.89,.91).lerp(Color.WHITE,z))
+	strip(img,pts,col,7)
 
 func crowd(id:int,p:Vector2,h:float,a:float,tilt:float,c:Color):
 	var tx:Texture2D=people["crowd"+str(id)]
@@ -194,22 +226,21 @@ func hotel():
 			glow(Vector2(x,n[1]),Vector2(311,303),Color(1,.27,.34,(.16+.047*cos(t*2+x))*stage.power))
 	if not stage.on_screen(19400,784): return
 	var shower:=run.action==Run.Action.BATH
-	var time:=run.shower_cycle()
-	var man:=true
-	if shower: man=not run.absent()
-	elif run.triggered.has(Run.Action.BATH) and vx<19485:man=false
+	var time:=run.bed_clock()
+	var man:=not run.bed_empty()
+	if run.triggered.has(Run.Action.BATH) and vx>=19732: man=false
 	if vx>=Run.BATH and vx<20000 and not shower and not run.triggered.has(Run.Action.BATH) and not run.waiting(): man=false
 	var pos:=Vector2(19644,596)
 	var indented:=.66 if man else 1-smoothstep(4.35,6.88,time)*.51
 	glow(pos-Vector2(0,124),Vector2(248,39),Color(.12,.027,.06,indented))
 	if man:
-		var jump:=run.mode_time if run.cause=="room" else 0.0
-		var rising:=smoothstep(0,.32,jump)
+		var rising:=run.lunge() if run.cause=="room" else 0.0
 		var id:=0 if time<1.13 else 1
 		if rising>.24: id=2
-		var h:float=[256,288,337][id]
+		var h:float=[256,288,376][id]
 		var tex:Texture2D=people["guest"+str(id)]
-		pos.x-=rising*287
+		pos.x-=rising*(19644-vx-148)
+		pos.y+=rising*24
 		var w:=h*tex.get_width()/tex.get_height()
 		sprite(tex,pos,Vector2(w,h+2.0*sin(t*2.41)),Vector2(.5,1),-.08*rising,Color("d6b5aa"))
 		glow(pos,Vector2(166,34),Color(.08,.022,.034,.72))

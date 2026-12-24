@@ -199,21 +199,28 @@ func rail():
 	if vx>24407 and vx<28231:
 		for row in [0,1]:
 			var o:int=25120+row*1280
-			for i in 6:
-				var x:=o+67+119*i if row==0 else o+1213-119*i
-				var hook:=Vector2(x,121)
-				var delta:=.14*sin(now*2.5+i*.15)+.06*sin(now*1.62)
-				var end:=hook+Vector2(0,58).rotated(delta)
-				draw_line(hook,end,Color("b69766a8"),3.8,true)
-				draw_arc(end+Vector2(0,11),13,0,TAU,22,Color("ebd690a9"),2.8,true)
+			if not stage.on_screen(o+640,710):continue
+			for i in 3:
+				var x:float=o+179+254*i if row==0 else o+1101-254*i
+				for j in 6:
+					var f:=fposmod(-now*(1.48+j*.24)+i*.17+j*.33,1)
+					glow(Vector2(x-89+178*f,300+(j%3)*26+sin(i*6+j)*8),Vector2(73+17*j,7),Color(.99,.65,.29,(.23+.18*cos(i+now))*sin(PI*f)))
+				if i==1:
+					var alpha:float=stage.window(vx-x,-323,-136,139,342)
+					var p:=Vector2(x+clampf((vx-x)*.46,-52,52),246)
+					var see:=Color(.78,.73,.84,.47*alpha)
+					sprite(paper.blouse_f,p+Vector2(0,77),Vector2(77,96),Vector2(.5,.5),.015*sin(now*2.3),see)
+					sprite(paper.head4 if run.motion.sight<.54 else paper.head3,p,Vector2(69,66),Vector2(.53,.5),.024*sin(now*2.28),see)
+					# Horizontal window sash breaks up the reflection.
+					draw_line(p+Vector2(-44,18),p+Vector2(44,18),Color(.33,.27,.23,alpha*.93),6)
+				elif row==1 and i==2 and run.gaze_side:
+					var blink:float=stage.window(vx,26600,26680,26799,26941)
+					sprite(people.cross_mask,Vector2(x,250),Vector2(47,62),Vector2(.5,.5),-.017,Color(.69,.77,.89,.49*blink))
 			for i in 7:
-				var t:=fposmod(now*553+i*149,726)
-				var x:=o+82+t if row==0 else o+458+t
-				glow(Vector2(x,260+(i%3)*24),Vector2(102,7),Color(.97,.66,.32,.44*sin(PI*t/726)))
-			var x:=o+(414 if row==0 else 815)
-			var alpha:float=stage.window(vx-x,-268,-74,248,436)
-			var p:=Vector2(x+clampf((vx-x)*.47,-85,85),278)
-			sprite(paper.head4,p,Vector2(63,60),Vector2(.53,.5),.024*sin(now*2.28),Color(.78,.74,.86,.57*alpha))
+				var px:float=([125,235,345,456,566,675,788][i]+20)*1280.0/1320.0-20
+				var hook:=Vector2(o+px if row==0 else o+1280-px,102)
+				var delta:=.147*sin(now*2.5+i*.15)+.061*sin(now*1.62)
+				sprite(props.strap,hook,Vector2(52,105),Vector2(.5,.0),delta,Color("f5e4da"))
 	if stage.on_screen(30415,1260):
 		var opacity:=1-smoothstep(30186,31036,vx)
 		glow(Vector2(30398,162),Vector2(330,417),Color(1,.66,.28,.35*opacity))

@@ -40,10 +40,10 @@ var near_changed:=false
 
 func _ready() -> void:
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	for n in ["bench","seat","trunk","trunk_front","branch","leaves","curtain","pillar","glow","pool","haze","grad","grain","mist","reel","key","film_a","film_b","taxi0","taxi1","stool","filmnight","filmtaxi","filmrow","bridge","lintel","partition","girder","pole"]:
+	for n in ["bench","seat","trunk","trunk_front","branch","leaves","curtain","pillar","glow","pool","haze","grad","grain","mist","reel","key","film_a","film_b","taxi0","taxi1","stool","filmnight","filmtaxi","filmrow","bridge","strap","tread","sconce","hotel_door","cloaks","lintel","partition","girder","pole"]:
 		props[n]=load("res://art/props/"+n+".png")
 	for i in 8: people[i]=load("res://art/people/reach%d.png"%i)
-	for name in ["friend0","friend1","friend2","red","hawk0","hawk1","hawk2","crowd0","crowd1","crowd2","crowd3","crowd4","guest0","guest1","guest2","hand0","hand1","hand2","hand3","hand4","hand5","rear0","rear1","rear2","rear3","rear4","cross_face","cross_mask","cross_shirt","cross_arm","cross_leg","cross_boot"]:
+	for name in ["friend0","friend1","friend2","red","hawk0","hawk1","hawk2","crowd0","crowd1","crowd2","crowd3","crowd4","rise0","rise1","rise2","rise3","guest0","guest1","guest2","hand0","hand1","hand2","hand3","hand4","hand5","rear0","rear1","rear2","rear3","rear4","cross_face","cross_mask","cross_shirt","cross_arm","cross_leg","cross_boot"]:
 		people[name]=load("res://art/people/"+name+".png")
 	rooms.stage=self
 	special.stage=self
@@ -105,17 +105,18 @@ func refresh() -> void:
 	cold=window(vx,5870,6250,12300,12700)+window(vx,22250,22660,24000,24550)
 	actor.position=Vector2(vx,T.FLOOR-T.level(vx)*T.RISE)
 	actor.scale=Vector2.ONE*T.SIZE
+	actor.rotation=ride*(.011*sin(now*2.5+.55)+.004*sin(now*6.02))
 	var shade:=0.0
 	if run.action==Run.Action.STALL:
-		var inside:=run.progress_in(.16,.77)*(1-smoothstep(.10,.91,run.out_time))
-		var exit:=smoothstep(.11,1.2,run.out_time)
+		var inside:=run.progress_in(.16,.77)*(1-smoothstep(.10,.91,run.release_progress()))
+		var exit:=smoothstep(.11,1.2,run.release_progress())
 		actor.position+=Vector2(run.stall_offset()+32*exit,-43*inside)
 		actor.scale*=1-.128*inside
 		shade=inside*.06
 	if run.action==Run.Action.SEAT:
 		actor.position.x+=(Run.SEAT-run.entry_x)*smoothstep(0,.91,run.age)*run.seat_weight()
 	if run.action==Run.Action.BATH:
-		var in_shower:=run.progress_in(.04,.81)*(1-smoothstep(.15,1.52,run.out_time))
+		var in_shower:=run.progress_in(.04,.81)*(1-smoothstep(.15,1.52,run.release_progress()))
 		actor.position+=Vector2(-138,-94)*in_shower
 		actor.scale*=1-.13*in_shower
 		shade=.91*in_shower
@@ -171,13 +172,19 @@ func population():
 		var looking:=window(u,.72,1.31,1.92,2.27)
 		var mask:=window(u,2.29,2.62,2.94,3.29)
 		runner.position=Vector2(x-33+mask*6,651)
+		var leap:=run.lunge()
+		if leap>0:
+			var victim:=actor.position.x
+			# As she emerges the visitor plants his forward foot and
+			# blocks her path even if she had nearly let him pass.
+			runner.position.x=lerpf(runner.position.x,victim+195,leap)
 		runner.scale=Vector2(-1.28,1.21)
 		runner.phase=(x-Run.STALL)/47.0+1.56
-		runner.stride=1-.91*looking
-		runner.stare=looking
+		runner.stride=(1-.91*looking)*(1-.86*leap)
+		runner.stare=looking*(1-leap)
 		runner.time=now
-		runner.reaching=.85*looking+.6*float(run.mode!=Run.Mode.WALK)
-		runner.mask_feet=mask
+		runner.reaching=lerpf(.85*looking,1.10,leap)
+		runner.mask_feet=mask*(1-leap)
 		runner.modulate=Color(.91,.91,.98,smoothstep(12445,12675,vx))
 		runner.queue_redraw()
 
@@ -289,7 +296,15 @@ func bridge():
 		var ripple:=sin(i*4.99+now*1.61)
 		glow(Vector2(9140+53*ripple,560+i*9),Vector2(147+77*cos(i+now),4),Color(.76,.64,.44,.26+.18*ripple))
 	draw_texture_rect(props.bridge,Rect2(8345,134,1562,700),false,Color("afa4a5"))
-	for p in [Vector2(8435,481),Vector2(9020,249),Vector2(9232,249),Vector2(9818,481)]:
+	for j in 2:
+		var x:=8282 if j==0 else 9672
+		# A landing of wet slabs joins the first tread and the path.
+		for k in 4:
+			var base:=Vector2(x,616+31*k)
+			draw_texture_rect(props.tread,Rect2(base,Vector2(300,33)),false,Color("72595a").darkened(.15*k))
+			draw_line(base+Vector2(0,1),base+Vector2(299,1),Color(.78,.56,.34,.49*pow(.5,k)),1.82)
+			draw_line(base+Vector2(113+k%2*87,0),base+Vector2(113+k%2*87,31),Color("150b11"),1.4)
+	for p in [Vector2(8435,466),Vector2(9020,249),Vector2(9232,249),Vector2(9818,466)]:
 		glow(p,Vector2(263,273),Color(1,.58,.19,.29+.024*cos(7.4*now+p.x)))
 		glow(p,Vector2(64,53),Color(1,.79,.43,.45))
 

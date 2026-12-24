@@ -79,6 +79,32 @@ def scenes():
     a=np.array(Image.open(art/'props'/'trunk_front.png'))
     print('cherry',len(a),np.where((a[int(len(a)*.25):int(len(a)*.91),:,3].min(0)==255))[0][[0,-1]])
 
+def carriage():
+    # Cut the grips loose so the train's pendular motion is visible. Patch
+    # the small slits left in the window from adjacent pixels of this plate.
+    im=ImageOps.fit(cutouts.sheet('train'),(1280,720),method=NEAR)
+    a=np.array(im).astype(float)
+    b=a.copy()
+    for i,x in enumerate([125,235,345,456,566,675,788]):
+        for y in range(113,203):
+            w=9 if y<165 else 21
+            b[y,x-w:x+w]=a[y,x+23:x+23+w*2] if i in [0,2] else a[y,x-23-2*w:x-23]
+        if i in [1,4]:
+            b[164:203,x-18:x+21]=a[164:203,x-58:x-19]
+    b[164:207,321:345]=a[164:207,578:602]
+    b[164:207,573:604]=a[164:207,837:868]
+    slot=a[103:205,99:151].copy()
+    y,x=np.mgrid[0:102,0:52]
+    rim=np.hypot(x-26,y-79.25)
+    mask=((abs(x-26)<5.9)&(y<69))|((rim>13)&(rim<19)&(slot.min(2)>37))|((y<14)&(abs(x-26)<6.2))
+    alpha=ndimage.gaussian_filter(mask.astype(float),.56)
+    Image.fromarray(np.uint8(np.dstack((slot,alpha*255)))).save(art/'props'/'strap.png')
+    Image.fromarray(np.uint8(b)).save(art/'back'/'train.webp',quality=92,method=6)
+
+def patrons():
+    edges=[0,351,718,1175,1536]
+    parts('portals','sconce hotel_door cloaks',[205,253,195],3,1,'props')
+    parts('stand','rise0 rise1 rise2 rise3',[172,177,196,171],4,1,'people',slices=[(a,21,b,950) for a,b in zip(edges,edges[1:])])
 def scenery():
     parts('cross','cross_face cross_mask cross_shirt cross_arm cross_leg cross_boot',[145,126,112,73,74,85],3,2,'people')
     parts('jamb','lintel pole partition girder',[162,118,161,152],4,1,'props')
@@ -112,8 +138,10 @@ def scenery():
 
 
 if __name__=='__main__':
+    if 'patrons' in sys.argv or len(sys.argv)==2: patrons()
     if 'extra' in sys.argv or len(sys.argv)==2: scenery()
     if 'details' in sys.argv or len(sys.argv)==2: details()
     if 'heroine' in sys.argv or len(sys.argv)==2: heroine()
     if 'walls' in sys.argv or len(sys.argv)==2: normalize()
+    if 'train' in sys.argv or 'walls' in sys.argv or len(sys.argv)==2: carriage()
     if 'scenes' in sys.argv or len(sys.argv)==2: scenes()

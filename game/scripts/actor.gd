@@ -86,20 +86,20 @@ func act(r:Run)->void:
 	hands_free=0
 	vanishing=0
 	if r.action==Run.Action.STALL:
-		var leave:=smoothstep(.11,1.2,r.out_time)
+		var leave:=smoothstep(.11,1.2,r.release_progress())
 		ground_x+=r.stall_offset()+32*leave
 		bending=sin(r.progress_in(.01,1.06)*PI)*.54+.55*sin(PI*leave)
 		reach=sin(r.progress_in(.0,.77)*PI)+sin(PI*leave)
 		turn_back=smoothstep(0,.66,r.age)*(1-leave)
 		# A brief look out through the opening, before presenting the suit.
-		turn_back=maxf(turn_back,.94*sin(smoothstep(.0,.95,r.out_time)*PI))
+		turn_back=maxf(turn_back,.94*sin(smoothstep(.0,.95,r.release_progress())*PI))
 		look_down=turn_back*.14
 	if r.action==Run.Action.BATH:
-		bathing=r.progress_in(.04,.81)*(1-smoothstep(.15,1.52,r.out_time))
+		bathing=r.progress_in(.04,.81)*(1-smoothstep(.15,1.52,r.release_progress()))
 		turn_back=.53*bathing
 		bending=sin(PI*bathing)*.52
 		modest=clampf(modest+.46*sin(PI*bathing),0,1)
-		sweat=smoothstep(.91,1.6,r.bath_time)*(1-smoothstep(.18,1.65,r.out_time))
+		sweat=smoothstep(.91,1.6,r.bath_time)*(1-smoothstep(.18,1.65,r.release_progress()))
 		look_down=.21*bathing+.09*sweat+.085*sin(2.17*r.clock)*bathing
 		bag=r.bath_time<.62
 	if r.action==Run.Action.VANITY:
@@ -120,7 +120,7 @@ func act(r:Run)->void:
 		loss=exp(-pow((r.age-Run.WIG_LOSS-.04)/.31,2))
 		look_down=fall_mass*.18-.101*loss+.08*sin(PI*r.progress_in(16.3,4.42))
 	else: loss=0.0
-	gait.hiding=r.progress_in(.29,.61)*(1-smoothstep(.21,1.16,r.out_time)) if r.action==Run.Action.STALL else 0.0
+	gait.hiding=r.progress_in(.29,.61)*(1-smoothstep(.21,1.16,r.release_progress())) if r.action==Run.Action.STALL else 0.0
 	gait.fold=bending
 	gait.sit=sit
 	gait.stagger=fall_mass
@@ -234,10 +234,10 @@ func edge(pts: PackedVector2Array, start: int, stride: int) -> PackedVector2Arra
 
 func draw_skirt() -> void:
 	var m := motion
-	if sit>=.42:
+	if sit>=.28:
 		# Match the waistband to the exact pencil line of the illustration,
 		# then lift the fabric over the forward knee as weight settles.
-		var amount:=smoothstep(.42,1,sit)
+		var amount:=smoothstep(.28,1,sit)
 		var knee:=gait.legs[0].knee.lerp(gait.legs[1].knee,.5)
 		var size:=Vector2(185+7.0*amount,143-13.0*amount)
 		size.x=clampf(knee.x-waist.x+76,159,223)
@@ -245,8 +245,9 @@ func draw_skirt() -> void:
 		var seat_art:Texture2D=parts.ruby_seated if dress==0 else parts.pencil_seated
 		var anchor:=Vector2(.291,.036)
 		var tint:=Color("d4b7bc") if dress==0 else Color("c3bdd2")
+		tint.a=smoothstep(.28,.61,sit)
 		sprite(seat_art,waist,size,anchor,0.0,tint)
-		return
+		if sit>=.61: return
 	var pleats := dress==1
 	var skirt: Texture2D = parts[SKIRTS[dress]]
 	var points := PackedVector2Array()
@@ -307,6 +308,9 @@ func draw_skirt() -> void:
 			if dress==3:
 				colors.append(Color(.76+.14*s,.83+.15*s,.94+.18*s,1))
 			else: colors.append(cloth*Color(0.66+s*0.35,0.65+s*0.34,0.75+s*0.31,1))
+	if sit>.28:
+		for i in colors.size():
+			colors[i].a=1-smoothstep(.28,.61,sit)
 	strip(skirt,points,colors,c)
 
 func draw_neck() -> void:
@@ -491,7 +495,7 @@ func gesture(origin:Vector2,upper:float,lower:float,tint:Color,open:float=0.0,tw
 func near_arm():
 	var pump:=cos(gait.cycle-.46)*sprint
 	var raised:=smoothstep(-.08,.31,wave)*(1-smoothstep(1.04,1.54,wave))
-	var active:=maxf(raised,maxf(hands_free,maxf(bathing,sit)))
+	var active:=maxf(raised,maxf(hands_free,maxf(modest,maxf(bathing,sit))))
 	if active<.06:
 		draw_grip()
 		return
@@ -513,6 +517,10 @@ func near_arm():
 	elif bathing>0:
 		a=lerpf(a,-1.22+.24*sin(motion.clock*2.17),bathing)
 		b=lerpf(b,-3.74+.26*cos(motion.clock*2.17),bathing)
+	elif modest>0:
+		a=.127+.088*motion.breath
+		b=-2.54+.061*motion.breath-.153*sweat
+		twist=-.15*motion.grip
 	elif sit>0:
 		a=lerpf(a,-.27+.07*sin(motion.clock*1.27),sit)
 		b=lerpf(b,-.97-.045*sin(motion.clock*1.27),sit)
@@ -532,6 +540,6 @@ func far_arm():
 	b=lerpf(b,-.98,sit)
 	a=lerpf(a,-.90,reach)
 	b=lerpf(b,-1.51,reach)
-	a=lerpf(a,-.49,bathing)
-	b=lerpf(b,-2.81,bathing)
+	a=lerpf(a,-1.62+.13*sin(m.clock*2.03),bathing)
+	b=lerpf(b,-3.88+.19*cos(m.clock*2.03),bathing)
 	gesture(far_shoulder,a,b,fabric*far_tint,0,-.28*reach)
