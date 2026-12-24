@@ -9,6 +9,8 @@ const Marks=preload("res://scripts/encounters/positions.gd")
 const Slots=preload("res://scripts/encounters/lineup.gd")
 const Action=Slots.Action
 var slots:Slots
+const Memory=preload("res://scripts/encounters/memory.gd")
+var memory:=Memory.new()
 
 func _init(replacements:Dictionary={}):
 	slots=Slots.new(replacements)
@@ -122,6 +124,7 @@ func title():
 	motion=Motion.new()
 
 func begin(at:=0.0):
+	memory=Memory.new()
 	x=at
 	checkpoint=at
 	mode=Mode.WALK
@@ -188,7 +191,9 @@ func begin(at:=0.0):
 
 func retry():
 	var count:=retries
+	var old:=memory
 	begin(checkpoint)
+	memory.restore(old,checkpoint)
 	retries=count+1
 
 func beat(kind:String)->Beat:
@@ -419,6 +424,7 @@ func tick(dt:float,hold:bool):
 		if x<save: break
 		if action not in [Action.STALL,Action.BATH,Action.BOARD,Action.ARRIVE]: checkpoint=maxf(checkpoint,save)
 	street(dt)
+	if x<4050:memory.record(self)
 	if x>5900 and x<12100: park(dt)
 	for slot in slots.holds.values(): slot.missed(self)
 	if recording>=0:recording+=dt

@@ -1,0 +1,24 @@
+extends Node2D
+const Reel=preload("res://scripts/projection.gd")
+var booth:=SubViewport.new()
+var reel:=Reel.new()
+var screen:=Sprite2D.new()
+var lens:=ShaderMaterial.new()
+
+func _ready():
+	booth.size=Vector2i(Reel.SIZE)
+	booth.disable_3d=true
+	booth.render_target_update_mode=SubViewport.UPDATE_DISABLED
+	add_child(booth)
+	booth.add_child(reel)
+	add_child(screen)
+	screen.texture=booth.get_texture()
+	screen.position=Vector2(15516,219)
+	lens.shader=preload("res://scripts/projector.gdshader")
+	screen.material=lens
+
+func show_film(run,stage):
+	reel.roll(run,stage,booth)
+	lens.set_shader_parameter("tick",run.clock)
+	lens.set_shader_parameter("shutter",reel.shutter)
+	lens.set_shader_parameter("heat",smoothstep(14.7,17.72,run.projection_time()))

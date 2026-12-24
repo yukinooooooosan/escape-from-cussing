@@ -60,12 +60,19 @@ func tick(run,dt: float):
 	var bath:float=0
 	if run.action==run.Action.BATH:
 		bath=smoothstep(.17,1.35,run.bath_time)*(1-smoothstep(0,.76,run.out_time))
+	var goals_pub:=0.0
+	var projector:=cinema*.27
+	if run.action==run.Action.SEAT:
+		var caught:=band(run.age,.94,1.35,3.14,4.74)
+		var seats:=band(run.age,12.8,15.77,17.2,17.6)
+		projector*=1.0-.85*seats
+		goals_pub=caught*.31
 	var goals:={
-		"pub":.44*(1-smoothstep(1510,2060,x)),
+		"pub":goals_pub+.44*(1-smoothstep(1510,2060,x)),
 		"night":.21*band(x,1640,2130,5340,6240),
 		"park":.35*band(x,5430,6150,11850,12860)+.11*band(x,28500,29000,29650,30960),
 		"hall":.29*band(x,11890,12680,13150,14100)+.18*band(x,16960,17950,22120,22890),
-		"reel":cinema*.27,
+		"reel":projector,
 		"runningwater":bath*.62,
 		"platform":.29*band(x,22200,22930,24650,25530)+.20*band(x,27172,27860,28400,29490),
 		"inside":.31*band(x,24420,25503,27165,27958)

@@ -1,5 +1,10 @@
 # 『女装ハッテン場からの脱出 〜Escape from Cruising〜』開発記録
 
+## 演出強化　enhancement/horror-direction
+
+東京版 a236c3d から分岐。開発成果をこのブランチだけに保存。Pages は東京版。
+- 映画館。前半の2場面を関節の記録から再演し、後半でスクリーンの中の本人だけが手を振る。繁華街で応じた場合と無視した場合を Godot で描画して比較。入退席の自由は維持。
+
 ## 東京版の現在地
 
 作業ブランチは revision/tokyo。公開済み revision/cruising の直後から分岐。店舗、劇場、公園、駅など全区間の背景と原画Bの顔を導入。通常プレイの順路と判定を維持した。[東京版の実画面と検証](docs/TOKYO.md)、[ギミックの差し替え](docs/ENCOUNTERS.md) を参照。[GitHub Pages](https://yukinooooooosan.github.io/escape-from-cussing/) で東京版を公開。以下は先行版の記録と末尾に今回の実装記録。

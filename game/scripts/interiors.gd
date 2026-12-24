@@ -11,6 +11,8 @@ var props:Dictionary
 var people:Dictionary
 var t:=0.0
 var vx:=0.0
+const Projector=preload("res://scripts/projector.gd")
+var projector:Projector
 
 func refresh():
 	run=stage.run
@@ -18,6 +20,16 @@ func refresh():
 	people=stage.people
 	t=run.clock
 	vx=run.x
+	if stage.on_screen(Run.SEAT,344) and run.slots.holds[Run.Action.SEAT].project:
+		if not projector:
+			projector=Projector.new()
+			# Behind the occupants, in front of the curtain.
+			projector.show_behind_parent=true
+			add_child(projector)
+		projector.show_film(run,stage)
+	elif projector:
+		projector.queue_free()
+		projector=null
 	queue_redraw()
 
 func glow(p:Vector2,size:Vector2,col:Color):
@@ -121,26 +133,16 @@ func auditorium():
 	var center:=Vector2(15515,215)
 	var flick:=.026*sin(t*27.4)+.018*cos(t*47)
 	glow(center,Vector2(901,434),Color(.88,.92,1,.27+flick))
-	var cuts:=[.0,1.35,5.52,8.74,12.85,15.38]
-	var film:=0
-	for i in cuts.size():
-		if held>=cuts[i]:film=i
-	var still:Texture2D=props[["film_a","filmnight","filmtaxi","filmpark","filmrow","film_b"][film]]
-	var shot:=maxf(0.0,held-cuts[film])
+	var shutter:=projector.reel.shutter if projector else 0.0
 	var film_frame:=floorf(t*18)
-	var pan:=.5+.5*cos(shot*.47+film*.88)
-	var crop:=.94-.078*smoothstep(0,4.2,shot)
-	var size:=still.get_size()
-	var aim:=size*(1-crop)*Vector2(pan,.57)
-	var bump:=Vector2(.72*sin(film_frame*59.6),1.2*cos(film_frame*22.1))
-	var shutter:=exp(-pow((shot-.062)/.046,2))*float(film>0)
 	var area:=Rect2(15194,80,645,279)
-	draw_texture_rect_region(still,area,Rect2(aim+bump,size*crop),Color(.83,.92,1,.77+.115*u+flick-.38*shutter))
 	for i in 5:
 		var scratch:float=area.position.x+fposmod(53+film_frame*(.5+i*8),638)
 		draw_line(Vector2(scratch,80),Vector2(scratch+3,359),Color(.98,.9,.78,.034+.08*pow(sin(i+t*24),8)),.74,true)
 	glow(center,Vector2(684,318),Color(.93,.96,1,.074+shutter*.22))
 	var rush:=run.lunge() if run.cause=="row" else 0.0
+	var impending:=smoothstep(14.9,17.52,held)*(1-smoothstep(0,.46,run.left_seat))
+	var lean_in:=impending+.87*rush
 	# Front and rear rows have separate parallax and lighting. At first
 	# there is an obvious empty path out to the right.
 	for j in 10:
@@ -148,7 +150,7 @@ func auditorium():
 		var base:=Vector2(15563+104*k,534)
 		sprite(props.seat,base,Vector2(104,158),Vector2(.5,1),0,Color("6b606b"))
 		var start:float=[16.26,14.52,10.86,7.94,11.4,13.90,10.65,12.57,15.04,16.16][j]
-		var a:=smoothstep(start,start+.68,held)
+		var a:=arrival(held,start,start+.68)
 		if a>.01:
 			base.x+=36*signf(k)*(1-a)-9*signf(k)*rush
 			base.y+=11*sin(PI*a)
@@ -170,14 +172,19 @@ func auditorium():
 	var move:=held
 	if run.left_seat>=0 and held>2.81:
 		move=minf(3.96 if held<4.63 else 6.26,held+run.left_seat)
-	neighbor(move,rush)
+	neighbor(move,lean_in)
 	for j in 7:
 		var start:float=[7.56,9.14,11.51,13.1,14.8,15.8,16.52][j]
 		var p:float=[-1,-3,2,-2,3,-4,4][j]
-		var arrive:=smoothstep(start-.45,start+.33,held)
+		var arrive:=arrival(held,start-.45,start+.33)
 		if arrive>.0:
-			var dx:=p*141-24+signf(p)*(52*(1-arrive)-rush*21)
-			crowd([0,4,2,1,3,0,1][j],Vector2(Run.SEAT+dx,615+8*sin(j*21)),291+12*cos(j*2.3),arrive,-(.055+.122*rush)*signf(p),Color(.91,.79,.74,smoothstep(.0,.51,arrive)))
+			var dx:=p*141-24+signf(p)*(52*(1-arrive)-lean_in*20)
+			crowd([0,4,2,1,3,0,1][j],Vector2(Run.SEAT+dx,615+8*sin(j*21)),291+12*cos(j*2.3),arrive,-(.055+.095*lean_in)*signf(p),Color(.91,.79,.74,smoothstep(.0,.51,arrive)))
+
+func arrival(held:float,start:float,end:float)->float:
+	# Once someone has begun to sit, finish settling even on a quick exit.
+	if held<=start:return 0
+	return smoothstep(start,end,held+maxf(0,run.left_seat))
 
 func neighbor(held:float,close:float):
 	var step1:=clampf((held-2.81)/1.15,.0,1.0)
@@ -186,7 +193,7 @@ func neighbor(held:float,close:float):
 	var u:=step2 if held>=4.63 else step1
 	var x:=Run.SEAT+399-145*smoothstep(.18,.82,step1)-137*smoothstep(.18,.82,step2)
 	var base:=Vector2(x-17*close,610+3*weight)
-	var lean:=-.043*step2-.038*weight-.185*close
+	var lean:=-.043*step2-.038*weight-.123*close
 	var tint:=Color("ebcfb6")
 	if u<.094 or u>.917:
 		crowd(1,base,302+48*weight,1.0,lean,tint)

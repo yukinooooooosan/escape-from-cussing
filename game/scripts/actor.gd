@@ -51,6 +51,8 @@ var bag:=true
 var sit:=0.0
 var wave:=-1.0
 var nod:=0.0
+var flinch:=0.0
+var sidelong:=0.0
 var reach:=0.0
 var attention:=0.0
 var sweat:=0.0
@@ -76,6 +78,8 @@ func act(r:Run)->void:
 	bag=not r.no_bag and r.dress!=Run.WEAR_ROBE
 	gait.perched=r.action==Run.Action.STOOL
 	wave=r.wave_age
+	flinch=0
+	sidelong=0
 	nod=exp(-pow((wave-.52)/.17,2))
 	turn_back=0
 	fetch=0
@@ -121,8 +125,13 @@ func act(r:Run)->void:
 		handle_target=(r.handle()-Vector2(ground_x,T.FLOOR))/T.SIZE
 		reach=fetch
 	if r.action==Run.Action.SEAT:
-		attention=sit*(.69+.31*sin(.94*r.age))
-		turn_back=attention*.21
+		# Hold the bag close as the first seat beside her drops.
+		flinch=sit*(.52*exp(-pow((r.age-5.94)/.32,2))+.88*smoothstep(7.38,8.28,r.age))
+		var sideways:=smoothstep(7.23,7.92,r.age)*(1-smoothstep(8.69,9.68,r.age))
+		sidelong=sit*sideways*.85
+		attention=sit*(.79+.21*sin(.94*r.age))*(1-sideways)
+		turn_back=attention*.19+sidelong*.48
+		look_down=.14*sideways+.045*flinch
 		bending=sin(sit*PI)*.63
 	if gait.perched:
 		bending=sin(sit*PI)*.66
@@ -164,7 +173,7 @@ func pose() -> void:
 	var swing := gait.sway
 	var inhale := -m.breath*(1.35-0.52*m.walk)
 	roll = 0.063 + 0.035*m.walk + 0.024*swing + 0.011*m.breath + 0.082*m.brake - 0.156*m.shoulder + (0.73+0.22*(1.0-m.walk))*m.crouch + fallen*0.33
-	roll += .212*sprint+.335*fall_mass+.42*bending-.18*attention+.103*nod-.103*turn_back
+	roll += .212*sprint+.335*fall_mass+.42*bending-.18*attention-.09*flinch+.103*nod-.103*turn_back
 	waist = gait.hip + Vector2(1.2*swing,-46).rotated(roll*0.46)
 	neck = waist + Vector2(0,-109.0+inhale).rotated(roll) + Vector2(-7.0*m.shoulder,0)
 	neck.y+=sprint*2.44*sin(2*gait.cycle-.5)+vanishing*1.41*sin(m.clock*5.46)
@@ -420,7 +429,7 @@ func draw_purse() -> void:
 	var pivot := shoulder + Vector2(3,-13).rotated(roll)
 	var rot := 0.16-0.012*m.purse+0.044*sin(m.clock*3.25)
 	var w := 64.0-19.0*body_turn
-	mid=mid.lerp(gait.hip+Vector2(61,-27),sit)
+	mid=mid.lerp(gait.hip+Vector2(61-14*flinch,-27-10*flinch),sit)
 	mid+=Vector2(-29*sprint-9*cos(gait.cycle),-9+7*sin(gait.cycle*2))*sprint
 	mid.x-=hands_free*21
 	var left := mid+Vector2(-w*.42,-15).rotated(rot)
@@ -448,7 +457,7 @@ func draw_ribbon() -> void:
 
 func draw_head() -> void:
 	var m := motion
-	var yaw := maxf(m.look,turn_back)*6.0
+	var yaw := maxf(m.look,maxf(turn_back,sidelong))*6.0
 	var index := clampi(roundi(yaw),0,6)
 	var tex: Texture2D = parts[HEAD[index]]
 	if index==0 or index==6:
@@ -559,7 +568,7 @@ func near_arm():
 		twist=-.15*motion.grip
 	elif sit>0:
 		a=lerpf(a,-.27+.07*sin(motion.clock*1.27),sit)
-		b=lerpf(b,-.97-.045*sin(motion.clock*1.27),sit)
+		b=lerpf(b,-.97-.045*sin(motion.clock*1.27)-.48*flinch,sit)
 	gesture(top,a,b,fabric,raised,twist)
 
 func fetch_angles()->Vector2:

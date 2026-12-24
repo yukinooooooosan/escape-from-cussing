@@ -5,6 +5,7 @@ var action:int
 var start:float
 var stop:float
 var mandatory:bool
+var project:=false
 var line:String
 var hint:String
 var duration:float
