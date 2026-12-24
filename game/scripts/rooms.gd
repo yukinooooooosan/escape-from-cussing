@@ -113,12 +113,13 @@ func street():
 		var tx:Texture2D=people["hawk"+str(id)]
 		glow(Vector2(x,599),Vector2(151,17),Color(.025,.015,.012,.92))
 		sprite(tx,Vector2(x,600),Vector2([152,120,108][id],346+2.1*sin(2*now)+9*recoil),Vector2([.27,.45,.5][id],1),-.02+recoil*-.08,Color("b8a8a0"))
-	for n in [[3284,284],[3820,241],[4500,287],[5315,258]]:
+	for n in [[3819,241],[4500,287],[5315,258]]:
 		var x:float=n[0]
 		if not stage.on_screen(x): continue
 		var h:float=n[1]
-		var woman:=x==3284 or x==4500
+		var woman:=x==4500
 		var c:=Color("827a86") if x<4730 else Color("4f525a")
+		if x==3819: c=Color("494961")
 		glow(Vector2(x,555),Vector2(135,14),Color(.03,.018,.034,.94))
 		sprite(people.red if woman else people.hawk2,Vector2(x,555),Vector2(.33*h,h+1.46*sin(now*2.13+x)),Vector2(.5,1),.01*sin(now+x),c)
 		if woman:
@@ -190,12 +191,25 @@ func rail():
 			if stage.on_screen(x):
 				glow(Vector2(x,94),Vector2(473,217),Color(1,.74,.39,.15*power))
 				glow(Vector2(x,624),Vector2(464,125),Color(1,.68,.4,.093))
-	if stage.on_screen(24805,330) or stage.on_screen(28002,330):
-		for x in [24805,28002]:
-			var p:=Vector2(x,203)
-			for i in 2:
-				var needle:Vector2=Vector2.from_angle((1.51 if i else -.89)-now*(.035 if i else .19))*(33.0 if i else 24)
-				draw_line(p,p+needle,Color("3d281b"),2.2,true)
+	# The second hand retreats a notch each second. At the other
+	# platform even the minute hand goes backwards.
+	for x in [24810,27990]:
+		if not stage.on_screen(x,56): continue
+		var p:=Vector2(x,196)
+		# Cover the baked-in hands only, retaining the painted numerals.
+		for r in range(33,0,-1):
+			var tint:=Color("b58958").lerp(Color("ffda96"),1.0-r/33.0)
+			draw_circle(p,r,Color(tint,.49 if r>27 else 1.0))
+		for k in 12:
+			var dir:=Vector2.from_angle(k*PI/6)
+			draw_line(p+dir*(24.0 if k%3==0 else 26.5),p+dir*30,Color("805337"),1.52,true)
+		var late:bool=x>Run.HOME-300
+		var time:=floorf(now)+smoothstep(.85,.995,fposmod(now,1))
+		for k in 3:
+			var angle:float=[-.527,3.96-.16*time*float(late),4.51-TAU*time/60][k]
+			var needle:Vector2=Vector2.from_angle(angle-PI/2)*[18.0,26.0,32.0][k]
+			draw_line(p,p+needle,Color("91371d") if k==2 else Color("3c2a1d"),3.25-k*.93,true)
+		draw_circle(p,3.1,Color("3d281b"))
 	if vx>24407 and vx<28231:
 		for row in [0,1]:
 			var o:int=25120+row*1280
@@ -207,12 +221,21 @@ func rail():
 					glow(Vector2(x-89+178*f,300+(j%3)*26+sin(i*6+j)*8),Vector2(73+17*j,7),Color(.99,.65,.29,(.23+.18*cos(i+now))*sin(PI*f)))
 				if i==1:
 					var alpha:float=stage.window(vx-x,-323,-136,139,342)
-					var p:=Vector2(x+clampf((vx-x)*.46,-52,52),246)
-					var see:=Color(.78,.73,.84,.47*alpha)
-					sprite(paper.blouse_f,p+Vector2(0,77),Vector2(77,96),Vector2(.5,.5),.015*sin(now*2.3),see)
-					sprite(paper.head4 if run.motion.sight<.54 else paper.head3,p,Vector2(69,66),Vector2(.53,.5),.024*sin(now*2.28),see)
-					# Horizontal window sash breaks up the reflection.
-					draw_line(p+Vector2(-44,18),p+Vector2(44,18),Color(.33,.27,.23,alpha*.93),6)
+					var p:=Vector2(x+clampf((vx-x)*.46,-52,52),233+2.0*cos(now*2.45))
+					var see:=Color(.78,.73,.84,.54*alpha)
+					var points:=PackedVector2Array()
+					var tones:=PackedColorArray()
+					# The fixed window sash falls just below the chin.
+					# Let passing street lights show through the blouse.
+					for j in 8:
+						var u:=j/7.0
+						var y:=lerpf(p.y+31.5,367,u)
+						var a:=.83*(1-smoothstep(.67,1,u))
+						for k in 2:
+							points.append(Vector2(p.x+(k-.5)*91+2*u*sin(now*1.91),y))
+							tones.append(Color(see,see.a*a))
+					strip(paper.blouse_f,points,tones)
+					sprite(paper.head4 if run.motion.sight<.54 else paper.head3,p,Vector2(69,63),Vector2(.53,.5),.017*sin(now*2.28),see)
 				elif row==1 and i==2 and run.gaze_side:
 					var blink:float=stage.window(vx,26600,26680,26799,26941)
 					sprite(people.cross_mask,Vector2(x,250),Vector2(47,62),Vector2(.5,.5),-.017,Color(.69,.77,.89,.49*blink))

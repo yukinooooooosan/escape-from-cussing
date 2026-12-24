@@ -26,7 +26,7 @@ def main():
         test('Godot asset import',['--path','game','--import'],True)
     test('First launch',['--path','game','--quit-after','5'])
     test('AnimationPlayer',['--path','qa/turn_smoke'])
-    for name in ('compare','pose_checks','motion_limits','bench','input','windows','run','learning','cadence','trace'):
+    for name in ('compare','pose_checks','gestures','motion_limits','bench','input','windows','run','learning','cadence','trace'):
         test(name,['--path','game','--script',str(ROOT/'qa'/(name+'.gd'))])
     test('Immediate departure',['--path','game','--script',str(ROOT/'qa/trace.gd'),'--','--quick'])
     if args.log:

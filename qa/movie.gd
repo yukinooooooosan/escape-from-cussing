@@ -48,6 +48,10 @@ func finish(status:int):
 func _physics_process(_delta:float) -> bool:
 	if not ready:return false
 	tick+=1
+	if game.suspended:
+		printerr("Recording lost focus at t=",tick/60.0,". Use a dedicated display.")
+		finish(3)
+		return false
 	if prev!=r.mode:
 		print("Mode ",Run.Mode.keys()[r.mode]," at ",tick," x ",r.x," clock ",r.alive_time)
 		prev=r.mode
@@ -76,7 +80,7 @@ func _physics_process(_delta:float) -> bool:
 				finish(1)
 		Run.Mode.LIGHT:
 			if r.mode_time>6.3:
-				print("Complete ",Run.Mode.keys()[r.mode]," ",presses-1," presses, ",r.alive_time," s")
+				print("Complete ",Run.Mode.keys()[r.mode]," ",presses-(1 if play_from==0 else 0)," presses, ",r.alive_time," s")
 				finish(0)
 	if action!=btn:
 		var ev:=InputEventScreenTouch.new()

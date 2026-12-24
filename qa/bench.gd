@@ -1,4 +1,5 @@
 extends SceneTree
+const Guides=preload("res://scripts/dialogue.gd")
 const Run=preload("res://scripts/journey.gd")
 var failures:=0
 var dt:=1.0/60
@@ -7,6 +8,19 @@ func check(ok: bool, msg: String):
 		printerr("FAIL ",msg)
 		failures+=1
 func _init():
+	for gap in [132,55,34,33,14,1]:
+		var r:=Run.new()
+		r.begin()
+		r.begin(r.beat("bench").start-gap)
+		var b:=r.beat("bench")
+		for i in 73: r.tick(dt,true)
+		if gap<=33:
+			check(b.resolved and b.t>0.9 and r.misses==1,"waist lifted")
+			check("通り抜ける" in Guides.guide(r),"timely release hint")
+			for i in 230:r.tick(dt,false)
+			check(b.spent and r.mode==Run.Mode.WALK,"safely past the bench")
+		else:
+			check(b.t<0 and "近づく" in Guides.guide(r),"too early")
 	for delay in [-1.0,-0.5,0.35,0.53,0.55,0.60,0.0]:
 		var r:=Run.new()
 		r.begin(7330.0)

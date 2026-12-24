@@ -2,6 +2,7 @@ extends RefCounted
 ## All decisions are made on the fixed physics clock. Drawing, sound and
 ## subtitles consume this state. They cannot activate a trap.
 const T=preload("res://scripts/terrain.gd")
+const Gait=preload("res://scripts/gait.gd")
 const Motion=preload("res://scripts/motion.gd")
 enum Mode {TITLE, WALK, HIT, LOST, LIGHT}
 enum Action {FREE, STOOL, BYE, STALL, SEAT, BATH, VANITY, BOARD, ARRIVE, CHASE}
@@ -27,7 +28,7 @@ const DARK:=31490.0
 const CHASE:=32250.0
 const PURSE_LOSS:=3.2
 const HEEL_LOSS:=5.8
-const OTHER_LOSS:=7.2
+const OTHER_LOSS:=7.0
 const WIG_LOSS:=10.35
 const LAST_HAND:=15.1
 const END_TIME:=22.2
@@ -101,7 +102,7 @@ var film_length:=-1.0
 var left_seat:=-1.0
 var mirror_depart:=-1.0
 var in_frame:=false
-var chase_step:=0.0
+var fallen_shoes:Array[Vector3]=[]
 var chased:=false
 var chase_press:=0.0
 var blocked_final:=false
@@ -162,7 +163,7 @@ func begin(at:=0.0):
 	passing=false
 	in_frame=false
 	chased=false
-	chase_step=0
+	fallen_shoes.clear()
 	chase_press=0
 	blocked_final=false
 	fallen_time=-1
@@ -305,6 +306,10 @@ func seat_weight()->float:
 		sat=smoothstep(.14,1.08,maxf(0,age-out_time))
 		sat*=1-smoothstep(.02,.24+.72*sat,out_time)
 	return sat
+
+func seat_slide()->float:
+	if action!=Action.SEAT:return 0.0
+	return (SEAT-entry_x)*smoothstep(0,.91,age)*seat_weight()
 
 func mirror_black()->float:
 	if action!=Action.VANITY: return 0
@@ -544,8 +549,6 @@ func chase(dt:float,use:bool,edge:bool):
 		if motion.look>=.77: lose("hands")
 		return
 	if age>=PURSE_LOSS and not no_bag: cue("cloth",x-117); no_bag=true
-	if age>=HEEL_LOSS and shoe_count>1: cue("heel",x-102,3); shoe_count=1
-	if age>=OTHER_LOSS and shoe_count>0: cue("heel",x-115,3); shoe_count=0
 	if age>=WIG_LOSS and not no_hairpiece: cue("cloth",x-170,1); no_hairpiece=true
 	if age>=7.9 and once("again"):say("echo",2.73)
 	if age>=12.2 and once("lungs"):cue("exhale",x,-3)
@@ -554,13 +557,26 @@ func chase(dt:float,use:bool,edge:bool):
 	speed_px=lerpf(132.0,303.0+17.0*sin(age*1.79),sprint)-82*stumble()
 	motion.tick(dt,false,T.phase(x)*PI,heels(),0,age>20.77)
 	x+=speed_px*motion.walk_speed*dt
-	if floori(T.phase(x))!=last_step:
-		if age>=OTHER_LOSS: cue("softstep",x,-2.7)
-		else: step()
+	if shoe_count>1 and age>=HEEL_LOSS-.000001: slip_shoe(1)
+	if shoe_count>0 and age>=OTHER_LOSS-.000001: slip_shoe(0)
+	var planted:=floori(T.phase(x))
+	if planted!=last_step:
+		if shoe_count==0 or (shoe_count==1 and planted%2==1):cue("softstep",x,-2.7)
+		else:step()
 	if age>=END_TIME:
 		mode=Mode.LIGHT
 		mode_time=0
 		speech=""
+
+func slip_shoe(which:int):
+	# Use this tick's toe path even if a browser skipped the moment of
+	# release. The dropped shoe travels in world coordinates from now on.
+	var limb:=Gait.Leg.new()
+	Gait.sprint(limb,fposmod(T.phase(x)+which,2.0),1.0,1.0)
+	var origin:=(limb.foot_origin+Vector2(34.5,-20).rotated(limb.foot_angle))*T.SIZE
+	fallen_shoes.append(Vector3(x+origin.x,T.FLOOR+origin.y,limb.foot_angle))
+	shoe_count-=1
+	cue("heel",x+origin.x,2)
 
 func street(dt:float):
 	if x>=2820 and x<5050:
@@ -583,11 +599,13 @@ func street(dt:float):
 func park(dt:float):
 	for b in events:
 		if b.spent: continue
-		if x<b.start:
+		if x<b.start and b.t<0:
 			if b.kind=="bench" and b.start-x<119 and not b.warn:
 				b.warn=true
 				cue("creak",BENCH)
-			continue
+			# The waist starts to lift before the lunge. A stopped player
+			# in that last fraction of a stride can already provoke it.
+			if b.kind!="bench" or b.start-x>33 or motion.press_time<.175: continue
 		b.t=0 if b.t<0 else b.t+dt
 		if b.kind=="bench":
 			if b.t>=.55 and b.t<.75 and absf(x-b.target)<=.10*SPEED+.01:

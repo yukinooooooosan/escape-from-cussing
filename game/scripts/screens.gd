@@ -71,8 +71,12 @@ func joins():
 				sprite(props.partition,pos+Vector2(i*96-48,0),Vector2(97,762),Vector2(.5,.5),0,color)
 			draw_texture_rect(props.grad,Rect2(pos.x-97,-5,194,750),false,Color(.01,.015,.022,.8))
 		elif seam in [23840,25120,26400,27680]:
-			if (x<Run.ABOARD and seam==25120) or (x<Run.HOME and seam==27680):
-				draw_rect(Rect2(seam,-6,910,738),Color("151722"))
+			# Continue the platform or compartment as far as the edge.
+			# Only an opaque passing coach can reveal the next location.
+			if x<Run.ABOARD and seam==25120 and stage.plates.has(19):
+				draw_texture_rect_region(stage.plates[19],Rect2(seam-7,-5,541,730),Rect2(78,0,558,720),Color("968fa3"))
+			if x<Run.HOME and seam==27680 and stage.plates.has(21):
+				draw_texture_rect_region(stage.plates[21],Rect2(seam-15,-5,458,730),Rect2(799,0,481,720),Color("dad4ce"))
 			sprite(props.girder,pos,Vector2(101 if seam==23840 else 76,789),Vector2(.5,.5),0,Color("948386"))
 		elif seam==17440:
 			sprite(props.sconce,pos,Vector2(151,777),Vector2(.5,.5),0,Color("ae8277"))
@@ -180,7 +184,9 @@ func finale():
 			var z:=fposmod(i*.618+.337,1)
 			var depth:=float(i)/26
 			var index:int=[2,1,0,3,2,5,0,4,3][i%9]
-			var arrival:=.17+.108*i+z*.73
+			var arrival:=.12+.108*i+z*.73
+			if i==0:arrival=-.13
+			if i==2:arrival=.005
 			var before:=smoothstep(arrival,arrival+.67+.53*z,age)
 			if before<=.0:continue
 			var give:=13.28+2.27*z+depth*.39
@@ -197,7 +203,10 @@ func finale():
 			var close:=(152+near*232+115*surge+69*sin(u*.68))*lerpf(1.0,.78,smoothstep(8.3,13.7,age))
 			if i in [2,5,11,15,19,22]:close+=87+60*surge
 			if age<4:close*=lerpf(.75,1,smoothstep(0,4,age))
-			var end_x:=cx-244+before*(close+244)+lost*(341+232*z)-drop*(643+192*z)
+			# Even the longest fingers stop short of her clothes on a
+			# successful run. Only turning back can close this gap.
+			var reach:=minf(x-127,cx-244+before*(close+244))
+			var end_x:=reach+lost*(341+232*z)-drop*(643+192*z)
 			var tip:=Vector2(end_x,line_y+251*drop+47*slack)
 			var w:=411+minf(291,maxf(0,end_x-cx-232))+81*z
 			var lean:=.153*sin(u*.67)+.48*slack
@@ -206,21 +215,53 @@ func finale():
 			var image:Texture2D=people["hand"+str(index)]
 			var curl:=sin(u+1.2)*.76+.43*surge
 			arm(image,tip,w,lean,curl,depth,before*(1-drop),slack)
-	for i in 4:
-		var at:float=[Run.PURSE_LOSS,Run.HEEL_LOSS,Run.OTHER_LOSS,Run.WIG_LOSS][i]
-		var elapsed:=age-at
-		if elapsed<0 or elapsed>3.42:continue
-		var item:Texture2D=[paper.bag,paper.pump,paper.pump,paper.wig][i]
-		var size:Vector2=[Vector2(51,37),Vector2(53,31),Vector2(53,31),Vector2(96,75)][i]
-		var start:Vector2=[Vector2(-60,-175),Vector2(-13,-28),Vector2(-21,-39),Vector2(48,-329)][i]
-		var v:float=[-32,-215,-218,-134][i]
-		var bounce:=maxf(0.0,-(start.y+v*elapsed+457*elapsed*elapsed))
-		if bounce<=0:bounce=absf(sin(12*elapsed))*18.0*exp(-2*elapsed)
-		var p:=Vector2(x+start.x-318*elapsed,615-bounce)
-		var rot:float=minf(elapsed,1.25)*[2.41,-7.51,5.14,-3.34][i]
-		var color:=Color("fff1dc").lerp(Color("251f2a"),smoothstep(.48,2,elapsed))
-		if i==0:draw_arc(p,27,rot+PI,rot+TAU,13,color,2,true)
-		sprite(item,p,size,Vector2(.5,.5),rot,color)
+	# Detachment and free flight are separate from the fixed-time chase.
+	# Keep the first frames at body scale. A loose strap twists out last.
+	if run.no_bag:
+		var u:=age-Run.PURSE_LOSS
+		if u>=0 and u<=2.38:
+			var rotate:=minf(u,.88)*2.31+.28
+			var p:=Vector2(x-68-331*u,minf(606,431-34*u+433*u*u))
+			var color:=Color("c3a990").darkened(.91*smoothstep(.56,2.38,u))
+			var strap:=PackedVector2Array()
+			for k in 31:
+				var f:=k/30.0
+				var h:=lerpf(107,39,smoothstep(0,.46,u))
+				var off:=Vector2(21*cos(PI*f),-7-h*sin(PI*f))
+				off.x+=sin(PI*f)*(22.0+12*sin(u*14))
+				strap.append(p+off.rotated(rotate-.53*minf(u,.44)))
+			draw_polyline(strap,color.darkened(.8),3.15,true)
+			draw_polyline(strap,color.darkened(.36),1.14,true)
+			sprite(paper.bag,p,Vector2(49,35),Vector2(.5,.5),rotate,color)
+	for i in run.fallen_shoes.size():
+		var u:=maxf(0,age-(Run.HEEL_LOSS if i==0 else Run.OTHER_LOSS))
+		if u>2.5:continue
+		var origin:=run.fallen_shoes[i]
+		var vy:=(-183.0 if i==0 else -160.0)
+		var floor_y:=609.0
+		var impact:=(-vy+sqrt(vy*vy+4*546*(floor_y-origin.y)))/(2*546)
+		var v:=maxf(0,u-impact)
+		var bounce:=25.0*absf(sin(13.12*v))*exp(-5.3*v)
+		var drift:=-144.0*(minf(impact,u)+.14*(1.0-exp(-7*v)))
+		var p:=Vector2(origin.x+drift,minf(floor_y,origin.y+vy*u+546*u*u)-bounce)
+		var rot:=origin.z+(-8.4 if i==0 else 6.42)*(minf(u,impact)+.075*(1.0-exp(-13*v)))
+		var color:=(Color("aea2a3") if i==0 else Color("dbcbbe")).lerp(Color("fff1dd"),smoothstep(.0,.12,u))
+		color=color.darkened(.91*smoothstep(.66,2.4,u))
+		sprite(paper.pump,p,Vector2(69,40)*preload("res://scripts/terrain.gd").SIZE,Vector2(.5,.5),rot,color)
+	if run.no_hairpiece:
+		var u:=age-Run.WIG_LOSS
+		if u>=0 and u<2.6:
+			var p:=Vector2(x+14-353*u,minf(598,276-181*u+455*u*u))
+			var rot:=.23-2.63*minf(1.24,u)+.15*sin(12*u)
+			var color:=Color("958281").darkened(.93*smoothstep(.76,2.6,u))
+			var points:=PackedVector2Array()
+			for h in 9:
+				var f:=h/8.0
+				var sweep:=(4+5.6*sin(10*u-f*4))*f*f
+				for k in 2:
+					var off:=Vector2((k-.5)*(76+f*5)-sweep,(f-.5)*62)
+					points.append(p+off.rotated(rot))
+			strip(paper.wig,points,PackedColorArray([color]))
 
 func arm(img:Texture2D,tip:Vector2,w:float,lean:float,f:float,z:float,a:float,slack:float):
 	var points:=PackedVector2Array()

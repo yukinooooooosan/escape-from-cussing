@@ -123,9 +123,11 @@ func act(r:Run)->void:
 	gait.hiding=r.progress_in(.29,.61)*(1-smoothstep(.21,1.16,r.release_progress())) if r.action==Run.Action.STALL else 0.0
 	gait.fold=bending
 	gait.sit=sit
+	gait.seat_slide=r.seat_slide()/T.SIZE
+	gait.seat_distance=(Run.SEAT-r.entry_x)/T.SIZE if r.action==Run.Action.SEAT else 0.0
 	gait.stagger=fall_mass
 	gait.run=sprint
-	gait.soles=Vector2(float(shoes>=2),float(shoes>=1))
+	gait.soles=Vector2(float(shoes>=1),float(shoes>=2))
 	pose()
 
 
@@ -234,18 +236,18 @@ func edge(pts: PackedVector2Array, start: int, stride: int) -> PackedVector2Arra
 
 func draw_skirt() -> void:
 	var m := motion
-	if sit>=.28:
+	if sit>=.32:
 		# Match the waistband to the exact pencil line of the illustration,
 		# then lift the fabric over the forward knee as weight settles.
-		var amount:=smoothstep(.28,1,sit)
 		var knee:=gait.legs[0].knee.lerp(gait.legs[1].knee,.5)
-		var size:=Vector2(185+7.0*amount,143-13.0*amount)
+		var size:=Vector2.ZERO
 		size.x=clampf(knee.x-waist.x+76,159,223)
 		size.y=clampf(knee.y-waist.y+65,109,162)
 		var seat_art:Texture2D=parts.ruby_seated if dress==0 else parts.pencil_seated
 		var anchor:=Vector2(.291,.036)
 		var tint:=Color("d4b7bc") if dress==0 else Color("c3bdd2")
-		tint.a=smoothstep(.28,.61,sit)
+		# Keep an opaque fabric layer throughout the transfer of weight.
+		tint.a=smoothstep(.32,.482,sit)
 		sprite(seat_art,waist,size,anchor,0.0,tint)
 		if sit>=.61: return
 	var pleats := dress==1
@@ -310,7 +312,7 @@ func draw_skirt() -> void:
 			else: colors.append(cloth*Color(0.66+s*0.35,0.65+s*0.34,0.75+s*0.31,1))
 	if sit>.28:
 		for i in colors.size():
-			colors[i].a=1-smoothstep(.28,.61,sit)
+			colors[i].a=1-smoothstep(.48,.61,sit)
 	strip(skirt,points,colors,c)
 
 func draw_neck() -> void:
@@ -385,21 +387,17 @@ func draw_purse() -> void:
 	var pivot := shoulder + Vector2(3,-13).rotated(roll)
 	var rot := 0.16-0.012*m.purse+0.044*sin(m.clock*3.25)
 	var w := 64.0-19.0*body_turn
-	var clasp:=false
 	mid=mid.lerp(gait.hip+Vector2(61,-27),sit)
 	mid+=Vector2(-29*sprint-9*cos(gait.cycle),-9+7*sin(gait.cycle*2))*sprint
 	mid.x-=hands_free*21
 	var left := mid+Vector2(-w*.42,-15).rotated(rot)
 	var right := mid+Vector2(w*.42,-14).rotated(rot)
-	if clasp:
-		left=mid+Vector2(-w*.12,-10).rotated(rot)
-		right=mid+Vector2(w*.21,-14).rotated(rot)
 	var grip := shoulder + Vector2(24.0-3.8*m.grip,23.0-7.9*m.grip).rotated(roll)
 	var crest := pivot+Vector2(1,-3)
 	for pair in [[left,pivot+Vector2(-8,0)],[right,grip],[pivot+Vector2(-8,0),crest],[crest,pivot+Vector2(13.0,0.0).rotated(roll)],[pivot+Vector2(13.0,0.0).rotated(roll),grip]]:
 		draw_line(pair[0],pair[1],Color("1e1616"),4.3,true)
 		draw_line(pair[0],pair[1],Color("967045"),1.25,true)
-	sprite(parts.bag,mid,Vector2(w-8 if clasp else w,54 if clasp else 46),Vector2(0.5,0.5),rot,Color("d3c0ab"))
+	sprite(parts.bag,mid,Vector2(w,46),Vector2(0.5,0.5),rot,Color("d3c0ab"))
 
 func draw_ribbon() -> void:
 	var m := motion

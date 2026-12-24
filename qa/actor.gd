@@ -24,6 +24,8 @@ func test():
 		a.show_bones = args.has("--ik")
 		a.dress = i if args.has("--wardrobe") else i%2
 		a.motion.reset(a.dress not in [1,3])
+		a.bag=a.dress!=3
+		a.modest=float(a.dress==3)
 		a.ground_x = 0.0 if i<2 else 0.47*T.STEP
 		if args.has("--stairs"):
 			a.ground_x += T.UP if i<2 else T.DOWN

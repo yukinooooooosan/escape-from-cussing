@@ -1,0 +1,138 @@
+First launch
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+
+AnimationPlayer
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+t=0.0 angle=0.0
+t=0.35 angle=15.0
+t=0.7 angle=30.0
+PASS
+
+compare
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+plates=39 different=0 read + upload + readback in ms 952 compared to 1004
+
+pose_checks
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+head/frame 0.0645 at [39.7250559739467, 0.38197169205718, 79, 57, 0.20863016486872, true, false]
+sight/frame 0.0443 at [38.8624918017957, 0.3736778057865, 77, 57, 0.10026309639581, true, false]
+flat leg error 0.0 at [112.97859762788, 1.08633266949884, 18, 4, 1.0, true, false]
+flat contact px 0.0 at [270.97859762788, 2.60556343872961, 73, 4, 1.0, true, false]
+flat hip/frame 3.1503 at [131.575047933162, 1.26514469166502, 4, 4, 0.906269972151, true, false]
+flat knee/frame 8.1005 at [248.824836601307, 2.3925465057818, 89, 57, 0.88050598940076, true, false]
+stair leg error 0.0 at [8549.6752923084, 82.4168325443923, 83, 57, 0.48529600229173, true, false]
+stair contact px 0.001 at [9339.16006513336, 94.5992320217955, 79, 17, 1.0, true, false]
+stair hip/frame 4.5724 at [8653.09293710565, 84.4056334058779, 82, 57, 0.41217178913088, false, false]
+stair knee/frame 11.0644 at [8604.86354569511, 83.4781451095213, 87, 57, 0.76648498692057, true, false]
+low leg error 0.0 at [102.053463599973, 0.98128330384589, 87, 42, 1.0, true, true]
+low contact px 0.0 at [271.386796933306, 2.60948843205102, 107, 42, 1.0, true, true]
+low hip/frame 3.8164 at [240.393758056856, 2.31147844285439, 72, 42, 0.76648498692057, false, true]
+low knee/frame 7.3162 at [56.0470588235294, 0.53891402714932, 75, 42, 0.92592592592593, true, true]
+checks=52368 errors=0
+
+gestures
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+seat support horizontal max 0.002 hip max px/tick 4.133
+shoe 1 at 5.8 diff 0.0 angle 0.64
+shoe 2 at 7.0 diff 0.00390625 angle 0.69
+single-shoe steps ["heel", "softstep", "heel"] longest stride 106.4 lean 37.4 knee max px/tick 18.5
+gesture samples=12714 errors=0
+
+motion_limits
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+half face/shoulder/waist/light, then 98% light at 30 Hz { 0: 0.3, 1: 0.4, 3: 0.4, 2: 0.5, 4: 0.7 }
+half face/shoulder/waist/light, then 98% light at 60 Hz { 0: 0.28333333333333, 1: 0.38333333333333, 3: 0.38333333333333, 2: 0.5, 4: 0.7 }
+half face/shoulder/waist/light, then 98% light at 120 Hz { 0: 0.28333333333333, 1: 0.38333333333333, 3: 0.39166666666667, 2: 0.5, 4: 0.70833333333333 }
+transition cases=420 peak deltas={ 30: 0.12917720228627, 60: 0.06459728077293, 120: 0.03229984916734 } errors=0
+
+bench
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+delay=-1.0 caught=true t=0.55 misses=0 retest=false
+delay=-0.5 caught=true t=0.55 misses=0 retest=false
+delay=0.35 caught=false t=2.31666666666666 misses=1 retest=true
+delay=0.53 caught=false t=2.31666666666666 misses=1 retest=true
+delay=0.55 caught=true t=0.55 misses=0 retest=false
+delay=0.6 caught=true t=0.55 misses=0 retest=false
+delay=0.0 caught=false t=2.31666666666666 misses=1 retest=true
+bench tests failures=0
+
+input
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+input checks=33 failures=0
+
+windows
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+bench sampled success 0..16 in steps of 1/30 s
+gaze sampled success 0..66 in steps of 1/30 s
+timing checks=323 failures=0
+
+run
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+scenario= rate=60 film=8.80 response=0.35 t=265.98 presses=9 checkpoint=31660 end=LIGHT
+scenario= rate=60 film=0.00 response=0.18 t=252.65 presses=6 checkpoint=31660 end=LIGHT
+scenario= rate=30 film=16.80 response=0.10 t=273.77 presses=9 checkpoint=31660 end=LIGHT
+scenario= rate=30 film=16.80 response=0.49 t=274.33 presses=9 checkpoint=31660 end=LIGHT
+scenario= rate=60 film=16.80 response=0.10 t=273.58 presses=9 checkpoint=31660 end=LIGHT
+scenario= rate=60 film=16.80 response=0.49 t=274.13 presses=9 checkpoint=31660 end=LIGHT
+scenario= rate=120 film=16.80 response=0.10 t=273.50 presses=9 checkpoint=31660 end=LIGHT
+scenario= rate=120 film=16.80 response=0.49 t=274.10 presses=9 checkpoint=31660 end=LIGHT
+scenario=bench rate=60 film=7.00 response=0.35 t=265.22 presses=6 checkpoint=31660 end=LIGHT
+scenario=gaze rate=60 film=7.00 response=0.35 t=269.78 presses=6 checkpoint=31660 end=LIGHT
+scenario=late rate=60 film=7.00 response=0.35 t=266.97 presses=6 checkpoint=31660 end=LIGHT
+scenario=early rate=60 film=7.00 response=0.35 t=268.88 presses=7 checkpoint=31660 end=LIGHT
+scenario=row rate=60 film=7.00 response=0.35 t=283.45 presses=7 checkpoint=31660 end=LIGHT
+scenario=room rate=60 film=7.00 response=0.35 t=268.87 presses=7 checkpoint=31660 end=LIGHT
+scenario=hands rate=60 film=7.00 response=0.35 t=274.73 presses=7 checkpoint=31660 end=LIGHT
+checks=121 errors=0
+
+learning
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+recovered from [] deaths=0 seconds=266.02 end=LIGHT
+recovered from ["bench"] deaths=1 seconds=273.0 end=LIGHT
+recovered from ["late", "room"] deaths=2 seconds=285.38 end=LIGHT
+recovered from ["bench", "early", "room"] deaths=3 seconds=294.28 end=LIGHT
+recovered from ["bench", "gaze", "early", "row", "room"] deaths=5 seconds=331.03 end=LIGHT
+recovered from ["bench", "gaze", "late", "early", "row", "room", "hands"] deaths=7 seconds=356.27 end=LIGHT
+recovery errors=0
+
+cadence
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+bench lag 0.200 60Hz=1/1 30Hz=2/2 20Hz=3/3 15Hz=4/4 10Hz=6/6
+bench lag 0.350 60Hz=1/1 30Hz=2/2 20Hz=3/3 15Hz=4/4 10Hz=6/6
+bench lag 0.450 60Hz=1/1 30Hz=2/2 20Hz=3/3 15Hz=4/4 10Hz=6/6
+bench lag 0.467 60Hz=1/1 30Hz=2/2 20Hz=3/3 15Hz=4/4 10Hz=5/6
+bench lag 0.483 60Hz=1/1 30Hz=2/2 20Hz=3/3 15Hz=4/4 10Hz=4/6
+bench lag 0.500 60Hz=1/1 30Hz=2/2 20Hz=3/3 15Hz=3/4 10Hz=3/6
+bench lag 0.517 60Hz=1/1 30Hz=2/2 20Hz=2/3 15Hz=2/4 10Hz=2/6
+bench lag 0.533 60Hz=1/1 30Hz=1/2 20Hz=1/3 15Hz=1/4 10Hz=1/6
+bench lag 0.550 60Hz=0/1 30Hz=0/2 20Hz=0/3 15Hz=0/4 10Hz=0/6
+bench lag 0.567 60Hz=0/1 30Hz=0/2 20Hz=0/3 15Hz=0/4 10Hz=0/6
+bench lag 0.600 60Hz=0/1 30Hz=0/2 20Hz=0/3 15Hz=0/4 10Hz=0/6
+bench cases=176
+journey lag 0.200 60Hz=1/1 30Hz=2/2 20Hz=3/3 15Hz=4/4 10Hz=6/6 time 265.42 to 265.87 s
+journey lag 0.350 60Hz=1/1 30Hz=2/2 20Hz=3/3 15Hz=4/4 10Hz=6/6 time 266.92 to 267.42 s
+journey lag 0.450 60Hz=1/1 30Hz=2/2 20Hz=3/3 15Hz=4/4 10Hz=6/6 time 267.92 to 268.42 s
+journey cases=48
+cadence cases=224 failures=0
+
+trace
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+{"fps":10,"input":[[10,true,"title"],[20,false,"start"],[78,true,"BYE"],[98,false,"BYE"],[266,true,"FREE"],[278,false,"FREE"],[581,true,"FREE"],[589,false,"FREE"],[822,true,"FREE"],[836,false,"FREE"],[1032,true,"FREE"],[1074,false,"STALL"],[1241,true,"FREE"],[1401,false,"SEAT"],[1634,true,"FREE"],[1681,false,"BATH"],[1896,true,"FREE"],[1902,false,"FREE"],[2014,true,"FREE"],[2020,false,"FREE"]],"last":2805,"samples":{"1003":"x12570","1054":"STALL_220","1096":"x13220","113":"x00520","1154":"x14200","1305":"SEAT_640","1383":"SEAT_1430","1457":"x16244","1568":"x18110","1655":"BATH_212","1678":"BATH_446","1755":"x19790","1816":"VANITY_101","1840":"VANITY_341","1895":"x21250","2006":"x22950","2147":"x25650","2228":"x27000","2300":"x28550","236":"x02460","2372":"x29750","2465":"x31200","2497":"x31700","2566":"x33120","2630":"x35000","2690":"x36850","2805":"LIGHT","395":"x04860","457":"x05890","559":"x07430","683":"x08820","762":"x09460","85":"BYE_185","909":"x11166"}}
+
+Immediate departure
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+{"fps":10,"input":[[10,true,"title"],[20,false,"start"],[78,true,"BYE"],[98,false,"BYE"],[565,true,"FREE"],[573,false,"FREE"],[805,true,"FREE"],[819,false,"FREE"],[1015,true,"FREE"],[1057,false,"STALL"],[1224,true,"FREE"],[1225,false,"SEAT"],[1449,true,"FREE"],[1496,false,"BATH"]],"last":2601,"samples":{"1037":"STALL_220","1079":"x13220","113":"x00520","1137":"x14200","1273":"x16244","1384":"x18110","1470":"BATH_212","1493":"BATH_446","1570":"x19790","1631":"VANITY_101","1655":"VANITY_341","1710":"x21250","1812":"x22950","1942":"x25650","2023":"x27000","2096":"x28550","2167":"x29750","2260":"x31200","2293":"x31700","236":"x02460","2362":"x33120","2425":"x35000","2486":"x36850","2601":"LIGHT","379":"x04860","440":"x05890","543":"x07430","667":"x08820","746":"x09460","85":"BYE_185","893":"x11166","986":"x12570"}}

@@ -34,6 +34,8 @@ var stagger:=0.0
 var soles:=Vector2.ONE
 var fold:=0.0
 var perched:=false
+var seat_slide:=0.0
+var seat_distance:=0.0
 var hiding:=0.0
 
 func place(x: float, walk: float, heel: float, crouch: float, turn: float, breath: float, brake: float) -> void:
@@ -53,14 +55,19 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 			sprint(legs[i],local_phase,soles[i],run)
 		elif soles[i]<1:
 			legs[i].ankle.y+=(1-soles[i])*6.1
-		if sit>0:
-			sit_down(legs[i],i)
 		if hiding>0:
 			var l:=legs[i]
 			l.foot_origin=l.foot_origin.lerp(Vector2(-58.0+i*47,0),hiding)
 			l.foot_angle*=1-hiding
 			l.contact=l.foot_origin+l.pivot.rotated(l.foot_angle)
 			l.ankle=l.foot_origin+Vector2(15,-23-6*heel).rotated(l.foot_angle)
+	if sit>0:
+		# The trailing shoe comes forward first. The other stays planted
+		# until that foot can carry the load, then crosses the last inch.
+		for i in 2:
+			var rear:=fposmod(phase+i,2.0)
+			var behind:=rear>=1.0
+			sit_down(legs[i],behind)
 	var bob := cos(step_time*TAU-0.79)*lerpf(4.65,3.55,heel)
 	var midfoot := (legs[0].ankle.x+legs[1].ankle.x)*0.5
 	# Transition to a balanced stance by moving the pelvis over the feet.
@@ -154,21 +161,22 @@ func place_foot(l: Leg, n: int, f: float, x: float, walk: float, heel: float, st
 	l.ankle = l.foot_origin + Vector2(15.0,-ankle_height).rotated(l.foot_angle)
 
 
-func sit_down(leg:Leg,i:int) -> void:
-	# The front foot steps out to act as a brake. The rear foot folds
-	# under the stool; the same support becomes the push-off for standing.
-	var a:=smoothstep(.0,.83,sit)
-	var lift:=sin(a*PI)*13.0
-	var aim:=Vector2(56.0 if i==0 else 85.0,0)
-	if perched: aim.x-=43
-	leg.foot_origin=leg.foot_origin.lerp(aim,a)-Vector2(0,lift)
+func sit_down(leg:Leg,behind:bool) -> void:
+	var a:=smoothstep(.0,.51,sit) if behind else smoothstep(.51,1,sit)
+	var lift:=sin(a*PI)*(20.0 if behind else 13.0)
+	var aim:=Vector2(52.0 if behind else 85.0,0)
+	if perched:aim.x-=43
+	# Work in the frame of the chair. When the press starts before
+	# its center, the root and the two shoes move at different times.
+	aim.x+=seat_distance
+	leg.contact=leg.contact.lerp(aim+leg.pivot,a)-Vector2(seat_slide,lift)
 	leg.foot_angle=lerpf(leg.foot_angle,0,a)
-	leg.contact=leg.foot_origin+leg.pivot.rotated(leg.foot_angle)
+	leg.foot_origin=leg.contact-leg.pivot.rotated(leg.foot_angle)
 	leg.ankle=leg.foot_origin+Vector2(15,-23-6*shoe_mix).rotated(leg.foot_angle)
 	leg.weight=1.0-smoothstep(0,11,lift)
-	leg.planted=lift<.05
+	leg.planted=absf(leg.contact.y)<.001
 
-func sprint(leg:Leg,f:float,sole:float,drive:float) -> void:
+static func sprint(leg:Leg,f:float,sole:float,drive:float) -> void:
 	# Motion is expressed in stride units: on support the contact travels
 	# back one world pixel for every pixel of forward displacement. Once
 	# off the ground the heel folds up before the knee comes through.
@@ -190,4 +198,11 @@ func sprint(leg:Leg,f:float,sole:float,drive:float) -> void:
 	leg.contact=leg.foot_origin+leg.pivot.rotated(leg.foot_angle)
 	leg.ankle=leg.foot_origin+Vector2(15,-17.2-11.8*sole).rotated(leg.foot_angle)
 	leg.weight=lerpf(leg.weight,smoothstep(0,.11,f)*(1-smoothstep(launch-.16,launch,f)),drive)
-	if drive>.5:leg.planted=f<=launch
+	if drive>.5:
+		leg.planted=f<=launch
+		# The walking and running pivots do not quite coincide during a
+		# blend. Evaluate the contact once more in the final orientation.
+		if leg.planted:
+			leg.ankle.y-=leg.contact.y
+			leg.foot_origin.y-=leg.contact.y
+			leg.contact.y=0

@@ -16,6 +16,18 @@ func test():
 	game.set_physics_process(false)
 	game.set_process(false)
 	game.sound.muted=true
+	if args.has("--sitting"):
+		for k in [0,43,80]:
+			var rows:=[]
+			for i in range(21):rows.append([3,true,"%02d"%i])
+			for i in range(21,42):rows.append([3,false,"%02d"%i])
+			await group("row%02d"%k,Run.SEAT-k,rows)
+		await group("getup",0,[[53,false]]+Array(range(0,22)).map(func(n): return [3,false,"%02d"%n]))
+		tab.close()
+		print("sitting samples ",frames)
+		game.sound.shutdown()
+		quit(0)
+		return
 	await group("bar",298,[[68,false,"friend"],[31,true,"answer"],[10,false,"short"],[38,false,"lower"],[50,false,"walk"]])
 	await group("offer",2730,[[48,false,"call"],[49,true,"recoil"],[105,false,"pass"]])
 	await group("ignore",2730,[[48,false,"call"],[267,false,"alone"]])
@@ -27,6 +39,9 @@ func test():
 	await group("hotel",Run.BATH,[[107,true,"water"],[153,true,"there"],[1,true,"gone"],[169,true,"last"],[1,false,"release"],[9,false,"return"],[48,false,"step"],[89,false,"safe"]])
 	await group("salon",Run.VANITY-69,[[101,false,"robe"],[52,false,"black"],[85,false,"dress"],[302,false,"sign"],[65,true,"caught"]])
 	await group("platform",22575,[[129,false,"another"],[83,true,"stopped"],[223,false,"coach"],[129,false,"empty"]])
+	await group("street",3002,[[34,false,"neon"],[88,false,"crossing"],[88,false,"rain"],[141,false,"last"]])
+	await group("platform",24130,[[93,false,"clock"],[78,false,"edge"]])
+	await group("rail",25648,[[30,false,"glass"],[499,false,"alone"],[48,false,"door"],[101,false,"out"],[151,false,"empty"]])
 	await group("dark",31302,[[103,false,"gone"],[95,true,"nothing"],[97,false,"quiet"]])
 	tab.close()
 	print("changes samples ",frames)

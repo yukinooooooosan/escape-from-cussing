@@ -21,6 +21,7 @@ var rooms:=preload("res://scripts/rooms.gd").new()
 var special:=preload("res://scripts/interiors.gd").new()
 var masking:=preload("res://scripts/screens.gd").new()
 var parallel:=S.new()
+var commuter:=S.new()
 var runner:=S.new()
 var stranger:=S.new()
 var props:={}
@@ -36,7 +37,6 @@ var power:=1.0
 var ride:=0.0
 var dark:=0.0
 var cold:=0.0
-var near_changed:=false
 
 func _ready() -> void:
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -55,6 +55,7 @@ func _ready() -> void:
 	parallel.pants=people.cross_leg
 	parallel.boot=people.cross_boot
 	add_child(parallel)
+	add_child(commuter)
 	add_child(rooms)
 	add_child(special)
 	add_child(stranger)
@@ -114,7 +115,7 @@ func refresh() -> void:
 		actor.scale*=1-.128*inside
 		shade=inside*.06
 	if run.action==Run.Action.SEAT:
-		actor.position.x+=(Run.SEAT-run.entry_x)*smoothstep(0,.91,run.age)*run.seat_weight()
+		actor.position.x+=run.seat_slide()
 	if run.action==Run.Action.BATH:
 		var in_shower:=run.progress_in(.04,.81)*(1-smoothstep(.15,1.52,run.release_progress()))
 		actor.position+=Vector2(-138,-94)*in_shower
@@ -152,6 +153,30 @@ func population():
 		parallel.time=now
 		parallel.modulate=Color(.81,.83,.92,window(across,22580,22643,23748,24031))
 		parallel.queue_redraw()
+	# The commuters ignore the player. The walkers cross separately,
+	# behind the taxi and under the red lights before the park.
+	commuter.visible=vx>2260 and vx<5430
+	if commuter.visible:
+		var crossing:=fposmod(now*99.0+650,1700)
+		var opacity:=window(crossing,82,329,1291,1598)
+		commuter.position=Vector2(4820-crossing,503)
+		commuter.scale=Vector2(-.432,.43)
+		commuter.phase=PI*crossing/55
+		commuter.stride=.92
+		commuter.time=now
+		commuter.modulate=Color(.77,.62,.69,opacity)
+		commuter.queue_redraw()
+		if vx<4140:
+			var passage:=fposmod(now*120.0+143,1580)
+			parallel.visible=true
+			parallel.position=Vector2(2210+passage,557)
+			parallel.scale=Vector2(.594,.614)
+			parallel.phase=PI*passage/77
+			parallel.stride=.98
+			parallel.stare=.0
+			parallel.time=now
+			parallel.modulate=Color(.61,.48,.52,window(passage,66,279,1278,1521)*.93)
+			parallel.queue_redraw()
 	stranger.visible=run.shade_opacity>.001
 	if stranger.visible:
 		stranger.position=Vector2(run.shade_x,T.FLOOR)
@@ -297,13 +322,34 @@ func bridge():
 		glow(Vector2(9140+53*ripple,560+i*9),Vector2(147+77*cos(i+now),4),Color(.76,.64,.44,.26+.18*ripple))
 	draw_texture_rect(props.bridge,Rect2(8345,134,1562,700),false,Color("afa4a5"))
 	for j in 2:
-		var x:=8282 if j==0 else 9672
-		# A landing of wet slabs joins the first tread and the path.
+		# Wet sleepers abut the first riser, fanning into the path.
+		# Vary opacity along both axes to keep the pavement reflections.
+		var edge_x:=8582 if j==0 else 9672
+		var outward:=(-1 if j==0 else 1)
 		for k in 4:
-			var base:=Vector2(x,616+31*k)
-			draw_texture_rect(props.tread,Rect2(base,Vector2(300,33)),false,Color("72595a").darkened(.15*k))
-			draw_line(base+Vector2(0,1),base+Vector2(299,1),Color(.78,.56,.34,.49*pow(.5,k)),1.82)
-			draw_line(base+Vector2(113+k%2*87,0),base+Vector2(113+k%2*87,31),Color("150b11"),1.4)
+			var pts:=PackedVector2Array()
+			var colors:=PackedColorArray()
+			var alpha:float=[1.0,.88,.63,.31][k]
+			for h in 3:
+				var y:=618.0+29*k+15*h
+				for n in 13:
+					var u:=n/12.0
+					var d:float=u*(317+15*k+19*sin(k+1.5))
+					var a:=alpha*(1-smoothstep(.33,.99,u))*(1-.35*smoothstep(672,723,y))
+					var ink:Color=Color("a97b62").lerp(Color("675354"),.29*k)
+					if h>0: ink=ink.darkened(.14+.10*h)
+					pts.append(Vector2(edge_x+outward*(d-1),y))
+					colors.append(Color(ink,a))
+			strip(props.tread,pts,colors,13)
+			var lip:=Vector2(edge_x,619.0+29*k)
+			for n in 9:
+				var q:=lip+Vector2(n*outward*28,0)
+				draw_line(q,q+Vector2(outward*28,0),Color(.83,.66,.44,.53*alpha*(1-smoothstep(3,9,n))),1.8,true)
+			var joint:=lip+Vector2(outward*(68+k%2*60),0)
+			draw_line(joint,joint+Vector2(0,27),Color(.075,.04,.05,alpha),1.6)
+			for n in 4:
+				var glint:=Vector2(outward*(52+86*sin(n+k*3.2)*.46),9+n*4)
+				glow(lip+glint,Vector2(51,4),Color(1,.73,.47,.09*alpha))
 	for p in [Vector2(8435,466),Vector2(9020,249),Vector2(9232,249),Vector2(9818,466)]:
 		glow(p,Vector2(263,273),Color(1,.58,.19,.29+.024*cos(7.4*now+p.x)))
 		glow(p,Vector2(64,53),Color(1,.79,.43,.45))

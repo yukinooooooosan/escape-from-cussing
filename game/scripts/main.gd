@@ -101,8 +101,9 @@ func close_window():
 
 func check_background():
 	if page==null:return
-	if page.cruisingPause!=null and int(page.cruisingPause)!=interrupt_epoch:
-		interrupt_epoch=int(page.cruisingPause)
+	var epoch=page.cruisingPause
+	if epoch!=null and int(epoch)!=interrupt_epoch:
+		interrupt_epoch=int(epoch)
 		if run.mode in [Run.Mode.WALK,Run.Mode.HIT]:
 			interrupt()
 		else:
