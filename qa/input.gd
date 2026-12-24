@@ -79,8 +79,17 @@ func test():
 	touch(0,false)
 	advance(69)
 	verify(not g.suspended and r.x>at+60 and r.motion.look<.001,"intentional release resumes")
+	# An orientation change between the DOM event and the next game
+	# tick must give the correct instructions, even for a cancelled tap.
 	r.begin(2190)
+	touch(2,true)
+	touch(2,false,true)
+	verify(g.suspended and not r.pressed and g.cards.resume_hold,"cancel before physics")
+	touch(2,true)
+	advance(1)
+	touch(2,false)
 	g.interrupt()
+	verify(g.suspended and r.pressed and not g.cards.resume_hold,"release before physics")
 	at=r.x
 	touch(0,true)
 	advance(60)

@@ -81,9 +81,7 @@ var hawk_age:=-1.0
 var hawk_response:=0
 var hawk_leave:=0.0
 var handoff:=false
-var sign:=0
 var saw_face:=false
-var afterimage:=false
 var shade_x:=0.0
 var shade_opacity:=0.0
 var shade_walk:=0.0
@@ -94,14 +92,12 @@ var pulse:=0.0
 var taxi_age:=-1.0
 var train_time:=-1.0
 var coach_time:=-1.0
-var passing:=false
 var active_salon:=false
 var bath_time:=0.0
 var leaving_bath:=-1.0
 var film_length:=-1.0
 var left_seat:=-1.0
 var mirror_depart:=-1.0
-var in_frame:=false
 var fallen_shoes:Array[Vector3]=[]
 var chased:=false
 var chase_press:=0.0
@@ -143,9 +139,7 @@ func begin(at:=0.0):
 	hawk_leave=0
 	handoff=at>STALL_END
 	active_salon=at>VANITY
-	sign=0
 	saw_face=false
-	afterimage=false
 	shade_opacity=0
 	shade_walk=0
 	shade_front=0
@@ -160,8 +154,6 @@ func begin(at:=0.0):
 	taxi_age=-1
 	train_time=-1
 	coach_time=-1
-	passing=false
-	in_frame=false
 	chased=false
 	fallen_shoes.clear()
 	chase_press=0
@@ -254,6 +246,30 @@ func finish():
 func progress_in(start:float,duration:float)->float:
 	return smoothstep(start,start+duration,age)
 
+func shower_open()->float:
+	if action!=Action.BATH:return 0
+	var entering:=progress_in(.0,.32)*(1-progress_in(.50,.35))
+	var leaving:=smoothstep(.01,.39,release_progress())*(1-smoothstep(.86,1.55,release_progress()))
+	return maxf(entering,leaving)
+
+func behind_glass()->bool:
+	return action==Action.BATH and age>=.46 and release_progress()<.56
+
+# Both long holds use one path into depth. 0 = corridor, 1 = inside.
+# A safe exit starts at the last planted posture in the room.
+func threshold()->float:
+	var shower:=action==Action.BATH
+	var enter:=clampf((age-.035)/(.92 if shower else .96),0,1)
+	var leave:=clampf((release_progress()-(.15 if shower else .11))/(1.37 if shower else 1.09),0,1)
+	return enter*(1-leave)
+
+func outside()->float:
+	return STALL+32 if action==Action.STALL and out_time>=0 else entry_x
+
+func recess()->Vector2:
+	if action==Action.STALL:return Vector2(STALL-outside(),-43)
+	return Vector2(BATH-138-outside(),-94)
+
 func shower_cycle()->float:
 	return fposmod(snappedf(bath_time,.0000001)+.00000001,7.8)
 
@@ -295,9 +311,6 @@ func stall_x()->float:
 	var u:=age-SWITCH_SHOES
 	return STALL-208.0*(u-.195*(1-exp(-u/.195)))
 
-func stall_offset()->float:
-	return (STALL-entry_x)*smoothstep(.03,.96,age)
-
 func seat_weight()->float:
 	if action==Action.STOOL: return 1.0-progress_in(.87,1.17)
 	if action!=Action.SEAT: return 0.0
@@ -314,6 +327,19 @@ func seat_slide()->float:
 func mirror_black()->float:
 	if action!=Action.VANITY: return 0
 	return progress_in(1.73,.21)*(1-progress_in(2.3,.47))
+
+# The player and the actual moving leaf share the same hinge.
+func bar_open()->float:
+	return smoothstep(DOOR-63,DOOR+84,x)*(1-smoothstep(DOOR+154,DOOR+370,x))
+
+func knob()->Vector2:
+	return Vector2(1781+130*bar_open(),383)
+
+# The hand and the bag share the handle position in world space.
+func handle()->Vector2:
+	var t:=age if action==Action.VANITY else 0.0
+	var pull:=smoothstep(1.29,1.96,t)
+	return Vector2(VANITY+102-18*pull,346-18*pull)
 
 func chase_clock()->float:
 	return age if action==Action.CHASE else -1.0
@@ -394,8 +420,7 @@ func tick(dt:float,hold:bool):
 	if x>=STALL_OPEN and x<13600 and not triggered.has(Action.STALL) and x>STALL_END: lose("late")
 	if x>20660 and x<21590 and motion.sight>.84 and not saw_face:
 		saw_face=true
-		sign=1
-	if x>22560 and x<BOARD and motion.sight>.8: gaze_side=true
+	if x>22560 and x<24000 and train_time<1.14 and motion.sight>.8: gaze_side=true
 	if x>=23400 and x<BOARD and train_time<0:
 		train_time=0
 		cue("pass",x+520,-4)
@@ -420,7 +445,7 @@ func arrival(old:float):
 		start_action(Action.BYE)
 		say("bye",2.12)
 	elif cross_at(old,DOOR-65): cue("bell",DOOR)
-	elif cross_at(old,DOOR+97): cue("close",DOOR,-3)
+	elif cross_at(old,DOOR+328): cue("close",DOOR,-3)
 	elif cross_at(old,3810):
 		taxi_age=0
 		cue("taxi",x+200,-4)
@@ -459,7 +484,24 @@ func arrival(old:float):
 		blocked_final=pressed
 		cue("cloth",x-320,-4)
 
+func steps_inside(dt:float):
+	# The floor sounds change after the silent swap behind the visitor.
+	var bath:=action==Action.BATH
+	var leaving:=out_time>=0
+	var duration:=(1.37 if bath else 1.09) if leaving else (.92 if bath else .96)
+	var phase:=(out_time if leaving else age)-((.15 if bath else .11) if leaving else .035)
+	if phase<0 or phase>duration+dt:return
+	var dist:=recess().length()
+	var strikes:=[.5,1.]
+	if dist>135:strikes=[.25,.5,.75,1.]
+	elif dist>64:strikes=[.30,.70,1.]
+	for t in strikes:
+		if phase+.0000001>=duration*t and phase-dt+.0000001<duration*t:
+			if bath:cue("softstep" if leaving else "heel",x-86,-11 if leaving else -8)
+			else:cue("heel" if leaving else "loafer",STALL,-7)
+
 func special(dt:float,use:bool):
+	if action in [Action.STALL,Action.BATH]:steps_inside(dt)
 	match action:
 		Action.STOOL:
 			if age>=.97 and once("stool"): cue("creak",x,-4)
@@ -487,6 +529,7 @@ func special(dt:float,use:bool):
 				say("gone",2.03)
 			if out_time>=1.28:
 				x=STALL+32
+				last_step=floori(T.phase(x))
 				finish()
 		Action.SEAT:
 			if out_time<0:

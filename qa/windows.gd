@@ -97,6 +97,37 @@ func cinema():
 	for j in 90:r.tick(DT,j%2==0)
 	check(r.mode==Run.Mode.WALK and r.age>=0,"taps don't skip or trap the user")
 
+func mirrors():
+	var r:=Run.new()
+	r.begin(Run.VANITY-1)
+	for tick in 280:
+		r.tick(DT,false)
+		if tick==126:check(r.dress==Run.WEAR_ROBE and r.mirror_black()==1,"robe concealed")
+		if tick==127:check(r.dress==Run.WEAR_PRIVATE and r.mirror_black()==1,"blouse concealed")
+	check(r.x>Run.VANITY and r.dress==Run.WEAR_PRIVATE and not r.saw_face,"salon is safe")
+	for start in [20659,20661,21250,21589,21591]:
+		r.begin(start)
+		for tick in 5:r.tick(DT,true)
+		check(not r.saw_face,"a glance leaves the mirror empty")
+		for tick in 60:r.tick(DT,true)
+		check(r.saw_face==(start>20660 and start<21590),"salon look %d"%start)
+		for tick in 64:r.tick(DT,false)
+		check(r.dress==Run.WEAR_PRIVATE and r.x>start and r.mode==Run.Mode.WALK,"rejoin from mirror")
+	for start in [22485,22890,23410,24420]:
+		r.begin(start)
+		for tick in 67:r.tick(DT,true)
+		check(r.gaze_side==(start>22560 and start<24000),"opposite platform %d"%start)
+	r.begin(23410)
+	for tick in 88:r.tick(DT,false)
+	for tick in 80:r.tick(DT,true)
+	check(not r.gaze_side,"cannot meet the man after his train passes")
+	r.begin(Run.BATH)
+	for tick in 66:
+		r.tick(DT,true)
+		if tick in [16,19,24,29,41,51,52,53,55]:
+			if tick<=29:check(r.shower_open()>.91,"door opens before threshold")
+			if tick>=51:check(r.shower_open()==0 and r.behind_glass(),"shower change hidden")
+
 func final_run():
 	for tick in [0,1,17,41,42,43,44,101,303,478,863,904,905,906,929,1050,-1]:
 		var r:=Run.new()
@@ -133,6 +164,7 @@ func _init():
 	bath()
 	stall()
 	cinema()
+	mirrors()
 	final_run()
 	print("timing checks=",tests," failures=",failures)
 	quit(int(failures>0))

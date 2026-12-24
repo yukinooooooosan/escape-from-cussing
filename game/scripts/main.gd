@@ -67,9 +67,9 @@ func on_resize():
 	if portrait and run.mode in [Run.Mode.WALK,Run.Mode.HIT] and not suspended:
 		interrupt()
 
-func interrupt():
+func interrupt(during_hold:=false):
 	if not suspended:
-		was_holding=down
+		was_holding=down or during_hold
 		suspended=run.mode in [Run.Mode.WALK,Run.Mode.HIT]
 		sound.pause(true)
 	held.clear()
@@ -132,8 +132,7 @@ func _input(event:InputEvent) -> void:
 	if cancelled:
 		if not down:confirm=-1
 		if prev and not down and run.mode==Run.Mode.WALK:
-			interrupt()
-			was_holding=true
+			interrupt(true)
 			return
 	if suspended:
 		# Resume the old hold on touch-down, the old walk on release.
@@ -190,5 +189,6 @@ func render_state():
 		lens.set_shader_parameter("veil",.64 if run.mode==Run.Mode.LOST else 0.0)
 		lens.set_shader_parameter("dawn",stage.ambient())
 	cards.waiting=suspended
+	cards.resume_hold=was_holding
 	cards.hand=down and confirm==run.mode
 	cards.queue_redraw()

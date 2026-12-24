@@ -14,6 +14,7 @@ var title_art:=Plates.picture("front")
 var run:Run
 var hand:=false
 var waiting:=false
+var resume_hold:=false
 
 func _draw():
 	var t:=run.mode_time
@@ -36,7 +37,7 @@ func _draw():
 		Run.Mode.LIGHT: ending()
 	if waiting:
 		draw_rect(FULL,Color(.024,.014,.02,.78))
-		prompt("長押しで再開" if run.pressed else "画面を押して再開",640,374,1)
+		prompt("長押しで再開" if resume_hold else "画面を押して再開",640,374,1)
 
 func title():
 	var t:=run.clock

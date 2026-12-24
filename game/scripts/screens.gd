@@ -133,23 +133,21 @@ func edge_row():
 
 func glass():
 	if run.action!=A.BATH or not stage.plates.has(15):return
-	var a:=run.progress_in(.0,.65)*(1-smoothstep(.06,1.44,run.release_progress()))
-	var water:=a*smoothstep(.32,1.22,run.age)
-	if a<=0:return
-	# Repaint etched glass over the dark, fully clothed figure. Never
-	# reveal the costume during the transition behind the steam.
-	var dest:=Rect2(18749,94,471,449)
-	var plate:Texture2D=stage.plates[15]
-	draw_texture_rect_region(plate,dest,Rect2(48,99,457,440),Color(.8,.96,1,a*.67))
+	var open:=run.shower_open()
+	var a:=(1-open)*float(run.behind_glass())
+	var water:=run.progress_in(.30,.83)*(1-smoothstep(.21,1.27,run.release_progress()))
+	if a<=0 and water<=0:return
+	# Repaint the glass only while the figure is behind the sill. The
+	# costume changes in deep steam with the doors completely closed.
+	var dest:Rect2=stage.special.GLASS
+	if run.behind_glass():stage.special.panels(self,Color(.8,.96,1,.67+.33*open))
 	draw_rect(dest,Color(.76,.87,.92,.18*water))
-	# Opacity increases towards the limestone deposit along the lower
-	# frame. The shoe and skirt contours are lost inside the steam.
 	for i in 18:
 		var v:=i/18.0
-		var veil:=a*smoothstep(.31,.79,run.age)*(.15+.835*smoothstep(.0,.87,v))
+		var veil:=a*(.15+.835*smoothstep(.0,.87,v))
 		var low:=Rect2(dest.position.x,325+12*i,dest.size.x,12.3)
-		var src:=Rect2(48,325+12*i,457,12.3)
-		draw_texture_rect_region(plate,low,src,Color(.81,.98,1,veil))
+		var src:=Rect2(47,325.48+11.836*i,480,12.13)
+		draw_texture_rect_region(stage.plates[15],low,src,Color(.81,.98,1,veil))
 	light(Vector2(18940,419),Vector2(541,257),Color(.82,.97,.98,.32*water))
 	light(Vector2(19011,252),Vector2(390,443),Color(.68,.88,.86,.18*water))
 	for i in 38:

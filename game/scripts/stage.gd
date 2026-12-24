@@ -108,19 +108,13 @@ func refresh() -> void:
 	actor.scale=Vector2.ONE*T.SIZE
 	actor.rotation=ride*(.011*sin(now*2.5+.55)+.004*sin(now*6.02))
 	var shade:=0.0
-	if run.action==Run.Action.STALL:
-		var inside:=run.progress_in(.16,.77)*(1-smoothstep(.10,.91,run.release_progress()))
-		var exit:=smoothstep(.11,1.2,run.release_progress())
-		actor.position+=Vector2(run.stall_offset()+32*exit,-43*inside)
+	if run.action in [Run.Action.STALL,Run.Action.BATH]:
+		var inside:=smoothstep(0,1,run.threshold())
+		actor.position=Vector2(run.outside(),T.FLOOR)+run.recess()*inside
 		actor.scale*=1-.128*inside
-		shade=inside*.06
+		shade=inside*.06 if run.action==Run.Action.STALL else .91*inside*(1-.84*run.shower_open())
 	if run.action==Run.Action.SEAT:
 		actor.position.x+=run.seat_slide()
-	if run.action==Run.Action.BATH:
-		var in_shower:=run.progress_in(.04,.81)*(1-smoothstep(.15,1.52,run.release_progress()))
-		actor.position+=Vector2(-138,-94)*in_shower
-		actor.scale*=1-.13*in_shower
-		shade=.91*in_shower
 	var warm:=0.0
 	for lamp in [-64,178,1312,1668,2720,4014,5275,7994,8721,10931,11833,13100,14240,15665,16850,18120,19150,20630,22200,22900,24510,25770,27125,28320]:
 		warm=maxf(warm,maxf(0.0,1.0-absf(lamp-vx)/354.0)*power)

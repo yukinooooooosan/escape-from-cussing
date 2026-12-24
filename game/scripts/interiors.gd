@@ -219,6 +219,37 @@ func crowd(id:int,p:Vector2,h:float,a:float,tilt:float,c:Color):
 	glow(p,Vector2(h*.71,24),Color(.015,.013,.011,c.a*.79))
 	sprite(tx,p,wh,Vector2(.5,1),tilt+.011*sin(2.1*t+p.x),c)
 
+# Use the exact plate transform on both sides of the actor. Crop each
+# sliding panel at the frame instead of squashing the handles.
+const GLASS:=Rect2(18748.47,97.40,495.0,444.08)
+func panels(target:CanvasItem,tint:Color):
+	var travel:=run.shower_open()*169
+	for right in [false,true]:
+		var source:=Rect2(295 if right else 47,101,232 if right else 248,438)
+		var view:=Rect2(GLASS.position.x+(255.75+travel if right else 0),GLASS.position.y,source.size.x*1.03125-travel,GLASS.size.y)
+		if not right:source.position.x+=travel/1.03125
+		source.size.x-=travel/1.03125
+		target.draw_texture_rect_region(stage.plates[15],view,source,tint)
+
+func shower_doors():
+	var open:=run.shower_open()
+	if open<=0:return
+	# The revealed interior has a tiled back wall, a recessed wet floor
+	# and a warm edge from the room. Preserve the frame around the glass.
+	draw_texture_rect_region(stage.plates[15],GLASS,Rect2(61,122,206,400),Color("8cb7bb"))
+	for j in 6:
+		draw_line(Vector2(18755,144+j*73),Vector2(19240,144+j*73),Color(.08,.18,.20,.32),1.0)
+	for i in 6:
+		draw_line(Vector2(18821+i*73,98),Vector2(18821+i*73,509),Color(.08,.2,.22,.28),1.0)
+	glow(Vector2(18956,162),Vector2(451,227),Color(.43,.94,.88,.46))
+	draw_rect(Rect2(18750,509,487,30),Color(.12,.19,.19,.38))
+	draw_line(Vector2(18750,510),Vector2(19237,510),Color(.08,.13,.14,.65),2.5)
+	for i in 6:
+		var z:=sin(3.95*t+4.51*i)
+		glow(Vector2(19013+z*44,512+4*i),Vector2(184,4),Color(.37,.79,.85,.22+.07*z))
+	glow(Vector2(19004,540),Vector2(461,38),Color(.76,.92,.85,.35))
+	panels(self,Color.WHITE)
+
 func hotel():
 	for n in [[17509,245],[17931,231],[18070,349],[18232,117],[19389,218],[19889,218]]:
 		var x:float=n[0]
@@ -226,6 +257,7 @@ func hotel():
 			glow(Vector2(x,n[1]),Vector2(311,303),Color(1,.27,.34,(.16+.047*cos(t*2+x))*stage.power))
 	if not stage.on_screen(19400,784): return
 	var shower:=run.action==Run.Action.BATH
+	if shower and stage.plates.has(15):shower_doors()
 	var time:=run.bed_clock()
 	var man:=not run.bed_empty()
 	if run.triggered.has(Run.Action.BATH) and vx>=19732: man=false

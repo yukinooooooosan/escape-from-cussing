@@ -13,7 +13,7 @@ PASS
 compare
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-plates=39 different=0 read + upload + readback in ms 952 compared to 1004
+plates=39 different=0 read + upload + readback in ms 990 compared to 982
 
 pose_checks
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
@@ -43,6 +43,13 @@ shoe 2 at 7.0 diff 0.00390625 angle 0.69
 single-shoe steps ["heel", "softstep", "heel"] longest stride 106.4 lean 37.4 knee max px/tick 18.5
 gesture samples=12714 errors=0
 
+contacts
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+contacts 68 held, max error 0.00003051757812 px | 50975 samples, slip 0.00195407844149 px, release jump 0.00421142578125
+peak hip 6.64894104003906 19030 0.767 -1.000, neck 6.87782287597656, toe 16.7164669036865 px/frame
+contact checks=234958 errors=0
+
 motion_limits
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
@@ -66,14 +73,14 @@ bench tests failures=0
 input
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-input checks=33 failures=0
+input checks=35 failures=0
 
 windows
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
 bench sampled success 0..16 in steps of 1/30 s
 gaze sampled success 0..66 in steps of 1/30 s
-timing checks=323 failures=0
+timing checks=354 failures=0
 
 run
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org

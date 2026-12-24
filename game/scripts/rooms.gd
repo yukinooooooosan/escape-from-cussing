@@ -80,16 +80,16 @@ func bar():
 	if stage.on_screen(1813):
 		# The latch swings into the dark reveal and the street projects
 		# a slice of reflected light across the carpet.
-		var open:float=stage.window(vx,1600,1778,1820,2080)
+		var open:float=run.bar_open()
 		if open>.001:
-			var pts:=PackedVector2Array([Vector2(1732,576),Vector2(1876,576),Vector2(1727,722),Vector2(1397,722)])
+			var pts:=PackedVector2Array([Vector2(1761,598),Vector2(1914,598),Vector2(1727,722),Vector2(1397,722)])
 			draw_polygon(pts,PackedColorArray([Color(.73,.83,.96,.24*open),Color(.73,.72,.85,.21*open),Color(.4,.51,.75,.012),Color(.67,.79,.86,.015*open)]))
-			draw_rect(Rect2(1731,135,167,438),Color(.018,.016,.039,open))
+			draw_rect(Rect2(1761,146,153,454),Color(.018,.016,.039))
 			glow(Vector2(1776,460),Vector2(119,299),Color(.27,.44,.79,.26*open))
-			var w:=167.0*(1-open*.98)
+			var w:=153.0*(1-open*.978)
 			var plate:Texture2D=stage.plates[1]
-			draw_texture_rect_region(plate,Rect2(1898-w,135,w,438),Rect2(924,138,161,430))
-			draw_line(Vector2(1898-w,135),Vector2(1898-w,571),Color(.58,.36,.18,open),2.1,true)
+			draw_texture_rect_region(plate,Rect2(1914-w,146,w,454),Rect2(951,149,148,448))
+			draw_line(Vector2(1914-w,146),Vector2(1914-w,600),Color(.58,.36,.18,open),2.1,true)
 
 func street():
 	for n in [[2267,256],[2537,349],[2890,307],[3104,344],[3541,211],[3742,204],[4395,198],[4743,114],[5076,271],[5539,193],[5720,300]]:
@@ -142,7 +142,7 @@ func salon():
 			var color:=Color(.76,.62,.66,a*.94)
 			var pos:=mirror+Vector2(clampf(delta*.14,-24,21),.89*sin(now*2.15))
 			# After the bulbs return the old robe remains inside the glass.
-			var late:=run.active_salon and (t>2.4 or (run.mirror_depart>=0 and run.mirror_depart<1.5))
+			var late:=run.active_salon and (t>=2.11 or (run.mirror_depart>=0 and run.mirror_depart<1.5))
 			var costume:Texture2D=paper.robe_f if not run.active_salon or late else paper.blouse_f
 			sprite(costume,pos+Vector2(0,31),Vector2(85,51),Vector2(.5,.5),0,color)
 			var face:Texture2D=paper.smile if late else paper.head3
@@ -150,9 +150,15 @@ func salon():
 			glow(pos,Vector2(158,138),Color(.93,.47,.51,.11+.04*sin(now)))
 		var intensity:=1-run.mirror_black()
 		if not run.active_salon:
-			glow(Vector2(20578,391),Vector2(142,37),Color(.06,.034,.029,.97))
-			draw_arc(Vector2(20573,369),23,PI,TAU,21,Color("371910"),4.5,true)
-			sprite(paper.bag,Vector2(20573,374),Vector2(62,42))
+			var h:=run.handle()
+			var pull:float=clampf((346-h.y)/18,0,1)
+			var swing:float=pull*(.32-.08*cos(10*t))
+			glow(Vector2(h.x+5,391),Vector2(142,37),Color(.06,.034,.029,.97-pull*.61))
+			draw_set_transform(h,-swing)
+			draw_arc(Vector2(0,23),23,PI,TAU,21,Color("371910"),4.5,true)
+			draw_arc(Vector2(0,23),24,PI,TAU,21,Color("ad825c"),1.1,true)
+			draw_set_transform(Vector2.ZERO)
+			sprite(paper.bag,h+Vector2(0,28).rotated(-swing),Vector2(62,42),Vector2(.5,.5),-swing)
 		for i in 6:
 			var p:=Vector2(20633+74*(1 if i%2 else -1),241+floori(i/2.0)*47)
 			glow(p,Vector2(87,119),Color(.98,.32,.44,.38*power*intensity))

@@ -7,6 +7,7 @@ const SHIN := 115.0
 
 class Leg:
 	var ankle: Vector2
+	var surface:=0.0
 	var knee: Vector2
 	var hip: Vector2
 	var pivot: Vector2
@@ -36,7 +37,8 @@ var fold:=0.0
 var perched:=false
 var seat_slide:=0.0
 var seat_distance:=0.0
-var hiding:=0.0
+var threshold:=-1.0
+var recess:=Vector2.ZERO
 
 func place(x: float, walk: float, heel: float, crouch: float, turn: float, breath: float, brake: float) -> void:
 	shoe_mix = heel
@@ -50,17 +52,17 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 	var stairs := T.stair(x)
 	for i in 2:
 		var local_phase := fposmod(phase+i,2)
-		place_foot(legs[i],floori(phase-local_phase+0.5),local_phase,x,walk,heel,stairs)
+		# Finish settling the airborne step before the first new support.
+		# Using the braking weight after it landed dragged the shoe.
+		var settle:=walk
+		if threshold>=0 and local_phase>=1:
+			settle*=1-smoothstep(0,.24,threshold)
+		place_foot(legs[i],floori(phase-local_phase+0.5),local_phase,x,settle,heel,stairs)
 		if run>0:
 			sprint(legs[i],local_phase,soles[i],run)
 		elif soles[i]<1:
 			legs[i].ankle.y+=(1-soles[i])*6.1
-		if hiding>0:
-			var l:=legs[i]
-			l.foot_origin=l.foot_origin.lerp(Vector2(-58.0+i*47,0),hiding)
-			l.foot_angle*=1-hiding
-			l.contact=l.foot_origin+l.pivot.rotated(l.foot_angle)
-			l.ankle=l.foot_origin+Vector2(15,-23-6*heel).rotated(l.foot_angle)
+		if threshold>=0:cross_sill(legs[i],i,heel,phase)
 	if sit>0:
 		# The trailing shoe comes forward first. The other stays planted
 		# until that foot can carry the load, then crosses the last inch.
@@ -78,6 +80,12 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 	if sit>0:
 		hip=hip.lerp(Vector2(-42 if not perched else -34,-148 if not perched else -189)+Vector2(0,.64*breath),sit)
 	hip+=Vector2(-10,20)*fold
+	var crossing:=sin(PI*threshold) if threshold>=0 else .0
+	if crossing>0:
+		# Dip before stepping over the rail. A softer transfer of weight
+		# prevents a vertical snap when the other knee takes the load.
+		hip.y+=crossing*(8.0+.15*absf(recess.y))
+		hip.x-=(load_shift+5*signf(recess.x))*.45*crossing
 	if run>0:
 		# Takeoff comes just before the other foot lands. During flight the
 		# pelvis rises while the swinging knee passes the loaded one.
@@ -92,7 +100,7 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 		var reach := sqrt(maxf(0,pow(THIGH+SHIN-0.6,2)-d*d))
 		var bound := l.ankle.y-reach + 1.3
 		var diff := hip.y-bound
-		hip.y = (hip.y+bound+sqrt(diff*diff+11.0))*0.5
+		hip.y = (hip.y+bound+sqrt(diff*diff+11.0+210*crossing*crossing))*0.5
 	for i in 2:
 		var l: Leg = legs[i]
 		l.hip = hip+Vector2(6.5*sway-13.0*turn,-1.15*sin(cycle+0.4)*walk)*(1-2*i)
@@ -101,6 +109,52 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 		var along := (THIGH*THIGH-SHIN*SHIN+length*length)/(2.0*length)
 		var bent := sqrt(maxf(0.01,THIGH*THIGH-along*along))
 		l.knee = l.hip+delta.normalized()*along+delta.normalized().orthogonal()*bent
+
+# Reproject the two shoes from the fixed floor into the shrinking actor.
+# Only one shoe moves at a time. Longer crossings add a short extra step,
+# all ending with the same stance under the stall door.
+func cross_sill(l:Leg,i:int,heel:float,phase:float):
+	var t:=threshold
+	var depth:=smoothstep(0,1,t)
+	var size:=T.SIZE*(1-.128*depth)
+	var first:=fposmod(phase+i,2.0)>=1
+	var path:=recess.length()
+	var start:=.0
+	var end:=1.0
+	var prev:=.0
+	var next:=1.0
+	if path>135:
+		if first:
+			if t<.5:end=.25; next=.315
+			else: start=.5; end=.75; prev=.315
+		else:
+			if t<.65:start=.25; end=.5; next=.685
+			else: start=.75; prev=.685
+	elif path>64:
+		if first:
+			if t<.5:end=.3; next=.5
+			else: start=.7; prev=.5
+		else: start=.3; end=.7
+	else:
+		if first:end=.5
+		else:start=.5
+	var u:=smoothstep(start,end,t)
+	var travel:=lerpf(prev,next,u)
+	var rise:=sin(PI*u)
+	var pivot:=l.pivot.lerp(Vector2(31,0),travel)
+	var foot:=l.contact+Vector2(31,0)-l.pivot
+	var hidden:=Vector2(-27+i*47,0)
+	var goal:=recess+hidden*T.SIZE*.872
+	var world:=(foot*T.SIZE).lerp(goal,travel)
+	world+=(pivot-Vector2(31,0))*lerpf(T.SIZE,.872*T.SIZE,travel)
+	l.surface=(recess.y*(travel-depth))/size
+	l.pivot=pivot
+	l.foot_angle=l.foot_angle*(1-travel)+rise*(.08+.12*cos(PI*u))*signf(recess.x)
+	l.contact=(world-recess*depth)/size-Vector2(0,rise*(20+absf(recess.y)*.10))
+	l.foot_origin=l.contact-l.pivot.rotated(l.foot_angle)
+	l.ankle=l.foot_origin+Vector2(15,-23-6*heel).rotated(l.foot_angle)
+	l.planted=rise<.00001 and (l.planted or travel>0)
+	l.weight=1-rise
 
 func place_foot(l: Leg, n: int, f: float, x: float, walk: float, heel: float, stairs: bool) -> void:
 	var end_stance := lerpf(1.15,1.24,heel)

@@ -61,6 +61,8 @@ var look_down:=0.0
 var hands_free:=0.0
 var vanishing:=0.0
 var turn_back:=0.0
+var handle_target:=Vector2.ZERO
+var fetch:=0.0
 
 func act(r:Run)->void:
 	motion=r.motion
@@ -76,8 +78,13 @@ func act(r:Run)->void:
 	wave=r.wave_age
 	nod=exp(-pow((wave-.52)/.17,2))
 	turn_back=0
+	fetch=0
 	attention=0
-	reach=smoothstep(Run.DOOR-208,Run.DOOR-88,r.x)*(1-smoothstep(Run.DOOR-84,Run.DOOR+20,r.x))
+	reach=0
+	if r.x>1533 and r.x<1845:
+		fetch=smoothstep(1533,1673,r.x)*(1-smoothstep(1730,1845,r.x))*(1-smoothstep(0,.3,motion.shoulder))
+		handle_target=(r.knob()-Vector2(ground_x,T.FLOOR))/T.SIZE
+		reach=fetch
 	look_down=0
 	sweat=0
 	bending=0
@@ -85,9 +92,13 @@ func act(r:Run)->void:
 	modest=float(dress==Run.WEAR_ROBE)
 	hands_free=0
 	vanishing=0
+	gait.threshold=-1
+	if r.action in [Run.Action.STALL,Run.Action.BATH]:
+		ground_x=r.outside()
+		gait.recess=r.recess()
+		gait.threshold=r.threshold()
 	if r.action==Run.Action.STALL:
 		var leave:=smoothstep(.11,1.2,r.release_progress())
-		ground_x+=r.stall_offset()+32*leave
 		bending=sin(r.progress_in(.01,1.06)*PI)*.54+.55*sin(PI*leave)
 		reach=sin(r.progress_in(.0,.77)*PI)+sin(PI*leave)
 		turn_back=smoothstep(0,.66,r.age)*(1-leave)
@@ -95,7 +106,7 @@ func act(r:Run)->void:
 		turn_back=maxf(turn_back,.94*sin(smoothstep(.0,.95,r.release_progress())*PI))
 		look_down=turn_back*.14
 	if r.action==Run.Action.BATH:
-		bathing=r.progress_in(.04,.81)*(1-smoothstep(.15,1.52,r.release_progress()))
+		bathing=smoothstep(0,1,gait.threshold)
 		turn_back=.53*bathing
 		bending=sin(PI*bathing)*.52
 		modest=clampf(modest+.46*sin(PI*bathing),0,1)
@@ -106,7 +117,9 @@ func act(r:Run)->void:
 		turn_back=.34*r.progress_in(.06,.99)*(1-r.progress_in(3.11,.85))
 		bending=.7*r.progress_in(.51,.94)*(1-r.progress_in(2.26,.65))
 		look_down=.13*sin(r.progress_in(.0,3.3)*PI)
-		reach=sin(PI*r.progress_in(.19,1.88))
+		fetch=r.progress_in(.28,.92)*(1-r.progress_in(1.97,.31))
+		handle_target=(r.handle()-Vector2(ground_x,T.FLOOR))/T.SIZE
+		reach=fetch
 	if r.action==Run.Action.SEAT:
 		attention=sit*(.69+.31*sin(.94*r.age))
 		turn_back=attention*.21
@@ -120,7 +133,6 @@ func act(r:Run)->void:
 		loss=exp(-pow((r.age-Run.WIG_LOSS-.04)/.31,2))
 		look_down=fall_mass*.18-.101*loss+.08*sin(PI*r.progress_in(16.3,4.42))
 	else: loss=0.0
-	gait.hiding=r.progress_in(.29,.61)*(1-smoothstep(.21,1.16,r.release_progress())) if r.action==Run.Action.STALL else 0.0
 	gait.fold=bending
 	gait.sit=sit
 	gait.seat_slide=r.seat_slide()/T.SIZE
@@ -168,6 +180,7 @@ func _draw() -> void:
 	for i in 2:
 		var l: Gait.Leg = gait.legs[i]
 		var floor_pos := Vector2(l.foot_origin.x+31.0,(T.height(ground_x+(l.foot_origin.x+31.0)*T.SIZE)-gait.floor_world)/T.SIZE)
+		if gait.threshold>=0:floor_pos.y=l.surface
 		var lift := maxf(0,floor_pos.y-l.contact.y)
 		ellipse(floor_pos+Vector2(0,1.3),Vector2(44+0.2*lift,4.1),Color(shadow,(0.22+0.31*l.weight)/(1+lift*0.08)))
 	draw_leg(1)
@@ -219,15 +232,35 @@ func draw_leg(i: int) -> void:
 	draw_polyline(edge(points,1,2),Color(0.73,0.45,0.32,0.10+edge_light*0.26),0.98,true)
 	var shoe: String=["pump","shoe","pump","slipper"][dress]
 	var shoe_h:float=[40.0,31.0,40.0,26.0][dress]
-	if gait.hiding>.95: tones=Color("b8aba7")
 	if gait.soles[i]<.5:
 		shoe="foot"
 		shoe_h=32.5
 	var width := 64.0 if T.stair(ground_x+(l.foot_origin.x+31.0)*T.SIZE) else 69.0
-	if shoe=="foot": width=59; shoe_h=38.0
-	if shoe=="slipper":
-		sprite(parts.ankle,l.foot_origin,Vector2(58,39),Vector2(.00,1.05),l.foot_angle,Color("c5afa0") if i==0 else Color("977f71"))
-	sprite(parts[shoe],l.foot_origin,Vector2(width,shoe_h),Vector2(0,1),l.foot_angle,(Color("756269") if i==0 else Color("544953")) if shoe=="foot" else (Color("d6cacc") if i==0 else Color("88818b")))
+	if shoe=="foot" or shoe=="slipper":
+		draw_ankle(l,i,shoe=="slipper",v)
+		if shoe=="foot":return
+	sprite(parts[shoe],l.foot_origin,Vector2(width,shoe_h),Vector2(0,1),l.foot_angle,Color("d6cacc") if i==0 else Color("88818b"))
+
+func draw_ankle(l:Gait.Leg,i:int,bare:bool,shin:Vector2):
+	# Curve the canvas from the direction of the shin to the arch.
+	# Only the toe and heel retain the orientation of the sole.
+	var c:=Color("d5b4a0") if i==0 else Color("ab9089")
+	if not bare:c=Color("604f5d") if i==0 else Color("493d4a")
+	var pts:=PackedVector2Array()
+	var colors:=PackedColorArray()
+	var sz:=Vector2(58,36) if bare else Vector2(59,33.5)
+	var cx:=.22 if bare else .19
+	for j in 17:
+		var v:=j/16.0
+		var flex:=smoothstep(.025,.63,v)
+		for k in 5:
+			var u:=k/4.0
+			var fixed:=l.foot_origin+Vector2(u*sz.x,(v-1)*sz.y-(4.2 if bare else 0.0)).rotated(l.foot_angle)
+			var calf:=l.ankle+shin*(v*32-11)+shin.orthogonal()*(u-cx)*60
+			pts.append(calf.lerp(fixed,flex))
+			var light:=.78+.22*smoothstep(.02,.31,u)
+			colors.append(Color(c*light,smoothstep(.02,.36,v)))
+	strip(parts.ankle if bare else parts.foot,pts,colors,5)
 
 func edge(pts: PackedVector2Array, start: int, stride: int) -> PackedVector2Array:
 	var result := PackedVector2Array()
@@ -481,7 +514,9 @@ func gesture(origin:Vector2,upper:float,lower:float,tint:Color,open:float=0.0,tw
 		points.append(hinge-tangent)
 		points.append(hinge+tangent)
 	strip(parts[shirt+"_cuff"],points,PackedColorArray([tint]))
-	if sprint>.14 and fall_mass<.34:
+	if fetch>.10 and origin==far_shoulder:
+		sprite(parts.lap,wrist,Vector2(51,31),Vector2(.29,.28),lerpf(lower+PI*.5,0,fetch),Color("eee0d4"))
+	elif sprint>.14 and fall_mass<.34:
 		sprite(parts.run_fist,wrist,Vector2(49,27),Vector2(.36,.46),lower+PI*.5+twist,tint)
 	elif sit>.25:
 		sprite(parts.lap,wrist,Vector2(50,30),Vector2(.29,.24),lower+1.14,tint)
@@ -495,6 +530,9 @@ func near_arm():
 	var raised:=smoothstep(-.08,.31,wave)*(1-smoothstep(1.04,1.54,wave))
 	var active:=maxf(raised,maxf(hands_free,maxf(modest,maxf(bathing,sit))))
 	if active<.06:
+		draw_grip()
+		return
+	if modest>.9 and bathing<.045:
 		draw_grip()
 		return
 	var top:=shoulder
@@ -524,6 +562,15 @@ func near_arm():
 		b=lerpf(b,-.97-.045*sin(motion.clock*1.27),sit)
 	gesture(top,a,b,fabric,raised,twist)
 
+func fetch_angles()->Vector2:
+	# Lead with the wrist, then settle the bent fingertips on the handle.
+	var arc:=Vector2(-9,-42)*sin(PI*fetch) if dress==Run.WEAR_ROBE else Vector2.ZERO
+	var d:=handle_target-Vector2(28,16)+arc-far_shoulder
+	var distance:=clampf(d.length(),10,143.99)
+	var upper:=d.angle()+acos(clampf((76.0*76-68*68+distance*distance)/(2*76*distance),-1,1))
+	var forearm:=d.normalized()*distance-Vector2.from_angle(upper)*76
+	return Vector2(wrapf(upper-PI*.5,-PI,PI),wrapf(forearm.angle()-PI*.5,-1.5*PI,.5*PI))
+
 func far_arm():
 	if sprint<.0001 and sit<.001 and reach<.0001 and modest<=0 and bathing<.001 and hands_free<.0001:
 		draw_hanging_arm()
@@ -536,8 +583,13 @@ func far_arm():
 	b=lerpf(b,-1.54+.75*pump,sprint)+.38*fall_mass
 	a=lerpf(a,-.18,sit)
 	b=lerpf(b,-.98,sit)
-	a=lerpf(a,-.90,reach)
-	b=lerpf(b,-1.51,reach)
+	if fetch>0:
+		var angles:=fetch_angles()
+		a=lerpf(a,angles.x,fetch)
+		b=lerpf(b,angles.y,smoothstep(0,.90,fetch))
+	else:
+		a=lerpf(a,-.90,reach)
+		b=lerpf(b,-1.51,reach)
 	a=lerpf(a,-1.62+.13*sin(m.clock*2.03),bathing)
 	b=lerpf(b,-3.88+.19*cos(m.clock*2.03),bathing)
 	gesture(far_shoulder,a,b,fabric*far_tint,0,-.28*reach)
