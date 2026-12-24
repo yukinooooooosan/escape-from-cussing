@@ -4,10 +4,19 @@ const Run = preload("res://scripts/journey.gd")
 const A = preload("res://scripts/actor.gd")
 const S = preload("res://scripts/stranger.gd")
 const BENCH := Run.BENCH
-const WALLS := {5:"park_b",6:"park_a",7:"park_d",8:"park_c",9:"park_a"}
+const WALLS := [
+	"salon_a","salon_b","salon_c","locker_a","locker_b",
+	"park_b","park_a","park_d","park_c","park_a",
+	"cinema_a","cinema_b","cinema_a","cinema_c",
+	"tower_a","tower_b","tower_c","tower_b",
+	"dream_a","dream_b","locker_b","dream_c","gate","dawn","dawn_b"
+]
 const ORIGIN := -480.0
 var run: Run
 var actor := A.new()
+var rooms := preload("res://scripts/rooms.gd").new()
+var masking := preload("res://scripts/screens.gd").new()
+var runner := S.new()
 var stranger := S.new()
 var props := {}
 var plates := {}
@@ -23,11 +32,18 @@ var camera_lag := 0.0
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	for n in ["bench","seat","trunk","leaves","curtain","pillar","glow","pool","haze","grad","grain","mist"]:
+	for n in ["bench","seat","trunk","leaves","curtain","pillar","glow","pool","haze","grad","grain","mist","door","bank","lift","gate","frock","reel","key","tread"]:
 		props[n]=load("res://art/props/"+n+".png")
 	for i in 4: people[i]=load("res://art/people/reach%d.png"%i)
+	for name in ["claw","fingers","welcome","fist"]: people[name]=load("res://art/people/"+name+".png")
+	rooms.stage=self
+	add_child(rooms)
 	add_child(stranger)
 	add_child(actor)
+	add_child(runner)
+	runner.visible=false
+	masking.stage=self
+	add_child(masking)
 	add_child(foreground)
 	foreground.draw.connect(front)
 
@@ -47,7 +63,7 @@ func refresh() -> void:
 	for i in plates.keys():
 		if i<tile-1 or i>tile+2: plates.erase(i)
 	for i in range(tile-1,tile+3):
-		if i in WALLS and i not in plates:
+		if i>=0 and i<WALLS.size() and i not in plates:
 			plates[i]=load("res://art/back/"+WALLS[i]+".webp")
 	power=1.0-0.20*pow(maxf(0.0,sin(now*1.43)),35.0)*(.5+.5*cos(now*27.5))
 	actor.position = Vector2(vx,T.FLOOR-T.level(vx)*T.RISE)
@@ -55,11 +71,14 @@ func refresh() -> void:
 	actor.motion = run.motion
 	actor.dress = run.dress
 	var warm := 0.0
-	for lamp in [7994.0,8721.0,10931.0,11833.0]:
+	for lamp in [158,1668,2720,4014,5275,7994,8721,10931,11833,13100,14240,15665,16850,18120,19150,20310,22200,22900,24510,25770,27125,28320]:
 		warm = maxf(warm,maxf(0.0,1.0-absf(lamp-vx)/354.0)*power)
+	warm=maxf(warm,smoothstep(28900,29800,vx))
 	actor.edge_light=warm
 	actor.modulate=Color("d7cfd7").lerp(Color("fff5e4"),warm)
-	actor.fallen=smoothstep(0,0.3,run.mode_time) if run.mode==Run.Mode.HIT else 0
+	if vx<3440 or (vx>22500 and vx<27680): actor.modulate*=Color("fff2ed")
+	if vx>14790 and vx<15950 and run.held_in_cover(): actor.modulate*=Color("9b8c9a")
+	actor.fallen=smoothstep(0,0.3,run.mode_time) if run.mode==Run.Mode.HIT else float(run.mode==Run.Mode.LOST)
 	actor.pose()
 	stranger.visible=run.shade_opacity>0.001
 	if stranger.visible:
@@ -71,12 +90,30 @@ func refresh() -> void:
 		stranger.recoil=run.shade_recoil
 		stranger.modulate=Color(1.25,1.22,1.14,run.shade_opacity)
 		stranger.queue_redraw()
+	rooms.refresh()
+	masking.refresh()
+	var dash:=run.beat("wc")
+	runner.visible=dash.t>=0.13 and dash.t<2.2
+	if runner.visible:
+		# The figure is coming towards the viewer, then across the path.
+		var u:=smoothstep(.13,2.21,dash.t)
+		var t:=smoothstep(.2,1.34,dash.t)
+		var size:=.34+.49*t+1.02*smoothstep(1.18,2.18,dash.t)
+		runner.position=Vector2(10383+204*pow(u,3),536+88*t+392*smoothstep(1.34,2.26,dash.t))
+		runner.scale=Vector2(.78,1)*size
+		runner.phase=dash.t*9.7
+		runner.stride=1.12
+		runner.stare=1.0-smoothstep(1.54,1.97,dash.t)
+		runner.time=now
+		runner.reaching=sin(t*2.3)*.64
+		runner.modulate=Color(1.33,1.27,1.16,smoothstep(.13,.52,dash.t)*(1-smoothstep(1.63,2.2,dash.t)))
+		runner.queue_redraw()
 	queue_redraw()
 	foreground.queue_redraw()
 
 func _draw() -> void:
 	if run==null: return
-	for i in range(25):
+	for i in WALLS.size():
 		if i in plates:
 			var px := ORIGIN+1280*i
 			if on_screen(px+640,680):
@@ -97,10 +134,15 @@ func plate(tex:Texture2D, px:float, index:int) -> void:
 		var edges := [l,16.0,1260.0,1300.0]
 		for k in 4:
 			var x: float = edges[k]
-			p.append(Vector2(px+x+dx,t*720.0))
+			var y:=t*720.0
+			if index==16: y-=192
+			if index==15 or index==17: y=t*912.0-192.0
+			p.append(Vector2(px+x+dx,y))
 			var u := (x+20)/1320
-			uv.append(Vector2(1.0-u if index==9 else u,t))
-			c.append(Color(1,1,1,0 if k==0 and index>0 else 1))
+			uv.append(Vector2(1.0-u if index in [9,17] else u,t))
+			var alpha:=0.0 if k==0 and index>0 else 1.0
+			var tint:=Color("df9eb6") if index==20 else Color.WHITE
+			c.append(Color(tint,alpha))
 			var a: int=j*4+k
 			if k<3 and j<15: ids.append_array([a,a+1,a+4,a+4,a+1,a+5])
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(),ids,p,c,uv,[],[],tex.get_rid())
@@ -236,8 +278,8 @@ func swing(x:float):
 		var theta := 0.066*sin(now*2.4+2.1*i)
 		if i==0 and t>0:
 			theta-=1.05*sin(t*PI*.53)*exp(-maxf(t-1.03,0)*1.55)
-		var bob:=Vector2(center+48*sin(theta),225+244*cos(theta*.62)+43*absf(theta))
-		var width:=46.0+13.5*absf(theta)
+		var bob:=Vector2(center-26*sin(theta),225+244*cos(theta*.62)+84*absf(theta))
+		var width:=46.0+39.0*absf(theta)
 		for j in [-1,1]:
 			var a := Vector2(center+45*j,226)
 			var end:=bob+Vector2(width*j,3*sin(theta)*j)
@@ -245,7 +287,7 @@ func swing(x:float):
 			draw_dashed_line(a,end,Color("998064"),1.8,3.5)
 			draw_circle(a,6,Color("574337"))
 		sprite(props.grain,bob,Vector2(width*2+9,16+14*absf(theta)),Vector2(.5,.5),theta*.068,Color("a9816c"))
-		glow(Vector2(bob.x,564+theta*9),Vector2(177+absf(theta)*70,23),Color(.05,.04,.06,.95))
+		glow(Vector2(bob.x,564+absf(theta)*51),Vector2(177+absf(theta)*70,23),Color(.05,.04,.06,.95))
 
 func restroom(x:float):
 	var t:=-1.0
@@ -258,12 +300,7 @@ func restroom(x:float):
 	if t>=0 and t<2.0:
 		var v:=smoothstep(0.13,.93,t)
 		glow(Vector2(x,531+76*v),Vector2(106,242),Color(.024,.02,.028,v),"pool")
-		var factor:=smoothstep(.53,1.96,t)
-		var head:=Vector2(x+factor*130,365-142*factor)
-		var size:=Vector2(56,84)*(1+1.4*factor)
-		var c:=Color(.7,.73,.68,smoothstep(.4,.66,t)*(1-smoothstep(1.49,1.92,t)))
-		sprite(stranger.shirt,head+Vector2(0,82+133*factor),size*1.68,Vector2(.5,.5),-factor*.34,c)
-		sprite(stranger.mask,head,size,Vector2(.5,.55),-.22,c)
+		glow(Vector2(x,547+62*v),Vector2(95+88*v,35),Color(.011,.012,.018,v))
 
 func front() -> void:
 	if vx>5150 and vx<13050:

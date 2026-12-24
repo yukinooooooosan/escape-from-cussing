@@ -10,7 +10,7 @@ func _init():
 	for delay in [-1.0,-0.5,0.35,0.60,0.0]:
 		var r:=Run.new()
 		r.begin(7330.0)
-		var b: Run.Beat=r.events[1]
+		var b: Run.Beat=r.beat("bench")
 		var early:=0.0
 		var target:=b.target
 		var rechecked:=false

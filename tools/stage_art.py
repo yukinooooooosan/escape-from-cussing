@@ -55,8 +55,37 @@ def park():
     for n,r,w in [('face',(70,0,574,465),220),('mask',(599,0,966,471),198),('shirt',(1054,0,1430,496),196),('arm',(126,470,428,1024),123),('leg',(564,471,888,1024),121),('boot',(998,687,1536,1024),140)]:
         cutouts.part(ghost,r,'shade_'+n,w,threshold=142)
 
+def interior():
+    im=Image.open(src/'locker_a.png')
+    key=im.crop((851,474,882,537))
+    # The key's pivot stays inside the recess. Behind it the same door
+    # provides an uninterrupted strip of hammered metal.
+    matte(key,'key',[[12,1,19,3,20,13,28,29,26,52,19,60,9,58,4,51,4,28,11,11]],
+        [[15,27,19,31,21,41,20,47,17,51,13,50,11,41,12,32]])
+    im.paste(im.crop((883,476,914,537)),(851,476))
+    door=im.crop((842,241,937,743))
+    door.save(props/'door.png')
+    im.crop((645,232,1036,758)).save(props/'bank.png')
+    im=Image.open(src/'tower_a.png')
+    im.crop((712,298,1014,742)).save(props/'lift.png')
+    im=Image.open(src/'gate.png')
+    im.crop((645,305,1028,739)).save(props/'gate.png')
+    im=Image.open(src/'tower_b.png')
+    im.crop((920,751,1364,837)).save(props/'tread.png')
+    im=Image.open(src/'cinema_b.png')
+    cutouts.out=actors
+    hand=cutouts.sheet("hands")
+    for n,r,w in [('claw',(0,0,760,504),395),('welcome',(771,0,1536,505),382),
+                  ('fingers',(0,522,701,1024),166),('fist',(705,540,1536,1024),390)]:
+        cutouts.part(hand,r,n,w,154)
+    im=Image.open(src/'dream_c.png')
+    matte(im.crop((846,340,1010,731)),'frock',[
+        [81,4,90,11,87,27,93,38,124,50,130,62,141,131,138,151,133,161,142,177,132,183,117,166,122,157,116,127,111,103,105,126,126,203,139,279,149,319,117,333,87,336,87,359,112,372,112,383,50,383,51,376,73,365,77,333,52,331,10,320,23,245,42,125,42,101,34,137,33,163,29,182,18,178,19,157,20,149,17,133,23,63,26,54,42,49,63,43,68,36,74,36,74,21,72,15]])
+    matte(im.crop((37,46,261,257)),'reel',[
+        [9,110,15,75,31,42,51,23,90,9,132,11,166,22,194,51,207,76,211,120,201,154,187,173,161,193,124,206,86,203,51,186,27,162,14,137]])
 def makewall(name):
     image=Image.open(src/(name+'.png')).convert("RGB")
+    if name=='dawn': image=image.crop((0,0,int(image.width*.90),image.height))
     # Horizontal ends on each plate fade only into adjacent scenery.
     # Godot draws foreground tree trunks or moving drapery over the joints.
     image=image.resize((1280,720),Image.Resampling.LANCZOS)
@@ -85,4 +114,5 @@ def gradients():
 if __name__=='__main__':
     for arg in sys.argv[2:]:
         if arg=='props': park();gradients();borders()
+        elif arg=='interior': interior()
         else: makewall(arg)

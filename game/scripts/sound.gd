@@ -45,6 +45,11 @@ func play(id: String, dx := 0.0, db := 0.0, rate := 1.0) -> void:
 
 func tick(run,dt: float):
 	if muted: return
+	if run.mode==run.Mode.TITLE:
+		for p in loops.values():
+			if p.playing: p.stop()
+			p.volume_db=-75
+		return
 	var x: float=run.x
 	var open_air := smoothstep(5580,6300,x)*(1.0-smoothstep(11520,12575,x))
 	var cinema := smoothstep(11520,12575,x)*(1.0-smoothstep(17100,17860,x))
@@ -66,5 +71,17 @@ func tick(run,dt: float):
 			rate*=1+.021*sin(run.clock*11.2)
 		play(cue[0],cue[1]-x,db,rate)
 
+func pause(quiet: bool):
+	for p in players: p.stream_paused=quiet
+	for p in loops.values(): p.stream_paused=quiet
+	muted=quiet
+
 func flush():
 	for p in players: p.stop()
+
+func _exit_tree() -> void:
+	flush()
+	for p in loops.values():
+		p.stop()
+		p.stream=null
+	loops.clear()
