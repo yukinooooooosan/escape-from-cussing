@@ -21,6 +21,7 @@ def part(img,box,name,w=0,threshold=182,extra=0,alpha=None):
         ids,n=ndimage.label(nearbg)
         edges=np.unique(np.concatenate((ids[0],ids[-1],ids[:,0],ids[:,-1])))
         mask=~np.isin(ids,edges[edges!=0])
+        if name.startswith(('reach','shade','trunk','leaves')): mask &= ~nearbg
         lbl,n=ndimage.label(mask)
         mask=np.isin(lbl,np.argsort(np.bincount(lbl.ravel())[1:])[-1-extra:]+1)
         alpha=ndimage.gaussian_filter(mask.astype(float),.60)
