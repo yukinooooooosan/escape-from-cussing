@@ -10,6 +10,9 @@ func _init():
 	var rate:=10
 	if args.has("--fps"): rate=int(args[args.find("--fps")+1])
 	assert(60%rate==0 and rate>=10)
+	var accidents:Array[String]=[]
+	if args.has("--failures"):
+		accidents.assign(["bench","gaze","late","early","row","room","hands"])
 	var r:=Run.new()
 	r.begin()
 	var start:=rate*2
@@ -19,19 +22,37 @@ func _init():
 	var edges:=[[rate,true,"title"],[start,false,"start"]]
 	var frames:={}
 	var seen:=[]
-	for n in 320*rate:
+	for n in (420 if accidents else 320)*rate:
 		now=start+n
-		down=Controls.hold(r,watch,.334,"",watch>1)
+		var expected:String=accidents[r.retries] if r.retries<accidents.size() else ""
+		var label:String=Run.Action.keys()[r.action]
+		if r.mode==Run.Mode.LOST:
+			label="retry_"+r.cause
+			down=r.mode_time>=2.2 and r.mode_time<2.48
+			if r.mode_time>=2.48 and previous==1:
+				# main.gd confirms on release, before the next physics step.
+				r.retry()
+		else:
+			down=Controls.hold(r,watch,.334,expected,watch>1)
 		if int(down)!=previous and n>0:
-			edges.append([now,down,Run.Action.keys()[r.action]])
+			edges.append([now,down,label])
 		previous=int(down)
 		for i in int(60/rate): r.tick(1./60,down)
+		if r.mode==Run.Mode.LIGHT:break
 		if r.mode!=Run.Mode.WALK:
-			if r.mode!=Run.Mode.LIGHT:
-				printerr("planner failed ",r.cause)
+			if r.cause!=expected or expected=="":
+				printerr("planner failed ",r.cause," expected ",expected)
 				quit(1)
 				return
-			break
+			if r.mode==Run.Mode.LOST and r.mode_time>=1.0 and expected not in seen:
+				frames[str(now)]="lost_"+expected
+				seen.append(expected)
+			continue
+		if r.retries>0 and r.alive_time>=.52:
+			var restart:="retry_"+accidents[r.retries-1]
+			if restart not in seen:
+				frames[str(now)]=restart
+				seen.append(restart)
 		for mark in [520,2460,4860,5890,7430,8820,9460,11166,12570,13220,14200,16244,18110,19790,21250,22950,25650,27000,28550,29750,31200,31700,33120,35000,36850]:
 			if r.x>=mark and not seen.has(mark):
 				frames[str(now)]="x%05d"%mark
@@ -41,7 +62,11 @@ func _init():
 			if r.action==pair[0] and r.age>=pair[1] and marker not in seen:
 				frames[str(now)]=marker
 				seen.append(marker)
-	if r.mode!=Run.Mode.LIGHT:printerr("planner did not reach ending");quit(1);return
+	if r.mode!=Run.Mode.LIGHT or r.retries!=accidents.size():
+		printerr("planner did not reach ending with all expected failures");quit(1);return
+	for why in accidents:
+		if not ("lost_"+why in frames.values() and "retry_"+why in frames.values()):
+			printerr("missing failure capture for ",why);quit(1);return
 	frames[str(now+rate*5)]=Run.Mode.keys()[r.mode]
 	print(JSON.stringify({"fps":rate,"input":edges,"samples":frames,"last":now+rate*5}))
 	quit()

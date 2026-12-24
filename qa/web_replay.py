@@ -18,6 +18,7 @@ HARNESS="""
   const inputs = new Map(plan.input.map(([frame,down,action])=>[frame,{down,action}]));
   const output = window.playtest={frame:0,count:0,done:false,elapsed:0};
   if (plan.poses) window.poses = {};
+  if (plan.failures) window.recovered = {};
   let t0;
   function button(down) {
     const canvas=document.getElementById('canvas');
@@ -44,6 +45,17 @@ HARNESS="""
         const edge=inputs.get(index);
         if(edge) {button(edge.down); console.log('key',index,edge.down,edge.action)}
         cb(t);
+        const target=plan.samples[index];
+        if (plan.failures && target && /^(lost|retry)_/.test(target)) {
+          // Freeze the actual frame before a compositor or screenshot delay.
+          const c=document.getElementById('canvas');
+          const dst=document.createElement('canvas');
+          dst.width=640;
+          dst.height=360;
+          const h=Math.min(c.height,c.width*9/16),w=h*16/9;
+          dst.getContext('2d').drawImage(c,(c.width-w)/2,(c.height-h)/2,w,h,0,0,640,360);
+          window.recovered[target]=dst.toDataURL().split(',')[1];
+        }
         if (plan.poses && index >= 80 && index <= 118) {
           // Copy a fixed crop before the browser releases the WebGL buffer.
           const c=document.getElementById('canvas');
@@ -80,15 +92,18 @@ def verify_ending(path):
 def replay(a,server):
     argv=['godot','--headless','--path',str(ROOT/'game'),'--script',str(ROOT/'qa/trace.gd'),'--','--fps',str(a.fps)]
     if a.quick: argv+=['--quick']
+    if a.failures: argv+=['--failures']
     if a.poses:
         trace={'input': [[4,True,'title'],[9,False,'go'],[87,True,'stop'],[101,False,'release']],
                'samples':{},'last':119,'poses':True}
     else:
         trace=json.loads(subprocess.check_output(argv,text=True).strip().splitlines()[-1])
     trace['touch']=a.mobile
+    trace['failures']=a.failures
     print('trace',trace,flush=True)
     errors=[]
-    moments=sorted((int(t),k) for t,k in trace['samples'].items())
+    moments=sorted((int(t),k) for t,k in trace['samples'].items()
+                   if not k.startswith(('lost_','retry_')))
     with sync_playwright() as p:
         if a.engine=='chromium':
             browser=p.chromium.launch(executable_path=shutil.which('chromium'),headless=not a.headed,
@@ -140,6 +155,15 @@ def replay(a,server):
                     strip.paste(image,(1+n*176,1))
             strip.save(a.out/'mobile.webp',lossless=True)
             print('39 browser frames and strip verified')
+        if a.failures:
+            recovered=page.evaluate('window.recovered')
+            names={v for v in trace['samples'].values() if v.startswith(('lost_','retry_'))}
+            for name, data in recovered.items():
+                assert name in names
+                (a.out/(name+'.png')).write_bytes(base64.b64decode(data,validate=True))
+            print('Recovered frames',list(recovered))
+            if not a.stop:
+                assert len(names)==14 and names==set(recovered)
         browser.close()
     if not a.stop and not a.poses:
         assert info['done'] and info['count']==len(trace['input'])
@@ -152,6 +176,7 @@ def main():
     ap.add_argument('--build',type=Path,default=ROOT/'build/web')
     ap.add_argument('--out',type=Path,default=ROOT/'outputs/replay-web')
     ap.add_argument('--quick',action='store_true')
+    ap.add_argument('--failures',action='store_true',help='Fail once for each reason, tap to retry, then escape.')
     ap.add_argument('--mobile',action='store_true')
     ap.add_argument('--fps',type=int,default=10)
     ap.add_argument('--engine',choices=['chromium','firefox','webkit'],default='chromium')
@@ -161,7 +186,7 @@ def main():
     ap.add_argument('--timeout',type=int,default=1600)
     a=ap.parse_args()
     if a.poses:
-        if a.stop or a.quick: ap.error('--poses uses a short dedicated replay')
+        if a.stop or a.quick or a.failures: ap.error('--poses uses a short dedicated replay')
         a.mobile=True
         a.fps=15
     if a.mobile and a.engine=='firefox': ap.error('Firefox does not emulate mobile viewports')
