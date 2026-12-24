@@ -2,7 +2,7 @@
 
 ## 東京版の現在地
 
-作業ブランチは revision/tokyo。公開済み revision/cruising の直後から分岐。店舗、劇場、公園、駅など全区間の背景と原画Bの顔を導入。通常プレイの順路と判定を維持した。[東京版の実画面と検証](docs/TOKYO.md)、[ギミックの差し替え](docs/ENCOUNTERS.md) を参照。公開中の Pages は従来版のまま。以下は先行版の記録と末尾に今回の実装記録。
+作業ブランチは revision/tokyo。公開済み revision/cruising の直後から分岐。店舗、劇場、公園、駅など全区間の背景と原画Bの顔を導入。通常プレイの順路と判定を維持した。[東京版の実画面と検証](docs/TOKYO.md)、[ギミックの差し替え](docs/ENCOUNTERS.md) を参照。[GitHub Pages](https://yukinooooooosan.github.io/escape-from-cussing/) で東京版を公開。以下は先行版の記録と末尾に今回の実装記録。
 
 ## 改訂版の現在地
 
@@ -186,3 +186,8 @@ AnimationPlayer の固定カーブと、現在の歩相を保持できる解析�
 - revision/tokyo でベンチ・追手・個室・映画館・シャワーを分離。手順は docs/ENCOUNTERS.md。Godot 4.8 の全ヘッドレス検査と字幕検査が通過。任意着席・読書のみの差し替え版も検査。
 - B案の原画を2方向で切り抜き、補間角度・まばたき・短髪・劇中映画と全25区画を更新。初回の確認後、時計・扇風機・鏡・橋・向きの逆になる駅名を修正。新しい明暗で比較した上で Web 冒頭の基準画像を変更。全ヘッドレス検査、27枚の遮蔽検査、Chromium の持ち替え・タブ試験、Linux 版起動が通過。実際の端末は未検証。
 - 54de1ee と 4cd625b が独立した復元点。Web版で最後の白地の題字まで到達。後で発見した案内板前のベンチの描画漏れを修正し、Godot で全編、Web で冒頭から公園の橋まで再試験。新旧の判定に差はない。東京版の検査記録は docs/TOKYO.md、編集原画14点は Tokyo-originals.zip の tokyo 以下。公開や push は行っていない。
+
+## 東京版の公開
+
+- 2026年12月24日 UTC、追加依頼を受けてソース c42a84f を revision/tokyo に push。gh-pages は 1f06fd3 から d337211 に進めた。更新対象は index.html と index.pck。main、revision/cruising、Pages の設定は維持した。
+- [GitHub Actions の公開処理](https://github.com/yukinooooooosan/escape-from-cussing/actions/runs/51685623149) が成功。配信された11ファイルを手元の Web 出力とライセンスに照合し、一致を確認。公開 URL で qa/web.py の check を実行し、Chromium 154 のスマホ相当で起動、振り向き、複数指、画面回転・タブ切り替え後の再開を確認した。スマホ実機は未検証。

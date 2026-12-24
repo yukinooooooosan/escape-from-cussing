@@ -1,6 +1,6 @@
 # 東京版の実装と検証
 
-2026年12月24日 UTC。ローカルブランチ revision/tokyo。公開済みの Web 版は revision/cruising 時点のものです。
+2026年12月24日 UTC。ソースは revision/tokyo の c42a84f、[公開版](https://yukinooooooosan.github.io/escape-from-cussing/) は gh-pages の d337211 です。
 
 ## 主人公
 

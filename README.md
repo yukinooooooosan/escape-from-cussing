@@ -29,7 +29,7 @@
 
 ## Web 版で遊ぶ
 
-[GitHub Pages でプレイ](https://yukinooooooosan.github.io/escape-from-cussing/)。スマホは横向きにして読み込みを待ち、雨の店先で一度タップしてください。公開版は東京版への美術変更前のものです。今回の画面で遊ぶには下のローカル版を使います。
+[GitHub Pages でプレイ](https://yukinooooooosan.github.io/escape-from-cussing/)。スマホは横向きにして読み込みを待ち、雨の店先で一度タップしてください。旧版が表示される場合は、少し待って再読み込みしてください。
 
 ### PC でローカル起動する場合
 
@@ -99,4 +99,4 @@ python3 qa/check.py --import-project --log outputs/checks.txt
 | [PROGRESS](PROGRESS.md)・[ROADMAP](ROADMAP.md) | 開発経緯と復元地点、残る試験 |
 | [KNOWN_ISSUES](KNOWN_ISSUES.md) | 動作条件と制約 |
 
-改訂版の Web 出力を gh-pages で公開しました。この版の作業ブランチはローカルの revision/tokyo です。Godot と同梱ライブラリの表記は [GODOT.txt](licenses/GODOT.txt)、書体は [OFL.txt](licenses/OFL.txt)、QR コードの生成用ライブラリは [QR.txt](licenses/QR.txt) に収録しています。
+東京版のソースは [revision/tokyo](https://github.com/yukinooooooosan/escape-from-cussing/tree/revision/tokyo)、Web 公開用のファイルは [gh-pages](https://github.com/yukinooooooosan/escape-from-cussing/tree/gh-pages) にあります。Godot と同梱ライブラリの表記は [GODOT.txt](licenses/GODOT.txt)、書体は [OFL.txt](licenses/OFL.txt)、QR コードの生成用ライブラリは [QR.txt](licenses/QR.txt) に収録しています。
