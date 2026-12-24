@@ -8,4 +8,4 @@
 6. `journey.gd` の判定と描画を分けたままにする。停止は即時、振り向きは連続。変更時は両方の靴で任意の歩相からの停止、短押しと長押し、回復中の押し直し、階段と低姿勢を確認する。数値検査と実際に見た動きの評価を分ける。
 7. `python3 qa/check.py --import-project` が新規環境での基本検査。描画を変えた場合は `qa/gallery.gd`、`qa/movie.gd` と Web 書き出しで評価する。静止画の比較基準は `docs/screens`。意図しない差を消すために比較基準を先に更新しない。
 8. 台詞を変えたら書体のサブセットを確認する。背景は `Keep` と `art/back/*.webp` のエクスポートフィルターを両方維持する。画や音の再加工は作業用コピーで行う。
-9. 非公開の保存先は `yukinooooooosan/escape-from-cussing`。公開・有料契約・破壊的更新を行わない。build/、outputs/、未加工の資料や音源継続用データをコミットしない。
+9. 公開版の保存先は `yukinooooooosan/escape-from-cussing`。この改訂作業はローカルのみ。push、Pages変更、外部公開、有料契約、破壊的更新はしない。build/、outputs/、未加工の資料や音源継続用データをコミットしない。
