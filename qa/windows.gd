@@ -149,6 +149,17 @@ func mirrors():
 		check((r.recording>0)==r.saw_face,"recording only when seen")
 		for tick in 64:r.tick(DT,false)
 		check(r.dress==Run.WEAR_PRIVATE and r.x>start and r.mode==Run.Mode.WALK,"rejoin from mirror")
+	# A reflection finishes its own gesture during a stationary hold.
+	for watch in [13.2,13.3,15.]:
+		r.begin(21869)
+		r.memory.watched=watch
+		for tick in 117:r.tick(DT,tick>=12)
+		check((r.mirror.greeting>1.8)==(watch>=13.3) and r.x<21920.,"early wave")
+	for saw in [false,true]:
+		r.begin(26696)
+		r.gaze_side=saw
+		for tick in 122:r.tick(DT,tick>=11)
+		check((r.pane_wave>1.9)!=saw and r.x<26750. and r.window_look>0.,"train greeting")
 	# Missing the glass costs one pass, never a life. The fallback waits
 	# indefinitely, including after an incomplete turn.
 	r.begin(21590)
@@ -171,7 +182,7 @@ func mirrors():
 	for tick in 620:r.tick(DT,r.x>22235 and not r.mirror.passed and r.mirror.contact<.31)
 	check(r.x>22700 and r.mirror.laps==0 and r.mirror.passed,"first-pass exit")
 	r.begin()
-	check(not r.saw_face and r.memory.watched==0 and r.mirror.laps==0,"new game clears memory")
+	check(not r.saw_face and r.memory.watched==0 and r.mirror.laps==0 and r.mirror.greeting<0 and r.pane_wave<0,"new game clears memory")
 	for start in [22485,22890,23070,23410,24420]:
 		r.begin(start)
 		for tick in 67:r.tick(DT,true)

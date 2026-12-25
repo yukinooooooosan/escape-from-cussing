@@ -47,25 +47,30 @@ func refresh():
 	twin.motion.breath=1.23*cos(t*2.1)
 	twin.motion.walk=.64*step
 	twin.motion.look=lerpf(.92,.5,near)+.096*sin(t*.97)*(1-near)
+	twin.motion.eyes=lerpf(twin.motion.look,.5,smoothstep(21862,22026,run.x))+.27*near*(1.-stare)
 	twin.motion.shoulder=.42+.56*near
 	twin.motion.waist=.37+.54*near
 	twin.motion.hair=1.6*sin(t*2.4)+3.1*step
 	twin.ground_x=50+104*smoothstep(.21,.91,m.contact)+104*smoothstep(1.26,1.93,m.contact)
-	twin.wave=-1
-	# If the hand on screen was seen, it waves early, before the look.
-	if run.memory.watched>=13.3 and m.contact<0:
-		twin.wave=(run.x-21870)/168.0
-	if m.contact>=0:
-		twin.wave=.85*smoothstep(.0,.61,m.contact)
-	twin.glass_reach=smoothstep(.72,1.72,m.contact)
-	twin.look_down=-.08*near+.18*weight
+	# The wave seen on the screen continues even if we stop short.
+	# An open hand can turn into a reach without going back to rest.
+	var release:=smoothstep(.06,.73,m.retreat)
+	twin.wave=m.greeting
+	twin.glass_lift=smoothstep(0.,.49,m.contact)*(1.-release)
+	twin.glass_reach=smoothstep(.76,1.63,m.contact)*(1.-release)
+	twin.glass_fold=(1.-smoothstep(M.OPEN,M.OPEN+94.,run.x))*near
+	twin.glass_cross=smoothstep(.25,.55,weight)
+	twin.acting.lip=smoothstep(.21,.74,m.contact)
+	twin.acting.eyes=.19*weight
+	twin.acting.lean=-.047*weight
+	twin.look_down=-.08*near+.18*weight-.121*release
 	twin.modest=.0
 	twin.pose()
 	twin.scale=Vector2(-1,1)*(.621+.096*near+.386*forward+.04*rush)
-	twin.position=Vector2(71-16*near+6*sin(t*1.82)*step-25*weight,418+138*weight+15*step)
+	twin.position=Vector2(71-16*near+6*sin(t*1.82)*step-25*weight-24.*twin.glass_fold,418+138*weight+15*step)
 	# Continue the reaching sleeve in front of the frame, from the
 	# actual elbow joint. The two halves share the same step and breath.
-	elbow=glass.position+twin.transform*(twin.shoulder+Vector2(0,76).rotated(.74))
+	elbow=glass.position+twin.transform*twin.near.elbow
 	twin.modulate=Color(Color("aa8e87").lerp(Color("fff2e8"),stare),watch*(dead+.18*near)*(1-returned))
 	queue_redraw()
 

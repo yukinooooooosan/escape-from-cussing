@@ -29,7 +29,7 @@ func simulate(start: float, heels: bool, low: bool, frames: int, tag: String) ->
 		var was_x := x
 		var prev := m.look
 		var prev_sight := m.sight
-		m.tick(dt,hold,gait.cycle,heels,float(low))
+		m.tick(dt,hold,T.phase(x)*PI,heels,float(low))
 		var v := 72.0 if T.stair(x) else 144.0
 		x += v*dt*m.walk_speed
 		gait.drive_off=m.drive_off

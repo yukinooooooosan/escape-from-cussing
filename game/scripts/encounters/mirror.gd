@@ -16,6 +16,7 @@ var held:=0.0
 var appeared:=false
 var passed:=false
 var knock:=-1.0
+var greeting:=-1.0
 
 func _init(at:float):
 	passed=at>=EDGE
@@ -32,6 +33,7 @@ func step(r,old:float):
 	if passed:return
 	if r.cross_at(old,GLASS_X-217):
 		r.cue("cloth",GLASS_X,-6)
+	if r.cross_at(old,21870.) and r.memory.watched>=13.3:greeting=0.
 	if r.cross_at(old,GLASS_X+119):
 		knock=0
 		r.cue("knock",GLASS_X,-2)
@@ -44,6 +46,7 @@ func step(r,old:float):
 		r.last_step-=12
 		laps+=1
 		knock=-1
+		greeting=-1
 		r.cue("key",r.x+60,-4)
 		r.say("loop",2.16)
 
@@ -51,6 +54,7 @@ func advance(r,dt:float,use:bool):
 	if retreat>=0:
 		retreat+=dt
 		return
+	if greeting>=0:greeting+=dt
 	if waiting():stopped+=dt
 	if knock>=0:knock+=dt
 	if not passed and r.x>=OPEN and r.x<EDGE:

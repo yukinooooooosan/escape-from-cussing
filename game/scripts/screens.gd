@@ -147,28 +147,44 @@ func reflecting():
 	var m:=run.mirror
 	var rush:=run.lunge() if run.cause=="glass" else .0
 	var pressure:=maxf(m.pressure(),rush)
-	var creep:=smoothstep(.25,.64,pressure)
+	var creep:float=stage.glass.twin.glass_cross
 	if creep<=0:return
-	# The cuff stays behind the glass. The fingers cross the silver
-	# rail first, then lengthen until just short of the turned shoulder.
+	# A sleeve can keep unravelling from the glass. The palm always
+	# remains a hand's breadth across, even on the room's second lap.
 	var base:Vector2=stage.glass.elbow
-	var length:=maxf(25,x-79-base.x)
-	var tip:=lerpf(base.x+18,base.x+length,smoothstep(.31,1,pressure))
-	tip=lerpf(tip,x+53,rush)
-	var width:=32+22*creep+16*rush
+	var shoulder:Vector2=stage.actor.transform*stage.actor.shoulder
+	var spread:=smoothstep(.32,.96,pressure)
+	var stretch:=smoothstep(.33,1.,pressure)
+	var width:=29.+29.*creep+9.*rush
+	var palm:=clampf((shoulder.x-base.x)/94.,.54,1.)
+	var reach:=(51.+13.*rush)*palm
+	var gap:=maxf(0.,shoulder.x-base.x-reach)
+	var mark:=Vector2(shoulder.x-34.-8.*smoothstep(25.,118.,gap),shoulder.y-19.)
+	var target:=mark.lerp(shoulder+Vector2(19.,15.),rush)
+	var finger_x:=maxf(base.x+24.*palm,lerpf(base.x+41.*palm,target.x,stretch))
+	var cuff:=finger_x-reach
+	var inner:=minf(base.x-29.,cuff-32.)
+	var unfold:=smoothstep(-8.,71.,cuff-base.x)
+	var wrist_y:=lerpf(base.y-1.,target.y-23.,spread*(.18+.82*unfold))
 	var points:=PackedVector2Array()
 	var colours:=PackedColorArray()
-	for j in 6:
-		var v:=j/5.0
-		for i in 15:
-			var u:=i/14.0
-			var finger:=smoothstep(.54,1,u)
-			var y:=(v-.5)*width-9*sin(PI*u)*pressure+u*(323-base.y)+finger*(8+6*cos(t*5+v*.63))
-			var dx:=u*(tip-base.x+31)-31
-			var a:=creep*smoothstep(-17,18,dx)
-			points.append(base+Vector2(dx,y))
-			colours.append(Color(.96,.87,.86,a))
-	strip(people.hand4,points,colours,15)
+	for j in 9:
+		var v:=j/8.
+		for i in 25:
+			var u:=i/24.
+			var sleeve:=minf(u*2.,1.)
+			var hand:=maxf(0.,u*2.-1.)
+			var bend:=smoothstep(.28,1.,hand)*smoothstep(.32,.96,v)
+			var px:=lerpf(inner,cuff,sleeve)+reach*hand
+			var out:=smoothstep(base.x-13.,maxf(base.x+6.,cuff),px)
+			var py:=lerpf(base.y,wrist_y,out)+(v-.31)*width
+			py-=sin(PI*out)*(1.+13.*unfold)
+			py+=9.*hand+5.*bend*cos(6.*t+hand*3.4)*(1.-rush)
+			px-=bend*(4.+13.*rush)
+			var alpha:=creep*smoothstep(-22.,-10.,px-base.x)
+			points.append(Vector2(px,py))
+			colours.append(Color(.96,.87,.86,alpha))
+	strip(people.hand4,points,colours,25)
 
 func city():
 	if x>1940:

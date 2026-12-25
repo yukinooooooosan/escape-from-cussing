@@ -124,6 +124,7 @@ var shade_front:=0.0
 var shade_recoil:=0.0
 var gaze_side:=false
 var window_look:=-1.0
+var pane_wave:=-1.0
 var pulse:=0.0
 var taxi_age:=-1.0
 var train_time:=-1.0
@@ -192,6 +193,7 @@ func begin(at:=0.0):
 	shade_recoil=0
 	gaze_side=false
 	window_look=-1
+	pane_wave=-1
 	pulse=0
 	bath_time=0
 	leaving_bath=-1
@@ -520,7 +522,10 @@ func tick(dt:float,hold:bool):
 		cue("pass",x+520,-4)
 	if x>=ABOARD+49 and x<ALIGHT and once("coach"): say("train",2.5)
 	if x>26460 and x<ALIGHT:
-		if x>=26697 and once("pane"):cue("knock" if gaze_side else "cloth",27115,-5)
+		if pane_wave>=0.:pane_wave+=dt
+		if x>=26697 and once("pane"):
+			cue("knock" if gaze_side else "cloth",27115,-5)
+			if not gaze_side:pane_wave=0.
 		if window_look>=0:
 			window_look+=dt
 		elif x>=26630 and motion.sight>=.71:

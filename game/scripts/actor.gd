@@ -94,6 +94,9 @@ var turn_back:=0.0
 var rear:=0.0
 var crown:=0.0
 var glass_reach:=-1.0
+var glass_lift:=0.
+var glass_fold:=0.
+var glass_cross:=0.
 var falter:=.0
 var handle_target:=Vector2.ZERO
 var fetch:=0.0
@@ -844,9 +847,14 @@ func draw_arm(arm:Arm,tint:Color,show_hand:=true):
 	var radius:=22. if dress!=3 else 28.
 	var cap:=Vector2.DOWN.rotated(arm.upper)*13.
 	var fold:=smoothstep(1.,2.93,absf(angle_difference(arm.lower,arm.upper)))
-	sleeve(tex,arm.origin-cap,arm.elbow,radius,0.,.621,fold,tint)
-	sleeve(tex,arm.elbow,arm.wrist,radius,.485,1.,fold,tint)
-	if show_hand:draw_hand(arm,tint)
+	var cross:=glass_cross if arm==near else 0.
+	var joint:=arm.elbow-(arm.elbow-arm.origin).normalized()*cross*10.
+	sleeve(tex,arm.origin-cap,joint,radius,0.,.621,fold,tint)
+	var lower:=tint
+	lower.a*=1.-cross
+	if lower.a>.001:
+		sleeve(tex,arm.elbow,arm.wrist,radius,.485,1.,fold,lower)
+		if show_hand:draw_hand(arm,lower)
 
 func sleeve(tex:Texture2D,start:Vector2,stop:Vector2,radius:float,a:float,b:float,fold:float,tint:Color):
 	var pts:=PackedVector2Array()
@@ -892,8 +900,9 @@ func pose_near_arm():
 	if acting.run_age>.44:
 		run_for_it()
 		return
-	var raised:=smoothstep(-.08,.31,wave)*(1-smoothstep(1.04,1.54,wave))
-	var active:=maxf(raised,hands_free)
+	if glass_reach>=0.:
+		at_glass()
+		return
 	if acting.brush+acting.cheek>.01:
 		feel_face()
 		return
@@ -903,34 +912,37 @@ func pose_near_arm():
 	if sit>.028 or acting.chair>.001 or acting.hug>.018:
 		reach_purse()
 		return
-	if acting.robe_tuck>.025 or (bathing>.023 and raised<.001):
+	if acting.robe_tuck>.025 or bathing>.023:
 		bathe()
 		return
-	if active<.027 or modest>.9 or (glass_reach<0. and raised>0.):
-		near.pin(shoulder,purse_grip+Vector2(-9,14),.65)
+	if hands_free<.027 or modest>.9:
+		from_strap()
 		near.hand="grip"
 		return
-	var a:=.36+.04*motion.breath
-	var b:=-2.71
-	var twist:=.0
-	if glass_reach>=0 and raised>.001:
-		# In the narrow looking glass the elbow stays down. The palm
-		# turns outwards, then presses flat at the edge of the silver.
-		var sway:=sin(wave*11.57)*(1-glass_reach)
-		a=lerpf(.32,.33+.041*sway+.41*glass_reach,raised)
-		b=lerpf(3.42,3.12+.15*sway-1.36*glass_reach,raised)
-		twist=.17*sway+.34*glass_reach
-	elif hands_free>0:
-		# Only the empty hand swings on the return street.
-		a=lerpf(a,.11-gait.sway*.225,hands_free)
-		b=lerpf(b,-.12-.19*cos(gait.cycle-.38)*motion.walk,hands_free)
+	# Only the empty hand swings on the return street.
+	var a:=lerpf(.36+.04*motion.breath,.11-gait.sway*.225,hands_free)
+	var b:=lerpf(-2.71,-.12-.19*cos(gait.cycle-.38)*motion.walk,hands_free)
 	near.set_angles(shoulder,a,b)
-	if raised>.15:
-		near.pose("wave",b-PI-.25+twist)
-	elif raised>0.:
-		near.pose("clutch",wrapf(b-PI,-PI,PI))
-	else:
-		near.pose("loose",b+twist)
+	near.pose("loose",b)
+
+func at_glass():
+	# The same hand first waves from inside the frame, presses flat
+	# against the silver, then falls forward over the ledge.
+	from_strap()
+	var hello:=Acting.envelope(wave,.015,.3,1.02,1.44)
+	var lift:=maxf(hello,glass_lift)
+	if lift<.005:
+		near.hand="grip"
+		return
+	var flick:=sin((wave-.29)*11.37)*hello*(1.-glass_lift)
+	var weight:=glass_reach
+	var elbow:=shoulder+Vector2(-31.-5.*flick-23.*weight,64.-11.*weight)
+	elbow.x+=glass_fold*(15.+21.*weight)
+	var wrist:=elbow+Vector2(0,-67).rotated(-.10-.19*flick-1.33*weight)
+	wrist.x+=weight*glass_fold*29.
+	near.arc(elbow,wrist,lift)
+	var turn:=lerpf(.38,-.2+.58*flick-.83*weight,lift)
+	near.pose("clutch" if lift<.22 else ("curl" if lift<.63 or weight>.65 else "wave"),turn)
 
 func empty_hand():
 	var t:=acting.snatch

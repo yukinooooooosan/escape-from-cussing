@@ -37,7 +37,8 @@ func show_passengers(r:Run,stage):
 	pane.size=Vector2(356,206)
 	for channel in Run.Memory.CHANNELS:double.motion.set(channel,r.motion.get(channel))
 	double.motion.look=lerpf(face,.51,stare)
-	double.motion.eyes=double.motion.look
+	double.motion.eyes=lerpf(r.motion.eyes,.51,maxf(stare,smoothstep(26415,26811,x)) if second else 0.)
+	double.motion.head_speed*=1.-stare
 	double.motion.walk*=1-stare
 	double.motion.waist=lerpf(r.motion.waist,.71,stare)
 	double.motion.shoulder=lerpf(r.motion.shoulder,.94,stare)
@@ -51,11 +52,12 @@ func show_passengers(r:Run,stage):
 	double.acting.lean*=1.-stare
 	double.acting.shoulder_sag*=1.-stare
 	double.acting.chin*=1.-stare
-	double.look_down=.018+.057*stare
-	if second and not r.gaze_side:
-		# The same face recognises us before we have turned.
-		double.wave=(x-26679)/173.0
-	else:double.wave=-1
+	double.acting.eyes*=1.-stare
+	double.look_down=.075*stare
+	# The second wave runs on the sound of the cloth, even if the
+	# passenger has stopped dead to watch her reflection.
+	double.wave=r.pane_wave if second else -1.
+	double.nod=.51*exp(-pow((double.wave-.46)/.19,2))
 	double.pose()
 	var dx:=clampf((x-pos)*.28,-89,84)
 	if second:dx=lerpf(dx,35,progress)

@@ -222,22 +222,62 @@ func invitation():
 	glow(Vector2(x,599),Vector2(156,22),Color(.02,.011,.022,.93))
 	strip(texture,pts,PackedColorArray([Color("beaaa3")]),15)
 
+# The lower shelf cuts off the bust, cuffs and fingertips on the same
+# plane. Work at the scale of the reflected head, inside the two bulbs.
+func vanity_piece(tex:Texture2D,origin:Vector2,top:Vector2,base:Vector2,width:float,tint:Color,region:=Rect2()):
+	var pts:=PackedVector2Array()
+	var col:=PackedColorArray()
+	var side:=(base-top).orthogonal().normalized()*width*.5
+	for j in 15:
+		var p:=top.lerp(base,j/14.)
+		for i in [-1,1]:
+			var point:Vector2=p+side*i
+			pts.append(origin+point)
+			col.append(Color(tint,tint.a*(1.-smoothstep(42.,52.,point.y))))
+	strip(tex,pts,col,2,region)
+
+func vanity_double(t:float,delta:float,a:float):
+	var pos:=Vector2(20633.+clampf(delta*.14,-20.,16.),312.)
+	var tint:=Color(.82,.71,.71,a*.96)
+	# Carry one local clock through the first steps away from the mirror.
+	# The face waits for us to lower our hand before it smiles.
+	if run.mirror_depart>=0.:t=4.11+run.mirror_depart
+	var nod:float=stage.window(t,.55,1.54,2.18,2.84)
+	var lift:float=stage.window(t,2.77,3.26,4.82,5.63)
+	var bend:float=stage.window(t,2.85,3.41,4.51,5.19)
+	var smile:=smoothstep(3.51,3.85,t)
+	var pose:=Vector2(3.6*lift,1.5*sin(now*2.15)+8.*nod-2.*lift)
+	var head:=pose+Vector2(3.1*bend-4.*nod,-19.+3.*nod)
+	var tilt:=.022*sin(now*.88)+.166*bend-.08*nod-.14*smile
+	var robe:=not run.active_salon or t>=2.11
+	var jacket:Texture2D=paper.robe_f if robe else paper.blouse_f
+	var sleeve:Texture2D=paper.robe_cuff if robe else paper.blouse_cuff
+	# The palm first meets the cheek. When the real hand leaves it
+	# slides across one eye, then hides the smile on its way down.
+	var cover:=smoothstep(3.59,4.09,t)
+	var elbow:=Vector2(33.+8.*lift,77.-24.*lift)
+	var wrist:=(elbow+Vector2(-6.,21.)).lerp(head+Vector2(25.-6.*cover,27.),lift)
+	wrist+=Vector2(4.,-10.)*sin(lift*PI)
+	var seam:=pose+Vector2(31.,7.-6.*lift)
+	vanity_piece(sleeve,pos,pose+Vector2(-28.,9.),Vector2(-43.-7.*nod,76.),33.,tint)
+	vanity_piece(sleeve,pos,seam,elbow,32.,tint)
+	vanity_piece(jacket,pos,pose-Vector2(0,5),pose+Vector2(-3.*lift,113.),88.,tint)
+	sprite(paper.head3,pos+head,Vector2(72.,73.),Vector2(.5,.5),tilt,tint)
+	if smile>0.:
+		sprite(paper.smile,pos+head,Vector2(72.,73.),Vector2(.5,.5),tilt,Color(tint,tint.a*smile))
+	if lift>.002:
+		vanity_piece(sleeve,pos,elbow,wrist,-33.,tint,Rect2(0,sleeve.get_height()*.45,sleeve.get_width(),sleeve.get_height()*.55))
+		var angle:=(-.21-.4*cover)*sin(PI*lift)+.173*lift-.21*cover
+		var tip:=wrist+Vector2(-3.,-34.).rotated(angle)
+		vanity_piece(paper.cheek,pos,tip,wrist+Vector2(3.,3.),-20.,tint)
+	glow(pos,Vector2(158,138),Color(.93,.47,.51,a*(.11+.04*sin(now))))
+
 func salon():
 	if stage.on_screen(Run.VANITY,600) and run.mirror.laps==0:
-		var mirror:=Vector2(20633,312)
 		var t:=run.age if run.action==Run.Action.VANITY else 0.0
 		var delta:=vx-Run.VANITY
 		var a:float=stage.window(delta,-302,-92,174,424)
-		if a>.0:
-			var color:=Color(.76,.62,.66,a*.94)
-			var pos:=mirror+Vector2(clampf(delta*.14,-24,21),.89*sin(now*2.15))
-			# After the bulbs return the old robe remains inside the glass.
-			var late:=run.active_salon and (t>=2.11 or (run.mirror_depart>=0 and run.mirror_depart<1.5))
-			var costume:Texture2D=paper.robe_f if not run.active_salon or late else paper.blouse_f
-			sprite(costume,pos+Vector2(0,31),Vector2(85,51),Vector2(.5,.5),0,color)
-			var face:Texture2D=paper.smile if late else paper.head3
-			sprite(face,pos-Vector2(0,19),Vector2(72,67),Vector2(.5,.5),.021*sin(now*.87),color)
-			glow(pos,Vector2(158,138),Color(.93,.47,.51,.11+.04*sin(now)))
+		if a>.0: vanity_double(t,delta,a)
 		var intensity:=1-run.mirror_black()
 		if not run.active_salon:
 			var h:=run.handle()
