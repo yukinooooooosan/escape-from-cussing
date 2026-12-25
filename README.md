@@ -1,5 +1,7 @@
 # 女装ハッテン場からの脱出 〜Escape from Cruising〜
 
+**開発版の冒頭**　すみれの扉を抜けて、[共用階段](docs/stairs/stairs.webp)から雨の繁華街へ下ります。この変更はローカルの Godot プロジェクトで遊べます。
+
 **振り向く選択と二周目**　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
 
 **[ブラウザで遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=cec1110)**　スマホは横向きで、雨の店先をタップすると始まります。公開版は `enhancement/turning-choices` の cec1110 です。

@@ -1,5 +1,14 @@
 # 『女装ハッテン場からの脱出 〜Escape from Cruising〜』開発記録
 
+## すみれの共用階段　enhancement/sumire-stairwell
+
+1fe3605 から分岐。本体 403526c。バーの奥に踏み込み、踊り場で扉が閉まり、手すりに沿って下りる。階段から街の雨が見え、足音の反響が薄れる。初回と夢の後の独白を階段へ移した。
+
+[店内](docs/stairs/door.webp) → [踊り場](docs/stairs/landing.webp) → [階段](docs/stairs/stairs.webp) → [歩道](docs/stairs/street.webp)
+
+- Godot 4.8 で `python3 qa/check.py` と `python3 qa/subtitles.py` が通過。失敗なしで光まで260.63秒。階段は30・60・120Hzで通過、扉での長押し、各段での停止と再発進の計30ケースを確認。接地中の段との高さのずれは計算上0.001px未満。
+- `qa/stairs.gd` の連続画面と `qa/stair_movie.gd` の録画を確認し、扉を閉じる時点と手すりに添える手を修正。Web リリース出力後、844×390のモバイル設定でバーから繁華街の最初の選択まで確認。Pages は従来のまま。
+
 ## 振り向く選択と二周目　enhancement/turning-choices
 
 本体 cec1110、Pages 29a9b0e。繁華街、公園、駅で歩きながら選び、個室後の回想、上映、ホテル、鏡台、終電で結果を見る。帰り道では迷いが消えていき、最後の呼びかけだけが残る。鍵なしでバーに戻ると前夜の行動を覚えている。新しいゲームではリセットする。[台詞一覧](DIALOGUE.md) と [分岐](DESIGN.md)。
