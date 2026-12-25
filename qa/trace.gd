@@ -12,7 +12,7 @@ func _init():
 	assert(60%rate==0 and rate>=10)
 	var accidents:Array[String]=[]
 	if args.has("--failures"):
-		accidents.assign(["bench","gaze","late","early","row","room","hands"])
+		accidents.assign(["bench","gaze","late","early","row","room","glass","hands"])
 	var r:=Run.new()
 	r.begin()
 	var start:=rate*2

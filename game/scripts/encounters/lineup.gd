@@ -4,17 +4,23 @@ enum Action {FREE, STOOL, BYE, STALL, SEAT, BATH, VANITY, BOARD, ARRIVE, CHASE}
 const DEFAULTS={
 	"bench":preload("bench.gd"),
 	"gaze":preload("gaze.gd"),
+	"mirror":preload("mirror.gd"),
 	"stall":preload("stall.gd"),
 	"seat":preload("seat.gd"),
 	"bath":preload("bath.gd"),
 }
+var mirror:Script
 var holds:Dictionary={}
 var park:Dictionary={}
 
 func _init(replacements:Dictionary):
 	for role in replacements:assert(DEFAULTS.has(role),"Unknown role "+str(role))
 	for role in DEFAULTS:
-		var rule=replacements.get(role,DEFAULTS[role]).new()
+		var script=replacements.get(role,DEFAULTS[role])
+		if role=="mirror":
+			mirror=script
+			continue
+		var rule=script.new()
 		if role in ["bench","gaze"]:
 			park[role]=rule
 		else:
@@ -27,4 +33,3 @@ func try_enter(r,dt:float):
 			r.start_action(rule.action,dt)
 			rule.entered(r)
 			return
-

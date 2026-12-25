@@ -32,6 +32,6 @@ func _init():
 	simulate(["late","room"])
 	simulate(["bench","early","room"])
 	simulate(["bench","gaze","early","row","room"])
-	simulate(["bench","gaze","late","early","row","room","hands"])
+	simulate(["bench","gaze","late","early","row","room","glass","hands"])
 	print("recovery errors=",errors)
 	quit(int(errors>0))

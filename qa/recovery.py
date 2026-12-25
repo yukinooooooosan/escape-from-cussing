@@ -1,11 +1,11 @@
-"""Compare the 14 replayed browser frames with the independent native gallery."""
+"""Compare the 16 replayed browser frames with the independent native gallery."""
 import argparse
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
-REASONS = ('bench', 'gaze', 'late', 'early', 'row', 'room', 'hands')
+REASONS = ('bench', 'gaze', 'late', 'early', 'row', 'room', 'glass', 'hands')
 
 
 def load(filename):

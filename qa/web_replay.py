@@ -163,7 +163,7 @@ def replay(a,server):
                 (a.out/(name+'.png')).write_bytes(base64.b64decode(data,validate=True))
             print('Recovered frames',list(recovered))
             if not a.stop:
-                assert len(names)==14 and names==set(recovered)
+                assert len(names)==16 and names==set(recovered)
         browser.close()
     if not a.stop and not a.poses:
         assert info['done'] and info['count']==len(trace['input'])

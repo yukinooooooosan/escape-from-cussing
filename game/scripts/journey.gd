@@ -11,6 +11,8 @@ const Action=Slots.Action
 var slots:Slots
 const Memory=preload("res://scripts/encounters/memory.gd")
 var memory:=Memory.new()
+const Mirror=preload("res://scripts/encounters/mirror.gd")
+var mirror:Mirror=Mirror.new(0.0)
 
 func _init(replacements:Dictionary={}):
 	slots=Slots.new(replacements)
@@ -42,7 +44,7 @@ const OTHER_LOSS:=7.0
 const WIG_LOSS:=10.35
 const LAST_HAND:=15.1
 const END_TIME:=22.2
-const SAVES:=[0,2120,6000,7300,9530,12355,13830,15000,17600,18560,20070,22700,25648,28110,31660]
+const SAVES:=[0,2120,6000,7300,9530,12355,13830,15000,17600,18560,20070,21590,22700,25648,28110,31660]
 const WEAR_PRIVATE:=0
 const WEAR_SAILOR:=1
 const WEAR_OFFICE:=2
@@ -125,6 +127,7 @@ func title():
 
 func begin(at:=0.0):
 	memory=Memory.new()
+	mirror=slots.mirror.new(at)
 	x=at
 	checkpoint=at
 	mode=Mode.WALK
@@ -192,7 +195,10 @@ func begin(at:=0.0):
 func retry():
 	var count:=retries
 	var old:=memory
+	var face:=saw_face and checkpoint>=21590
 	begin(checkpoint)
+	saw_face=face
+	if face:recording=1.0
 	memory.restore(old,checkpoint)
 	retries=count+1
 
@@ -401,7 +407,7 @@ func tick(dt:float,hold:bool):
 	if action==Action.FREE and pushed: slots.try_enter(self,dt)
 	if action==Action.CHASE: chase(dt,use,pushed)
 	else:
-		var still:=action!=Action.FREE or waiting()
+		var still:=action!=Action.FREE or waiting() or mirror.waiting()
 		var turn:=use and (action==Action.FREE or action==Action.BYE)
 		if waiting(): turn=false
 		if action==Action.BYE and out_time>=0: turn=wave_age<.79
@@ -431,6 +437,7 @@ func tick(dt:float,hold:bool):
 	if x>20660 and x<21590 and motion.sight>.84 and not saw_face:
 		saw_face=true
 		recording=0
+	if x>21280 and x<23000:mirror.advance(self,dt,use)
 	if x>22560 and x<24000 and train_time<1.14 and motion.sight>.8: gaze_side=true
 	if x>=23400 and x<BOARD and train_time<0:
 		train_time=0
@@ -452,6 +459,7 @@ func cross_at(a:float,b:float)->bool:
 	return a<b and x>=b
 
 func arrival(old:float):
+	if x>21280 and x<22600:mirror.step(self,old)
 	for slot in slots.holds.values(): slot.approach(self,old)
 	# Automatic beats and stop points are clamped to exact world coordinates.
 	if cross_at(old,WAVE):
@@ -469,7 +477,7 @@ func arrival(old:float):
 		start_action(Action.VANITY)
 		say("belong",1.53)
 	elif cross_at(old,21120):cue("key",20923,-8)
-	elif cross_at(old,22482):
+	elif cross_at(old,22482) and mirror.passed:
 		cue("bell",22560,-6)
 	elif cross_at(old,19938):
 		cue("creak",20000,-5)

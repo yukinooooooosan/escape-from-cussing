@@ -21,6 +21,9 @@ const WORDS := {
 	"dent":"まだ、沈んでる。",
 	"belong":"この鏡、知ってる。",
 	"bag":"バッグも、ここに。",
+	"loop":"……また、この鏡。",
+	"call":"後ろで、ガラスを叩く音。",
+	"closer":"私、動いてないのに。",
 	"train":"……あと一駅。",
 	"echo":"「もう帰っちゃうの？」"
 }
@@ -31,6 +34,7 @@ const HINTS := {
 	"early":["まだ、そこにいた","足元を見て。男が通り過ぎてから指を離す。"],
 	"row":["もう、席を立てない","囲まれる前に指を離して、席を立つ。"],
 	"room":["タオルが落ちた","ベッドから男が消えている間に、指を離す。"],
+	"glass":["向こうから、出てきた","鏡の中の自分と目が合ったら、指を離して歩き出す。"],
 	"hands":["振り向いてしまった","もう、振り向かない。何も押さずに走り抜ける。"]
 }
 
@@ -42,6 +46,7 @@ static func guide(r:Run)->String:
 				return "画面を長押しして、振り向く"
 			if r.out_time<0: return "離すと、また歩き出す"
 		Run.Action.FREE:
+			if r.mirror.waiting():return r.mirror.prompt(r)
 			for rule in r.slots.park.values():
 				var tip:String=rule.prompt(r)
 				if tip!="": return tip

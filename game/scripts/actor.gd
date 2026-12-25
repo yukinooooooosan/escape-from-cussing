@@ -63,6 +63,7 @@ var look_down:=0.0
 var hands_free:=0.0
 var vanishing:=0.0
 var turn_back:=0.0
+var glass_reach:=-1.0
 var handle_target:=Vector2.ZERO
 var fetch:=0.0
 
@@ -133,6 +134,10 @@ func act(r:Run)->void:
 		turn_back=attention*.19+sidelong*.48
 		look_down=.14*sideways+.045*flinch
 		bending=sin(sit*PI)*.63
+	if r.mirror.contact>=0 and r.x<22600:
+		var recoil:=r.mirror.pressure()
+		flinch=.74*recoil
+		look_down=.12*recoil
 	if gait.perched:
 		bending=sin(sit*PI)*.66
 		turn_back=.43*(1-r.progress_in(.43,.65))
@@ -548,7 +553,14 @@ func near_arm():
 	var a:=.36+.04*motion.breath
 	var b:=-2.71
 	var twist:=.0
-	if raised>.001:
+	if glass_reach>=0 and raised>.001:
+		# In the narrow looking glass the elbow stays down. The palm
+		# turns outwards, then presses flat at the edge of the silver.
+		var sway:=sin(wave*11.57)*(1-glass_reach)
+		a=lerpf(.32,.33+.041*sway+.41*glass_reach,raised)
+		b=lerpf(3.42,3.12+.15*sway-1.36*glass_reach,raised)
+		twist=.17*sway+.34*glass_reach
+	elif raised>.001:
 		var pulse:=sin(wave*12.06)
 		a=lerpf(.41,1.03+.082*pulse,raised)
 		b=lerpf(3.51,2.77+.21*pulse,raised)

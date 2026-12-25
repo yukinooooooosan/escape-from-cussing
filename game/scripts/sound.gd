@@ -77,6 +77,10 @@ func tick(run,dt: float):
 		"platform":.29*band(x,22200,22930,24650,25530)+.20*band(x,27172,27860,28400,29490),
 		"inside":.31*band(x,24420,25503,27165,27958)
 	}
+	if x>21200 and x<22700:
+		var m=run.mirror
+		goals.platform*=m.door()
+		goals.hall*=1-.68*m.pressure()
 	if run.mode in [run.Mode.HIT,run.Mode.LOST]:
 		for name in goals: goals[name]*=.23
 	for name in loops:

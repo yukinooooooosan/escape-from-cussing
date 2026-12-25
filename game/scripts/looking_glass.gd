@@ -1,0 +1,85 @@
+extends "res://scripts/mesh_art.gd"
+## The other body has the same joints and height as the player. As she
+## takes a step towards the silver, the frame clips the lower hem first.
+const Actor=preload("res://scripts/actor.gd")
+const Run=preload("res://scripts/journey.gd")
+const M=Run.Mirror
+const SIZE=Vector2(172,434)
+var twin:=Actor.new()
+var glass:=Control.new()
+var run:Run
+var props:Dictionary
+var stage
+var t:=0.0
+var tap:=0.0
+var elbow:=Vector2.ZERO
+
+func _ready():
+	glass.position=Vector2(M.GLASS_X-86,115)
+	glass.size=SIZE
+	glass.clip_contents=true
+	glass.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	add_child(glass)
+	glass.add_child(twin)
+
+func refresh():
+	run=stage.run
+	var m:=run.mirror
+	t=run.clock
+	props=stage.props
+	visible=run.x>21400 and run.x<22700
+	if not visible:return
+	var watch:=smoothstep(21410,21820,run.x)
+	var returned:=smoothstep(.12,1.28,m.retreat)
+	var forward:=m.pressure()
+	var rush:=run.lunge() if run.cause=="glass" else .0
+	var near:=smoothstep(21915,22110,run.x)
+	var flip:=run.saw_face or m.laps>0
+	var weight:=maxf(forward,rush)
+	var step:=sin(PI*smoothstep(.21,.91,m.contact))+sin(PI*smoothstep(1.26,1.93,m.contact))
+	var dead:=.78 if flip else .58
+	tap=near*exp(-pow((m.knock-.17)/.14,2))
+	var stare:=smoothstep(.0,.52,m.contact)
+	twin.dress=Run.WEAR_ROBE if flip else Run.WEAR_PRIVATE
+	twin.bag=not flip
+	twin.motion.heel=float(not flip)
+	twin.motion.clock=t
+	twin.motion.breath=1.23*cos(t*2.1)
+	twin.motion.walk=.64*step
+	twin.motion.look=lerpf(.92,.5,near)+.096*sin(t*.97)*(1-near)
+	twin.motion.shoulder=.42+.56*near
+	twin.motion.waist=.37+.54*near
+	twin.motion.hair=1.6*sin(t*2.4)+3.1*step
+	twin.ground_x=50+104*smoothstep(.21,.91,m.contact)+104*smoothstep(1.26,1.93,m.contact)
+	twin.wave=-1
+	# If the hand on screen was seen, it waves early, before the look.
+	if run.memory.watched>=13.3 and m.contact<0:
+		twin.wave=(run.x-21870)/168.0
+	if m.contact>=0:
+		twin.wave=.85*smoothstep(.0,.61,m.contact)
+	twin.glass_reach=smoothstep(.72,1.72,m.contact)
+	twin.look_down=-.08*near+.18*weight
+	twin.modest=.0
+	twin.pose()
+	twin.scale=Vector2(-1,1)*(.621+.096*near+.386*forward+.04*rush)
+	twin.position=Vector2(71-16*near+6*sin(t*1.82)*step-25*weight,418+138*weight+15*step)
+	# Continue the reaching sleeve in front of the frame, from the
+	# actual elbow joint. The two halves share the same step and breath.
+	elbow=glass.position+twin.transform*(twin.shoulder+Vector2(0,76).rotated(.74))
+	twin.modulate=Color(Color("aa8e87").lerp(Color("fff2e8"),stare),watch*(dead+.18*near)*(1-returned))
+	queue_redraw()
+
+func _draw():
+	if not visible:return
+	var m:=run.mirror
+	var near:=m.pressure()
+	var bathe:=smoothstep(21511,21841,run.x)*(1-smoothstep(.0,1.12,m.retreat))
+	var centre:=Vector2(M.GLASS_X,329)
+	var warm:=Color("27141e").lerp(Color("100915"),near)
+	draw_rect(Rect2(glass.position,SIZE),Color(warm,(.41+.45*near)*bathe))
+	var luminance:=.12+.41*tap+.31*near+.13*m.laps
+	var size:=Vector2(326,548)
+	draw_texture_rect(props.glow,Rect2(centre-size*.5,size),false,Color(1,.64,.57,luminance*bathe))
+	if tap>.001:
+		for i in 2:
+			draw_arc(centre+Vector2(46,-43),24+17*tap+9*i,-1.6,1.3,26,Color(1,.84,.7,tap*.58),1.7,true)

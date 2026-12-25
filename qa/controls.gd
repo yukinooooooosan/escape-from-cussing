@@ -21,5 +21,7 @@ static func hold(r:Run,watch:=8.8,delay:=.35,omit:="",divert:=true)->bool:
 			if omit!="late" and r.x>=Run.STALL-98+delay*72 and not r.handoff: return true
 			if r.waiting() and r.age>=.72: return true
 			if divert and r.x>21250 and r.x<21400 and not r.saw_face: return true
+			if r.x>22235 and r.x<Run.Mirror.EDGE and not r.mirror.passed:
+				return omit=="glass" or r.mirror.contact<.48+delay
 			if divert and r.x>23070 and r.x<23280 and not r.gaze_side: return true
 	return false

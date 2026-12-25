@@ -114,6 +114,29 @@ func mirrors():
 		check((r.recording>0)==r.saw_face,"recording only when seen")
 		for tick in 64:r.tick(DT,false)
 		check(r.dress==Run.WEAR_PRIVATE and r.x>start and r.mode==Run.Mode.WALK,"rejoin from mirror")
+	# Missing the glass costs one pass, never a life. The fallback waits
+	# indefinitely, including after an incomplete turn.
+	r.begin(21590)
+	for tick in 962:r.tick(DT,false)
+	check(r.mirror.laps==1 and r.mirror.waiting() and r.x==Run.Mirror.WAIT,"second chance at glass")
+	check(not Text.guide(r).is_empty(),"hint after waiting")
+	for tick in 64:r.tick(DT,tick<14)
+	check(r.mirror.contact<0 and r.mirror.waiting(),"short glance")
+	for tick in 95:r.tick(DT,true)
+	check(r.mirror.contact>0 and r.mirror.door()>.9,"station visible")
+	for tick in 250:r.tick(DT,false)
+	check(r.x>22700 and r.mirror.passed and r.mode==Run.Mode.WALK,"left mirror")
+	r.begin(21590)
+	r.memory.watched=14
+	r.saw_face=true
+	for tick in 600:r.tick(DT,r.x>=22235)
+	check(r.mode==Run.Mode.LOST and r.cause=="glass","held too long")
+	r.retry()
+	check(r.x==21590 and r.saw_face and r.memory.watched==14 and r.mirror.contact<0,"retry retains earlier choices")
+	for tick in 620:r.tick(DT,r.x>22235 and not r.mirror.passed and r.mirror.contact<.31)
+	check(r.x>22700 and r.mirror.laps==0 and r.mirror.passed,"first-pass exit")
+	r.begin()
+	check(not r.saw_face and r.memory.watched==0 and r.mirror.laps==0,"new game clears memory")
 	for start in [22485,22890,23410,24420]:
 		r.begin(start)
 		for tick in 67:r.tick(DT,true)

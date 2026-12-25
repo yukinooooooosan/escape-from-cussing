@@ -29,7 +29,7 @@ def main():
     for name in ('compare','pose_checks','gestures','contacts','motion_limits','bench','swaps','follower','input','windows','run','learning','cadence','trace'):
         test(name,['--path','game','--script',str(ROOT/'qa'/(name+'.gd'))])
     test('Immediate departure',['--path','game','--script',str(ROOT/'qa/trace.gd'),'--','--quick'])
-    test('Seven retries',['--path','game','--script',str(ROOT/'qa/trace.gd'),'--','--failures'])
+    test('Eight retries',['--path','game','--script',str(ROOT/'qa/trace.gd'),'--','--failures'])
     if args.log:
         args.log.parent.mkdir(parents=True,exist_ok=True)
         args.log.write_text('\n'.join(saved),encoding='utf-8')

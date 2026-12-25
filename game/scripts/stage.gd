@@ -17,6 +17,7 @@ const WALLS:=[
 const ORIGIN:=-480.0
 var run:Run
 var actor:=A.new()
+var glass:=preload("res://scripts/looking_glass.gd").new()
 var rooms:=preload("res://scripts/rooms.gd").new()
 var special:=preload("res://scripts/interiors.gd").new()
 var masking:=preload("res://scripts/screens.gd").new()
@@ -45,6 +46,7 @@ func _ready() -> void:
 	for i in 8: people[i]=load("res://art/people/reach%d.png"%i)
 	for name in ["friend0","friend1","friend2","red","hawk0","hawk1","hawk2","crowd0","crowd1","crowd2","crowd3","crowd4","rise0","rise1","rise2","rise3","guest0","guest1","guest2","hand0","hand1","hand2","hand3","hand4","hand5","rear0","rear1","rear2","rear3","rear4","cross_face","cross_mask","cross_shirt","cross_arm","cross_leg","cross_boot"]:
 		people[name]=load("res://art/people/"+name+".png")
+	glass.stage=self
 	rooms.stage=self
 	special.stage=self
 	masking.stage=self
@@ -57,6 +59,7 @@ func _ready() -> void:
 	add_child(parallel)
 	add_child(commuter)
 	add_child(rooms)
+	add_child(glass)
 	add_child(special)
 	add_child(stranger)
 	add_child(actor)
@@ -71,6 +74,9 @@ func window(x:float,a:float,b:float,c:float,d:float)->float:
 func ambient()->float:
 	# In fixed rooms both edges matter. Keep the bed, other spectators and
 	# the visitor readable behind the reflected pool of light.
+	if vx>21100 and vx<22600:
+		var glow_back:=window(vx,21420,21990,22389,22600)
+		return (.38+run.mirror.pressure()*.28)*glow_back
 	return maxf(.28*window(vx,-610,-320,1720,2080),maxf(.73*window(vx,12130,12700,13170,13600),maxf(.77*window(vx,14850,15280,15740,16220),maxf(.91*window(vx,18300,18980,19570,20050),smoothstep(30650,32250,vx)*.86))))
 
 func refresh() -> void:
@@ -79,6 +85,8 @@ func refresh() -> void:
 	focus=run.motion.sight
 	var center:=482.0+96*focus+111*smoothstep(31450,32250,vx)+84*run.running()
 	center+=112*window(vx,28,301,395,916)
+	if vx>21700 and vx<22650:
+		center+=88*window(vx,21730,22015,22380,22648)*focus
 	cx=maxf(ORIGIN,vx-center)
 	for shot in Run.Marks.SHOTS:
 		var bounds:Vector4=shot[0]
@@ -130,6 +138,7 @@ func refresh() -> void:
 	actor.act(run)
 	population()
 	rooms.refresh()
+	glass.refresh()
 	special.refresh()
 	masking.refresh()
 	queue_redraw()
@@ -138,7 +147,7 @@ func refresh() -> void:
 func population():
 	# The man on the far platform is almost perfectly in step. He stops
 	# when she does. The passing coach takes him out of the picture.
-	parallel.visible=vx>21920 and vx<24000 and run.train_time<1.14
+	parallel.visible=run.mirror.passed and vx>22100 and vx<24000 and run.train_time<1.14
 	if parallel.visible:
 		var across:=22504+(vx-21920)*.71
 		parallel.position=Vector2(across,454)
@@ -147,7 +156,7 @@ func population():
 		parallel.stride=run.motion.walk
 		parallel.stare=maxf(run.motion.sight,float(run.gaze_side))
 		parallel.time=now
-		parallel.modulate=Color(.81,.83,.92,window(across,22580,22643,23748,24031))
+		parallel.modulate=Color(.81,.83,.92,window(across,22620,22720,23748,24031)*smoothstep(22100,22270,vx)*run.mirror.door())
 		parallel.queue_redraw()
 	# The commuters ignore the player. The walkers cross separately,
 	# behind the taxi and under the red lights before the park.

@@ -33,7 +33,7 @@ func _draw():
 	if vx<2790: bar()
 	if vx>1410 and vx<6590: street()
 	if vx>=19410 and vx<23100: salon()
-	if vx>21810 and vx<Run.DARK: rail()
+	if vx>21810 and vx<Run.DARK and run.mirror.passed: rail()
 	if vx<1880 or vx>13470 and vx<22880:
 		for i in 27:
 			var t:=now+i*3.37
@@ -139,7 +139,7 @@ func street():
 			glow(Vector2(x-210,578),Vector2(175,47),Color(.95,.09,.14,.42*a))
 
 func salon():
-	if stage.on_screen(Run.VANITY,600):
+	if stage.on_screen(Run.VANITY,600) and run.mirror.laps==0:
 		var mirror:=Vector2(20633,312)
 		var t:=run.age if run.action==Run.Action.VANITY else 0.0
 		var delta:=vx-Run.VANITY
@@ -176,32 +176,27 @@ func salon():
 		draw_rect(Rect2(-55,-19,110,34),Color("66362f"),false,1.1)
 		draw_string(LETTERS,Vector2(-54,7),"撮影中" if run.saw_face else "撮影禁止",HORIZONTAL_ALIGNMENT_CENTER,108,22,Color("652e2b"))
 		draw_set_transform(Vector2.ZERO)
+	if stage.plates.has(17):looping_room()
 	if stage.on_screen(21890,718):
 		if stage.plates.has(17):
 			if stage.on_screen(21542):broadcast(stage.plates[17])
 			if stage.on_screen(21771):wigs(stage.plates[17])
 		var bulb:=Vector2(22153,201)
 		glow(bulb,Vector2(345,403),Color(.95,.31,.36,.24*power))
-		var mirror:=Vector2(22020,285)
-		if run.saw_face:
-			var watch:=smoothstep(21866,22105,vx)
-			var shade:=Color(Color("645454"),.61*smoothstep(.21,.64,run.recording))
-			var where:=mirror+Vector2(3+7*watch,.62*sin(now*1.12))
-			# The robe stays on the other side of the glass. Fade its hem
-			# into the dark reflection before reaching the bottom rail.
-			var cloth_points:=PackedVector2Array()
-			var cloth_tones:=PackedColorArray()
-			for j in 9:
-				var u:=j/8.0
-				for side in [-1,1]:
-					cloth_points.append(where+Vector2(side*(40+13*u),134+117*u))
-					cloth_tones.append(Color(shade,shade.a*(1-smoothstep(.39,.99,u))))
-			strip(paper.terry,cloth_points,cloth_tones)
-			for side in [-1,1]:
-				sprite(paper.robe_cuff,where+Vector2(side*45,91),Vector2(29,103),Vector2(.5,.5),-.045*side,shade)
-			sprite(paper.robe_f,where+Vector2(0,87),Vector2(100,126),Vector2(.5,.5),.013,shade)
-			sprite(paper.head3,where,Vector2(77,73),Vector2(.51,.5),.047*watch,Color(shade,shade.a*(1-watch)))
-			sprite(paper.smile,where,Vector2(77,73),Vector2(.51,.5),.047*watch,Color(shade,shade.a*watch))
+
+func looping_room():
+	var m:=run.mirror
+	# Two identical rooms touch, exactly twelve steps apart. When the
+	# figures meet, only the light beyond the door goes out and comes back.
+	var tile:Texture2D=stage.plates[17]
+	if m.laps and stage.on_screen(21290,520):
+		draw_texture_rect(tile,Rect2(21260-m.SPAN,-5,1320,730),false)
+		draw_texture_rect(tile,Rect2(21260,-5,1320,730),false)
+	var opening:=m.door()
+	if opening<1 and stage.on_screen(m.SEAM,850):
+		var rect:=Rect2(21260+m.SPAN,-5,1320,730)
+		draw_texture_rect(tile,rect,false,Color(1,1,1,1-opening))
+		draw_rect(rect,Color(.023,.019,.042,.93*sin(PI*opening)))
 
 func lockers():
 	# A bank of old steel lockers. The red tag is still moving

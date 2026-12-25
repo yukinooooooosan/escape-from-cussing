@@ -30,6 +30,7 @@ func refresh():
 func _draw():
 	if run==null:return
 	if x<Run.DARK: joins()
+	if x>22000 and x<22600:reflecting()
 	if x<5880: city()
 	if x>5090 and x<6830: blossom()
 	if stage.on_screen(11372,611):
@@ -53,7 +54,11 @@ func joins():
 		var dark:=0.0
 		if seam>28200: dark=smoothstep(28750,30560,x)
 		var pos:=Vector2(seam+parallax*(seam-x),357)
-		if seam in [800,2080,21280]:
+		if seam==22560 or (seam==21280 and run.mirror.laps>0):
+			var cut:=float(Run.Mirror.SEAM if seam==22560 else Run.Mirror.SEAM-Run.Mirror.SPAN)
+			pos.x=cut+parallax*(cut-x)
+			sprite(props.cloaks,pos,Vector2(176,780),Vector2(.5,.5),0,Color("927c71"))
+		elif seam in [800,2080,21280]:
 			var light:=Color("d9986b") if seam<2300 else Color("875858")
 			sprite(props.lintel,pos+Vector2(26,0),Vector2(130,821),Vector2(.5,.5),0,light)
 		elif seam in [14880,16160]:
@@ -79,12 +84,37 @@ func joins():
 		elif seam==17440:
 			sprite(props.sconce,pos,Vector2(151,777),Vector2(.5,.5),0,Color("ae8277"))
 			light(pos-Vector2(0,240),Vector2(320,317),Color(1,.32,.062,.21*stage.power))
-		elif seam==22560:
-			sprite(props.cloaks,pos,Vector2(151,780),Vector2(.5,.5),0,Color("927c71"))
 		elif seam in [18720,20000]:
 			sprite(props.hotel_door,pos,Vector2(156 if seam==18720 else 196,763),Vector2(.5,.5),0,Color("60444b") if seam==18720 else Color("7f6262"))
 			# The same number is stamped on both sides of the room.
 			light(pos-Vector2(0,136),Vector2(68,88),Color(1,.54,.17,.26*stage.power))
+
+func reflecting():
+	var m:=run.mirror
+	var rush:=run.lunge() if run.cause=="glass" else .0
+	var pressure:=maxf(m.pressure(),rush)
+	var creep:=smoothstep(.25,.64,pressure)
+	if creep<=0:return
+	# The cuff stays behind the glass. The fingers cross the silver
+	# rail first, then lengthen until just short of the turned shoulder.
+	var base:Vector2=stage.glass.elbow
+	var length:=maxf(25,x-79-base.x)
+	var tip:=lerpf(base.x+18,base.x+length,smoothstep(.31,1,pressure))
+	tip=lerpf(tip,x+53,rush)
+	var width:=32+22*creep+16*rush
+	var points:=PackedVector2Array()
+	var colours:=PackedColorArray()
+	for j in 6:
+		var v:=j/5.0
+		for i in 15:
+			var u:=i/14.0
+			var finger:=smoothstep(.54,1,u)
+			var y:=(v-.5)*width-9*sin(PI*u)*pressure+u*(323-base.y)+finger*(8+6*cos(t*5+v*.63))
+			var dx:=u*(tip-base.x+31)-31
+			var a:=creep*smoothstep(-17,18,dx)
+			points.append(base+Vector2(dx,y))
+			colours.append(Color(.96,.87,.86,a))
+	strip(people.hand4,points,colours,15)
 
 func city():
 	if x>1940:
