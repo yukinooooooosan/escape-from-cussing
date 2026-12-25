@@ -67,10 +67,15 @@ func roll(state:Run,stage,projector:SubViewport):
 		player.ground_x=p[0]
 		player.wave=p[1]
 		player.nod=exp(-pow((p[1]-.52)/.17,2))
+		var greeting:=local-(take.pivot-take.start())/15.
+		player.flinch=0
+		if scene=="street" and run.memory.answered:
+			player.nod=.51*exp(-pow((greeting-.49)/.155,2))
+			player.flinch=.52*exp(-pow((greeting-.22)/.178,2))
 		player.pose()
 		# A camera in the doorway, then a longer lens from across the road.
 		shift=clampf((player.ground_x-2880)*.23,-18,134) if scene=="street" else 0.0
-		var subject:=427.0 if scene=="pub" else 257+(player.ground_x-2820)*.57-shift
+		var subject:=427.0 if scene=="pub" else 257+(player.ground_x-Run.CALL)*.57-shift
 		player.scale=Vector2.ONE*(.59 if scene=="pub" else .50)
 		player.position=Vector2(subject,346 if scene=="pub" else 291)
 		player.modulate=Color("e6e6e6")
@@ -111,7 +116,7 @@ func replay():
 		draw_texture_rect_region(wall,RECT,Rect2(4,148,961,420),Color("c5c5c5"))
 		var a:=player.wave
 		var lifted:=smoothstep(.0,.32,a)
-		var response:Texture2D=people.friend2 if a>=0 else people.friend1
+		var response:Texture2D=people.friend2 if a>=.23 else people.friend1
 		sprite(response,Vector2(111,310+6*(1-lifted)),Vector2(99,253),Vector2(.5,1),.03*sin(a*10)*lifted)
 	else:
 		draw_texture_rect_region(wall,RECT,Rect2(248+shift,140,851,370),Color("c6c6c6"))

@@ -62,7 +62,11 @@ func bar():
 		var x:=-90.0
 		glow(Vector2(x,593),Vector2(155,22),Color(.07,.03,.02,.86))
 		var calling:=run.action==Run.Action.BYE or vx>275 and vx<354
-		companion(x,run.wave_age,calling)
+		var returned:=run.wave_age-.21
+		companion(x,returned,calling)
+		# The last warm light goes with the hand.
+		var warm:=smoothstep(.0,.32,returned)*(1-smoothstep(1.67,2.82,returned))
+		glow(Vector2(x+22,319),Vector2(128,147),Color(1,.64,.22,.146*warm))
 	if stage.on_screen(1813):
 		# The latch swings into the dark reveal and the street projects
 		# a slice of reflected light across the carpet.
@@ -82,6 +86,8 @@ func companion(x:float,answer:float,calling:bool,amount:=1.0):
 	if answer>=-.01 and answer<3.52:id=2
 	var raise:=smoothstep(.0,.36,answer)*(1-smoothstep(2.3,3.16,answer))
 	var guest:Texture2D=people["friend"+str(id)]
+	var dip:=exp(-pow((answer-.91)/.237,2))
+	var pin:=Vector2(0,-232)
 	var mesh:=PackedVector2Array()
 	var c:=PackedColorArray()
 	for j in 17:
@@ -89,11 +95,19 @@ func companion(x:float,answer:float,calling:bool,amount:=1.0):
 		for k in 12:
 			var u:=k/11.0
 			var point:=Vector2(x+(u-.5)*135,594+(t-1)*332)
+			# The upper body leans forward with her answer. Feet stay
+			# planted on the brass ring.
+			var torso:=1-smoothstep(.18,.71,t)
+			var bend:=Vector2(12.6,7.1)*dip+Vector2(4,0)*raise
+			point+=torso*bend
+			var head:=1-smoothstep(.12,.32,t)
+			var anchor:=Vector2(x,594)+pin+bend
+			point=point.lerp(anchor+(point-anchor).rotated(.105*dip),head)
 			point.x+=1.26*(1-t)*sin(now*1.64)
 			point.y+=(1-t)*1.5*cos(now*2.06)+raise*(1-t)*.72*sin(now*4)
 			if id==2:
 				var weight:=smoothstep(.46,.71,u)*(1-smoothstep(.22,.42,t))
-				point.x+=weight*raise*6.3*sin(11.51*answer)
+				point.x+=weight*raise*8.8*sin(10.6*answer)
 				point.y+=weight*5.3*(1-raise)
 			mesh.append(point)
 			c.append(Color(Color("efcfa8"),amount))
@@ -133,17 +147,7 @@ func street():
 		for i in 7:
 			var wave:=sin(i*4.15+now*2.52+x)
 			glow(Vector2(x+wave*13,571+23*i),Vector2(140+52*wave,6+2*i),light)
-	if stage.on_screen(2580,810):
-		var h:=run.hawk_age
-		var late:=maxf(0,h-run.hawk_leave) if run.hawk_response else .0
-		var id:=0
-		if run.hawk_response==1: id=1
-		if run.hawk_response==2 or late>2.3:id=2
-		var x:=2596+36*smoothstep(.03,.72,h)-20*smoothstep(0,.38,late)
-		var recoil:=exp(-pow((late-.21)/.19,2))*float(id==1)
-		var tx:Texture2D=people["hawk"+str(id)]
-		glow(Vector2(x,599),Vector2(151,17),Color(.025,.015,.012,.92))
-		sprite(tx,Vector2(x,600),Vector2([152,120,108][id],346+2.1*sin(2*now)+9*recoil),Vector2([.27,.45,.5][id],1),-.02+recoil*-.08,Color("b8a8a0"))
+	if stage.on_screen(2760,428): invitation()
 	for n in [[3819,241],[4500,287],[5315,258]]:
 		var x:float=n[0]
 		if not stage.on_screen(x): continue
@@ -162,6 +166,50 @@ func street():
 			sprite(props.taxi1,Vector2(x,568),Vector2(413,154),Vector2(.5,1),0,Color(.69,.61,.62,a))
 			glow(Vector2(x+232,499),Vector2(210,87),Color(.98,.91,.42,.65*a))
 			glow(Vector2(x-210,578),Vector2(175,47),Color(.95,.09,.14,.42*a))
+
+func invitation():
+	var h:=run.hawk_age
+	var responded:=run.hawk_response!=0
+	var late:=maxf(0,h-run.hawk_leave) if responded else .0
+	var x:=run.caller()
+	var approach:=smoothstep(2558,2712,vx)
+	var id:=0 if approach>.61 else 2
+	if run.hawk_response==1 and late>.065:id=1
+	if run.hawk_response==2 or late>1.62:id=2
+	var step:=minf(h,run.hawk_leave) if responded else h
+	var forward:=sin(PI*smoothstep(.0,.69,step))-sin(PI*smoothstep(.76,1.46,step))+.72*sin(PI*smoothstep(1.49,2.07,step))
+	forward*=1-smoothstep(.0,.24,late)
+	var back:=sin(PI*smoothstep(.14,.58,late))
+	var lean:=exp(-pow((late-.25)/.158,2))*float(id==1)
+	var bow:=exp(-pow((late-1.11)/.27,2))*float(id==1)
+	var arm:=sin(PI*smoothstep(-.03,.91,h))
+	var turn:=sin(PI*approach)+sin(PI*smoothstep(1.39,1.85,late))
+	var texture:Texture2D=people["hawk"+str(id)]
+	var width:float=[154,119,108][id]
+	var anchor:float=[.29,.40,.47][id]
+	var pts:=PackedVector2Array()
+	for j in 18:
+		var v:=j/17.
+		for k in 11:
+			var u:=k/10.
+			var shoulder:=1-smoothstep(.22,.74,v)
+			var hand:=smoothstep(.55,.85,u)*(1-smoothstep(.24,.39,v))
+			var toes:=smoothstep(.55,.963,v)
+			var p:=Vector2((u-anchor)*width*(1-.34*turn),346*(v-1))
+			p.x+=shoulder*(4.2*sin(now*2.41)-16*lean+11*bow+7.5*arm)-5*back
+			p.y+=shoulder*(1.72*sin(now*2.13)-7*lean+9*bow+4*arm)
+			var stride:=forward-.6*back
+			p.x+=toes*stride*(u-.31)*58
+			p.y-=toes*absf(stride)*14*smoothstep(.24,.42,u)
+			if id==0:
+				p.x+=hand*(16*arm-7*absf(forward))
+				p.y+=hand*(22*(1-approach)+8*sin(h*4.8)-13*arm)
+			if id==1:
+				p.x+=hand*7*sin(late*16)*exp(-1.4*late)
+				p.y+=hand*(22*bow+14*smoothstep(.79,1.31,late))
+			pts.append(p+Vector2(x,600))
+	glow(Vector2(x,599),Vector2(156,22),Color(.02,.011,.022,.93))
+	strip(texture,pts,PackedColorArray([Color("beaaa3")]),11)
 
 func salon():
 	if stage.on_screen(Run.VANITY,600) and run.mirror.laps==0:

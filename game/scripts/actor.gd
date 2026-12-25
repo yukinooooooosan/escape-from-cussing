@@ -136,6 +136,10 @@ func act(r:Run)->void:
 		turn_back=attention*.19+sidelong*.48
 		look_down=.14*sideways+.045*flinch
 		bending=sin(sit*PI)*.63
+	if r.hawk_response==1 and r.x<3950:
+		var beat:=r.hawk_age-r.hawk_leave
+		nod=.51*exp(-pow((beat-.49)/.155,2))
+		flinch=.52*exp(-pow((beat-.22)/.178,2))
 	if r.x>7370 and r.x<8300:
 		var attack:=r.beat("bench")
 		if attack.t>=0 and not attack.spent:

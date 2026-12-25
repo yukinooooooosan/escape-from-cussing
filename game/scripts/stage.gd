@@ -82,6 +82,8 @@ func ambient()->float:
 		return .38*window(vx,7350,7550,7860,8270)
 	if vx>9500 and vx<11300:
 		return .12*window(vx,9500,9730,10560,11300)
+	if vx>2375 and vx<3540:
+		return .26*window(vx,2375,2710,3140,3540)
 	if vx>25400 and vx<27880:
 		return .35*window(vx,25400,25650,27200,27750)
 	if vx>21100 and vx<22600:
@@ -95,6 +97,10 @@ func refresh() -> void:
 	focus=run.motion.sight
 	var center:=482.0+96*focus+111*smoothstep(31450,32250,vx)+84*run.running()
 	center+=112*window(vx,28,301,395,916)
+	if vx>2420 and vx<3680:
+		# The late reply still needs the man's face at the left edge.
+		var call:=window(vx,2490,2790,3420,3680)
+		center+=call*(52+focus*(68+maxf(0,vx-run.caller()-518)))
 	if vx>21700 and vx<22650:
 		center+=88*window(vx,21730,22015,22380,22648)*focus
 	cx=maxf(ORIGIN,vx-center)

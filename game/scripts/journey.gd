@@ -22,6 +22,8 @@ func _init(replacements:Dictionary={}):
 const WAVE:=354.0
 const DOOR:=1740.0
 const TREE:=5920.0
+const CALL:=2820.0
+const TAXI:=3720.0
 const BENCH:=Marks.BENCH
 const FIRST_FOOTSTEP:=Marks.FIRST_FOOTSTEP
 const SPEED:=150.0
@@ -424,7 +426,9 @@ func tick(dt:float,hold:bool):
 		if speech_time>=speech_life: speech=""
 	age+=dt
 	if out_time>=0: out_time+=dt
-	if wave_age>=0: wave_age+=dt
+	if wave_age>=0:
+		wave_age+=dt
+		if wave_age>=.36 and once("toast"):cue("cloth",-90,-7)
 	if taxi_age>=0: taxi_age+=dt
 	if train_time>=0: train_time+=dt
 	if mirror_depart>=0: mirror_depart+=dt
@@ -506,7 +510,7 @@ func arrival(old:float):
 		say("bye",2.12)
 	elif cross_at(old,DOOR-65): cue("bell",DOOR)
 	elif cross_at(old,DOOR+328): cue("close",DOOR,-3)
-	elif cross_at(old,3810):
+	elif cross_at(old,TAXI):
 		taxi_age=0
 		cue("taxi",x+200,-4)
 	elif cross_at(old,11450): cue("buzz",x+233)
@@ -631,22 +635,31 @@ func slip_shoe(which:int):
 	shoe_count-=1
 	cue("heel",x+origin.x,2)
 
+func caller()->float:
+	# One step off the kerb, a second unfinished step, then back.
+	var h:=minf(hawk_age,hawk_leave) if hawk_response else hawk_age
+	var late:=hawk_age-hawk_leave if hawk_response else .0
+	return 2687+53*smoothstep(.0,.69,h)+76*smoothstep(.76,1.46,h)+39*smoothstep(1.49,2.07,h)-28*smoothstep(.14,.58,late)
+
 func street(dt:float):
-	if x>=2820 and x<5050:
+	if x>=CALL and x<5000:
 		if hawk_age<0:
 			hawk_age=0
 			say("hello",2.4)
-			cue("heavy",x-263,-6)
+			cue("heavy",x-133,-7)
 		hawk_age+=dt
 		if hawk_response==0:
 			if motion.look>.72 and hawk_age<=4.83:
 				hawk_response=1
 				hawk_leave=hawk_age
 				say("what",1.9)
+				cue("cloth",caller(),-4)
 			elif hawk_age>4.83:
 				hawk_response=2
 				hawk_leave=hawk_age
 				say("oh",1.6)
+	if hawk_response==1 and hawk_age-hawk_leave>.44 and once("scuff"):
+		cue("heavy",caller(),-6)
 	if x>5370 and x<5770 and once("wind"):cue("cloth",x+240,-6)
 
 func park(dt:float):

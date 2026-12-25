@@ -127,14 +127,22 @@ func city():
 			var p:=Vector2(px,py)
 			if px<2087:continue
 			draw_line(p,p+Vector2(-2,14+.4*(i%13)),Color(.86,.94,1,rain*(.042+.022*(i%5))),.82,true)
-	if x>3600 and x<4560:
+	if x>3540 and x<4760:
 		# Foreground taxi and its beams follow the same experience clock
 		# even while walking stops.
 		var age:float=run.taxi_age
-		if age>=0 and age<3.37:
-			var car:=Vector2(5510-1082*age,750)
+		if age>=0 and age<4.37:
+			var car:=Vector2(5450-752*age,733+1.6*sin(14*age))
 			light(car-Vector2(538,138),Vector2(643,264),Color(1,.77,.39,.40))
 			sprite(props.taxi0,car,Vector2(1000,350),Vector2(.5,1))
+			# The same coat is at the entrance and in the back seat.
+			# Keep the head between the two window pillars, under the rain.
+			var at:=car+Vector2(136,-294)
+			draw_texture_rect_region(people.red,Rect2(at.x-41,at.y,82,91),Rect2(0,0,154,171),Color(1.1,.92,.71,.84))
+			light(at+Vector2(24,39),Vector2(147,130),Color(1,.59,.22,.18))
+			for k in 7:
+				var drop:=Vector2(106+k*12,34+fposmod(25*k+age*19,74))
+				draw_line(car+drop-Vector2(0,318),car+drop-Vector2(1,307),Color(.96,.82,.64,.19),.97,true)
 			light(car+Vector2(459,-114),Vector2(168,106),Color(1,.08,.12,.52))
 			light(car-Vector2(466,122),Vector2(141,89),Color(1,.82,.46,.76))
 
