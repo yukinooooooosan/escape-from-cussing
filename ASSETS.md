@@ -1,5 +1,9 @@
 # 素材台帳
 
+## すみれの横長背景
+
+`game/art/back/sumire.webp` は従来の店内と出口を参照して画像生成で新規制作した 2172×724 の一枚絵。WebP 品質94、Keep で読み込む。旧 bar.webp、foyer.webp は比較用に保存し、Web と Linux の出力から除外。掲示板の予定は sumire.gd で描き、tools/typeface.py で両書体に「会」を追加した。
+
 ## すみれの共用階段
 
 - `game/art/back/stairwell.webp` は本作用に画像生成した雑居ビルの踊り場と階段。原画 exec-73ccaeac-f2e7-4007-8d7d-f22c2336fc8f.png を1536×1024の WebP に変換し Keep で使用。`stairwell.gd` の U/V は原画上の段の位置、X/Y は靴が接する描画位置。店内、開閉する扉、照明、街路は別に描画。
