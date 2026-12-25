@@ -263,7 +263,9 @@ func population():
 		stranger.stare=run.shade_front
 		stranger.time=now
 		stranger.recoil=run.shade_recoil
-		stranger.reaching=smoothstep(1.25,3.02,run.beat("gaze").t)*(1-run.shade_recoil)*(1-.8*run.shade_front)
+		var gaze:=run.beat("gaze")
+		stranger.withdraw=smoothstep(.43,1.08,gaze.t-gaze.stop) if gaze.resolved else 0.
+		stranger.reaching=smoothstep(1.25,3.02,gaze.t)*(1-run.shade_recoil)*(1-.8*run.shade_front)
 		stranger.modulate=Color(1.38,1.38,1.27,run.shade_opacity)
 		stranger.grasp=smoothstep(.0,.28,run.aftershock()) if run.cause=="gaze" else .0
 		stranger.handle=(actor.position+actor.shoulder*actor.scale+Vector2(-2,10)-stranger.position)/stranger.scale
@@ -290,7 +292,11 @@ func population():
 		runner.scale=Vector2(1.28 if turned else -1.28,1.21)
 		runner.phase=(x-Run.STALL)/47.0+1.56
 		runner.stride=(1-.91*looking)*(1-.86*leap)
-		runner.stare=maxf(looking*(1-leap),window(leap,0,.19,.32,.53) if behind else .0)
+		# First the handle, then a cocked head. He holds his breath until
+		# the last rattle and withdraws his shoulder before his hand.
+		var check:=window(u,.91,1.35,1.989,2.34)
+		runner.listen=window(u,1.18,1.62,1.83,2.11)*(1.-leap)
+		runner.stare=maxf(check*(1-leap),window(leap,0,.19,.32,.53) if behind else .0)
 		runner.time=now
 		runner.reaching=lerpf(.85*looking,.774,leap)
 		runner.mask_feet=mask*(1-leap)

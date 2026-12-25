@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Split the transparent angle sheets. First argument is the directory
-# containing back.png, turn.png, hands.png, bough.png and reader.png. Existing side views remain unchanged.
+# containing back.png, turn.png, hands.png, bough.png reader.png and watch.png. Existing side views remain unchanged.
 set -eu
 out="$(dirname "$0")/../game/art/actor"
 cut_sheet() {
@@ -32,4 +32,10 @@ for cell in "8 715x512+0+0" "9 766x512+770+0" "10 916x512+0+512" "11 620x512+916
   read -r index crop <<< "$cell"
   convert "$1/reader.png" -crop "$crop" +repage -channel A -level '29%,94%' +channel \
     -trim +repage -filter Lanczos -resize x455 -strip -depth 8 "PNG32:$out/../people/reach$index.png"
+done
+# Match the lit contour of the original face and preserve the flyaways.
+for k in 1 2 3; do
+  convert "$1/watch.png" -crop "724x724+$(((k-1)*724))+0" +repage \
+    -channel A -level '9%,96%' +channel -trim +repage -filter Lanczos -resize x300 \
+    -strip -depth 8 "PNG32:$out/../people/watch$k.png"
 done

@@ -3,8 +3,12 @@ extends "res://scripts/mesh_art.gd"
 const T=preload("res://scripts/terrain.gd")
 const Gait=preload("res://scripts/gait.gd")
 var path:Gait
-var face := preload("res://art/people/shade_face.png")
-var mask := preload("res://art/people/shade_mask.png")
+const HEADS:=[
+	preload("res://art/people/shade_face.png"),preload("res://art/people/watch1.png"),
+	preload("res://art/people/watch2.png"),preload("res://art/people/watch3.png"),
+	preload("res://art/people/shade_mask.png")]
+var face:Texture2D=HEADS[0]
+var mask:Texture2D=HEADS[4]
 var shirt := preload("res://art/people/shade_shirt.png")
 var arm := preload("res://art/people/shade_arm.png")
 var pants := preload("res://art/people/shade_leg.png")
@@ -16,6 +20,8 @@ var stride := 1.0
 var time := 0.0
 var reaching := 0.0
 var mask_feet:=0.0
+var listen:=0.
+var withdraw:=0.
 var handle:=Vector2.ZERO
 var grasp:=0.0
 var grip_in_front:=false
@@ -32,16 +38,28 @@ func follow(x:float,back:float):
 func _ready():
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
-func _draw() -> void:
-	var breath := sin(time*2.81)
-	var lean := 0.26 + 0.027*breath - 0.46*recoil + 0.25*reaching
-	var pelvis := Vector2(-24-17*recoil,-237+5.0*sin(2*phase)*stride+7.0*recoil)
+func hip()->Vector2:
+	var pivot:=Vector2(-24.-17.*recoil,-237.+5.*sin(2.*phase)*stride+7.*recoil)
 	if path:
-		pelvis.y=(path.hip.y+260)*T.SIZE-237+9*recoil
-		pelvis.x+=path.hip.x*T.SIZE
-	var collar := pelvis+Vector2(0,-126).rotated(lean)
-	var neck := collar+Vector2(16,-8)
-	var yawn := 0.07*cos(phase)*stride+0.03*breath
+		pivot.y=(path.hip.y+260)*T.SIZE-237+9*recoil
+		pivot.x+=path.hip.x*T.SIZE
+	return pivot+Vector2(-9.,12.)*listen
+
+func back_angle()->float:
+	var lean:=.26+.027*sin(time*2.81)*(1.-stare)-.46*recoil+.25*reaching
+	return lean+.15*listen-.073*smoothstep(.34,.95,stare)+.149*withdraw
+
+func shiver()->float:
+	return .07*cos(phase)*stride+.03*sin(time*2.81)*(1.-stare)
+
+func arm_angle()->float:
+	return -.30*cos(phase+.3)*stride-.08+shiver()-recoil*1.02-1.36*reaching+.77*withdraw
+
+func _draw() -> void:
+	var lean:=back_angle()
+	var pelvis:=hip()
+	var collar:=pelvis+Vector2(0,-126).rotated(lean)
+	var neck:=collar+Vector2(16,-8)
 	if not path:ellipse(Vector2(-13,1),Vector2(99,5),Color("08050999"))
 	for j in [1,0]:
 		var off: float = phase+PI*j
@@ -74,26 +92,39 @@ func _draw() -> void:
 		sprite(boot,ankle,Vector2(width,24),Vector2(.24,.267 if path else .31),pitch,color)
 		strip(pants,pts,PackedColorArray([color]))
 	var swing := 0.30*cos(phase+0.3)*stride
-	sprite(arm,collar+Vector2(14,17),Vector2(51,183),Vector2(0.69,0.13),swing-recoil*0.4-reaching+.71*grasp,Color("878387"))
+	sprite(arm,collar+Vector2(14,17),Vector2(51,183),Vector2(0.69,0.13),swing-recoil*0.4-reaching+.71*grasp+.44*withdraw,Color("878387"))
 	sprite(shirt,pelvis,Vector2(81,154),Vector2(.5,.919),lean)
 	var shoulder:=collar+Vector2(-17,24)
-	var angle:=-swing-.08+yawn-recoil*1.02-reaching*1.36
+	var angle:=arm_angle()
 	if not grip_in_front:
 		if grasp>.0001:reach_for(shoulder,angle+grasp*.81,self)
 		else:sprite(arm,shoulder,Vector2(56,195),Vector2(.72,.105),angle)
-	if stare<.52:
-		var avert:=recoil*(1.0-stare)
-		sprite(face,neck+Vector2(-4,6)*avert,Vector2(86,100),Vector2(.31,.77),yawn+avert*.36)
-	else:
-		sprite(mask,neck+Vector2(-4,4),Vector2(73,111),Vector2(.49,.79),yawn-0.24*recoil)
+	turn_head(neck)
+
+func turn_head(neck:Vector2):
+	# Only the near pursuer has these drawings. The man on the other
+	# platform has his own mask and a much more abrupt turn.
+	var yaw:=smoothstep(-.08,1.06,stare)
+	var middle:=sin(PI*yaw)
+	var down:=recoil*(1.-stare)
+	var tilt:=shiver()*(1.-.95*stare)+down*.37-.24*recoil*stare
+	tilt+=.148*middle-.065*yaw+.242*listen+.12*withdraw
+	neck+=Vector2(-5.4*yaw-9.*down+8.*listen,2.*yaw+4.*middle+7.*down+9.*listen)
+	if face!=HEADS[0]:
+		if yaw<.5:sprite(face,neck,Vector2(86,100),Vector2(.31,.77),tilt)
+		else:sprite(mask,neck,Vector2(73,111),Vector2(.49,.79),tilt)
+		return
+	var i:=clampi(roundi(yaw*4.),0,4)
+	var w:=86.-13.*yaw
+	var h:=100.+11.*yaw
+	var pivot:=Vector2(lerpf(.31,.49,yaw),lerpf(.77,.79,yaw))
+	sprite(HEADS[i],neck,Vector2(w,h),pivot,tilt)
 
 # Draw the one hooked arm above the player, in the same frame. Its
 # shoulder is calculated from the same stride even on a skipped redraw.
 func hooked_arm(layer):
-	var lean:=.26+.027*sin(time*2.81)+.25*reaching
-	var root:=Vector2(-24+path.hip.x*T.SIZE,-237+(path.hip.y+260)*T.SIZE)
-	var shoulder:=root+Vector2(0,-126).rotated(lean)+Vector2(-17,24)
-	var angle:=-.30*cos(phase+.3)*stride-.08+.07*cos(phase)*stride+.03*sin(time*2.81)-1.36*reaching
+	var shoulder:=hip()+Vector2(0,-126).rotated(back_angle())+Vector2(-17,24)
+	var angle:=arm_angle()
 	layer.draw_set_transform(position)
 	reach_for(shoulder,angle,layer)
 	layer.draw_set_transform(Vector2.ZERO)
