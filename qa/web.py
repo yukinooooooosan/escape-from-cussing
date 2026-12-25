@@ -79,7 +79,7 @@ def check(a, url):
             if a.mobile: page.touchscreen.tap(381,233)
             else: page.mouse.click(992,601)
         def expected(name):
-            return Image.open(ROOT/'docs/screens'/(name+'.webp')).convert("L").resize((320,180))
+            return Image.open(ROOT/'docs/unread'/(name+'.webp')).convert("L").resize((320,180))
         def diff(x,y):
             return round(ImageStat.Stat(ImageChops.difference(x,y)).mean[0],1)
         t0=time.monotonic()

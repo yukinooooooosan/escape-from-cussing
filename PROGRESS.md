@@ -2,6 +2,9 @@
 
 ## 既読と二周目
 
+- [公開版](https://yukinooooooosan.github.io/escape-from-cussing/?v=73e2922) は gh-pages の be026b8。配信 HTML と index.pck の全 37,629,352 バイトを手元の書き出しと照合。main は変更なし。
+- 同じ配布物の Chromium タッチ再生で、座り直し2回を含む鍵取得から朝の通知、タイトルまで確認。公開 URL 上でも縦起動、横画面 844×390、長押し中の回転、複数指、解放、タブ移動・再開を確認。旧背景の比較画像は残し、qa/web.py は今回の [別れの場面](docs/unread/bye.webp) を使用。
+
 - 本体 73e2922。歩行速度、再加速、罠の猶予は維持。バーの会話、[食事の回想](docs/unread/dinner.webp)、扉の先に時間を配分した。鍵ありの検査経路は約5分。通知と字幕の内容は [DIALOGUE](DIALOGUE.md) に収録。
 - Godot 4.8 の qa/check.py と qa/subtitles.py が成功。両順の選択で鍵なしから二周目の鍵ありまで、8回の失敗と再開、座り直し、歩行と停止を確認。qa/inbox_shots.gd の連続画面、映画館からホテルの動画を確認。最後の手の向きと位置を修正。[二周目の駅](docs/unread/wave.webp)
 
