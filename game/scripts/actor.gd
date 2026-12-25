@@ -798,6 +798,17 @@ func place_head():
 	head_size=Vector2(width,h)
 
 func draw_head() -> void:
+	if crown<.31:
+		draw_portrait()
+	if crown>0.:
+		draw_bob(head_center,head_tilt)
+	if sweat>.01:
+		for i in 5:
+			var drop:=fposmod(motion.clock*1.43+.47*i,1)
+			var start:=head_center+Vector2(-24+i*12,19+31*drop)
+			draw_line(start,start+Vector2(-1,4),Color(.66,.83,1,sweat*(1-drop)*.75),1.24,true)
+
+func draw_portrait() -> void:
 	var m:=motion
 	var yaw:=head_yaw
 	var dir:=1.-2.*yaw/6.
@@ -832,64 +843,79 @@ func draw_head() -> void:
 	var iris:Vector2=SHORT_EYES[index] if cropped else EYES[index]
 	var key_y:float=SHORT_LID[index] if cropped else EYE_LINE[index]
 	var offset:float=[.0,.008,.011,.0,-.011,-.008,.0][index]
+	# Rows share the light, the jaw and the swept edge of the bob.
+	# The eye tracks, hair arc and nose only vary between columns.
+	# Sample all vertices but solve the curves once per axis.
+	var fringe:=PackedFloat64Array()
+	var brow:=PackedFloat64Array()
+	var light:=PackedFloat64Array()
+	var smile:=PackedFloat64Array()
+	var locks:=.34 if cropped else 1.
+	var smiling:=detailed and acting.lip>.02
+	var height_steps:=float(rows-1)
 	for j in rows:
-		var t := j/float(rows-1)
-		for i in c:
-			var u := i/float(c-1)
-			if cropped and index==4:u=1.-u
-			var side: float = (u-H_PIVOT[index])*width
-			var hair_mask := smoothstep(0.56,1,t)*smoothstep(0.13,0.39,absf(u-0.5)-0.18*dir*(u-0.5)*2.0)
-			var p := Vector2(side,(t-0.5)*h)
-			# Shift features by a few pixels within a drawing. Keep the
-			# contour and the ears stable while the gaze leads the chin.
-			var distance := u-guide
-			var bridge := (1.-smoothstep(.08,.52,absf(distance)))*smoothstep(.06,.57,t)
-			p.x += nose*bridge - 1.4*lead*bridge
-			if detailed:
-				# Only the paint under the eyelids moves. Keep the brow and
-				# cheek outlines intact as the eyes anticipate the head.
-				var d:=minf(absf(u-iris.x),absf(u-iris.y))
-				var line:=t-key_y-offset*signf(u-(iris.x+iris.y)*.5)
-				var horizontal:=1.-smoothstep(.066,.118,d)
-				var lid:=(1.-smoothstep(.042,.083,absf(line)))*horizontal
-				p.y+=(-line*.96*h+1.07-112.*d*d)*closed*lid
-				p.x-=lead_eye*1.45*(1.-closed)*horizontal*(1.-smoothstep(.012,.052,absf(line)))
-				if acting.lip>.02:
-					var mouth:=smoothstep(.55,.75,t)*(1.-smoothstep(.77,.89,t))*(1.-smoothstep(.015,.13,absf(distance)))
-					p.y+=mouth*acting.lip*clampf(15.*(t-.738),-.56,.56)
-			var locks := .34 if cropped else 1.
-			var catch:=acting.brush*hair_mask
-			p.x-=catch*(5.+4.*acting.tuck)
-			p.y-=catch*(5.1+2.*acting.tuck)
-			p.x += (m.hair+1.5*sin(m.clock*3.9+u*3.1))*hair_mask*locks
-			if not cropped:
-				var flutter:=sprint*(15+3*sin(m.clock*13+u)) + loss*12
-				flutter+=acting.gust*(16.+3.*sin(u*9.+m.clock*11.))
-				p.x-=flutter*hair_mask
-				p.y+=m.hair*dir*hair_mask*.17-.61*flutter*hair_mask
-			pts.append(center+p.rotated(tilt))
-			var shine := edge_light*pow(1.0-t,3)
-			colors.append(blush*Color(0.89+0.14*u+shine,0.89+0.12*u+shine*0.62,0.91+0.1*u+shine*0.5,1))
-	if crown<.31:
-		strip(tex,pts,colors,c)
-		if closed>.34:
-			for eye in [iris.x,iris.y] if index in [1,2,3,4,5] else [iris.x]:
-				var rim:=PackedVector2Array()
-				for k in 9:
-					var d:float=(k-4)*.25
-					var uv:float=eye+d*.065
-					var y:=key_y+signf(eye-(iris.x+iris.y)*.5)*offset
-					var bridge:=1.-smoothstep(.08,.52,absf(uv-guide))
-					var point:=Vector2((uv-H_PIVOT[index])*width+(nose-1.4*lead)*bridge,(y-.5)*h+.36+.86*(1.-d*d))
-					rim.append(center+point.rotated(tilt))
-				draw_polyline(rim,Color(.165,.098,.071,.85*smoothstep(.42,.93,closed)),.98,true)
-	if crown>0.:
-		draw_bob(center,tilt)
-	if sweat>.01:
-		for i in 5:
-			var drop:=fposmod(m.clock*1.43+.47*i,1)
-			var start:=center+Vector2(-24+i*12,19+31*drop)
-			draw_line(start,start+Vector2(-1,4),Color(.66,.83,1,sweat*(1-drop)*.75),1.24,true)
+		var t:=j/height_steps
+		fringe.append(smoothstep(.56,1.,t))
+		brow.append(smoothstep(.06,.57,t))
+		light.append(edge_light*pow(1.-t,3))
+		if smiling:
+			smile.append(smoothstep(.55,.75,t)*(1.-smoothstep(.77,.89,t)))
+	pts.resize(c*rows)
+	colors.resize(c*rows)
+	for i in c:
+		var u:=i/float(c-1)
+		if cropped and index==4:u=1.-u
+		var side:float=(u-H_PIVOT[index])*width
+		var distance:=absf(u-guide)
+		var ridge:=1.-smoothstep(.08,.52,distance)
+		var ends:=smoothstep(.13,.39,absf(u-.5)-.36*dir*(u-.5))
+		var sway:=m.hair+1.5*sin(m.clock*3.9+u*3.1)
+		var flutter:=sprint*(15+3*sin(m.clock*13+u))+loss*12
+		if acting.gust!=0.:
+			flutter+=acting.gust*(16.+3.*sin(u*9.+m.clock*11.))
+		var d:=minf(absf(u-iris.x),absf(u-iris.y))
+		var lid_offset:=offset*signf(u-(iris.x+iris.y)*.5)
+		var horizontal:=1.-smoothstep(.066,.118,d)
+		var mouth_width:=1.-smoothstep(.015,.13,distance) if smiling else 0.
+		for j in rows:
+			var t:=j/height_steps
+			var p:=Vector2(side,(t-.5)*h)
+			var bridge:=ridge*brow[j]
+			p.x+=nose*bridge-1.4*lead*bridge
+			# Keep the brow and cheek outlines still when only the iris moves.
+			if detailed and horizontal>0.:
+				var line:=t-key_y-lid_offset
+				if absf(line)<.083:
+					var lid:=(1.-smoothstep(.042,.083,absf(line)))*horizontal
+					p.y+=(-line*.96*h+1.07-112.*d*d)*closed*lid
+					p.x-=lead_eye*1.45*(1.-closed)*horizontal*(1.-smoothstep(.012,.052,absf(line)))
+			if smiling and mouth_width>0. and smile[j]>0.:
+				p.y+=smile[j]*mouth_width*acting.lip*clampf(15.*(t-.738),-.56,.56)
+			var hair_mask:=fringe[j]*ends
+			if hair_mask>0.:
+				var catch:=acting.brush*hair_mask
+				p.x-=catch*(5.+4.*acting.tuck)
+				p.y-=catch*(5.1+2.*acting.tuck)
+				p.x+=sway*hair_mask*locks
+				if not cropped:
+					p.x-=flutter*hair_mask
+					p.y+=m.hair*dir*hair_mask*.17-.61*flutter*hair_mask
+			var key:=j*c+i
+			pts[key]=center+p.rotated(tilt)
+			var shine:=light[j]
+			colors[key]=blush*Color(.89+.14*u+shine,.89+.12*u+shine*.62,.91+.1*u+shine*.5,1)
+	strip(tex,pts,colors,c)
+	if closed>.34:
+		for eye in [iris.x,iris.y] if index in [1,2,3,4,5] else [iris.x]:
+			var rim:=PackedVector2Array()
+			for k in 9:
+				var d:float=(k-4)*.25
+				var uv:float=eye+d*.065
+				var y:=key_y+signf(eye-(iris.x+iris.y)*.5)*offset
+				var bridge:=1.-smoothstep(.08,.52,absf(uv-guide))
+				var point:=Vector2((uv-H_PIVOT[index])*width+(nose-1.4*lead)*bridge,(y-.5)*h+.36+.86*(1.-d*d))
+				rim.append(center+point.rotated(tilt))
+			draw_polyline(rim,Color(.165,.098,.071,.85*smoothstep(.42,.93,closed)),.98,true)
 
 func draw_bob(center:Vector2,tilt:float):
 	# The stud disappears behind the last locks before the back is in view.
