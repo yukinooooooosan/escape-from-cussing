@@ -44,6 +44,13 @@ func show_passengers(r:Run,stage):
 	double.ground_x=phase
 	double.edge_light=.22
 	double.dress=Run.WEAR_PRIVATE
+	# Start with the same weary posture and train sway. Only the
+	# reflection in the second pane slowly stops imitating her.
+	double.acting.evaluate(r)
+	double.acting.carriage*=1.-stare
+	double.acting.lean*=1.-stare
+	double.acting.shoulder_sag*=1.-stare
+	double.acting.chin*=1.-stare
 	double.look_down=.018+.057*stare
 	if second and not r.gaze_side:
 		# The same face recognises us before we have turned.

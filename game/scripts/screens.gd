@@ -30,13 +30,44 @@ func _draw():
 	if x<5880: city()
 	if x>5090 and x<6830: blossom()
 	if x<12000 and stage.on_screen(11372,611):
-		var pivot:=Vector2(11412,85)
-		sprite(props.branch,pivot,Vector2(653,311),Vector2(.45,.38),-.15+.022*sin(1.84*t),Color("ac9eaf"))
-		sprite(props.branch,pivot+Vector2(-54,88),Vector2(566,183),Vector2(.36,.38),.071+.026*sin(1.52*t),Color("cfa6ad"))
+		low_bough()
 	for rule in run.slots.holds.values():
 		rule.draw_front(self)
 	if stage.coach:carriages()
 	if run.action==A.CHASE: finale()
+
+func low_bough():
+	# The bent tip hangs at the point where the raised fingers pass.
+	# The wood has a shorter travel than the twig hanging below it.
+	sprite(props.branch,Vector2(11245,7),Vector2(722,263),Vector2(.45,.38),-.11+.016*sin(1.84*t),Color("ab99a5"))
+	var brush:float=stage.window(x,11277,11320,11346,11386)
+	var released:=run.bough_age
+	var phase:=maxf(0.,released)
+	var fling:=sin(phase*11.9)*exp(-3.86*phase)
+	var tip:=sin(t*1.51)*2.1-10.*brush+7.8*fling
+	var points:=PackedVector2Array()
+	for i in 11:
+		var v:=i/10.
+		for j in 19:
+			var u:=j/18.
+			var bend:=smoothstep(.0,.42,u)
+			var edge:=smoothstep(.48,.83,u)
+			var height:=60.*(1.-smoothstep(.19,.42,u))+102.*edge
+			var d:=Vector2(11029.+u*753.,-19.+v*414.-height)
+			d.y+=bend*(tip*(.45+.67*v)+1.85*sin(t*2.64-6.6*u))
+			d.x+=bend*pow(v,2.)*(11.*brush+9.2*fling+3.*cos(t*2.+7.*u))
+			points.append(d)
+	strip(props.bough,points,PackedColorArray([Color("d5b8bc")]),19)
+	if released<.08 or released>3.15:return
+	for j in 10:
+		var age:=released-.08-.043*j
+		if age<0.:continue
+		var wind:=t*2.4+2.7*j
+		var p:=Vector2(11384.+32.*cos(4.74*j),272.+34.*sin(3.68*j))
+		p.x+=32.*age+14.*sin(wind)*minf(age*5.,1.)
+		p.y+=minf(5.*age*age,59.)+92.*age+5.*cos(wind)
+		var col:=Color(.91,.62+.1*sin(j*.74),.64,.86*(1.-smoothstep(1.9,2.68,age)))
+		draw_line(p,p+Vector2(7*cos(wind),6.2*sin(.75*wind)),col,2.2+1.4*sin(1.72*wind),true)
 
 func light(p:Vector2,size:Vector2,c:Color):
 	draw_texture_rect(props.glow,Rect2(p-size*.5,size),false,c)

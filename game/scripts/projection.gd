@@ -73,7 +73,9 @@ func roll(state:Run,stage,projector:SubViewport):
 		player.nod=exp(-pow((p[1]-.52)/.17,2))
 		var greeting:=local-(take.pivot-take.start())/15.
 		player.flinch=0
+		player.acting.bashful=0.
 		if scene=="street" and run.memory.answered:
+			player.acting.bashful=player.Acting.envelope(greeting,.32,.63,.76,1.23)
 			player.nod=.51*exp(-pow((greeting-.49)/.155,2))
 			player.flinch=.52*exp(-pow((greeting-.22)/.178,2))
 		player.pose()

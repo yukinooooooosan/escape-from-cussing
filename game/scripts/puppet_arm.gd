@@ -28,11 +28,6 @@ static func aim(d:Vector2)->Vector2:
 	var forearm:=Vector2.from_angle(d.angle())*span-Vector2.from_angle(a)*UPPER
 	return Vector2(wrapf(a-PI*.5,-PI,PI),wrapf(forearm.angle()-PI*.5,-1.5*PI,.5*PI))
 
-func reach(target:Vector2,weight:float):
-	if weight<=0:return
-	var angles:=aim(target-origin)
-	set_angles(origin,lerp_angle(upper,angles.x,weight),lerp_angle(lower,angles.y,weight))
-
 func pose(name:String,tilt:float):
 	hand=name
 	angle=tilt
@@ -50,4 +45,12 @@ func pin(start:Vector2,target:Vector2,plane:float=1.):
 	wrist=start+axis*span
 	elbow=start+axis*along+Vector2(-axis.y,axis.x)*bend
 	upper=(elbow-start).angle()-PI*.5
+	lower=(wrist-elbow).angle()-PI*.5
+
+# Local key poses for the few gestures where both the palm and the
+# elbow change sides. Interpolate projected points through the fold.
+func arc(to_elbow:Vector2,to_wrist:Vector2,weight:float):
+	elbow=elbow.lerp(to_elbow,weight)
+	wrist=wrist.lerp(to_wrist,weight)
+	upper=(elbow-origin).angle()-PI*.5
 	lower=(wrist-elbow).angle()-PI*.5

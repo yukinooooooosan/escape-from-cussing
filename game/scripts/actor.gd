@@ -14,6 +14,13 @@ const H_WIDTH = [91,85,89,84,89,85,91]
 # adjacent portraits happens on a shared angle, not at the same UV.
 const BRIDGE := [.935,.866,.653,.57,.347,.134,.065]
 const EYE_LINE := [.544,.494,.495,.508,.495,.494,.544]
+# Source-space landmarks in the seven portraits, measured on the original
+# B drawings. Extra rows are used only in the small strip around the eyes.
+const EYES := [Vector2(.862,.862),Vector2(.745,.92),Vector2(.551,.779),Vector2(.455,.71),
+	Vector2(.221,.449),Vector2(.08,.255),Vector2(.138,.138)]
+const SHORT_EYES := [Vector2(.86,.86),Vector2(.736,.92),Vector2(.595,.851),Vector2(.423,.71),
+	Vector2(.149,.405),Vector2(.08,.264),Vector2(.14,.14)]
+const SHORT_LID := [.477,.486,.493,.51,.493,.486,.477]
 const JACKETS:=["blouse","sailor","office","robe"]
 const SKIRTS:=["ruby","navy","pencil","terry"]
 const PALETTE := [
@@ -30,6 +37,12 @@ var purse_center:=Vector2.ZERO
 var purse_grip:=Vector2.ZERO
 var purse_roll:=0.
 var purse_width:=0.
+var head_center:=Vector2.ZERO
+var head_tilt:=0.
+var head_yaw:=0.
+var head_key:=0
+var head_size:=Vector2.ZERO
+var loose_wave:=0.
 var motion := Motion.new()
 var dress := 0
 var ground_x := 0.0
@@ -265,12 +278,14 @@ func pose() -> void:
 	# Lean into a step, counter-rotate the shoulders and drop into cover.
 	var swing := gait.sway
 	var inhale := -m.breath*(1.35-0.52*m.walk)
+	inhale+=acting.slow_air*2.21*sin(m.clock*1.66+.6)
 	roll = 0.063 + 0.035*m.walk + 0.024*swing + 0.011*m.breath + 0.082*m.brake - 0.156*m.shoulder + (0.73+0.22*(1.0-m.walk))*m.crouch + fallen*0.33
 	roll-=rear*(.064+.045*sin(4*PI*gait.threshold+.65))
 	roll += .212*sprint+.335*fall_mass+.42*bending-.18*attention-.09*flinch+.103*nod-.103*turn_back
 	roll+=.112*meet + .081*m.drive_off - .036*gait.support
 	roll += .021*lerpf(.78,1.3,m.heel)*sin(gait.cycle-.49)*m.walk*(1.-sprint)
-	roll += acting.lean
+	loose_wave=Acting.envelope(wave,.025,.36,1.02,1.50) if glass_reach<0 else 0.
+	roll += acting.lean-.042*loose_wave+.031*acting.bashful
 	waist = gait.hip + Vector2(1.2*swing,-46).rotated(roll*0.46)
 	neck = waist + Vector2(0,-109.0+inhale).rotated(roll) + Vector2(-7.0*m.shoulder,0)
 	neck.y+=sprint*2.44*sin(2*gait.cycle-.5)+vanishing*1.41*sin(m.clock*5.46)
@@ -281,10 +296,15 @@ func pose() -> void:
 	far_shoulder = neck + Vector2(2 + 41*body_turn + (6+9*sprint)*swing,22 - 2*swing + inhale).rotated(roll)
 	far_shoulder+=Vector2(8,0)*rear+Vector2(1,-4)*gait.transfer
 	shoulder+=Vector2(-7,-.5)*acting.chair
+	shoulder+=Vector2(3.,5.)*acting.shoulder_sag+Vector2(-3.,-5.)*loose_wave
+	shoulder+=Vector2(1.8,-3.3)*acting.bashful+Vector2(-3.,-4.)*(acting.brush+acting.cheek)
+	far_shoulder+=Vector2(-2.,3.)*acting.shoulder_sag+Vector2(2.7,1.7)*acting.carriage
 	shoulder+=Vector2(5.,-9.)*acting.wince+Vector2(1.3,-1.6)*acting.shiver
 	far_shoulder+=Vector2(-4.,-4.)*acting.wince
 	blink = pow(maxf(0.0,cos(m.clock*1.47+0.5*sin(m.clock*1.1)-2.97)),462.0)
 	blink=maxf(blink*(1-smoothstep(.02,.27,meet)),acting.blink)
+	blink=maxf(blink,Acting.envelope(wave,.33,.407,.45,.535))
+	place_head()
 	place_purse()
 	pose_near_arm()
 	pose_far_arm()
@@ -309,8 +329,9 @@ func _draw() -> void:
 	if bag: draw_purse()
 	if shirt=="sailor" and rear<.285:draw_ribbon()
 	if near.hand=="grip":draw_grip()
-	else:draw_arm(near,fabric)
+	else:draw_arm(near,fabric,acting.brush+acting.cheek<.29)
 	draw_head()
+	if acting.brush+acting.cheek>=.29:draw_hand(near,fabric)
 	if show_bones:
 		for i in 2:
 			var leg: Gait.Leg = gait.legs[i]
@@ -545,9 +566,11 @@ func draw_hanging_arm() -> void:
 	var tex: Texture2D = parts[shirt+"_swing"]
 	var arm_top := far_shoulder + Vector2(-1.0+6.0*m.shoulder,-10)
 	var upper := -swing*0.225 + 0.081 - 0.28*m.crouch - 0.23*m.waist + 0.055*m.grip
+	upper=lerpf(upper,-.067-.084*gait.sway,acting.arm_tone)+.033*acting.carriage
 	upper-=rear*(.23+.092*sin(4*PI*gait.threshold))
 	var elbow := arm_top + Vector2(0,95).rotated(upper)
 	var lower := -0.145 - 0.19*cos(gait.cycle-0.38)*m.walk - 0.3*m.crouch + 0.025*m.shoulder + 0.08*m.glance + 0.017*m.breath
+	lower-=.26*acting.arm_tone+.06*acting.carriage
 	lower+=rear*(.17+.14*sin(4*PI*gait.threshold))
 	var tip := elbow + Vector2(0,106).rotated(lower)
 	var points := PackedVector2Array()
@@ -594,7 +617,11 @@ func place_purse() -> void:
 	grip.x-=22*rear
 	# The strap slides inwards under the fingers as the bag comes up.
 	var front:=neck+Vector2(27.-15.*body_turn,106.+sin(m.clock*3.)*2.).rotated(roll)
+	mid+=Vector2(7.2,-1.)*acting.carriage
+	mid.x-=loose_wave*(6.+3.*cos(wave*7.))
 	purse_center=mid.lerp(front,acting.hug)
+	var slack:=maxf(loose_wave,maxf(acting.brush,acting.cheek))
+	grip=grip.lerp(shoulder+Vector2(16.,24.),slack)
 	purse_grip=grip.lerp(front+Vector2(-10,-33),acting.hug)
 	purse_roll=lerpf(rot,-.055+.024*sin(m.clock*3.22),acting.hug)
 	purse_width=lerpf(w,68.,acting.hug)
@@ -632,22 +659,12 @@ func draw_ribbon() -> void:
 		pts.append(mid+Vector2(width,0))
 	strip(parts.scarf,pts,PackedColorArray([Color(Color("ebbbbe"),1-smoothstep(.025,.285,rear))]))
 
-func draw_head() -> void:
+func place_head():
 	var m := motion
 	var yaw := maxf(m.look,maxf(turn_back,sidelong))*6.0
 	# Use the same keys in both directions. During a reversal the hair
 	# keeps moving for a few frames after the neck has changed direction.
 	var index := clampi(roundi(yaw),0,6)
-	var tex: Texture2D = parts[HEAD[index]]
-	if index==0 or index==6:
-		var side:="0" if index==0 else "5"
-		if fallen>.02 and fallen<.87:
-			tex=parts["shock"+side]
-		elif blink>.23 or fallen>=.87:
-			tex=parts["blink"+side]
-	if cropped: tex=parts[SHORT[index]]
-	elif (sprint>.23 or fall_mass>.2) and index==0: tex=parts.shock0
-	elif index==3 and wave>=0 and wave<1.81: tex=parts.smile
 	var width: float = H_WIDTH[index]
 	if cropped: width=[76,75,73,68,68,75,76][index]
 	var h := 84.5 + 1.5*sin(PI*m.look)
@@ -666,16 +683,49 @@ func draw_head() -> void:
 	if cropped:center.x+=6.4*dir
 	center.x-=9.*crown
 	width-=7.*crown
+	head_center=center+Vector2(2.,3.)*acting.wince+Vector2(-2.3,1.)*acting.carriage
+	head_tilt=tilt+acting.tilt+.049*acting.bashful+.014*acting.shiver
+	head_yaw=yaw
+	head_key=index
+	head_size=Vector2(width,h)
+
+func draw_head() -> void:
+	var m:=motion
+	var yaw:=head_yaw
+	var dir:=1.-2.*yaw/6.
+	var center:=head_center
+	var tilt:=head_tilt
+	var width:=head_size.x
+	var h:=head_size.y
+	var index:=head_key
+	var tex: Texture2D = parts[HEAD[index]]
+	if index==0 or index==6:
+		var view:="0" if index==0 else "5"
+		if fallen>.02 and fallen<.87 or (acting.startled>.63 and blink<.2):
+			tex=parts["shock"+view]
+		elif blink>.23 or fallen>=.87:
+			tex=parts["blink"+view]
+	if cropped: tex=parts[SHORT[index]]
+	elif (sprint>.23 or fall_mass>.2) and index==0: tex=parts.shock0
+	elif index==3 and (wave>=0 and wave<1.81 or acting.lip>.25): tex=parts.smile
 	var pts := PackedVector2Array()
 	var colors := PackedColorArray()
-	var c := 15
 	var sweep := yaw-index
 	var adjacent := clampi(index+int(signf(sweep)),0,6)
 	var guide :float= BRIDGE[index]
 	var lead := clampf((m.eyes-m.look)*3.,-1.,1.)
 	var nose :float= (BRIDGE[adjacent]-guide)*absf(sweep)*width*.76
-	for j in 15:
-		var t := j/14.0
+	var nonprofile:=cropped or (index>0 and index<6)
+	var closed:=smoothstep(.015,.73,blink) if nonprofile else 0.
+	var lead_eye:=clampf(lead+acting.eyes,-1.,1.)
+	var detailed:=closed>.005 or absf(lead_eye)>.041 or acting.lip>.03
+	var c:=31 if closed>.005 else (23 if detailed else 15)
+	var rows:=45 if closed>.005 else (23 if detailed else 15)
+	var iris:Vector2=SHORT_EYES[index] if cropped else EYES[index]
+	var key_y:float=SHORT_LID[index] if cropped else EYE_LINE[index]
+	var offset:float=[.0,.008,.011,.0,-.011,-.008,.0][index]
+	for j in rows:
+		var t := j/float(rows-1)
 		for i in c:
 			var u := i/float(c-1)
 			var side: float = (u-H_PIVOT[index])*width
@@ -686,9 +736,22 @@ func draw_head() -> void:
 			var distance := u-guide
 			var bridge := (1.-smoothstep(.08,.52,absf(distance)))*smoothstep(.06,.57,t)
 			p.x += nose*bridge - 1.4*lead*bridge
-			var gaze := 1.-smoothstep(.0,.10,absf(t-EYE_LINE[index]))
-			p.x -= .96*lead*gaze*bridge
+			if detailed:
+				# Only the paint under the eyelids moves. Keep the brow and
+				# cheek outlines intact as the eyes anticipate the head.
+				var d:=minf(absf(u-iris.x),absf(u-iris.y))
+				var line:=t-key_y-offset*signf(u-(iris.x+iris.y)*.5)
+				var horizontal:=1.-smoothstep(.066,.118,d)
+				var lid:=(1.-smoothstep(.042,.083,absf(line)))*horizontal
+				p.y+=(-line*.96*h+1.07-112.*d*d)*closed*lid
+				p.x-=lead_eye*1.45*(1.-closed)*horizontal*(1.-smoothstep(.012,.052,absf(line)))
+				if acting.lip>.02:
+					var mouth:=smoothstep(.55,.75,t)*(1.-smoothstep(.77,.89,t))*(1.-smoothstep(.015,.13,absf(distance)))
+					p.y+=mouth*acting.lip*clampf(15.*(t-.738),-.56,.56)
 			var locks := .34 if cropped else 1.
+			var catch:=acting.brush*hair_mask
+			p.x-=catch*(5.+4.*acting.tuck)
+			p.y-=catch*(5.1+2.*acting.tuck)
 			p.x += (m.hair+1.5*sin(m.clock*3.9+u*3.1))*hair_mask*locks
 			if not cropped:
 				var flutter:=sprint*(15+3*sin(m.clock*13+u)) + loss*12
@@ -699,6 +762,17 @@ func draw_head() -> void:
 			colors.append(blush*Color(0.89+0.14*u+shine,0.89+0.12*u+shine*0.62,0.91+0.1*u+shine*0.5,1))
 	if crown<.31:
 		strip(tex,pts,colors,c)
+		if closed>.34:
+			for eye in [iris.x,iris.y] if index in [1,2,3,4,5] else [iris.x]:
+				var rim:=PackedVector2Array()
+				for k in 9:
+					var d:float=(k-4)*.25
+					var uv:float=eye+d*.065
+					var y:=key_y+signf(eye-(iris.x+iris.y)*.5)*offset
+					var bridge:=1.-smoothstep(.08,.52,absf(uv-guide))
+					var point:=Vector2((uv-H_PIVOT[index])*width+(nose-1.4*lead)*bridge,(y-.5)*h+.36+.86*(1.-d*d))
+					rim.append(center+point.rotated(tilt))
+				draw_polyline(rim,Color(.165,.098,.071,.85*smoothstep(.42,.93,closed)),.98,true)
 	if crown>0.:
 		draw_bob(center,tilt)
 	if sweat>.01:
@@ -727,20 +801,37 @@ func draw_bob(center:Vector2,tilt:float):
 			colors.append(Color(tint*(.81+.16*u+edge_light*.14),opacity))
 	strip(parts["away"+str(index)],pts,colors,5)
 
-func draw_arm(arm:Arm,tint:Color):
-	# Carry the same weave around the elbow from shoulder to cuff.
-	var points:=PackedVector2Array()
-	var top:=arm.origin-Vector2(0,13).rotated(arm.upper)
-	var radius:=22 if dress!=3 else 28
-	for j in 23:
-		var t:=j/22.0
-		var bend:=smoothstep(.452,.666,t)
-		var hinge:=top.lerp(arm.elbow,t/.565).lerp(arm.elbow.lerp(arm.wrist,(t-.565)/.435),bend)
-		var tangent:=(Vector2.RIGHT*radius).rotated(lerp_angle(arm.upper,arm.lower,bend))
-		points.append(hinge-tangent)
-		points.append(hinge+tangent)
-	strip(parts[shirt+"_cuff"],points,PackedColorArray([tint]))
-	draw_hand(arm,tint)
+func draw_arm(arm:Arm,tint:Color,show_hand:=true):
+	# A single warped strip exchanges its left and right edges when
+	# the forearm goes over the biceps. Overlap the two folds instead.
+	var tex:Texture2D=parts[shirt+"_cuff"]
+	var radius:=22. if dress!=3 else 28.
+	var cap:=Vector2.DOWN.rotated(arm.upper)*13.
+	var fold:=smoothstep(1.,2.93,absf(angle_difference(arm.lower,arm.upper)))
+	sleeve(tex,arm.origin-cap,arm.elbow,radius,0.,.621,fold,tint)
+	sleeve(tex,arm.elbow,arm.wrist,radius,.485,1.,fold,tint)
+	if show_hand:draw_hand(arm,tint)
+
+func sleeve(tex:Texture2D,start:Vector2,stop:Vector2,radius:float,a:float,b:float,fold:float,tint:Color):
+	var pts:=PackedVector2Array()
+	var colors:=PackedColorArray()
+	var along:=(stop-start).normalized()
+	var side:=Vector2(along.y,-along.x)
+	var cuff:=a>0.
+	for i in 10:
+		var t:=i/9.
+		var hinge:=1.-t if cuff else t
+		var cover:=smoothstep(.53,1.,hinge)
+		var shade:=1.-cover*fold*(.068 if cuff else .216)
+		var col:=tint*Color(shade,shade,shade)
+		for j in 5:
+			var u:=j*.5-1.
+			var offset:=cover*(12.6-12.1*u*u)
+			var p:=start.lerp(stop,t)+side*u*(radius-2.6*cover)
+			p+=along*offset*(-1. if cuff else 1.)
+			pts.append(p)
+			colors.append(col)
+	strip(tex,pts,colors,5,Rect2(0,a*tex.get_height(),tex.get_width(),(b-a)*tex.get_height()))
 
 func draw_hand(arm:Arm,tint:Color):
 	var p:=arm.wrist
@@ -761,11 +852,20 @@ func draw_hand(arm:Arm,tint:Color):
 func pose_near_arm():
 	var pump:=cos(gait.cycle-.46)*sprint
 	var raised:=smoothstep(-.08,.31,wave)*(1-smoothstep(1.04,1.54,wave))
-	var active:=maxf(raised,maxf(hands_free,maxf(modest,bathing)))
+	var active:=maxf(raised,hands_free)
+	if acting.brush+acting.cheek>.01:
+		feel_face()
+		return
+	if loose_wave>.005:
+		say_goodbye()
+		return
 	if sit>.028 or acting.chair>.001 or acting.hug>.018:
 		reach_purse()
 		return
-	if active<.027 or (modest>.9 and bathing<.045):
+	if acting.robe_tuck>.025 or (bathing>.023 and raised<.001):
+		bathe()
+		return
+	if active<.027 or modest>.9 or (glass_reach<0. and raised>0.):
 		near.pin(shoulder,purse_grip+Vector2(-9,14),.65)
 		near.hand="grip"
 		return
@@ -779,11 +879,6 @@ func pose_near_arm():
 		a=lerpf(.32,.33+.041*sway+.41*glass_reach,raised)
 		b=lerpf(3.42,3.12+.15*sway-1.36*glass_reach,raised)
 		twist=.17*sway+.34*glass_reach
-	elif raised>.001:
-		var pulse:=sin(wave*12.06)
-		a=lerpf(.41,1.03+.082*pulse,raised)
-		b=lerpf(3.51,2.77+.21*pulse,raised)
-		twist=.13*pulse
 	elif hands_free>0:
 		# Reach out to recover when the first heel twists.
 		var rhythm:=.26+.82*pump
@@ -794,13 +889,6 @@ func pose_near_arm():
 			a=lerpf(a,.89+.10*pump,falter)
 			b=lerpf(b,-3.48+.11*pump,falter)
 			twist+=falter*.15
-	elif bathing>0:
-		a=lerpf(a,-1.22+.24*sin(motion.clock*2.17),bathing)
-		b=lerpf(b,-3.74+.26*cos(motion.clock*2.17),bathing)
-	elif modest>0:
-		a=.127+.088*motion.breath
-		b=-2.54+.061*motion.breath-.153*sweat
-		twist=-.15*motion.grip
 	near.set_angles(shoulder,a,b)
 	if falter>.67:
 		near.pose("wave",b+PI+.19+twist)
@@ -812,6 +900,60 @@ func pose_near_arm():
 		near.pose("clutch",wrapf(b-PI,-PI,PI))
 	else:
 		near.pose("loose",b+twist)
+
+func from_strap():
+	near.pin(shoulder,purse_grip+Vector2(-9,14),.65)
+
+func say_goodbye():
+	# First arc from the elbow. The wrist keeps travelling when the
+	# elbow stops. Two unequal waves and a quiet return to the strap.
+	from_strap()
+	var lift:=loose_wave
+	var base:=Acting.envelope(wave,.005,.295,1.0,1.42)
+	var energy:=1.-.37*smoothstep(.47,1.02,wave)
+	var swing:=sin((wave-.29)*11.37)*energy
+	var flick:=sin((wave-.339)*11.37)*energy
+	var elbow:=shoulder+Vector2(-59.-4.1*swing,41.+4.*cos(6.*wave))
+	var wrist:=elbow+Vector2(0,-67).rotated(-.32+.26*swing)
+	wrist.y-=1.*sin(wave*PI)
+	near.arc(elbow,wrist,base)
+	var turn:=lerpf(.58,-.16+.65*flick,lift)
+	var open:=Acting.envelope(wave,.088,.31,.99,1.37)
+	near.pose("clutch" if open<.18 else ("curl" if open<.7 else "wave"),turn)
+
+func feel_face():
+	from_strap()
+	var flex:=acting.brush+acting.cheek
+	var swept:=acting.tuck
+	var at_cheek:=acting.cheek>0.
+	var low:=motion.crouch
+	var contact:=Vector2(-3.-21.*swept,24.+5.*swept)
+	var raise:=Vector2(38.,31.)
+	var angle:=-.155-.38*swept
+	if at_cheek:
+		contact=Vector2(-16.+21.*swept,37.+9.*swept)
+		angle=-.29-.21*swept
+		raise=Vector2(24.,48.)
+	elif low>.001:
+		contact=contact.lerp(Vector2(15,-8),low)
+		angle+=.32*low
+		raise+=Vector2(6,-26)*low
+	var p:=head_center+contact.rotated(head_tilt)
+	var split:=flex*(1.-flex)*4.
+	var elbow:=shoulder+raise+Vector2(-13.,4.)*split
+	near.arc(elbow,p+Vector2(13,7)*split,flex)
+	var show_fingers:=smoothstep(.1,.84,flex)
+	near.pose("clutch" if flex<.11 else ("cheek" if at_cheek else "brush"),lerpf(.51,angle,show_fingers))
+
+func bathe():
+	from_strap()
+	var shield:=bathing*(1.-acting.robe_tuck)
+	var flow:=acting.stretch
+	var elbow:=shoulder+Vector2(59.-9.*acting.wince,12.+18.*flow)
+	var wrist:=head_center+Vector2(-3.+10.*flow,18.+10.*flow)
+	near.arc(elbow+Vector2(29.,19.)*sin(PI*shield),wrist+Vector2(8.,1.)*sin(PI*shield),shield)
+	near.arc(shoulder+Vector2(-12.,61.),neck+Vector2(12.,37.),acting.robe_tuck)
+	near.pose("clutch" if shield<.33 else "brush",lerpf(.5,-.63+.47*flow,shield))
 
 func reach_purse():
 	# Let go of the strap, put the heel of the hand down on the wood,
@@ -856,16 +998,21 @@ func pose_far_arm():
 		var angles:=fetch_angles()
 		a=lerpf(a,angles.x,fetch)
 		b=lerpf(b,angles.y,smoothstep(0,.90,fetch))
-	elif acting.fold_in>0.:
-		a=lerpf(a,-.02,acting.fold_in)
-		b=lerpf(b,-3.5,acting.fold_in)
-	a=lerpf(a,-1.62+.13*sin(m.clock*2.03),bathing)
-	b=lerpf(b,-3.88+.19*cos(m.clock*2.03),bathing)
+	var shield:=bathing*(1.-acting.robe_tuck*.87)
+	a=lerpf(a,-1.62+.13*sin(m.clock*2.03),shield)
+	b=lerpf(b,-3.88+.19*cos(m.clock*2.03),shield)
 	far.set_angles(far_shoulder,a,b)
+	if acting.fold_in>0.:
+		var curve:=sin(PI*acting.fold_in)
+		far.arc(far_shoulder+Vector2(13,68),far_shoulder+Vector2(-27,19),acting.fold_in)
+		far.arc(far.elbow+Vector2(26.,-25.)*curve,far.wrist-Vector2(24.,13.)*curve,1.)
+		b=far.lower
 	if acting.brace>0.:
 		var target:=far.wrist.lerp(acting.palm-Vector2(34,0),acting.brace)
+		var hub:=far.elbow
 		far.pin(far_shoulder,target,lerpf(.85,.67,acting.brace))
-		far.pose("break_fall",lerp_angle(far.lower+PI*.5,-.04,acting.brace))
+		far.arc(hub,far.wrist,1.-smoothstep(.02,.91,acting.brace))
+		far.pose("break_fall",lerp_angle(-.78,-.04,acting.brace))
 	elif fetch>.10:
 		far.pose("fetch",lerpf(b+PI*.5,0,fetch))
 	elif sprint>.14 and fall_mass<.34:

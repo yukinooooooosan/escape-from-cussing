@@ -115,6 +115,7 @@ var shade_opacity:=0.0
 var shade_rest:=0.0
 var double_step:=-1.0
 var swing_age:=-1.0
+var bough_age:=-1.
 var shade_front:=0.0
 var shade_recoil:=0.0
 var gaze_side:=false
@@ -181,6 +182,7 @@ func begin(at:=0.0):
 	shade_opacity=0
 	double_step=-1
 	swing_age=-1
+	bough_age=-1.
 	shade_rest=0
 	shade_front=0
 	shade_recoil=0
@@ -730,6 +732,8 @@ func park(dt:float):
 		if mode!=Mode.WALK:return
 	if double_step>=0:double_step+=dt
 	if swing_age>=0:swing_age+=dt
+	if bough_age>=0:bough_age+=dt
+	elif x>=11348 and x<11360:bough_age=0.
 	# A seat appears to be occupied for one swing, just as the man
 	# takes his weight off the path. Not linked to another decision.
 	if beat("gaze").resolved and x>10125 and once("chain"):
