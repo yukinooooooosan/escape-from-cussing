@@ -3,6 +3,7 @@ extends "res://scripts/mesh_art.gd"
 const Run=preload("res://scripts/journey.gd")
 const LETTERS=preload("res://ui/inscription.otf")
 var stage
+var drops:=preload("res://scripts/wardrobe_flight.gd").new()
 var props:Dictionary
 var people:Dictionary
 var paper:Dictionary
@@ -28,7 +29,10 @@ func glow(p:Vector2,wh:Vector2,c:Color,kind:="glow"):
 
 func _draw():
 	if run==null:return
-	if run.action==Run.Action.CHASE:last_seat()
+	if run.action==Run.Action.CHASE:
+		last_seat()
+		# The released strap and hair pass behind her open fingers.
+		drops.draw(self,run,paper)
 	if vx>=Run.DARK:return
 	for seam in stage.masking.POLES:
 		if absf(vx-seam)<158 and run.motion.walk<1.:

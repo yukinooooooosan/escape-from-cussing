@@ -67,7 +67,7 @@ var show_bones := false
 
 
 const Run=preload("res://scripts/journey.gd")
-const SHORT=["short0","short1","short2","short3","short3","short4","short5"]
+const SHORT=["short0","short1","short2","short3","short2","short4","short5"]
 var sprint:=0.0
 var loss:=0.0
 var fall_mass:=0.0
@@ -231,7 +231,7 @@ func act(r:Run)->void:
 		bending=sin(sit*PI)*.66
 		turn_back=.43*(1-r.progress_in(.43,.65))
 	if r.action==Run.Action.CHASE:
-		hands_free=maxf(hands_free,r.progress_in(Run.PURSE_LOSS-.125,.34))
+		hands_free=maxf(hands_free,r.progress_in(Run.PURSE_LOSS-.038,.375))
 		# Her elbow begins the goodbye of its own accord. Only the
 		# player can turn the face far enough to look back.
 		falter=r.progress_in(8.28,.47)*(1-r.progress_in(8.92,.56))
@@ -329,9 +329,9 @@ func _draw() -> void:
 	if bag: draw_purse()
 	if shirt=="sailor" and rear<.285:draw_ribbon()
 	if near.hand=="grip":draw_grip()
-	else:draw_arm(near,fabric,acting.brush+acting.cheek<.29)
+	else:draw_arm(near,fabric,acting.brush+acting.cheek+acting.catch_hair<.29)
 	draw_head()
-	if acting.brush+acting.cheek>=.29:draw_hand(near,fabric)
+	if acting.brush+acting.cheek+acting.catch_hair>=.29:draw_hand(near,fabric)
 	if show_bones:
 		for i in 2:
 			var leg: Gait.Leg = gait.legs[i]
@@ -619,14 +619,16 @@ func place_purse() -> void:
 	var front:=neck+Vector2(27.-15.*body_turn,106.+sin(m.clock*3.)*2.).rotated(roll)
 	mid+=Vector2(7.2,-1.)*acting.carriage
 	mid.x-=loose_wave*(6.+3.*cos(wave*7.))
+	mid+=Vector2(-12.,34.)*acting.slipping+Vector2(3.,-16.)*acting.windup
 	purse_center=mid.lerp(front,acting.hug)
 	var slack:=maxf(loose_wave,maxf(acting.brush,acting.cheek))
 	grip=grip.lerp(shoulder+Vector2(16.,24.),slack)
+	grip+=Vector2(-24,43)*acting.slipping+Vector2(2.,-11.)*acting.windup
 	purse_grip=grip.lerp(front+Vector2(-10,-33),acting.hug)
-	purse_roll=lerpf(rot,-.055+.024*sin(m.clock*3.22),acting.hug)
+	purse_roll=lerpf(rot,-.055+.024*sin(m.clock*3.22),acting.hug)+.19*acting.slipping
 	purse_width=lerpf(w,68.,acting.hug)
 
-func draw_purse() -> void:
+func strap()->PackedVector2Array:
 	var mid:=purse_center
 	var w:=purse_width
 	var rot:=purse_roll
@@ -635,11 +637,15 @@ func draw_purse() -> void:
 	var right := mid+Vector2(w*.42,-14).rotated(rot)
 	var pivot := shoulder + Vector2(3,-13).rotated(roll)
 	pivot.x-=2*rear
+	pivot+=Vector2(-28.,56.)*acting.slipping
 	var crest := pivot+Vector2(1,-3)
-	for pair in [[left,pivot+Vector2(-8,0)],[right,grip],[pivot+Vector2(-8,0),crest],[crest,pivot+Vector2(13.0,0.0).rotated(roll)],[pivot+Vector2(13.0,0.0).rotated(roll),grip]]:
-		draw_line(pair[0],pair[1],Color("1e1616"),4.3,true)
-		draw_line(pair[0],pair[1],Color("967045"),1.25,true)
-	sprite(parts.bag,mid,Vector2(w,46),Vector2(0.5,0.5),rot,Color("d3c0ab"))
+	return PackedVector2Array([left,pivot+Vector2(-8,0),crest,pivot+Vector2(13.0,0.0).rotated(roll),grip,right])
+
+func draw_purse() -> void:
+	var line:=strap()
+	draw_polyline(line,Color("1e1616"),4.3,true)
+	draw_polyline(line,Color("967045"),1.25,true)
+	sprite(parts.bag,purse_center,Vector2(purse_width,46),Vector2(.5,.5),purse_roll,Color("d3c0ab"))
 
 func draw_ribbon() -> void:
 	var m := motion
@@ -666,7 +672,7 @@ func place_head():
 	# keeps moving for a few frames after the neck has changed direction.
 	var index := clampi(roundi(yaw),0,6)
 	var width: float = H_WIDTH[index]
-	if cropped: width=[76,75,73,68,68,75,76][index]
+	if cropped: width=[76,75,73,68,73,75,76][index]
 	var h := 84.5 + 1.5*sin(PI*m.look)
 	var dir := 1.0-2.0*yaw/6.0
 	var turn_arc := sin(PI*yaw/6.)
@@ -728,6 +734,7 @@ func draw_head() -> void:
 		var t := j/float(rows-1)
 		for i in c:
 			var u := i/float(c-1)
+			if cropped and index==4:u=1.-u
 			var side: float = (u-H_PIVOT[index])*width
 			var hair_mask := smoothstep(0.56,1,t)*smoothstep(0.13,0.39,absf(u-0.5)-0.18*dir*(u-0.5)*2.0)
 			var p := Vector2(side,(t-0.5)*h)
@@ -850,7 +857,9 @@ func draw_hand(arm:Arm,tint:Color):
 		_:sprite(parts.loose,p,Vector2(17.8,45),Vector2(.35,.079),a,tint)
 
 func pose_near_arm():
-	var pump:=cos(gait.cycle-.46)*sprint
+	if acting.run_age>.44:
+		run_for_it()
+		return
 	var raised:=smoothstep(-.08,.31,wave)*(1-smoothstep(1.04,1.54,wave))
 	var active:=maxf(raised,hands_free)
 	if acting.brush+acting.cheek>.01:
@@ -880,26 +889,63 @@ func pose_near_arm():
 		b=lerpf(3.42,3.12+.15*sway-1.36*glass_reach,raised)
 		twist=.17*sway+.34*glass_reach
 	elif hands_free>0:
-		# Reach out to recover when the first heel twists.
-		var rhythm:=.26+.82*pump
-		a=lerpf(a,rhythm*sprint+.11*(1-sprint),hands_free)-.99*fall_mass
-		b=lerpf(b,-.12-sprint*1.44+.78*pump,hands_free)-.55*fall_mass
-		twist=.09*pump-.23*fall_mass
-		if falter>0:
-			a=lerpf(a,.89+.10*pump,falter)
-			b=lerpf(b,-3.48+.11*pump,falter)
-			twist+=falter*.15
+		# Only the empty hand swings on the return street.
+		a=lerpf(a,.11-gait.sway*.225,hands_free)
+		b=lerpf(b,-.12-.19*cos(gait.cycle-.38)*motion.walk,hands_free)
 	near.set_angles(shoulder,a,b)
-	if falter>.67:
-		near.pose("wave",b+PI+.19+twist)
-	elif sprint>.14 and fall_mass<.34:
-		near.pose("run_fist",b+PI*.5+twist)
-	elif raised>.15:
+	if raised>.15:
 		near.pose("wave",b-PI-.25+twist)
 	elif raised>0.:
 		near.pose("clutch",wrapf(b-PI,-PI,PI))
 	else:
 		near.pose("loose",b+twist)
+
+func run_for_it():
+	var t:=acting.run_age
+	var pump:=cos(gait.cycle-.46)*sprint
+	# Keep the wrist close to the falling handle for a few frames. The
+	# first swing starts with the fingers still open behind the body.
+	from_strap()
+	var held_elbow:=near.elbow
+	var held_wrist:=near.wrist
+	if hands_free<.001:
+		near.pose("curl" if acting.release>.43 else "clutch",.49-.57*acting.slipping)
+		return
+	var a:=lerpf(.11-gait.sway*.225,.26+.82*pump,sprint)
+	var b:=lerpf(-.12-.19*cos(gait.cycle-.38)*motion.walk,-1.56+.78*pump,sprint)
+	var brace:=smoothstep(.015,.85,fall_mass)
+	a=lerpf(a,-1.16+.16*pump,brace)
+	b=lerpf(b,-1.95+.20*pump,brace)
+	# A single aborted version of the goodbye at the bar. The elbow
+	# leaves first and the last movement comes from the wrist.
+	var echo:=sin(11.37*(t-8.57))
+	a=lerpf(a,.976+.08*echo,falter)
+	b=lerpf(b,-3.46+.216*echo,falter)
+	near.set_angles(shoulder,a,b)
+	var arc:=sin(PI*hands_free)
+	near.arc(held_elbow,held_wrist,1.-hands_free)
+	near.arc(near.elbow+Vector2(-8.,7.)*arc,near.wrist+Vector2(7.,23.)*arc,1.)
+	var touch:=acting.catch_hair
+	if touch>.001:
+		var blown:=smoothstep(-.07,.23,t-Run.WIG_LOSS)
+		var elbow:=shoulder+Vector2(35.-68.*blown,28.-16.*blown)
+		var target:=head_center+Vector2(2.-34.*blown,10.+16.*blown)
+		near.arc(elbow,target+Vector2(14.,2.)*sin(PI*touch),touch)
+	var rotation:=near.lower+PI*.5+.09*pump
+	if acting.release>.12:
+		near.pose("break_fall",lerp_angle(-.34,rotation,hands_free))
+	elif touch>.005:
+		near.pose("brush" if acting.fingers>.55 else "curl",
+			lerp_angle(rotation+PI*.5,-.27-.49*smoothstep(-.03,.26,t-Run.WIG_LOSS),touch))
+	elif falter>.047:
+		var opened:=Acting.envelope(t,8.42,8.71,8.96,9.24)
+		near.pose("wave" if opened>.6 else "curl",lerp_angle(rotation+PI*.5,-.22+.52*sin(11.37*(t-8.62)),opened))
+	elif fall_mass>.12:
+		near.pose("break_fall",rotation+.23*brace)
+	elif sprint>.14:
+		near.pose("run_fist",rotation)
+	else:
+		near.pose("loose",near.lower)
 
 func from_strap():
 	near.pin(shoulder,purse_grip+Vector2(-9,14),.65)
@@ -977,7 +1023,7 @@ func reach_purse():
 
 func fetch_angles()->Vector2:
 	# Lead with the wrist, then settle the bent fingertips on the handle.
-	var arc:=Vector2(-9,-42)*sin(PI*fetch) if dress==Run.WEAR_ROBE else Vector2.ZERO
+	var arc:=Vector2(-9,-42)*sin(PI*fetch) if ground_x==Run.VANITY else Vector2.ZERO
 	var d:=handle_target-Vector2(28,16)+arc-far_shoulder
 	return Arm.aim(d)
 
@@ -1015,7 +1061,9 @@ func pose_far_arm():
 		far.pose("break_fall",lerp_angle(-.78,-.04,acting.brace))
 	elif fetch>.10:
 		far.pose("fetch",lerpf(b+PI*.5,0,fetch))
-	elif sprint>.14 and fall_mass<.34:
+	elif fall_mass>.19:
+		far.pose("break_fall",b+PI*.5-.13)
+	elif sprint>.14:
 		far.pose("run_fist",b+PI*.5)
 	elif sit>.25:
 		far.pose("lap",b+1.14)

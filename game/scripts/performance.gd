@@ -33,6 +33,12 @@ var stretch:=0.
 var tired:=0.
 var shoulder_sag:=0.
 var bashful:=0.
+var slipping:=0.
+var release:=0.
+var catch_hair:=0.
+var fingers:=0.
+var windup:=0.
+var run_age:=-1.
 
 static func envelope(t:float,a:float,b:float,c:float,d:float)->float:
 	return smoothstep(a,b,t)*(1.-smoothstep(c,d,t))
@@ -64,6 +70,12 @@ func evaluate(r:Run):
 	tired=0.
 	shoulder_sag=0.
 	bashful=0.
+	slipping=0.
+	release=0.
+	catch_hair=0.
+	fingers=0.
+	windup=0.
+	run_age=-1.
 	if r.x<1850.:at_bar(r)
 	elif r.x<5500.:
 		if r.hawk_response==1:
@@ -75,6 +87,7 @@ func evaluate(r:Run):
 	elif r.x>=Run.BATH-152 and r.x<Run.VANITY:hotel(r)
 	elif r.x>=Run.VANITY and r.x<22600.:salon(r)
 	elif r.x>=22600. and r.x<Run.CHASE:homeward(r)
+	if r.action==Run.Action.CHASE:flight(r)
 	if r.action==Run.Action.STALL:in_stall(r)
 	if r.action==Run.Action.SEAT or r.left_seat>=0. and r.left_seat<5.:
 		in_cinema(r)
@@ -228,3 +241,38 @@ func homeward(r:Run):
 	chin=facing*(.072*tired+.071*late-.179*glance-.121*shadow)+.019*carriage
 	slow_air=tired*.67
 	wince=.43*shadow_near+.35*glance
+
+func flight(r:Run):
+	run_age=r.age
+	var t:=run_age
+	# The hand tries twice to keep hold of the strap before letting go.
+	# If the double already took it, there is nothing here to struggle with.
+	if not r.memory.stolen:
+		var u:=t-Run.PURSE_LOSS
+		windup=envelope(u,-.98,-.74,-.71,-.52)+.67*envelope(u,-.5,-.38,-.31,-.13)
+		slipping=smoothstep(-.39,.035,u)
+		release=envelope(u,-.116,.046,.18,.49)
+		lean-=.041*windup
+		wince=.63*windup
+		chin+=.093*envelope(u,-.52,-.24,.12,.61)
+		blink=envelope(u,-.056,.028,.095,.158)
+	# The first heel rolls. She puts out a hand, recovers, then the
+	# second leg goes. Keep her gaze available to the player all along.
+	var foot:=r.stumble()
+	wince=maxf(wince,.44*foot)
+	var echo:=envelope(t,8.19,8.56,8.93,9.27)
+	eyes=-.95*echo
+	blink=maxf(blink,envelope(t,9.04,9.12,9.18,9.26))
+	var u:=t-Run.WIG_LOSS
+	catch_hair=envelope(u,-.69,-.16,.014,.55)
+	fingers=envelope(u,-.6,-.23,.20,.38)
+	tilt=.078*catch_hair-.134*envelope(u,-.089,.123,.224,.57)
+	wince+=.53*envelope(u,-.19,.076,.24,.61)
+	# After the last fingertips fall away the head is the last part to
+	# come upright. The shoulders rise and sink on two uneven breaths.
+	slow_air=envelope(t,14.48,16.79,19.37,21.9)
+	var air:=sin((t-16.)*4.98-.77*cos(t*2.17))
+	shoulder_sag=slow_air*(.6-.57*air)
+	lean+=slow_air*(.091+.034*air)
+	chin+=slow_air*(.11-.042*air)-.238*smoothstep(19.26,21.66,t)
+	blink=maxf(blink,maxf(envelope(t,17.61,17.72,17.93,18.06),envelope(t,20.98,21.3,22.3,22.48)))

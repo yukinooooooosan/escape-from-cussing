@@ -355,53 +355,6 @@ func finale():
 			var image:Texture2D=people["hand"+str(index)]
 			var curl:=sin(u+1.2)*.76+.43*surge
 			arm(image,tip,w,lean,curl,depth,before*(1-drop),slack)
-	# Detachment and free flight are separate from the fixed-time chase.
-	# Keep the first frames at body scale. A loose strap twists out last.
-	if run.no_bag and not run.memory.stolen:
-		var u:=age-Run.PURSE_LOSS
-		if u>=0 and u<=2.38:
-			var rotate:=minf(u,.88)*2.31+.28
-			var p:=Vector2(x-68-331*u,minf(606,431-34*u+433*u*u))
-			var color:=Color("c3a990").darkened(.91*smoothstep(.56,2.38,u))
-			var strap:=PackedVector2Array()
-			for k in 31:
-				var f:=k/30.0
-				var h:=lerpf(107,39,smoothstep(0,.46,u))
-				var off:=Vector2(21*cos(PI*f),-7-h*sin(PI*f))
-				off.x+=sin(PI*f)*(22.0+12*sin(u*14))
-				strap.append(p+off.rotated(rotate-.53*minf(u,.44)))
-			draw_polyline(strap,color.darkened(.8),3.15,true)
-			draw_polyline(strap,color.darkened(.36),1.14,true)
-			sprite(paper.bag,p,Vector2(49,35),Vector2(.5,.5),rotate,color)
-	for i in run.fallen_shoes.size():
-		var u:=maxf(0,age-(Run.HEEL_LOSS if i==0 else Run.OTHER_LOSS))
-		if u>2.5:continue
-		var origin:=run.fallen_shoes[i]
-		var vy:=(-183.0 if i==0 else -160.0)
-		var floor_y:=609.0
-		var impact:=(-vy+sqrt(vy*vy+4*546*(floor_y-origin.y)))/(2*546)
-		var v:=maxf(0,u-impact)
-		var bounce:=25.0*absf(sin(13.12*v))*exp(-5.3*v)
-		var drift:=-144.0*(minf(impact,u)+.14*(1.0-exp(-7*v)))
-		var p:=Vector2(origin.x+drift,minf(floor_y,origin.y+vy*u+546*u*u)-bounce)
-		var rot:=origin.z+(-8.4 if i==0 else 6.42)*(minf(u,impact)+.075*(1.0-exp(-13*v)))
-		var color:=(Color("aea2a3") if i==0 else Color("dbcbbe")).lerp(Color("fff1dd"),smoothstep(.0,.12,u))
-		color=color.darkened(.91*smoothstep(.66,2.4,u))
-		sprite(paper.pump,p,Vector2(69,40)*preload("res://scripts/terrain.gd").SIZE,Vector2(.5,.5),rot,color)
-	if run.no_hairpiece:
-		var u:=age-Run.WIG_LOSS
-		if u>=0 and u<2.6:
-			var p:=Vector2(x+14-353*u,minf(598,276-181*u+455*u*u))
-			var rot:=.23-2.63*minf(1.24,u)+.15*sin(12*u)
-			var color:=Color("958281").darkened(.93*smoothstep(.76,2.6,u))
-			var points:=PackedVector2Array()
-			for h in 9:
-				var f:=h/8.0
-				var sweep:=(4+5.6*sin(10*u-f*4))*f*f
-				for k in 2:
-					var off:=Vector2((k-.5)*(76+f*5)-sweep,(f-.5)*62)
-					points.append(p+off.rotated(rot))
-			strip(paper.wig,points,PackedColorArray([color]))
 
 func arm(img:Texture2D,tip:Vector2,w:float,lean:float,f:float,z:float,a:float,slack:float):
 	var points:=PackedVector2Array()

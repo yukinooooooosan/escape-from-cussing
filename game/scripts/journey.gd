@@ -4,6 +4,9 @@ extends RefCounted
 const T=preload("res://scripts/terrain.gd")
 const Gait=preload("res://scripts/gait.gd")
 const Motion=preload("res://scripts/motion.gd")
+# Observe the last attached pose on this physics tick, even on frames
+# that will never be drawn. The actor is not needed to run the game.
+signal shedding(item:StringName,source:RefCounted)
 enum Mode {TITLE, WALK, HIT, LOST, LIGHT}
 const Marks=preload("res://scripts/encounters/positions.gd")
 const Slots=preload("res://scripts/encounters/lineup.gd")
@@ -666,8 +669,6 @@ func chase(dt:float,use:bool,edge:bool):
 	if chased and motion.look>=.77:
 		lose("hands")
 		return
-	if age>=PURSE_LOSS and not no_bag: cue("cloth",x-117); no_bag=true
-	if age>=WIG_LOSS and not no_hairpiece: cue("cloth",x-170,1); no_hairpiece=true
 	if age>=7.44 and once("chime"):cue("bell",x-390,-4)
 	if age>=7.9 and once("again"):say("echo",2.39)
 	if age>=10.08 and once("return"):cue("close",x-340,-4)
@@ -678,6 +679,14 @@ func chase(dt:float,use:bool,edge:bool):
 	var sprint:=running()
 	speed_px=lerpf(132.0,303.0+17.0*sin(age*1.79),sprint)-82*stumble()
 	x+=speed_px*motion.walk_speed*dt
+	if age>=PURSE_LOSS and not no_bag:
+		shedding.emit(&"bag",self)
+		cue("cloth",x-117)
+		no_bag=true
+	if age>=WIG_LOSS and not no_hairpiece:
+		shedding.emit(&"wig",self)
+		cue("cloth",x-170,1)
+		no_hairpiece=true
 	if shoe_count>1 and age>=HEEL_LOSS-.000001: slip_shoe(1)
 	if shoe_count>0 and age>=OTHER_LOSS-.000001: slip_shoe(0)
 	var planted:=floori(T.phase(x))

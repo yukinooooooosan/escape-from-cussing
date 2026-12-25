@@ -3,6 +3,7 @@ extends SceneTree
 ## of each loaded leg when descending into a seat or getting up again.
 const Run=preload("res://scripts/journey.gd")
 const Actor=preload("res://scripts/actor.gd")
+const Drops=preload("res://scripts/wardrobe_flight.gd")
 const T=preload("res://scripts/terrain.gd")
 const DT:=1.0/60
 var errors:=0
@@ -74,6 +75,48 @@ func stall():
 			var fingers:=base+(a.far.wrist+Vector2(34,0))*T.SIZE*(1.-.128*depth)
 			wrist_slip=maxf(wrist_slip,fingers.distance_to(a.acting.JAMB))
 
+func flight():
+	# No viewport or presentations between physics ticks. Include two
+	# interrupted turns and the branch that has already lost the bag.
+	var drops:=Drops.new()
+	r.shedding.connect(drops.capture)
+	var checked:=0
+	var gap:=0.
+	for taken in [false,true,false]:
+		r.begin(Run.CHASE-1.)
+		r.memory.stolen=taken
+		r.no_bag=taken
+		drops.bag_time=-1.
+		drops.wig_time=-1.
+		for k in 730:
+			var bare:=r.no_hairpiece
+			var empty:=r.no_bag
+			r.tick(DT,k in range(184,197) or k in range(613,628))
+			samples+=1
+			if r.no_bag and not empty:
+				a.act(r)
+				var root:=Vector2(r.x,T.FLOOR)
+				check(drops.bag_time==r.age,"missed falling bag")
+				gap=maxf(gap,drops.bag.distance_to(root+a.purse_center*T.SIZE))
+				var path:=a.strap()
+				for i in path.size():
+					var pt:=drops.bag+drops.line[i].rotated(drops.bag_tilt)
+					gap=maxf(gap,pt.distance_to(root+path[i]*T.SIZE))
+				checked+=1
+			if r.no_hairpiece and not bare:
+				a.act(r)
+				a.cropped=false
+				a.place_head()
+				var p:=a.head_center+Vector2(-13.,-5.).rotated(a.head_tilt)
+				check(drops.wig_time==r.age,"missed hairpiece")
+				gap=maxf(gap,drops.wig.distance_to(Vector2(r.x,T.FLOOR)+p*T.SIZE))
+				checked+=1
+		check((drops.bag_time<0.)==taken,"bag dropped twice")
+		check(r.mode==Run.Mode.WALK,"unintentional turn during loss")
+	r.shedding.disconnect(drops.capture)
+	print("falling props ",checked," max release error ",gap," px")
+	check(gap<.005 and checked==5,"body and dropped prop disagree")
+
 func sprint():
 	r.begin(Run.CHASE-1)
 	var strikes:=[]
@@ -132,6 +175,7 @@ func _init():
 	print("palms on armrest ",on_wood,", jamb ",on_jamb," max error ",wrist_slip," px, wrist speed ",wrist_speed)
 	check(on_wood>300 and on_jamb>45 and wrist_slip<.005 and wrist_speed<14.,"hand marks")
 	sprint()
+	flight()
 	a.free()
 	print("gesture samples=",samples," errors=",errors)
 	quit(int(errors>0))

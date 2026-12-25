@@ -73,6 +73,7 @@ func _ready() -> void:
 	add_child(shadow)
 	add_child(actor)
 	add_child(masking)
+	if run:run.shedding.connect(rooms.drops.capture)
 	add_child(runner)
 	add_child(foreground)
 	foreground.draw.connect(front)
