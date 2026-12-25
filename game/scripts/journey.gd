@@ -482,7 +482,9 @@ func tick(dt:float,hold:bool):
 		recording=0
 	if x>21280 and x<23000:mirror.advance(self,dt,use)
 	if x>Footfalls.START and x<DARK:echo.advance(self,dt,use)
-	if x>22560 and x<24000 and train_time<1.14 and motion.sight>.8: gaze_side=true
+	if x>22560 and x<24000 and not gaze_side and sees_commuter() and motion.sight>.8:
+		gaze_side=true
+		cue("heavy",commuter_x(),-7)
 	if x>=23400 and x<BOARD and train_time<0:
 		train_time=0
 		cue("pass",x+520,-4)
@@ -494,6 +496,19 @@ func tick(dt:float,hold:bool):
 		elif x>=26630 and motion.sight>=.71:
 			window_look=0
 			cue("scrape",26950,-7)
+
+func commuter_x()->float:
+	# Same cadence at a different depth. At the blue seats we pass him.
+	return 22738.+(x-22560.)*.422
+
+func express_edge()->float:
+	# The front of the train is in world space. Looking around must
+	# not change when it cuts off a line of sight.
+	return 24020.-861.*train_time
+
+func sees_commuter()->bool:
+	var man:=commuter_x()
+	return mirror.passed and man<x-92 and (train_time<0 or express_edge()>man+25)
 
 func step():
 	if dress==WEAR_ROBE: cue("loafer",x,-8)

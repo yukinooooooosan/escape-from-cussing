@@ -439,7 +439,7 @@ func rail():
 			sprite(people.red,Vector2(31128,577),Vector2(89,260),Vector2(.5,1),.01,person)
 
 func train_passing():
-	var center:float=stage.cx+1465-980*run.train_time
+	var center:float=run.express_edge()+357
 	for i in 2:
 		var p:=Vector2(center+i*711,99)
 		var width:=minf(714,23840-(p.x-357))

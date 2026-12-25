@@ -199,14 +199,14 @@ func refresh() -> void:
 func population():
 	# The man on the far platform is almost perfectly in step. He stops
 	# when she does. The passing coach takes him out of the picture.
-	parallel.visible=run.mirror.passed and vx>22100 and vx<24000 and run.train_time<1.14
+	parallel.visible=run.mirror.passed and vx>22100 and vx<24000 and run.train_time<1.24
 	if parallel.visible:
-		var across:=22538+(vx-21920)*.622
+		var across:=run.commuter_x()
 		parallel.position=Vector2(across,461)
 		parallel.scale=Vector2(.376,.376)
 		parallel.phase=run.motion.clock*.015+T.phase(vx)*PI+.46
 		parallel.stride=run.motion.walk
-		parallel.stare=maxf(run.motion.sight,float(run.gaze_side))
+		parallel.stare=1. if run.gaze_side else run.motion.sight if run.sees_commuter() else 0.
 		parallel.time=now
 		parallel.modulate=Color(1.14,1.15,1.28,window(across,22620,22720,23748,24031)*smoothstep(22100,22270,vx)*run.mirror.door())
 		parallel.queue_redraw()

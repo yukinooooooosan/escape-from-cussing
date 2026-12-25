@@ -137,10 +137,10 @@ func mirrors():
 	check(r.x>22700 and r.mirror.laps==0 and r.mirror.passed,"first-pass exit")
 	r.begin()
 	check(not r.saw_face and r.memory.watched==0 and r.mirror.laps==0,"new game clears memory")
-	for start in [22485,22890,23410,24420]:
+	for start in [22485,22890,23070,23410,24420]:
 		r.begin(start)
 		for tick in 67:r.tick(DT,true)
-		check(r.gaze_side==(start>22560 and start<24000),"opposite platform %d"%start)
+		check(r.gaze_side==(start in [23070,23410]),"only when behind her and still visible %d"%start)
 	r.begin(23410)
 	for tick in 88:r.tick(DT,false)
 	for tick in 80:r.tick(DT,true)
