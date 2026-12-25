@@ -1,6 +1,8 @@
 # 女装ハッテン場からの脱出 〜Escape from Cruising〜
 
-**東京版**　平成初期の内装が残る、現在の東京を舞台にしています。 [実画面と動作確認](docs/TOKYO.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
+**演出強化版**　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
+
+このブランチは `enhancement/horror-direction` です。[公園](docs/direction/bridge.jpg) ・ [映画館](docs/direction/cinema.jpg) ・ [サロン](docs/direction/mirror.jpg) ・ [車窓](docs/direction/carriage.jpg) はこの版を Godot で撮影したものです。GitHub Pages と配布物は従来の[東京版](docs/TOKYO.md)です。
 
 > 「もう帰っちゃうの？」
 
@@ -24,10 +26,10 @@
 | 友人との別れ | 繁華街 |
 |---|---|
 | ![バーの友人に手を振る](docs/screens/bar.webp) | ![雨上がりの大通り](docs/screens/street.webp) |
-| 夜桜の公園 | 団地の灯りと池の橋 |
-| ![ベンチから伸びる腕](docs/screens/bench.webp) | ![池に架かる橋の階段](docs/screens/stairs.webp) |
+| 夜桜の公園 | 池の橋で振り向く |
+| ![夜桜の下でベンチから伸びる腕](docs/screens/bench.webp) | ![足音が増えた橋の階段](docs/direction/bridge.jpg) |
 
-## Web 版で遊ぶ
+## 公開中の東京版で遊ぶ
 
 [GitHub Pages でプレイ](https://yukinooooooosan.github.io/escape-from-cussing/)。スマホは横向きにして読み込みを待ち、雨の店先で一度タップしてください。旧版が表示される場合は、少し待って再読み込みしてください。
 
@@ -89,7 +91,7 @@ python3 qa/distribution.py outputs
 python3 qa/check.py --import-project --log outputs/checks.txt
 ```
 
-[東京版の検証結果](docs/TOKYO.md) と [追試の手順](docs/TESTS.md) で、自動入力の条件と、実機で未確認の範囲を確認できます。各文書には攻略情報を含みます。
+[演出強化版の結果](PROGRESS.md) と [追試の手順](docs/TESTS.md) で、自動入力の条件と、実機で未確認の範囲を確認できます。各文書には攻略情報を含みます。
 
 | 文書 | 内容 |
 |---|---|

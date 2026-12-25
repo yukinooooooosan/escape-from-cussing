@@ -7,7 +7,11 @@
 "seat":preload("optional_seat.gd"),
 ```
 
-比較用に同じプロセスで別の設定を走らせる場合は `qa/swaps.gd` のように `Run.new({"seat":preload("res://scripts/encounters/optional_seat.gd")})` を使う。別のプレイに設定を持ち込まない。リトライ時には同じ規則を使い、進行状態は Run.begin で初期化する。規則にプレイ中の状態を保持しない。
+比較用に同じプロセスで別の設定を走らせる場合は `qa/swaps.gd` のように `Run.new({"seat":preload("res://scripts/encounters/optional_seat.gd")})` を使う。別のプレイに設定を持ち込まない。リトライ時には同じ規則を使い、進行状態は Run.begin で初期化する。共有する規則にはプレイ中の状態を保持しない。
+
+姿見と帰り道だけは `lineup.gd` でスクリプトを登録し、開始・再挑戦ごとに `Run.begin` が `mirror` と `echo` を作る。歩行、目が合うまでの時間、距離は `encounters/mirror.gd` と `footfalls.gd` で調整する。描画はそれぞれ `looking_glass.gd` と `other_self.gd`。交換時は元の規則を継承し、描画が参照する値を保つ。
+
+`memory.gd` はバーと街の関節の動き、映画を観た長さ、バッグの有無を保持する。チェックポイントより前の場面に限って引き継ぎ、タイトルへ戻ると消す。端末への録画や通信は行わない。
 
 ## 既存の演技を使う場合
 
