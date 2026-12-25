@@ -17,11 +17,12 @@ class Leg:
 	var contact := Vector2.ZERO
 	var weight := 0.0
 	var landing := -1000
-	var half_step := 0.0
+	var landing_side := 0.0
 	# 0 = side view, 1 = turned towards us. A negative value goes
 	# into the picture. The standing toe is the centre of rotation.
 	var facing := 0.0
 	var footprint := 0.0
+	var knee_depth := 0.
 
 var legs: Array[Leg] = [Leg.new(),Leg.new()]
 var hip := Vector2.ZERO
@@ -47,6 +48,9 @@ var seat_distance:=0.0
 var threshold:=-1.0
 var shrink:=.128
 var recess:=Vector2.ZERO
+var to_door := false
+var hips_away := 0.
+var transfer := 0.
 
 func place(x: float, walk: float, heel: float, crouch: float, turn: float, breath: float, brake: float) -> void:
 	shoe_mix = heel
@@ -58,6 +62,8 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 	sway = cos(cycle-0.15)*walk
 	var step_time := fposmod(phase,1.0)
 	var stairs := T.stair(x)
+	hips_away = smoothstep(.055,.405,threshold) if to_door else 0.
+	transfer = sin(threshold*4.*PI)*hips_away
 	for i in 2:
 		legs[i].facing = 0.
 		var local_phase := fposmod(phase+i,2)
@@ -108,6 +114,9 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 		# prevents a vertical snap when the other knee takes the load.
 		hip.y+=crossing*(8.0+.15*absf(recess.y))
 		hip.x-=(load_shift+5*signf(recess.x))*.45*crossing
+	if to_door:
+		hip.x += 8.*transfer
+		hip.y += hips_away*(4.2*cos(8.*PI*threshold)-5.)
 	if run>0:
 		# Takeoff comes just before the other foot lands. During flight the
 		# pelvis rises while the swinging knee passes the loaded one.
@@ -118,19 +127,23 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 	# A foot on the lower tread bounds the maximum reachable height.
 	for i in 2:
 		var l: Leg = legs[i]
-		var d := (l.ankle.x - hip.x - (1-2*i)*(6.5*sway-13.0*turn))
+		var d := l.ankle.x-hip.x-(1-2*i)*lerpf(6.5*sway-13.*turn,18.,hips_away)
 		var reach := sqrt(maxf(0,pow(THIGH+SHIN-0.6,2)-d*d))
 		var bound := l.ankle.y-reach + 1.3
 		var diff := hip.y-bound
 		hip.y = (hip.y+bound+sqrt(diff*diff+11.0+210*crossing*crossing))*0.5
 	for i in 2:
 		var l: Leg = legs[i]
-		l.hip = hip+Vector2(6.5*sway-13.0*turn,-1.15*sin(cycle+0.4)*walk)*(1-2*i)
+		l.hip = hip+Vector2(lerpf(6.5*sway-13.*turn,18.,hips_away),-1.15*sin(cycle+.4)*walk+2.7*transfer)*(1-2*i)
 		var delta := l.ankle-l.hip
 		var length := minf(THIGH+SHIN-0.05,delta.length())
 		var along := (THIGH*THIGH-SHIN*SHIN+length*length)/(2.0*length)
 		var bent := sqrt(maxf(0.01,THIGH*THIGH-along*along))
-		l.knee = l.hip+delta.normalized()*along+delta.normalized().orthogonal()*bent
+		# Project the flexion plane into depth when walking away.
+		# A side-view knee otherwise sticks out beyond the silhouette.
+		var azimuth := hips_away*1.43
+		l.knee_depth = sin(azimuth)*bent
+		l.knee = l.hip+delta.normalized()*along+delta.normalized().orthogonal()*(bent*cos(azimuth))
 
 # Roll the rear shoe about the ball. The planted front heel never
 # translates. Both influences fall to zero as the ankles pass each other.
@@ -199,6 +212,11 @@ func cross_sill(l:Leg,i:int,heel:float,phase:float):
 	var pivot:=l.pivot.lerp(Vector2(31,0),travel)
 	var foot:=l.contact+Vector2(31,0)-l.pivot
 	var hidden:=Vector2(-27+i*47,0)
+	if to_door:
+		# The near leg crosses first, to the right of the door. Turn
+		# each loafer while airborne and leave its heel on that mark.
+		hidden.x = 17.-i*34.
+		l.facing = -smoothstep(0.,.26,travel)*(.84+.16*smoothstep(.31,1.,travel))
 	var goal:=recess+hidden*T.SIZE*(1-shrink)
 	var world:=(foot*T.SIZE).lerp(goal,travel)
 	world+=(pivot-Vector2(31,0))*lerpf(T.SIZE,(1-shrink)*T.SIZE,travel)
@@ -207,7 +225,7 @@ func cross_sill(l:Leg,i:int,heel:float,phase:float):
 	l.foot_angle=l.foot_angle*(1-travel)+rise*(.08+.12*cos(PI*u))*signf(recess.x)
 	l.contact=(world-recess*depth)/size-Vector2(0,rise*(20+absf(recess.y)*.10))
 	l.foot_origin=l.contact-l.pivot.rotated(l.foot_angle)
-	l.ankle=l.foot_origin+Vector2(15,-23-6*heel).rotated(l.foot_angle)
+	l.ankle=l.foot_origin+Vector2(15.-14.*l.facing,-23.-6.*heel+3.*l.facing).rotated(l.foot_angle)
 	l.planted=rise<.00001 and (l.planted or travel>0)
 	l.weight=1-rise
 
@@ -229,7 +247,7 @@ func place_foot(l: Leg, n: int, f: float, x: float, walk: float, heel: float, st
 	var free_lift := sin(PI*u)*lerpf(29.0,22.0,heel)*(1.0 + 0.32*cos(PI*u))
 	if walk>=0.99999 or u<=0.0:
 		l.landing = -1000
-		l.half_step = 0.0
+		l.landing_side = 0.0
 	if climb != 0:
 		free_lift += 4.0*sin(PI*u)
 		# Latch which step receives the loose foot on the braking frame.
@@ -248,15 +266,15 @@ func place_foot(l: Leg, n: int, f: float, x: float, walk: float, heel: float, st
 			l.landing=n+1
 			var gap:=center-T.anchor(n+1)
 			var sign_of_step:=-1.0 if gap<0 else 1.0
-			l.half_step=sign_of_step
+			l.landing_side=sign_of_step
 		# During a stop finish the free step nearer the supporting
 		# foot. Keep both ends of the swing tangent to the stance.
 		var close := smoothstep(0.,.25,u)*(1.-smoothstep(.66,1.,u))
 		var catch := lerpf(center,x+8,.13+.31*close)
 		var fixed := T.anchor(n+1)
 		var gap := catch-fixed
-		if l.half_step!=0.:
-			catch = fixed+l.half_step*maxf(25.,gap*l.half_step)
+		if l.landing_side!=0.:
+			catch = fixed+l.landing_side*maxf(25.,gap*l.landing_side)
 		center = lerpf(center,catch,settle)
 	var roll_in := lerpf(-0.22,-0.12,heel)
 	var roll_out := lerpf(0.46,0.32,heel)

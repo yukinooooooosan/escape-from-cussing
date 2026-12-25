@@ -113,10 +113,12 @@ func act(r:Run)->void:
 	gait.shrink=.128
 	crown=0
 	rear=0
-	if r.entering_park_wc():
-		crown=r.progress_in(.01,.44)
-		rear=r.progress_in(.14,.58)
-		bending=.19*sin(PI*r.threshold())
+	gait.to_door=r.entering_park_wc()
+	if gait.to_door:
+		crown=r.progress_in(.01,.54)
+		rear=r.progress_in(.13,.56)
+		bending=.08*sin(PI*r.threshold())
+		flinch=.64*sin(PI*r.progress_in(0.,.86))
 		gait.shrink=Run.ENTRY_SHRINK
 	if r.entering_park_wc() or r.action in [Run.Action.STALL,Run.Action.BATH]:
 		ground_x=r.outside()
@@ -233,6 +235,8 @@ func _ready() -> void:
 	for j in JACKETS:
 		for suffix in ["","_f","_hold","_swing","_cuff"]:
 			parts[j+suffix]=load(PART+j+suffix+".png")
+	for n in ["away1","away2","away3","shoe_away","shoe_back","sailor_back"]:
+		parts[n] = load(PART+n+".png")
 	for n in ["pump","shoe","slipper"]:
 		for suffix in ["_angle","_in"]:
 			parts[n+suffix] = load(PART+n+suffix+".png")
@@ -250,7 +254,7 @@ func pose() -> void:
 	var swing := gait.sway
 	var inhale := -m.breath*(1.35-0.52*m.walk)
 	roll = 0.063 + 0.035*m.walk + 0.024*swing + 0.011*m.breath + 0.082*m.brake - 0.156*m.shoulder + (0.73+0.22*(1.0-m.walk))*m.crouch + fallen*0.33
-	roll-=rear*(.064+.066*sin(4*PI*gait.threshold))
+	roll-=rear*(.064+.045*sin(4*PI*gait.threshold+.65))
 	roll += .212*sprint+.335*fall_mass+.42*bending-.18*attention-.09*flinch+.103*nod-.103*turn_back
 	roll+=.112*meet + .081*m.drive_off - .036*gait.support
 	roll += .021*lerpf(.78,1.3,m.heel)*sin(gait.cycle-.49)*m.walk*(1.-sprint)
@@ -260,7 +264,9 @@ func pose() -> void:
 	chest_width = 80.0 + 43.0*body_turn + 2.0*m.breath
 	shoulder = neck + Vector2(-10 - 33*body_turn - (6+9*sprint)*swing,21.5 + 2.3*swing + inhale - 4*m.shrug).rotated(roll)
 	shoulder+=Vector2(4,-7)*listening
+	shoulder+=Vector2(-9,-2.8)*rear+Vector2(-1,4)*gait.transfer
 	far_shoulder = neck + Vector2(2 + 41*body_turn + (6+9*sprint)*swing,22 - 2*swing + inhale).rotated(roll)
+	far_shoulder+=Vector2(8,0)*rear+Vector2(1,-4)*gait.transfer
 	blink = pow(maxf(0.0,cos(m.clock*1.47+0.5*sin(m.clock*1.1)-2.97)),462.0)
 	blink*=1-smoothstep(.02,.27,meet)
 	queue_redraw()
@@ -273,18 +279,16 @@ func _draw() -> void:
 		var floor_pos := Vector2(l.foot_origin.x+31.0,(T.height(ground_x+(l.foot_origin.x+31.0)*T.SIZE)-gait.floor_world)/T.SIZE)
 		if gait.threshold>=0:floor_pos.y=l.surface
 		var lift := maxf(0,floor_pos.y-l.contact.y)
-		ellipse(floor_pos+Vector2(0,1.3),Vector2(44+0.2*lift,4.1),Color(shadow,(0.22+0.31*l.weight)/(1+lift*0.08)))
+		ellipse(floor_pos+Vector2(0,1.3),Vector2(44+0.2*lift-21*absf(l.facing),4.1),Color(shadow,(0.22+0.31*l.weight)/(1+lift*0.08)))
 	draw_leg(1)
 	draw_leg(0)
 	far_arm()
 	draw_skirt()
 	draw_neck()
 	draw_shirt()
-	if rear>=.53:near_arm()
-	if rear>0:draw_back_collar()
 	if bag: draw_purse()
-	if shirt=="sailor" and rear<1:draw_ribbon()
-	if rear<.53:near_arm()
+	if shirt=="sailor" and rear<.285:draw_ribbon()
+	near_arm()
 	draw_head()
 	if show_bones:
 		for i in 2:
@@ -335,9 +339,18 @@ func draw_leg(i: int) -> void:
 	if l.facing>.001:
 		draw_turning_shoe(l,i,shoe,width,shoe_h)
 		return
-	var narrow:=rear*26.0
-	width-=narrow
-	sprite(parts[shoe],l.foot_origin+Vector2(.27*narrow,0).rotated(l.foot_angle),Vector2(width,shoe_h),Vector2(0,1),l.foot_angle,Color("d6cacc") if i==0 else Color("88818b"))
+	var tint := Color("d6cacc") if i==0 else Color("88818b")
+	if l.facing<-.001:
+		var turn := -l.facing
+		var back := smoothstep(.46,.98,turn)
+		var toe := l.foot_origin+Vector2(15.+14.*turn,0).rotated(l.foot_angle)
+		var size := Vector2(lerpf(69.,30.,turn),31.+9.*turn)
+		var pivot := Vector2(lerpf(15./69.,.49,turn),1)
+		if turn<.28:sprite(parts.shoe,toe,size,pivot,l.foot_angle,tint)
+		elif turn<.69:sprite(parts.shoe_away,toe,size,pivot,l.foot_angle,tint)
+		else:sprite(parts.shoe_back,toe,size,pivot,l.foot_angle,Color(tint,1.-.06*back))
+		return
+	sprite(parts[shoe],l.foot_origin,Vector2(width,shoe_h),Vector2(0,1),l.foot_angle,tint)
 
 func draw_turning_shoe(l:Gait.Leg,i:int,shoe:String,w:float,h:float):
 	# The new angles are complete shoes. Attach the opening of each to
@@ -414,6 +427,7 @@ func draw_skirt() -> void:
 	var span := absf(knee_r.x-knee_l.x)
 	var in_front := maxf(knee_r.x,knee_l.x)
 	var push := maxf(in_front-33.0,0)*0.84 + 9.0*m.crouch
+	push*=1.-gait.hips_away
 	var size_y := float([184,188,183,219][dress]) - 39.0*m.crouch - 0.13*push
 	var wave := sin(2.0*gait.cycle+0.8)
 	var c := 8
@@ -423,9 +437,12 @@ func draw_skirt() -> void:
 		var width := lerpf(168.0+(21.0 if pleats else 0.0)+12.0*m.waist,135.0+0.53*span+7.0*m.waist+0.39*push,bend)
 		if dress>=2:
 			width=lerpf((88.0 if dress==2 else 107.0)+25*m.waist, (89.0 if dress==2 else 112.0)+span*.5+push*.38,bend)+13.0*sin(t*PI)
+		if gait.hips_away>0.:
+			width = lerpf(width,176.-15.*sin(PI*t)+16.*bend,gait.hips_away)
 		var left_bias := (0.518 if pleats else 0.51) + 0.07*m.crouch*(1.0-t)
 		var x_shift := m.skirt * bend + 0.95*push*bend - m.crouch*17.0*sin(PI*t) + 4.5*sin(PI*t)*gait.sway
 		if dress>=2: x_shift*=.72
+		x_shift += (9.-8.5*sin(gait.threshold*4.*PI-.92))*gait.hips_away*bend
 		x_shift-=sprint*pow(t,1.3)*(26.0+7*sin(m.clock*7.3))
 		for i in c:
 			var s := i/float(c-1)
@@ -479,11 +496,12 @@ func draw_shirt() -> void:
 	var m := motion
 	var top := neck+Vector2(0,-4).rotated(roll)
 	var foot := waist+Vector2(0,9)
-	var front := smoothstep(0.36,0.65,body_turn)
+	var front := smoothstep(.12,.32,rear) if rear>0. else smoothstep(0.36,0.65,body_turn)
 	var width := chest_width+(11.0 if shirt=="sailor" else 0.0)
 	for view in 2:
 		if (view==1 and front<=0.0) or (view==0 and front>=1.0): continue
 		var tex: Texture2D = parts[shirt+("_f" if view else "")]
+		if view==1 and rear>0.:tex=parts.sailor_back
 		var pts := PackedVector2Array()
 		var col := PackedColorArray()
 		for j in 8:
@@ -492,7 +510,8 @@ func draw_shirt() -> void:
 			var amount := 1.0 if view==0 else front
 			var widening := width*(1.0-0.087*body_turn*t)+1.8*sin(t*PI)*m.breath
 			if view==0 and shirt=="sailor": mid.x -= 9
-			var side := Vector2.RIGHT.rotated(roll*(1.0-t*0.63))
+			var side := Vector2.RIGHT.rotated(roll*(1.0-t*0.63)-.074*gait.transfer*(1.-t))
+			mid.x+=15.*sin(PI*rear)*(1.-t)
 			pts.append(mid-side*widening*0.5)
 			pts.append(mid+side*widening*0.5)
 			col.append(Color(fabric*Color("c8baba"),amount))
@@ -529,20 +548,23 @@ func draw_grip() -> void:
 		var bend := t*t
 		var mid := start+Vector2(2+6.5*m.shoulder,107*t).rotated(roll*0.86)
 		mid.x += (-6.0*gait.sway + 4.3*m.shoulder + 0.46*m.purse)*bend
+		mid.x -= (10.+6.*sin(PI*t))*rear + 6.*gait.transfer*bend
 		var wrist:=sin(PI*t)*(m.grip+.89*flinch)
 		mid+=Vector2(-4.2,-8.3)*wrist
 		mid.y += (-3.0*m.shrug+m.breath)*sin(PI*t) - 2.4*bend*m.shoulder
 		var d := Vector2(38.0-m.shoulder*4.0,0).rotated(roll*0.78+0.05*gait.sway)
-		points.append(mid-d)
-		points.append(mid+d)
-	strip(tex,points,PackedColorArray([fabric]))
+		# Tuck the fist out of sight around the front of the blouse.
+		# The sleeve stays on the same layer throughout the turn.
+		points.append(mid-d+Vector2(14.*rear,0))
+		points.append(mid+d-Vector2(31.*rear,0))
+	strip(tex,points,PackedColorArray([fabric]),2,Rect2(Vector2.ZERO,tex.get_size()*Vector2(1.-.39*rear,1.)))
 
 func draw_purse() -> void:
 	var m := motion
 	var mid := gait.hip+Vector2(-32-24.0*body_turn+m.purse,5.5 + m.walk*3.2*sin(2*gait.cycle+0.46)-16.0*m.crouch)
 	mid+=Vector2(2.6,-10.5)*(m.grip+.89*flinch)
 	var pivot := shoulder + Vector2(3,-13).rotated(roll)
-	pivot.x-=8*rear
+	pivot.x-=2*rear
 	var rot := 0.16-0.012*m.purse+0.044*sin(m.clock*3.25)
 	var w := 64.0-19.0*body_turn
 	mid=mid.lerp(gait.hip+Vector2(61-14*flinch,-27-10*flinch),sit)
@@ -559,26 +581,12 @@ func draw_purse() -> void:
 		draw_line(pair[0],pair[1],Color("967045"),1.25,true)
 	sprite(parts.bag,mid,Vector2(w,46),Vector2(0.5,0.5),rot,Color("d3c0ab"))
 
-func draw_back_collar():
-	var a:=smoothstep(.18,.71,rear)
-	if a<=0:return
-	# Reuse the plain lower cloth of the sailor blouse, keeping the
-	# double piping on the square flap attached to both shoulders.
-	draw_set_transform(neck,roll)
-	var shift:=16*(1-rear)
-	var corners:=PackedVector2Array([Vector2(-53,4),Vector2(50,4),Vector2(-46+shift,69),Vector2(46+shift,69)])
-	strip(parts.sailor_f,corners,PackedColorArray([Color(fabric,a)]),2,Rect2(47,102,135,86))
-	for j in [0,5]:
-		var w:int=45-j
-		draw_polyline(PackedVector2Array([Vector2(-w,6),Vector2(-w+5+shift,62-j),Vector2(w-5+shift,62-j),Vector2(w,7)]),Color(.69,.67,.61,.82*a),2,true)
-	draw_set_transform(Vector2.ZERO)
-
 func draw_ribbon() -> void:
 	var m := motion
 	var pts := PackedVector2Array()
 	for i in 10:
 		var t := i/9.0
-		var distance := 24.0*(1.0-body_turn)
+		var distance := 24.0*(1.0-body_turn)+19.*smoothstep(.0,.37,rear)
 		var mid := neck+Vector2(distance + 14.0*t,17.0+t*102).rotated(roll*(1.0-t))
 		# The knot moves with the shoulders. The loose end catches up
 		# after the chest and dips again on the next step.
@@ -589,7 +597,7 @@ func draw_ribbon() -> void:
 		var width := 13.0 + 8.0*body_turn + 4.2*t
 		pts.append(mid-Vector2(width,0))
 		pts.append(mid+Vector2(width,0))
-	strip(parts.scarf,pts,PackedColorArray([Color(Color("ebbbbe"),1-smoothstep(.0,.56,rear))]))
+	strip(parts.scarf,pts,PackedColorArray([Color(Color("ebbbbe"),1-smoothstep(.025,.285,rear))]))
 
 func draw_head() -> void:
 	var m := motion
@@ -623,8 +631,8 @@ func draw_head() -> void:
 	tilt+=look_down+nod*.16-.13*attention+.043*sprint*sin(gait.cycle*2-1.38)
 	center+=Vector2(2,4)*nod+Vector2(-1,2)*fall_mass+Vector2(4,-1)*sprint
 	if cropped:center.x+=6.4*dir
-	center.x-=10*crown
-	width-=21*crown
+	center.x-=9.*crown
+	width-=7.*crown
 	var pts := PackedVector2Array()
 	var colors := PackedColorArray()
 	var c := 15
@@ -656,31 +664,35 @@ func draw_head() -> void:
 			pts.append(center+p.rotated(tilt))
 			var shine := edge_light*pow(1.0-t,3)
 			colors.append(blush*Color(0.89+0.14*u+shine,0.89+0.12*u+shine*0.62,0.91+0.1*u+shine*0.5,1))
-	if crown<1:strip(tex,pts,colors,c)
-	if crown>0:
-		# The hair at the back of the bob is taken from the hair-only
-		# side of the profile. The ends follow the neck late.
-		const WIDTHS:=[7,18,24,28,31,33,34,34,35,35,36,37,38,39,40,40,39,37,32,22]
-		const HAIRLINE:=[122,96,79,69,62,57,52,49,45,40,31,20,14,9,7,6,8,13,24,48]
-		var sway:=sin(gait.threshold*4*PI-.68)*4*rear
-		for side in [-1,1]:
-			var locks:=PackedVector2Array()
-			for j in WIDTHS.size():
-				var v:=j/19.0
-				var mid:=Vector2((sway+5*(1-crown))*v*v,-43+91*v)
-				mid.x+=side*1.1*sin(PI*v*1.3+gait.threshold*4)
-				var w:float=(WIDTHS[j]+2)*129./(129.-HAIRLINE[j])
-				var p:=mid+Vector2(-side*(w-2),0)
-				var q:=mid+Vector2(side*4,0)
-				locks.append(center+p.rotated(tilt))
-				locks.append(center+q.rotated(tilt))
-			var tint:=Color("e4cfbd") if side<0 else Color("fbf1eb")
-			strip(parts.head0,locks,PackedColorArray([Color(tint,crown)]),2,Rect2(0,5,125,231))
+	if crown<.31:
+		strip(tex,pts,colors,c)
+	if crown>0.:
+		draw_bob(center,tilt)
 	if sweat>.01:
 		for i in 5:
 			var drop:=fposmod(m.clock*1.43+.47*i,1)
 			var start:=center+Vector2(-24+i*12,19+31*drop)
 			draw_line(start,start+Vector2(-1,4),Color(.66,.83,1,sweat*(1-drop)*.75),1.24,true)
+
+func draw_bob(center:Vector2,tilt:float):
+	# The stud disappears behind the last locks before the back is in view.
+	var index := 1 if crown<.46 else (2 if crown<.84 else 3)
+	var pts := PackedVector2Array()
+	var colors := PackedColorArray()
+	var sway := 4.6*rear*sin(gait.threshold*4.*PI-.76)
+	var sweep := 6.7*sin(crown*PI)
+	var tint := Color("ebd8cd")
+	var opacity := smoothstep(.05,.29,crown)
+	for j in 12:
+		var v:=j/11.
+		for k in 5:
+			var u:=k/4.
+			var end:=smoothstep(.46,1.,v)
+			var x:=(u-.5)*(84.-6.*crown)+end*(sway-sweep+1.82*sin(4*u+motion.clock*4.1))
+			var y:=(v-.5)*(84.+6.*crown)-end*(1.+1.7*cos(PI*u+8.*gait.threshold))
+			pts.append(center+Vector2(x,y).rotated(tilt*(1.-crown)+.071*gait.transfer))
+			colors.append(Color(tint*(.81+.16*u+edge_light*.14),opacity))
+	strip(parts["away"+str(index)],pts,colors,5)
 
 func gesture(origin:Vector2,upper:float,lower:float,tint:Color,open:float=0.0,twist:float=0.0):
 	# The cap above the shoulder, elbow fold and cuff are cross sections of
