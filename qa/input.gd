@@ -35,6 +35,10 @@ func mouse(down:bool):
 	g._input(e)
 
 func advance(count:int):
+	# Resuming intentionally clears the mute flag. This input-only
+	# trace can traverse the whole city without a mixer callback, so
+	# keep each accelerated batch silent, including after a resume.
+	g.sound.muted=true
 	for n in count:
 		g._physics_process(DT)
 
