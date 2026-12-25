@@ -168,49 +168,83 @@ func street():
 			glow(Vector2(x+232,499),Vector2(210,87),Color(.98,.91,.42,.65*a))
 			glow(Vector2(x-210,578),Vector2(175,47),Color(.95,.09,.14,.42*a))
 
+# Feet in each drawing. The anchor of a bow is at his shoes,
+# far behind the axis of the shoulders.
+const CALLER_FEET:=[
+	Vector2(.166,.355),Vector2(.212,.48),Vector2(.318,.65),
+	Vector2(.28,.603),Vector2(.131,.67),Vector2(.337,.62),Vector2(.265,.46)]
+const CALLER_EYES:=[.53,.344,.50,.886,.645,.464,.836]
+
 func invitation():
 	var h:=run.hawk_age
-	var responded:=run.hawk_response!=0
-	var late:=maxf(0,h-run.hawk_leave) if responded else .0
+	var late:=maxf(0,h-run.hawk_leave) if run.hawk_response!=0 else .0
 	var x:=run.caller()
-	var approach:=smoothstep(2558,2712,vx)
-	var id:=0 if approach>.61 else 2
-	if run.hawk_response==1 and late>.065:id=1
-	if run.hawk_response==2 or late>1.62:id=2
-	var step:=minf(h,run.hawk_leave) if responded else h
-	var forward:=sin(PI*smoothstep(.0,.69,step))-sin(PI*smoothstep(.76,1.46,step))+.72*sin(PI*smoothstep(1.49,2.07,step))
-	forward*=1-smoothstep(.0,.24,late)
+	var approach:=smoothstep(2525,2780,vx)
+	var answered:=run.hawk_response==1
+	var startle:=exp(-pow((late-.29)/.156,2)) if answered else 0.
+	var nod:float=stage.window(late,.76,1.117,1.21,1.56) if answered else 0.
+	var away:=smoothstep(1.43,1.89,late) if answered else smoothstep(.0,.53,late)
+	var id:=2 if approach<.12 else (3 if approach<.48 else (4 if approach<.84 else 0))
+	if answered:
+		if late>.058:id=5
+		if late>.165:id=1
+		if late>.61:id=5
+		if late>.79:id=4
+		if late>.926:id=6
+	elif late>.033:
+		id=4
+	if away>.27:id=3
+	if away>.79:id=2
+	var clock:=h-late
+	var step:=sin(PI*smoothstep(.0,.69,clock))-sin(PI*smoothstep(.76,1.46,clock))+.65*sin(PI*smoothstep(1.49,2.07,clock))
+	step*=1.-smoothstep(.0,.37,late)
 	var back:=sin(PI*smoothstep(.14,.58,late))
-	var lean:=exp(-pow((late-.25)/.158,2))*float(id==1)
-	var bow:=exp(-pow((late-1.11)/.27,2))*float(id==1)
 	var arm:=sin(PI*smoothstep(-.03,.91,h))
-	var turn:=sin(PI*approach)+sin(PI*smoothstep(1.39,1.85,late))
+	# The head gives a quick double take. The palm hangs in the air
+	# a moment longer before he springs back and bows.
 	var texture:Texture2D=people["hawk"+str(id)]
-	var width:float=[154,119,108][id]
-	var anchor:float=[.29,.40,.47][id]
+	var height:float=[346,340,346,346,346,344,332][id]
+	var width:=height*texture.get_width()/texture.get_height()
+	var feet:Vector2=CALLER_FEET[id]
+	var mid:float=(feet.x+feet.y)*.5
+	var eye:float=CALLER_EYES[id]
+	var angle:=sin(PI*approach)+sin(PI*away)
+	var take:=exp(-pow((late-.65)/.097,2)) if answered else 0.
+	var target:float=lerpf(2.,40.,smoothstep(.08,.63,approach)*(1.-smoothstep(.06,.98,away)))
+	target-=39.*stage.window(late,.06,.175,.523,.8) if answered else 0.
+	target+=-24.*startle+13.*take+36.*nod
+	var yaw:float=target-(eye-mid)*width+2.2*sin(now*2.41)
 	var pts:=PackedVector2Array()
-	for j in 18:
-		var v:=j/17.
-		for k in 11:
-			var u:=k/10.
-			var shoulder:=1-smoothstep(.22,.74,v)
-			var hand:=smoothstep(.55,.85,u)*(1-smoothstep(.24,.39,v))
-			var toes:=smoothstep(.55,.963,v)
-			var p:=Vector2((u-anchor)*width*(1-.34*turn),346*(v-1))
-			p.x+=shoulder*(4.2*sin(now*2.41)-16*lean+11*bow+7.5*arm)-5*back
-			p.y+=shoulder*(1.72*sin(now*2.13)-7*lean+9*bow+4*arm)
-			var stride:=forward-.6*back
-			p.x+=toes*stride*(u-.31)*58
-			p.y-=toes*absf(stride)*14*smoothstep(.24,.42,u)
+	for j in 21:
+		var v:=j/20.
+		for k in 15:
+			var u:=k/14.
+			var shoulders:=1.-smoothstep(.157,.64,v)
+			var hand:=smoothstep(.61,.84,u)*(1.-smoothstep(.3,.47,v))
+			var shoe:=smoothstep(.44,.966,v)
+			var p:=Vector2((u-mid)*width,height*(v-1))
+			p.x+=shoulders*yaw-.117*p.x*angle*(1.-smoothstep(.42,.86,v))
+			p.y+=shoulders*(1.72*sin(now*2.13)-7.*startle+14.*nod+3.*arm)
+			p.y+=absf(step)*4.*(1.-shoe)
+			var right:=smoothstep(feet.x,feet.y,u)
+			# Keep the weight on one leg as the other clears the kerb.
+			var split:=lerpf(-.5,.5,right)
+			var spread:=lerpf(31.,41.,absf(step))-width*(feet.y-feet.x)
+			p.x+=shoe*(spread*split+split*21.*step-6.*back)
+			var carry:=1.-right if step<0 else right
+			p.y-=shoe*(absf(step)*15.*carry+back*11.*(1.-right))
 			if id==0:
-				p.x+=hand*(16*arm-7*absf(forward))
-				p.y+=hand*(22*(1-approach)+8*sin(h*4.8)-13*arm)
-			if id==1:
-				p.x+=hand*7*sin(late*16)*exp(-1.4*late)
-				p.y+=hand*(22*bow+14*smoothstep(.79,1.31,late))
+				p.x+=hand*(15.*arm-7.*absf(step)-43.*smoothstep(.0,.117,late))
+				p.y+=hand*(25.*(1.-approach)+9.*sin(h*4.8)-14.*arm)
+			if id in [1,5]:
+				p.x+=hand*10.*sin(late*16.)*exp(-1.4*late)
+				p.y+=hand*(12.*startle+21.*smoothstep(.54,.81,late))
+			if id==6:
+				p.y+=37.*(nod-1.)*shoulders
+				p.x+=2.6*sin((late-.12)*18.)*stage.window(u,.35,.45,.62,.84)*stage.window(v,.26,.41,.54,.62)
 			pts.append(p+Vector2(x,600))
 	glow(Vector2(x,599),Vector2(156,22),Color(.02,.011,.022,.93))
-	strip(texture,pts,PackedColorArray([Color("beaaa3")]),11)
+	strip(texture,pts,PackedColorArray([Color("beaaa3")]),15)
 
 func salon():
 	if stage.on_screen(Run.VANITY,600) and run.mirror.laps==0:

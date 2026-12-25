@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Split the transparent angle sheets. First argument is the directory
-# containing back.png, turn.png, hands.png, bough.png reader.png and watch.png. Existing side views remain unchanged.
+# containing back.png, turn.png, hands.png, bough.png reader.png, watch.png,
+# caller.png and stepper.png. Existing side views remain unchanged.
 set -eu
 out="$(dirname "$0")/../game/art/actor"
 cut_sheet() {
@@ -38,4 +39,23 @@ for k in 1 2 3; do
   convert "$1/watch.png" -crop "724x724+$(((k-1)*724))+0" +repage \
     -channel A -level '9%,96%' +channel -trim +repage -filter Lanczos -resize x300 \
     -strip -depth 8 "PNG32:$out/../people/watch$k.png"
+done
+# Four different exposures of the same figure across one sheet.
+people_sheet() {
+  local file=$1 group=$2 height=$3 count=$4 index=$5
+  local width x k
+  width=$(identify -format %w "$file")
+  for ((k=0;k<count;k++)); do
+    x=$((k*width/count))
+    convert "$file" -crop "$(((k+1)*width/count-x))x+${x}+0" +repage \
+      -channel A -level '32%,96%' +channel -trim +repage -filter Lanczos -resize "x$height" \
+      -strip -depth 8 "PNG32:$out/../people/$group$((index+k)).png"
+  done
+}
+people_sheet "$1/caller.png" hawk 457 4 3
+# Keep the shoe at column 418 on the second body.
+for cell in "4 0 417" "5 417 601" "6 1018 465" "7 1483 500"; do
+  read -r index x w <<< "$cell"
+  convert "$1/stepper.png" -crop "${w}x+$x+0" +repage -channel A -level '26%,96%' +channel \
+    -trim +repage -filter Lanczos -resize x391 -strip -depth 8 "PNG32:$out/../people/rise$index.png"
 done

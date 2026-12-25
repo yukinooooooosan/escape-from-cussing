@@ -10,11 +10,13 @@ const EYES:=[
 ]
 const NECK:=[Vector2(82,69),Vector2(90,80),Vector2(78,68),Vector2(88,78),Vector2(83,74)]
 const PROFILE:=[0,-1,0,-1,1]
-const RISING:=[Vector2(52,44),Vector2(58,42),Vector2(26,40),Vector2(48,46)]
+const RISING:=[Vector2(52,44),Vector2(58,42),Vector2(26,40),Vector2(48,46),
+	Vector2(44,39),Vector2(65,45),Vector2(42,48),Vector2(70,56)]
 
 static func target(stage)->Vector2:
 	var actor=stage.actor
-	return actor.transform*(actor.neck+Vector2(13-27*actor.motion.look,-41))
+	var facing:float=1.-actor.head_yaw/3.
+	return actor.transform*(actor.head_center+Vector2(18.*facing,2.).rotated(actor.head_tilt))
 
 # A narrow lower lid in the projector light, a dark pupil pressed right
 # up against the lid. Nothing blinks once the chair springs back.

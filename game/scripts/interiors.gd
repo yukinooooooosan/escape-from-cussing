@@ -253,48 +253,71 @@ func arrival(held:float,start:float,end:float)->float:
 	if held<=start:return 0
 	return smoothstep(start,end,held+maxf(0,run.left_seat))
 
+# Painted eye sockets and shoe centres constrain the sideways gait.
+# Two separate shuffles: leave the occupied seat, toe out into the
+# aisle, load that leg, drag the other foot in and collapse onto vinyl.
+const SHOES:=[Vector2(.258,.747),Vector2(.236,.673),Vector2(.139,.659),Vector2(.31,.56),
+	Vector2(.158,.592),Vector2(.112,.888),Vector2(.27,.542),Vector2(.181,.766)]
+const WIDTH:=[155.,157.,213.,152.,176.,250.,183.,176.]
 func neighbor(held:float,close:float):
-	var step1:=clampf((held-2.81)/1.15,.0,1.0)
-	var step2:=clampf((held-4.63)/1.63,.0,1.0)
-	var weight:=sin(step1*PI)+sin(step2*PI)
-	var u:=step2 if held>=4.63 else step1
-	var x:=Run.SEAT+399-145*smoothstep(.18,.82,step1)-137*smoothstep(.18,.82,step2)
-	var base:=Vector2(x-17*close,610+3*weight)
-	var lean:=-.043*step2-.038*weight-.123*close
-	var tint:=Color("ebcfb6")
-	if u<.094 or u>.917:
-		crowd(1,base,302+48*weight,1.0,lean,tint)
-		return
-	var index:=0 if u<.24 else (1 if u<.369 else (2 if u<.66 else 3))
-	var img:Texture2D=people["rise"+str(index)]
-	var wh:=Vector2([156,155,190,151][index],306+59*weight)
-	if index==2: base.x+=9
-	glow(base,Vector2(240,29),Color(.023,.011,.014,.86))
-	# One toe remains loaded as the torso passes it. Then weight crosses
-	# onto the opposite leg before the trouser folds settle again.
-	var pts:=PackedVector2Array()
-	var col:=PackedColorArray()
-	for j in 13:
-		var v:=float(j)/12
-		for k in 7:
-			var z:=float(k)/6
-			var support:=smoothstep(.49,.98,v)
-			var pos:=Vector2(wh.x*(z-.5),wh.y*(v-1))
-			var foot:=smoothstep(.3,.61,z)
-			pos.x+=support*weight*lerpf(-41*(1-u),46*u,foot)
-			pos.x-=(1-support)*weight*(14.5+6.0*sin(u*TAU))
-			pos.y-=support*(1-foot)*9*sin(PI*smoothstep(.13,.51,u))
-			pts.append(base+pos.rotated(lean))
-			col.append(tint*Color(.86,.89,.91).lerp(Color.WHITE,z))
-	strip(img,pts,col,7)
-	# The next seat may still be in mid-step when she gets up.
+	var first:=held<4.63
+	var u:=clampf((held-2.81)/1.15 if first else (held-4.63)/1.63,0.,1.)
+	var start:=Run.SEAT+(399. if first else 254.)
+	var span:=145. if first else 137.
 	var lock:=run.audience_stare()
-	if lock>0:
-		var uv:Vector2=Audience.RISING[index]/img.get_size()
-		var head:=base+(wh*(uv-Vector2(.5,1))-Vector2(weight*(14.5+6.*sin(u*TAU)),0)).rotated(lean)
-		var gaze:Vector2=(Audience.target(stage)-head).normalized()
-		draw_set_transform(head,lean,wh/img.get_size())
-		Audience.eye(self,Vector2.ZERO,gaze,lock,11.,0.)
+	var lean:=-.043*(0. if first else smoothstep(.44,.95,u))-.105*close
+	var tint:=Color("ebcfb6")
+	if u<.072 or u>.944:
+		var base:=Vector2(start-(span if u>.5 else .0)-13.*close,610)
+		var urge:float=stage.window(held,2.35,2.73,2.94,3.13) if first else stage.window(held,4.02,4.44,4.69,4.8)
+		if u>.944:urge=.0
+		var settle:=sin(PI*smoothstep(.944,1.,u))
+		crowd(1,base,302.+3.6*settle,1.,lean-.049*urge*(1.-lock),tint)
+		return
+	var index:=0
+	for change in [[.191,1],[.307,4],[.4,2],[.495,5],[.698,6],[.81,7]]:
+		if u>change[0]:index=change[1]
+	var img:Texture2D=people["rise"+str(index)]
+	var swell:float=stage.window(u,.066,.395,.596,.896)
+	var crossing:=smoothstep(.243,.783,u)
+	var plant:=smoothstep(.272,.528,u)
+	var drag:=smoothstep(.538,.811,u)
+	var shoes:=Vector2(-44.-span*(.785*plant+.215*smoothstep(.811,.927,u)),45.-span*drag)
+	var lift:=Vector2(24.*sin(PI*plant)+5.*sin(PI*smoothstep(.811,.927,u)),13.*sin(PI*drag))
+	var rock:=sin(PI*smoothstep(.048,.953,u))
+	var pins:Vector2=SHOES[index]
+	var mid:=Vector2(start-span*crossing+7.*sin(TAU*u),610.)
+	var size:=Vector2(WIDTH[index],302.+58.*swell)
+	var marks:Vector2=Audience.RISING[index]/img.get_size()
+	var head:=mid+Vector2(-38.-22.*rock-14.*sin(PI*plant),-266.-51.*swell)
+	head.x+=275.*lean-9.*lock-9.*sin(PI*smoothstep(.03,.24,u))
+	head.y+=6.*sin(PI*smoothstep(.73,.961,u))-5.*lock+1.3*cos(t*2.4)*(1.-lock)
+	var pitch:float=lean-.06*rock+.039*sin(u*TAU)
+	var gaze:Vector2=(Audience.target(stage)-head).normalized()
+	pitch-=.21*gaze.y*lock
+	var col:=PackedColorArray()
+	var points:=PackedVector2Array()
+	glow(mid,Vector2(210,26),Color(.023,.011,.014,.85))
+	for j in 19:
+		var v:=j/18.
+		var planted:=smoothstep(.495,.932,v)
+		var collar:=1.-smoothstep(.18,.5,v)
+		for k in 15:
+			var z:=k/14.
+			var uv:=Vector2(z,v)
+			var pos:=mid+size*(uv-Vector2(.5,1.))
+			pos.x+=12.*rock-13.*sin(PI*smoothstep(.43,.8,u))
+			pos=pos.lerp(head+((uv-marks)*size).rotated(pitch),collar)
+			var front:=smoothstep(pins.x+.06,pins.y-.06,z)
+			var foot:=Vector2(start+lerpf(shoes.x,shoes.y,front),610.-lerpf(lift.x,lift.y,front))
+			foot+=Vector2(z-lerpf(pins.x,pins.y,front),v-1.)*size
+			points.append(pos.lerp(foot,planted))
+			var light:=tint*Color(.89,.905,.93).lerp(Color.WHITE,z)
+			col.append(light.lerp(Color("fff5e4"),lock*.39*collar))
+	strip(img,points,col,15)
+	if lock>0.:
+		draw_set_transform(head,pitch,size/img.get_size())
+		Audience.eye(self,Vector2.ZERO,gaze.rotated(-pitch),lock,12.,0.)
 		draw_set_transform(Vector2.ZERO)
 
 func crowd(id:int,p:Vector2,h:float,a:float,tilt:float,c:Color):
