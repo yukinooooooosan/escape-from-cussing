@@ -1,8 +1,8 @@
 # 女装ハッテン場からの脱出 〜Escape from Cruising〜
 
-**映画館と終幕の改修版**　`enhancement/cinema-key` のローカル版です。　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
+**映画館と終幕の改修版**　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
 
-**[前の公開版をブラウザで遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=2e43a60)**　スマホは横向きで、雨の店先をタップすると始まります。公開中のアニメーション改修版は `enhancement/character-animation` の 2e43a60 です。
+**[ブラウザで遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=ade7dd2)**　スマホは横向きで、雨の店先をタップすると始まります。公開版は `enhancement/cinema-key` の ade7dd2 です。
 
 > 「もう帰っちゃうの？」
 
