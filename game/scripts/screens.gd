@@ -4,6 +4,7 @@ extends "res://scripts/mesh_art.gd"
 const Run=preload("res://scripts/journey.gd")
 const A=Run.Action
 var stage
+var bark_shadow:=preload("res://scripts/actor.gd").new()
 var run:Run
 var props:Dictionary
 var people:Dictionary
@@ -11,6 +12,10 @@ var paper:Dictionary
 var t:=0.0
 var x:=0.0
 var cx:=0.0
+
+func _ready():
+	add_child(bark_shadow)
+	bark_shadow.visible=false
 
 func refresh():
 	run=stage.run
@@ -20,12 +25,22 @@ func refresh():
 	t=run.clock
 	x=run.x
 	cx=stage.cx
+	# Neither the neckerchief nor the new shoe should appear through
+	# the tree when a tap ends exactly on the costume change.
+	var cast:=tree_shadow()
+	bark_shadow.visible=cast>.001
+	if bark_shadow.visible:
+		bark_shadow.motion=run.motion
+		bark_shadow.ground_x=x
+		bark_shadow.position=stage.actor.position
+		bark_shadow.modulate=Color(.038,.012,.035,.96*cast)
+		bark_shadow.pose()
 	queue_redraw()
 
 func _draw():
 	if run==null:return
 	if run.cause=="gaze":stage.stranger.hooked_arm(self)
-	if x<Run.DARK: joins()
+	if x<Run.DARK: joins(self)
 	if x>22000 and x<22600:reflecting()
 	if x<5880: city()
 	if x>5090 and x<6830: blossom()
@@ -72,76 +87,91 @@ func low_bough():
 func light(p:Vector2,size:Vector2,c:Color):
 	draw_texture_rect(props.glow,Rect2(p-size*.5,size),false,c)
 
-func tiled_corner(edge:float,count:int,dir:int,tone:Color):
+func tiled_corner(layer,edge:float,count:int,dir:int,tone:Color,opacity:float):
 	for i in count:
 		var p:=Vector2(edge+dir*(48+i*96),357)
 		var col:=tone*pow(.51,i)
-		col.a=1
-		sprite(props.partition,p,Vector2(97,762),Vector2(.5,.5),0,col)
+		col.a=opacity
+		layer.sprite(props.partition,p,Vector2(97,762),Vector2(.5,.5),0,col)
 	var span:=count*96
 	var start:=edge-span if dir<0 else edge
-	draw_texture_rect(props.grad,Rect2(start,-5,-dir*span,750),false,Color(.01,.015,.022,.72))
+	layer.draw_texture_rect(props.grad,Rect2(start,-5,-dir*span,750),false,Color(.01,.015,.022,.72*opacity))
 
-# Keep solid scenery behind the actor when a stationary look would
-# otherwise be completely masked. Story reveals (blossom, WC, mirror,
-# train) always retain their original, opaque foreground.
-const POLES:=[3360,4640,28960]
+# Keep the moving cover intact across cuts. During an optional stop
+# paint the same join behind the figure, then lift the front layer.
+# Both masks share a position, right down to the sway of the velvet.
+func reveal()->float:
+	if run.action!=A.FREE:return 0.
+	return smoothstep(.013,.57,1.-run.motion.walk)
 
-func pole(layer,seam:int,amount:float):
-	var pos:=Vector2(seam+.035*(seam-run.x),357)
-	var dark:=smoothstep(28750,30560,run.x) if seam>28200 else .0
-	var tone:=Color("98818d").lerp(Color.BLACK,dark)
-	var width:=58. if seam==3360 else 84.
-	layer.sprite(props.pole,pos,Vector2(width,760),Vector2(.5,.5),0,Color(tone,amount))
+func behind(layer):
+	if run==null or x>=Run.DARK or reveal()<=0.:return
+	joins(layer)
+	if absf(x-13600.)<200.:
+		var glow:=reveal()*(1.-smoothstep(65.,163.,absf(x-13600.)))
+		layer.draw_texture_rect(props.glow,Rect2(x-191.,120.,410.,626.),false,Color(.63,.27,.22,.31*glow))
+		layer.draw_texture_rect(props.glow,Rect2(x-214.,577.,428.,94.),false,Color(.63,.40,.23,.39*glow))
 
-func joins():
+func tree_shadow()->float:
+	var lift:=smoothstep(.018,.28,run.motion.look)
+	return lift*(1.-smoothstep(66.,173.,absf(x-Run.TREE)))
+
+func joins(layer):
+	var under:bool=layer!=self
+	var stop:=reveal()
 	# All architectural joins have different widths and profiles. With
 	# perspective the near edge arrives earlier, without stretching a plate.
 	for seam in [800,2080,3360,4640,12320,13600,14880,16160,17440,18720,20000,21280,22560,23840,25120,26400,27680,28960]:
 		if not stage.on_screen(seam,179):continue
 		var parallax:=.035
 		var pos:=Vector2(seam+parallax*(seam-x),357)
+		var radius:=300. if seam==13600 else 161.
+		var lift:=stop*(1.-smoothstep(radius-65.,radius,absf(x-seam)))
+		if seam in [12320,25120,27680]:lift=0.
+		if under and lift<=0.:continue
+		var alpha:=1. if under else 1.-lift*.946
 		if seam==22560 or (seam==21280 and run.mirror.laps>0):
 			var cut:=float(Run.Mirror.SEAM if seam==22560 else Run.Mirror.SEAM-Run.Mirror.SPAN)
 			pos.x=cut+parallax*(cut-x)
-			sprite(props.cloaks,pos,Vector2(176,780),Vector2(.5,.5),0,Color("927c71"))
+			layer.sprite(props.cloaks,pos,Vector2(176,780),Vector2(.5,.5),0,Color(Color("927c71"),alpha))
 		elif seam in [800,2080,21280]:
 			var light:=Color("d9986b") if seam<2300 else Color("875858")
-			sprite(props.lintel,pos+Vector2(26,0),Vector2(130,821),Vector2(.5,.5),0,light)
+			layer.sprite(props.lintel,pos+Vector2(26,0),Vector2(130,821),Vector2(.5,.5),0,Color(light,alpha))
 		elif seam in [14880,16160]:
 			var wind:=sin(t*1.49+seam*.046)*.42
-			drape(props.curtain,pos-Vector2(0,383),142,783,wind,.06,Color("674646"))
-		elif seam in POLES:
-			var overlap:=1.-smoothstep(76.,157.,absf(x-seam))
-			var stop:=smoothstep(.012,.39,1.-run.motion.walk)
-			pole(self,seam,1.-.9*overlap*stop)
+			layer.drape(props.curtain,pos-Vector2(0,383),142,783,wind,.06,Color(Color("674646"),alpha))
+		elif seam in [3360,4640,28960]:
+			var dark:=smoothstep(28750,30560,x) if seam>28200 else .0
+			var tone:=Color("98818d").lerp(Color.BLACK,dark)
+			var width:=58. if seam==3360 else 84.
+			layer.sprite(props.pole,pos,Vector2(width,760),Vector2(.5,.5),0,Color(tone,alpha))
 		elif seam==12320 and x>=12000:
-			tiled_corner(pos.x+96,5,-1,Color("526660"))
+			tiled_corner(layer,pos.x+96,5,-1,Color("526660"),alpha)
 		elif seam==13600:
 			# Walk around a blind corner. The warm edge of the wall
 			# anticipates the booth, while the green edge follows us out.
 			var left:=13560-535*smoothstep(13519,13672,x)
 			var right:=13643+640*(1-smoothstep(13524,13670,x))
-			draw_rect(Rect2(left,0,right-left,720),Color("060609"))
-			tiled_corner(left,3,1,Color("45574f"))
-			tiled_corner(right,3,-1,Color("8b5640"))
-			light(Vector2(right,270),Vector2(226,683),Color(1,.48,.24,.14))
-			draw_line(Vector2(right,0),Vector2(right,720),Color("966341"),2.5)
+			layer.draw_rect(Rect2(left,0,right-left,720),Color(Color("060609"),alpha))
+			tiled_corner(layer,left,3,1,Color("45574f"),alpha)
+			tiled_corner(layer,right,3,-1,Color("8b5640"),alpha)
+			if not under:light(Vector2(right,270),Vector2(226,683),Color(1,.48,.24,.14))
+			layer.draw_line(Vector2(right,0),Vector2(right,720),Color(Color("966341"),alpha),2.5)
 		elif seam in [23840,25120,26400,27680]:
 			# Continue the platform or compartment as far as the edge.
 			# Only an opaque passing coach can reveal the next location.
 			if x<Run.ABOARD and seam==25120 and stage.plates.has(19):
-				draw_texture_rect_region(stage.plates[19],Rect2(seam-7,-5,541,730),Rect2(78,0,558,720),Color("968fa3"))
+				layer.draw_texture_rect_region(stage.plates[19],Rect2(seam-7,-5,541,730),Rect2(78,0,558,720),Color("968fa3"))
 			if x<Run.HOME and seam==27680 and stage.plates.has(21):
-				draw_texture_rect_region(stage.plates[21],Rect2(seam-15,-5,458,730),Rect2(799,0,481,720),Color("dad4ce"))
-			sprite(props.girder,pos,Vector2(101 if seam==23840 else 76,789),Vector2(.5,.5),0,Color("948386"))
+				layer.draw_texture_rect_region(stage.plates[21],Rect2(seam-15,-5,458,730),Rect2(799,0,481,720),Color("dad4ce"))
+			layer.sprite(props.girder,pos,Vector2(101 if seam==23840 else 76,789),Vector2(.5,.5),0,Color(Color("948386"),alpha))
 		elif seam==17440:
-			sprite(props.sconce,pos,Vector2(151,777),Vector2(.5,.5),0,Color("ae8277"))
-			light(pos-Vector2(0,240),Vector2(320,317),Color(1,.32,.062,.21*stage.power))
+			layer.sprite(props.sconce,pos,Vector2(151,777),Vector2(.5,.5),0,Color(Color("ae8277"),alpha))
+			if not under:light(pos-Vector2(0,240),Vector2(320,317),Color(1,.32,.062,.21*stage.power))
 		elif seam in [18720,20000]:
-			sprite(props.hotel_door,pos,Vector2(156 if seam==18720 else 196,763),Vector2(.5,.5),0,Color("60444b") if seam==18720 else Color("7f6262"))
+			layer.sprite(props.hotel_door,pos,Vector2(156 if seam==18720 else 196,763),Vector2(.5,.5),0,Color(Color("60444b") if seam==18720 else Color("7f6262"),alpha))
 			# The same number is stamped on both sides of the room.
-			light(pos-Vector2(0,136),Vector2(68,88),Color(1,.54,.17,.26*stage.power))
+			if not under:light(pos-Vector2(0,136),Vector2(68,88),Color(1,.54,.17,.26*stage.power))
 
 func reflecting():
 	var m:=run.mirror
@@ -218,6 +248,9 @@ func city():
 func blossom():
 	var p:=Vector2(Run.TREE+(.21*(Run.TREE-x)),360)
 	sprite(props.trunk_front,p,Vector2(587,894),Vector2(.48,.5),.0,Color("9c96a4"))
+	if bark_shadow.visible:
+		var face:=bark_shadow.transform*bark_shadow.head_center
+		light(face+Vector2(0.,66.),Vector2(279.,394.),Color(1.,.45,.43,.5*tree_shadow()))
 	sprite(props.branch,p+Vector2(59,-376),Vector2(729,249),Vector2(.32,.02),sin(t*.87)*.023,Color("b6a4b7"))
 	for i in 22:
 		var a:=t*.81+i*39

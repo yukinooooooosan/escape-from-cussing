@@ -35,9 +35,6 @@ func _draw():
 		# The released strap and hair pass behind her open fingers.
 		drops.draw(self,run,paper)
 	if vx>=Run.DARK:return
-	for seam in stage.masking.POLES:
-		if absf(vx-seam)<158 and run.motion.walk<1.:
-			stage.masking.pole(self,seam,1.)
 	if vx<2790: bar()
 	if vx>1410 and vx<6590: street()
 	if vx>=19410 and vx<23100: salon()

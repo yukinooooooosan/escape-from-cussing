@@ -12,16 +12,17 @@ var notes:FileAccess
 
 func _initialize():call_deferred("check")
 
-func pixels(label:String,box:Rect2i,concealed:bool):
+func pixels(label:String,box:Rect2i,concealed:bool,cast:=false):
 	game.render_state()
-	game.stage.actor.visible=true
+	var subject:=game.stage.masking.bark_shadow if cast else game.stage.actor
+	if not subject.visible:bad+=1
 	await RenderingServer.frame_post_draw
 	var original:=root.get_texture().get_image().get_region(box)
 	original.save_png(out+"/"+label+".png")
-	game.stage.actor.visible=false
+	subject.visible=false
 	await RenderingServer.frame_post_draw
 	var empty:=root.get_texture().get_image().get_region(box)
-	game.stage.actor.visible=true
+	subject.visible=true
 	var count:=0
 	var region:=Rect2i()
 	var a:=original.get_data()
@@ -63,6 +64,22 @@ func check():
 		r.tick(DT,false)
 		if absf(r.x-Run.TREE)<5 or (before<Run.TREE-350 and r.x>=Run.TREE-350) or (before<Run.TREE+350 and r.x>=Run.TREE+350):
 			await pixels("tree%05d"%int(r.x),Rect2i(306,146,396,512),absf(r.x-Run.TREE)<5)
+	# A player can stop in any doorway. Check the face in viewport
+	# coordinates, including the fixed camera outside the hotel.
+	for entry in [818,2106,3360,4658,5919,5921,13580,14880,16160,17440,18720,20000,21309,23840,26400,28960]:
+		r.begin(entry)
+		if entry==13580:r.triggered[Run.Action.STALL]=true
+		for tick in 58:r.tick(DT,true)
+		if r.x!=entry or r.motion.look<.99 or r.mode!=Run.Mode.WALK:bad+=1
+		game.render_state()
+		var tree:=absf(entry-Run.TREE)<5.
+		var actor:=game.stage.masking.bark_shadow if tree else game.stage.actor
+		var face:=actor.global_transform*actor.head_center
+		await pixels("look%05d"%entry,Rect2i(Vector2i(face)-Vector2i(29,32),Vector2i(58,64)),false,tree)
+	for hold in [9,17,27,56]:
+		r.begin(Run.TREE-1.)
+		while r.x<Run.TREE:r.tick(DT,r.alive_time<hold*DT)
+		await pixels("cross%02d"%hold,Rect2i(306,146,396,512),true)
 	r.begin(Run.VANITY-128)
 	for n in 295:
 		r.tick(DT,false)
