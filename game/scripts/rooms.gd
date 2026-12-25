@@ -20,9 +20,7 @@ func refresh():
 	vx=run.x
 	now=stage.now
 	power=stage.power
-	if run.train_time>=0 and run.train_time<3.3:
-		if express==null:express=preload("res://scripts/plates.gd").picture("coach")
-	else:express=null
+	express=stage.coach if run.train_time>=0 and run.train_time<3.3 else null
 	queue_redraw()
 
 func glow(p:Vector2,wh:Vector2,c:Color,kind:="glow"):

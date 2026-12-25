@@ -3,7 +3,6 @@ extends "res://scripts/mesh_art.gd"
 ## the simulation. The same masked frame can be redrawn after tab recovery.
 const Run=preload("res://scripts/journey.gd")
 const A=Run.Action
-const Plates=preload("res://scripts/plates.gd")
 var stage
 var run:Run
 var props:Dictionary
@@ -12,7 +11,6 @@ var paper:Dictionary
 var t:=0.0
 var x:=0.0
 var cx:=0.0
-var coach:Texture2D
 
 func refresh():
 	run=stage.run
@@ -22,9 +20,6 @@ func refresh():
 	t=run.clock
 	x=run.x
 	cx=stage.cx
-	if x>22900 and x<29000:
-		if coach==null:coach=Plates.picture("coach")
-	else:coach=null
 	queue_redraw()
 
 func _draw():
@@ -40,7 +35,7 @@ func _draw():
 		sprite(props.branch,pivot+Vector2(-54,88),Vector2(566,183),Vector2(.36,.38),.071+.026*sin(1.52*t),Color("cfa6ad"))
 	for rule in run.slots.holds.values():
 		rule.draw_front(self)
-	if coach!=null:carriages()
+	if stage.coach:carriages()
 	if run.action==A.CHASE: finale()
 
 func light(p:Vector2,size:Vector2,c:Color):
@@ -228,7 +223,7 @@ func carriages():
 	var dist:=1.0-smoothstep(.05,1.28,travel)
 	if not old:dist=-smoothstep(1.63,3.0,travel)
 	var mid:=cx+640+dist*1461
-	draw_texture_rect(coach,Rect2(mid-722,-45,1444,819),false)
+	draw_texture_rect(stage.coach,Rect2(mid-722,-45,1444,819),false)
 	light(Vector2(mid-624,188),Vector2(323,213),Color(1,.7,.31,.21))
 	light(Vector2(mid+606,183),Vector2(305,206),Color(.98,.73,.38,.18))
 
@@ -274,6 +269,8 @@ func finale():
 			reach+=hesitation*(92+49*surge)
 			var end_x:=reach+lost*(341+232*z)-drop*(643+192*z)
 			var tip:=Vector2(end_x,line_y+251*drop+47*slack)
+			# A fully withdrawn sleeve is outside the masked frame.
+			if end_x<cx-132:continue
 			var w:=411+minf(291,maxf(0,end_x-cx-232))+81*z
 			var lean:=.153*sin(u*.67)+.48*slack
 			if upper:lean+=.37+.11*sin(u)
@@ -335,17 +332,25 @@ func arm(img:Texture2D,tip:Vector2,w:float,lean:float,f:float,z:float,a:float,sl
 	var h:=img.get_height()*minf(435,w)/img.get_width()*(.55+.62*z)
 	# Keep the proximal end off screen. Knuckles, fingertips and wrist
 	# curl at slightly different rates, including the final relaxing hand.
+	var value:=(.34+z*.66)*(1-.49*slack)
+	var world:=Transform2D(lean,tip)
+	var palette:=PackedColorArray()
+	for i in 13:
+		var u:=i/12.0
+		var shade:=value*(.49+.84*u)
+		palette.append(Color(shade,shade*.88,shade*.86,a*smoothstep(.04,.44,u)))
 	for j in 8:
 		var v:=j/7.0-.5
+		var arc:=cos(v*7.6+f)*f
+		var bend:=v*f*19+27*slack+10*arc
+		var fold:=f*f*18*absf(v)+13*arc+19*slack
+		colors.append_array(palette)
 		for i in 13:
 			var u:=i/12.0
 			var offset:=Vector2(-(1-u)*w,v*h)
 			var stretch:=smoothstep(.34,.7,u)
 			var fingers:=smoothstep(.66,.99,u)
-			var arc:=cos(v*7.6+f)*f
-			offset.y+=f*17*stretch+(v*f*19+27*slack+10*arc)*fingers
-			offset.x-=(f*f*18*absf(v)+13*arc+19*slack)*fingers
-			points.append(tip+offset.rotated(lean))
-			var value:=(.34+z*.66)*(.49+.84*u)*(1-.49*slack)
-			colors.append(Color(value,value*.88,value*.86,a*smoothstep(.04,.44,u)))
-	strip(img,points,colors,13)
+			offset.y+=f*17*stretch+bend*fingers
+			offset.x-=fold*fingers
+			points.append(offset)
+	strip(img,world*points,colors,13)

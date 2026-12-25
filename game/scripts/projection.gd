@@ -3,7 +3,6 @@ extends "res://scripts/mesh_art.gd"
 ## reconstructs the player's two earlier gestures from joint samples.
 const Actor=preload("res://scripts/actor.gd")
 const Memory=preload("res://scripts/encounters/memory.gd")
-const Plates=preload("res://scripts/plates.gd")
 const Run=preload("res://scripts/journey.gd")
 const SIZE:=Vector2(644,280)
 const RECT:=Rect2(Vector2.ZERO,SIZE)
@@ -58,7 +57,12 @@ func roll(state:Run,stage,projector:SubViewport):
 			take=run.memory.goodbye if scene=="pub" else run.memory.street
 			if take.poses.is_empty():
 				take=null # A rehearsal begun in the cinema.
-			else: wall=Plates.picture("bar" if scene=="pub" else "alley")
+			else:
+				var source:="bar" if scene=="pub" else "alley"
+				# A sparse render can skip the whole street between frames.
+				if not stage.film_walls.has(source):
+					stage.film_walls[source]=stage.Plates.picture(source)
+				wall=stage.film_walls[source]
 	shutter=exp(-pow((local-.043)/.055,2)) if cut>0 else 0.0
 	player.visible=take!=null
 	if player.visible:

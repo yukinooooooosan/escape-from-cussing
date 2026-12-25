@@ -29,6 +29,9 @@ var runner:=S.new()
 var stranger:=S.new()
 var props:={}
 var plates:={}
+var coach:Texture2D
+var film_walls:={}
+var static_plates:={}
 var people:={}
 var foreground:=Node2D.new()
 var cx:=0.0
@@ -139,9 +142,19 @@ func refresh() -> void:
 		if i<tile-1 or i>tile+2: plates.erase(i)
 	for i in range(tile-1,tile+3):
 		if i>=0 and i<WALLS.size() and i not in plates:
-			if i>0 and WALLS[i]==WALLS[i-1] and plates.has(i-1):
+			if film_walls.has(WALLS[i]):
+				plates[i]=film_walls[WALLS[i]]
+			elif i>0 and WALLS[i]==WALLS[i-1] and plates.has(i-1):
 				plates[i]=plates[i-1]
 			else: plates[i]=Plates.picture(WALLS[i])
+			# Reuse the textures already on screen for the two filmed
+			# gestures. Never decode a full backdrop on a cut in the reel.
+			if i in [0,2] and run.slots.holds[Run.Action.SEAT].project:
+				film_walls[WALLS[i]]=plates[i]
+	if vx>16560:film_walls.clear()
+	if vx>22900 and vx<29000:
+		if not coach:coach=Plates.picture("coach")
+	else:coach=null
 	power=1.0-.22*pow(maxf(0.0,sin(now*1.43)),35.0)*(.5+.5*cos(now*27.5))
 	dark=smoothstep(28110,Run.DARK,vx)
 	cold=window(vx,5870,6250,12300,12700)+window(vx,22250,22660,24000,24550)
@@ -279,6 +292,16 @@ func _draw() -> void:
 	if vx>5090 and vx<13100: park()
 
 func plate(tex:Texture2D,px:float,index:int) -> void:
+	# Rigid rooms have exactly the same feathered seam. Keep it in
+	# local coordinates. Trees and the final road deform every frame.
+	var still:=(index<5 or index>9) and index<22
+	var key:=index if index in [0,21] else 1
+	if still and static_plates.has(key):
+		var mesh:Array=static_plates[key]
+		draw_set_transform(Vector2(px,0))
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(),mesh[0],mesh[1],mesh[2],mesh[3],[],[],tex.get_rid())
+		draw_set_transform(Vector2.ZERO)
+		return
 	var p:=PackedVector2Array()
 	var c:=PackedColorArray()
 	var uv:=PackedVector2Array()
@@ -293,7 +316,7 @@ func plate(tex:Texture2D,px:float,index:int) -> void:
 			var x:float=edges[k]
 			var y:=t*730.0-5.0
 			if index in [6,7,8]:y=t*796.0-69.0
-			p.append(Vector2(px+x+dx,y))
+			p.append(Vector2(x+dx,y))
 			var u:=(x+20)/1320
 			# Distant apartments move more slowly than the bank. Hold
 			# the tree seams and walkable ground in world space.
@@ -317,7 +340,10 @@ func plate(tex:Texture2D,px:float,index:int) -> void:
 			c.append(Color(tint,alpha))
 			var a:int=j*4+k
 			if k<3 and j<15: ids.append_array([a,a+1,a+4,a+4,a+1,a+5])
+	if still:static_plates[key]=[ids,p,c,uv]
+	draw_set_transform(Vector2(px,0))
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(),ids,p,c,uv,[],[],tex.get_rid())
+	draw_set_transform(Vector2.ZERO)
 
 
 func on_screen(x: float, margin := 230.0) -> bool:

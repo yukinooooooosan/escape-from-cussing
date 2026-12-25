@@ -325,10 +325,13 @@ const HOTEL_ORIGIN:=Vector2(18700,-5)
 const HOTEL_SIZE:=Vector2(1.03125,1.013889)
 const SHEETS:=Rect2(692,390,421,173)
 
-func sheets(weight:float):
-	if weight<=.001:return
-	var pts:=PackedVector2Array()
-	var tint:=PackedColorArray()
+# Every seam, wrinkle and highlight scales linearly with the pressure.
+# Prepare both states once so only the interpolation runs during the shower.
+var cover_base:=PackedVector2Array()
+var cover_drop:=PackedVector2Array()
+var cover_tint:=PackedColorArray()
+
+func fold_map():
 	for j in 15:
 		var v:=j/14.0
 		for i in 21:
@@ -336,18 +339,29 @@ func sheets(weight:float):
 			var pos:=SHEETS.position+Vector2(u,v)*SHEETS.size
 			var d:=(u-.545)*2
 			var broad:=exp(-6.9*d*d)
-			var pressure:=weight*broad*exp(-pow((v-.47)/.219,2))
+			var pressure:=broad*exp(-pow((v-.47)/.219,2))
 			var edge:=sin(PI*v)*sin(PI*u)
 			var seam:=1+cos(d*23-5*v)
 			var wrinkle:=sin(d*50-8*v*signf(d))
-			pos.x-=d*edge*weight*22*broad
-			pos.y+=edge*(pressure*(21+1.96*seam)+4.2*wrinkle*weight*broad)
-			var crease:=(wrinkle*.10+.098*cos(d*27+4*v))*broad*weight
-			var shadow:=.38*pressure+.05*broad*weight
+			var drop:=Vector2(-d*edge*22*broad,edge*(pressure*(21+1.96*seam)+4.2*wrinkle*broad))
+			var crease:=(wrinkle*.10+.098*cos(d*27+4*v))*broad
+			var shadow:=.38*pressure+.05*broad
 			var ridge:=smoothstep(.44,.72,v)*(1-smoothstep(.73,.94,v))
-			var value:=1+edge*(crease-shadow+.14*ridge*weight)
-			pts.append(HOTEL_ORIGIN+pos*HOTEL_SIZE)
-			tint.append(Color(value,value,value+.02*pressure))
+			var value:=1+edge*(crease-shadow+.14*ridge)
+			cover_base.append(HOTEL_ORIGIN+pos*HOTEL_SIZE)
+			cover_drop.append(drop*HOTEL_SIZE)
+			cover_tint.append(Color(value,value,value+.02*pressure))
+
+func sheets(weight:float):
+	if weight<=.001:return
+	if cover_base.is_empty():fold_map()
+	var pts:=PackedVector2Array()
+	var tint:=PackedColorArray()
+	pts.resize(cover_base.size())
+	tint.resize(cover_base.size())
+	for i in pts.size():
+		pts[i]=cover_base[i]+cover_drop[i]*weight
+		tint[i]=Color.WHITE.lerp(cover_tint[i],weight)
 	strip(stage.plates[15],pts,tint,21,SHEETS)
 
 func painting(returned:float):
