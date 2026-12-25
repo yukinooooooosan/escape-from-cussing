@@ -13,6 +13,7 @@ const PAPER=Color("f6e8d6")
 const ROSE=Color("ed9e84")
 const FULL=Rect2(0,0,1280,720)
 var title_art:=Plates.picture("front")
+var lock:=preload("res://scripts/lock.gd").new()
 var stage
 var run:Run
 var hand:=false
@@ -128,13 +129,12 @@ func captions():
 		prompt(guide,640,678,1)
 
 func light():
-	var t:=run.age
-	if t<16.7: return
-	var a:=smoothstep(16.7,21.6,t)
-	splash(Vector2(1156-350*a,296),Vector2(1140+1930*a,750+1480*a),Color(1,.945,.85,a*.9))
-	draw_rect(FULL,Color(.998,.987,.974,smoothstep(18.09,22.15,t)))
+	lock.shot(self,run.age)
 
 func ending():
+	if not run.memory.has_key:
+		lock.behind(self,run.END_TIME-20.36+run.mode_time)
+		return
 	var t:=run.mode_time
 	var a:=smoothstep(.38,1.91,t)
 	var b:=smoothstep(1.17,2.33,t)

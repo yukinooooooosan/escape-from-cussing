@@ -63,7 +63,10 @@ func transfer(view:View,tex:Texture2D,handle:Vector2,t:float):
 	view.draw_polyline(path,Color("a67f52"),1.02,true)
 	view.sprite(tex,p,size,Vector2(.5,.5),theta,Color("d3c0ab").lerp(Color("f7d4a9"),u))
 
+var flight:Run
+
 func draw(view:View,run:Run,paper:Dictionary):
+	flight=run
 	if run.no_bag and not run.memory.stolen and bag_time>=0.:
 		var u:=run.age-bag_time
 		if u>=0. and u<=2.38:falling_bag(view,paper.bag,u)
@@ -87,6 +90,7 @@ func falling_bag(view:View,tex:Texture2D,u:float):
 	twist-=.32*bounce
 	var p:=bag+Vector2(-67.*(minf(u,t)+.16*(1.-exp(-8.*v))),minf(u*(105.+508.*u),y-bag.y))
 	p.y-=18.*bounce+6.4*smoothstep(t-.07,t,u)
+	p=Actor.Flight.dropped(p,flight,28.)
 	var path:=PackedVector2Array()
 	# Each end is stitched to the bag. The top of the loop stays
 	# aloft briefly, twists, then collapses beside it on impact.
@@ -124,6 +128,7 @@ func falling_shoe(view:View,tex:Texture2D,origin:Vector3,i:int,u:float):
 	p.y=minf(p.y,T.FLOOR-rim*T.SIZE)
 	var color:=(Color("aea2a3") if i==0 else Color("dbcbbe")).lerp(Color("fff1dd"),smoothstep(.0,.12,u))
 	color=color.darkened(.91*smoothstep(.66,2.4,u))
+	p=Actor.Flight.dropped(p,flight,-23. if i==0 else 23.)
 	view.sprite(tex,p,Vector2(69,40)*T.SIZE,Vector2(.5,.5),rot,color)
 
 func falling_hair(view:View,tex:Texture2D,u:float):
@@ -131,6 +136,7 @@ func falling_hair(view:View,tex:Texture2D,u:float):
 	var t:=touchdown(y-wig.y,-187.,452.)
 	var v:=maxf(.0,u-t)
 	var p:=wig+Vector2(-74.*minf(u,t+.14),minf(y-wig.y,-187.*u+452.*u*u))
+	p=Actor.Flight.dropped(p,flight,0.)
 	var stretch:=smoothstep(.006,.22,u)
 	var collapse:=smoothstep(t-.06,t+.14,u)
 	var rot:=wig_tilt-2.91*minf(t,u)+.17*sin(12.*u)

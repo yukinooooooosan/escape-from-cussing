@@ -68,7 +68,7 @@ func refresh(state:Run,stage):
 	# An uneven shutter, then a stall. Keep the key readable until cutoff.
 	stop=smoothstep(M.LIMIT-1.04,M.LIMIT-.16,t)
 	var dip:=0.
-	for point:float in SHUTTERS:dip=maxf(dip,exp(-pow((t-point)/.074,2)))
+	for point:float in SHUTTERS:dip=maxf(dip,exp(-pow((age-point)/.074,2)) if out<0. or t>=point else 0.)
 	level=(1.-dip*.78)*(.96+.031*sin(43.*age)+.023*sin(69.*age)-stop*.22*pow(sin(22.*age),2))
 	lift=smoothstep(.03,.87,out)
 	flash=0.
@@ -187,12 +187,12 @@ func hero():
 	rows.sprite(parts.away3,head,Vector2(155,177-6*lean),Vector2(.5,.5),angle,Color(tone,tone*.91,tone*.85))
 
 func golden_key():
-	if t<M.KEY_FRAME or r.cause=="row":return
+	if not preload("res://scripts/encounters/seat.gd").key_visible(t) or r.cause=="row":return
 	var fall:=smoothstep(.01,M.KEY_CATCH,out)
 	var spin:=minf(t-M.KEY_FRAME,3.17)*1.7
-	var tilt:=-.88+.32*sin(spin)+stop*.025*sin(59*age)
-	var wide:=.86+.14*cos(spin*2.)
-	var p:=CENTER+Vector2(2.*sin(3.*age),6.*sin(spin))
+	var tilt:=-.88+.45*sin(spin)+stop*.025*sin(59*t)
+	var wide:=.68+.32*absf(cos(spin*1.55))
+	var p:=CENTER+Vector2(2.*sin(3.*t),6.*sin(spin))
 	p=p.lerp(contact,fall)+Vector2(74,-56)*sin(PI*fall)
 	var size:=lerpf(284.,62.,pow(fall,.74))
 	var a:=1.-smoothstep(1.07,1.43,out)
@@ -201,7 +201,7 @@ func golden_key():
 	if out>M.KEY_CATCH+.07:
 		rows.sprite(parts.clutch,contact+Vector2(12,29),Vector2(53,54),Vector2(.51,.93),-.26,Color(.98,.85,.71))
 	else:
-		glow(rows,p+Vector2(-.145*wide,-.32).rotated(tilt)*size,Vector2(92,53),Color(1.,.82,.52,.39+.35*sin(5.*age)))
+		glow(rows,p+Vector2(-.145*wide,-.32).rotated(lerpf(tilt,-.21,fall)+TAU*fall)*size,Vector2(92,53),Color(1.,.82,.52,.39+.35*sin(5.*age)))
 
 func front():
 	if r.cause=="row" and flash<=0:return

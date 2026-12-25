@@ -106,7 +106,7 @@ func stall():
 	check(not r.handoff and r.dress==Run.WEAR_SAILOR and r.speech=="","retry before change")
 
 func cinema():
-	for frames in [1,5,17,45,105,225,360,635,1055,1056,1057]:
+	for frames in [1,5,17,45,105,225,360,635,809,810,811,996,1055,1056,1057]:
 		var r:=Run.new()
 		r.begin(Run.SEAT)
 		for k in frames:r.tick(DT,true)
@@ -116,6 +116,7 @@ func cinema():
 		if frames<220:check(r.speech=="","early screening")
 		r.tick(DT,false)
 		check(Text.line(r)=="" and Text.guide(r)=="","left no dialogue")
+		check(r.memory.has_key==(frames>=810 and holds),"film key frame %d"%frames)
 		for k in 130:r.tick(DT,false)
 		if holds:
 			check(r.mode==Run.Mode.WALK and r.action==A.FREE and r.x>Run.SEAT and r.seat_weight()==0,"stand up")
@@ -127,6 +128,15 @@ func cinema():
 			check(r.mode==Run.Mode.LOST and r.cause=="row","unable to leave")
 			r.retry()
 			check(r.left_seat<0 and r.audience_stare()==0,"no eyes carried into retry")
+			check(not r.memory.has_key,"darkness yields no key")
+		if holds:
+			var awarded:=r.memory.has_key
+			for save in [17600,18560,21590,31660]:
+				r.checkpoint=save
+				r.retry()
+				check(r.memory.has_key==awarded,"key at %d"%save)
+			r.title()
+			check(not r.memory.has_key,"another night starts without a key")
 	var r:=Run.new()
 	r.begin(Run.SEAT-92)
 	for j in 90:r.tick(DT,j%2==0)

@@ -31,6 +31,7 @@ func glow(p:Vector2,wh:Vector2,c:Color,kind:="glow"):
 func _draw():
 	if run==null:return
 	if run.action==Run.Action.CHASE:
+		preload("res://scripts/flight_view.gd").corridor(self,run,stage.cx)
 		last_seat()
 		# The released strap and hair pass behind her open fingers.
 		drops.draw(self,run,paper)

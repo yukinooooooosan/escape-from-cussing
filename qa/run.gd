@@ -51,6 +51,8 @@ func play(omit:String,watch:float,rate:int,delay:float,divert:bool,recover:=fals
 	if omit=="" or recover:
 		require(r.mode==Run.Mode.LIGHT,"no finish %s x %.1f action %s" % [omit,r.x,Run.Action.keys()[r.action]])
 		require(r.no_hairpiece and r.shoe_count==0 and r.no_bag,"lost items")
+		require(r.memory.has_key==(watch>=Run.Marks.KEY_FRAME),"ending by film choice")
+		print("Outcome ", "escape" if r.memory.has_key else "bar")
 	if omit=="":
 		require(total>180 and total<300,"pacing")
 		require(steps==4,"dress count "+str(steps))
@@ -66,5 +68,6 @@ func _init():
 			play("",16.8,rate,delay,true)
 	for why in ["bench","gaze","late","early","row","room","glass","hands"]:
 		play(why,7.0,60,.35,false,true)
+		if why in ["row","room","glass","hands"]:play(why,14.1,60,.35,false,true)
 	print("checks=",checked," errors=",errors)
 	quit(int(errors>0))

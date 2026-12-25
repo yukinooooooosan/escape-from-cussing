@@ -681,7 +681,7 @@ func chase(dt:float,use:bool,edge:bool):
 	if not use:blocked_final=false
 	if age<.72 and edge:blocked_final=true
 	chased=use and not blocked_final and age>=.72 and age<LAST_HAND-.0000001
-	motion.tick(dt,chased,T.phase(x)*PI,heels(),0,age>20.77,true)
+	motion.tick(dt,chased,T.phase(x)*PI,heels(),0,age>17.81,true)
 	if chased and motion.look>=.77:
 		lose("hands")
 		return
@@ -709,7 +709,7 @@ func chase(dt:float,use:bool,edge:bool):
 	if planted!=last_step:
 		if shoe_count==0 or (shoe_count==1 and planted%2==1):cue("softstep",x,-2.7)
 		else:step()
-	if age>=18.25 and once("try_lock"):cue("latch",x+156,-3)
+	if not memory.has_key and age>=18.25 and once("try_lock"):cue("latch",x+156,-3)
 	if memory.has_key:
 		if age>=18.91 and once("insert"):cue("key",x+109,1)
 		if age>=19.59 and once("unlock"):cue("latch",x+93,-1)

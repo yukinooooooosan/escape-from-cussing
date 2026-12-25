@@ -43,6 +43,9 @@ var head_yaw:=0.
 var head_key:=0
 var head_size:=Vector2.ZERO
 var loose_wave:=0.
+const Flight=preload("res://scripts/flight_view.gd")
+var flight_time:=-1.
+var carrying:=false
 var motion := Motion.new()
 var dress := 0
 var ground_x := 0.0
@@ -103,6 +106,8 @@ var fetch:=0.0
 
 func act(r:Run)->void:
 	motion=r.motion
+	flight_time=r.chase_clock()
+	carrying=r.memory.has_key
 	acting.evaluate(r)
 	ground_x=r.x
 	dress=r.dress
@@ -321,6 +326,9 @@ func pose() -> void:
 
 func _draw() -> void:
 	if parts.is_empty(): return
+	if Flight.orbit(flight_time)>0.:
+		Flight.pose(self,flight_time,carrying)
+		return
 	var shadow := Color(0.02,0.017,0.023,0.24)
 	for i in 2:
 		var l: Gait.Leg = gait.legs[i]

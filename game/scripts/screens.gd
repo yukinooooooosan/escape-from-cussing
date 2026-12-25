@@ -398,9 +398,17 @@ func finale():
 			# A fully withdrawn sleeve is outside the masked frame.
 			if end_x<cx-132:continue
 			var w:=411+minf(291,maxf(0,end_x-cx-232))+81*z
+			var orbit:=smoothstep(3.36,5.69,age)
+			var hook:=Vector2(cx+64+fposmod(i*90.7,419)+72*surge+90*hesitation,409.+fposmod(i*117.4,272)-54*surge)
+			hook.x-=opening*314.+drop*583.
+			hook.y+=drop*273.+lost*(-162.)
+			hook.x+=lost*(294.+136*z)
+			tip=tip.lerp(hook,orbit)
 			var lean:=.153*sin(u*.67)+.48*slack
 			if upper:lean+=.37+.11*sin(u)
 			if low:lean-=.41+.12*cos(u)
+			lean=lerpf(lean,-.24-.62*z+.13*sin(u)+slack*.37,orbit)
+			w=lerpf(w,432.+depth*98.+z*68.,orbit)
 			var image:Texture2D=people["hand"+str(index)]
 			var curl:=sin(u+1.2)*.76+.43*surge
 			arm(image,tip,w,lean,curl,depth,before*(1-drop),slack)

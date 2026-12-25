@@ -112,6 +112,7 @@ func refresh() -> void:
 		center+=call*(52+focus*(68+maxf(0,vx-run.caller()-518)))
 	if vx>21700 and vx<22650:
 		center+=88*window(vx,21730,22015,22380,22648)*focus
+	if run.action==Run.Action.CHASE and run.age>=3.36:center=A.Flight.foot(run.age).x+96*focus
 	var approach:=window(vx,11002,Run.ENTRY_X,11750,12000)
 	center+=131*approach
 	cx=maxf(ORIGIN,vx-center)
@@ -183,6 +184,9 @@ func refresh() -> void:
 	actor.position=Vector2(vx,T.FLOOR-T.level(vx)*T.RISE)
 	actor.scale=Vector2.ONE*T.SIZE
 	actor.rotation=ride*(.011*sin(now*2.5+.55)+.004*sin(now*6.02))
+	if run.action==Run.Action.CHASE:
+		actor.position.y=A.Flight.foot(run.age).y
+		actor.scale*=A.Flight.zoom(run.age)
 	var shade:=0.0
 	if run.entering_park_wc():
 		var depth:=smoothstep(0,1,run.threshold())
