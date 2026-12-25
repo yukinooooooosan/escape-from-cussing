@@ -1,6 +1,6 @@
 # 制作を再開する人へ
 
-現在は enhancement/horror-direction（東京版 a236c3d から分岐）。Pages は演出強化版 da337d7（gh-pages の cc43e14）。B案の顔の形はそのまま使う。横顔・斜め顔のマスクは tools/tokyo.py。演出強化の進捗は PROGRESS.md 冒頭。前版は [東京版](docs/TOKYO.md)、ギミックは [役割別の登録](docs/ENCOUNTERS.md) を先に確認。前版のログと区別する。
+現在はローカルの `enhancement/character-animation`（演出強化版 3481dde から分岐）。Pages は演出強化版 da337d7（gh-pages の cc43e14）。B案の顔の形はそのまま使う。横顔・斜め顔のマスクは tools/tokyo.py。アニメーションの進捗は PROGRESS.md 冒頭、実画面は docs/animation/。前版は [東京版](docs/TOKYO.md)、ギミックは [役割別の登録](docs/ENCOUNTERS.md) を先に確認。前版のログと区別する。
 
 1. [README](README.md)、[PROGRESS](PROGRESS.md)、[KNOWN_ISSUES](KNOWN_ISSUES.md) を読んでから、[検証結果](docs/VERIFICATION.md)、[DESIGN](DESIGN.md)、[DIALOGUE](DIALOGUE.md)、[ASSETS](ASSETS.md)、[検証手順](docs/TESTS.md) を確認する。
 2. `git status --short --branch` で手元の変更を確認する。進捗と残る制約を更新し、復元可能な節目をコミットする。過去の版の確認には別の作業ツリーを使う。
@@ -8,6 +8,7 @@
 4. この制作環境では `source /workspace/tools/env` で 4.8 と対応テンプレートを選べる。別環境では同じ版を用意し、`godot --version` を確認する。Python はテスト・素材加工・ローカルサーバー用。本編に Python の依存はない。
 5. 入力は押す・離すの一つ。成人の主人公の演技、絵の統一、光、環境、相手の演技、調整、物量の順に重視する。服装や当事者性を危険の印にしない。予兆と行為で危険を区別する。
 6. `journey.gd` の判定と描画を分けたままにする。停止は即時、振り向きは連続。変更時は両方の靴で任意の歩相からの停止、短押しと長押し、回復中の押し直し、階段と低姿勢を確認する。数値検査と実際に見た動きの評価を分ける。
+   - 動きの時計は `journey.gd` と `motion.gd` に置く。歩行姿勢や足元に前回の描画結果を使わない。仕草は `performance.gd`、腕と手首は `puppet_arm.gd`、落とし物と持ち手の位置は `wardrobe_flight.gd` で確認する。
 7. `python3 qa/check.py --import-project` が新規環境での基本検査。描画を変えた場合は `qa/gallery.gd`、`qa/movie.gd` と Web 書き出しで評価する。静止画の比較基準は `docs/screens`。意図しない差を消すために比較基準を先に更新しない。
 8. 台詞を変えたら DIALOGUE.md と書体のサブセットを更新し、`python3 qa/subtitles.py` で照合する。背景は `Keep` と `art/back/*.webp` のエクスポートフィルターを両方維持する。画や音の再加工は作業用コピーで行う。
 9. 公開版の保存先は `yukinooooooosan/escape-from-cussing`。東京版のソースは revision/tokyo、公開用の Web 出力は gh-pages にある。配布 ZIP から再開する場合は別の作業用コピーで続ける。明示的な追加指示があるまでローカルのみ。push、Pages変更、外部公開、有料契約、破壊的更新はしない。build/、outputs/、未加工の資料や音源継続用データをコミットしない。

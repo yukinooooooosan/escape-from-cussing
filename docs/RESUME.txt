@@ -3,9 +3,9 @@
 このセッションではゲームディレクター、リードエンジニア、テクニカルアーティスト、脚本・演出担当を兼ね、既存の改訂版の続きから制作してください。Persistent が使える環境ではそのモードで、作業中の追加指示を取り込み、描画・試遊・観察・修正・再試験・引き継ぎまで自律的に進めてください。最新の依頼と実物を照合し、終わっている作業を繰り返さないでください。
 
 【最初に】
-・ローカルの /workspace/game-repo があれば git status --short --branch と git log を確認し、変更を保全。作業ブランチ revision/tokyo が現在の東京版です。docs/TOKYO.md と docs/ENCOUNTERS.md を先に読み、B案の顔の輪郭は維持してください。GitHub の既存リポジトリ名 escape-from-cussing と作品名の Cruising は別の綴りです。公開中の古いソースで手元を上書きしないでください。
-・別環境では Tokyo-source.zip を新しい場所に展開します。元の作業ツリーと区別し、ローカルの履歴かスナップショットを作ります。AGENTS.md、README.md、PROGRESS.md の冒頭、KNOWN_ISSUES.md、ROADMAP.md、DESIGN.md、DIALOGUE.md、ASSETS.md、docs/TESTS.md、docs/VERIFICATION.md を確認してください。
-・東京版の実画面は docs/screens にあります。reference/salon.png と reference/park.png があれば必ず画像を開きます。原画は任意の別添 Tokyo-originals.zip にもあります。通常の実行と書き出しにはソースだけで足ります。ゲームの描画は docs/screens と合わせて比較します。
+・ローカルの /workspace/game-repo があれば git status --short --branch と git log を確認し、変更を保全。作業ブランチ enhancement/character-animation がアニメーション改修版です。公開用の演出強化版とは分けて扱います。docs/TOKYO.md と docs/ENCOUNTERS.md を先に読み、B案の顔の輪郭は維持してください。GitHub の既存リポジトリ名 escape-from-cussing と作品名の Cruising は別の綴りです。公開中の古いソースで手元を上書きしないでください。
+・別環境では Hatten-animation-source.zip を新しい場所に展開します。元の作業ツリーと区別し、ローカルの履歴かスナップショットを作ります。AGENTS.md、README.md、PROGRESS.md の冒頭、KNOWN_ISSUES.md、ROADMAP.md、DESIGN.md、DIALOGUE.md、ASSETS.md、docs/TESTS.md、docs/VERIFICATION.md を確認してください。
+・改修後の実画面は docs/animation、東京版は docs/screens にあります。reference/salon.png と reference/park.png があれば必ず画像を開きます。原画は任意の別添 Tokyo-originals.zip にもあります。通常の実行と書き出しにはソースだけで足ります。ゲームの描画は docs/screens と合わせて比較します。
 ・Godot 4.8 stable 標準版、GDScript、2D Compatibility、1280×720、スレッドなし WebGL 2、スマホ横画面を維持。/workspace/tools/env があれば内容を確認して利用。まず python3 qa/check.py --import-project で現在の動作を確認し、変更前の実画面を保存します。
 
 【確定した体験】

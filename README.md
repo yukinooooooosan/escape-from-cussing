@@ -1,8 +1,8 @@
 # 女装ハッテン場からの脱出 〜Escape from Cruising〜
 
-**演出強化版**　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
+**アニメーション改修版**　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
 
-このブランチは `enhancement/horror-direction` です。[公園](docs/direction/bridge.jpg) ・ [映画館](docs/direction/cinema.jpg) ・ [サロン](docs/direction/mirror.jpg) ・ [車窓](docs/direction/carriage.jpg) はこの版を Godot で撮影したものです。GitHub Pages は演出強化版 da337d7 です。[公衆トイレの出入り](docs/direction/entrance.jpg) と[映画館の視線](docs/direction/stare.jpg)の変更を公開しました。配布物は[東京版](docs/TOKYO.md)です。
+ローカルの `enhancement/character-animation` で、主人公と相手の動きを作り直しました。**今回の版は下のローカル起動手順か Godot で遊べます。** 以前の [GitHub Pages 公開版](https://yukinooooooosan.github.io/escape-from-cussing/?v=da337d7) は演出強化版 da337d7 です。
 
 > 「もう帰っちゃうの？」
 
@@ -23,17 +23,19 @@
 
 台詞送りは不要です。持ち替えや別タブへの移動で止まったら横向きに戻し、「画面を押して再開」ならタップ、「長押しで再開」なら再び長押しします。再開地点はプレイ中だけ記憶します。制限時間はありません。
 
-| 友人との別れ | 繁華街 |
+| 友人との別れ | ベンチの男 |
 |---|---|
-| ![バーの友人に手を振る](docs/screens/bar.webp) | ![雨上がりの大通り](docs/screens/street.webp) |
-| 夜桜の公園 | 池の橋で振り向く |
-| ![夜桜の下でベンチから伸びる腕](docs/screens/bench.webp) | ![足音が増えた橋の階段](docs/direction/bridge.jpg) |
+| ![バーの友人に手を振る](docs/animation/farewell.jpg) | ![空振りした腕](docs/animation/bench.jpg) |
+| 公園の奥の扉 | 映画館の客席 |
+| ![奥へ踏み替える](docs/animation/turn.jpg) | ![席を立って視線を浴びる](docs/animation/cinema.jpg) |
 
-## 公開中の演出強化版で遊ぶ
+![ブラウザの実画面から抜粋した振り向きと手振りの連続コマ](docs/animation/turn-mobile.webp)
 
-[GitHub Pages でプレイ](https://yukinooooooosan.github.io/escape-from-cussing/?v=da337d7)。スマホは横向きにして読み込みを待ち、雨の店先で一度タップしてください。旧版が表示される場合は、少し待って再読み込みしてください。
+## 今回の版で遊ぶ
 
-### PC でローカル起動する場合
+まず `Hatten-web.zip` を使うのがおすすめです。PC では、ブラウザがローカルの HTML に対応していれば単体版 `Hatten-animation.html` も使えます。雨の店先で一度押して離すと始まります。
+
+### PC からスマホでも試す場合
 
 配布物の **Hatten-web.zip** を PC で丸ごと展開します。Python 3.9 以降と WebGL 2 対応ブラウザを使います。追加パッケージは不要です。下表のコマンドは展開した `Hatten-web` フォルダーで実行します。終了は起動した端末で Ctrl+C。
 
@@ -50,12 +52,13 @@
 
 | ファイル | 用途 |
 |---|---|
-| Hatten.html | データを内蔵した単体版。WebGL 2 と DecompressionStream に対応する PC ブラウザ向けです。直接開けない環境では上の ZIP を使ってください。 |
+| Hatten-animation.html | データを内蔵した単体版。WebGL 2 と DecompressionStream に対応する PC ブラウザ向けです。直接開けない環境では上の ZIP を使ってください。 |
 | Hatten-linux.zip | Linux x86-64、OpenGL 3.3 以上。展開先で `chmod +x Hatten.x86_64` の後に `./Hatten.x86_64` を実行します。 |
-| Tokyo-source.zip | このソース、加工済み素材、テストと開発文書。Godot で開けます。 |
-| Tokyo-originals.zip | 制作時の原画や音から再加工するための別添。起動、通常の編集、書き出しには不要です。 |
-| Tokyo.mp4 | 東京版の各場面を抜粋した確認動画です。 |
-| Tokyo-stages.jpg | 12場面の比較用シートです。 |
+| Hatten-animation-source.zip | このソース、加工済み素材、テストと開発文書。Godot で開けます。 |
+| Hatten-angles.zip | 追加した原画9枚。切り出し直す場合のみに必要です。 |
+| Hatten-movement.mp4 | 4着の歩きと長押し・短押しを通常速度と半分の速度で確認する映像。物語の展開は含みません。 |
+| Hatten-animation-comparison.mp4 | 改修前後を同じ入力で並べた比較映像。冒頭は長押しと短押しの見本で、終盤の場面も含みます。 |
+| Cruising-playthrough.mp4 | ゲーム開始から結末まで、ゲーム内の音付き。 |
 
 ## Godot で開く
 
@@ -85,13 +88,15 @@ python3 tools/package_build.py build outputs
 python3 qa/distribution.py outputs
 ```
 
+`tools/package_build.py` で書き出した単体版の名前は `Hatten.html` です。今回の配布用に `Hatten-animation.html` としています。
+
 ### テストと引き継ぎ
 
 ```sh
 python3 qa/check.py --import-project --log outputs/checks.txt
 ```
 
-[演出強化版の結果](PROGRESS.md) と [追試の手順](docs/TESTS.md) で、自動入力の条件と、実機で未確認の範囲を確認できます。各文書には攻略情報を含みます。
+[今回の結果](PROGRESS.md) と [追試の手順](docs/TESTS.md) で、自動入力の条件と、実機で未確認の範囲を確認できます。各文書には攻略情報を含みます。
 
 | 文書 | 内容 |
 |---|---|

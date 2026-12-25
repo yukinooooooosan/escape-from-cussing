@@ -1,5 +1,19 @@
 # 素材台帳
 
+## アニメーション改修版
+
+B案の顔、既存の衣装、背景、音源を維持。追加の原画はこの作品向けに画像生成した透過 PNG 9枚。ImageMagick で切り分け、靴・肩・指先の基準位置を実際の描画に合わせた。本編で使う38枚と Godot の取り込み設定はソースに含めた。追加の仮絵はない。
+
+| 別添の原画 | 出力先と用途 |
+|---|---|
+| `turn.png`, `back.png` | `art/actor/` のパンプス、ローファー、スリッパの向き、背中と後ろ髪 |
+| `hands.png` | 同じく `brush`, `cheek`, `brace`, `clutch`, `curl`, `break_fall` の手 |
+| `bough.png` | `art/props/bough.png`、公園の低い桜の枝 |
+| `reader.png`, `watch.png` | `art/people/` の `reach8–11` と `watch1–3` |
+| `caller.png`, `stepper.png`, `guest.png` | 同じく `hawk3–6`, `rise4–7`, `guest3–6` |
+
+切り出しを変更する場合は別添 `Hatten-angles.zip` を展開し、リポジトリの作業用コピーで `bash tools/angles.sh /path/to/angles` を実行する。既存の加工済み PNG に上書きする。通常の編集と実行には不要。以前の版の一括再生成を走らせる前には今回の追加分を保全する。
+
 演出強化版は東京版の人物・背景・効果音を再利用。劇中映画は `projection.gd` が現在のプレイの関節座標から描く。鏡、車窓、帰り道の分身にも同じ主人公のパーツを使う。新しい字幕を2書体に収録した。
 
 ## 東京版を再加工する場合

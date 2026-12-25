@@ -1,6 +1,6 @@
 # 改訂版の検証手順
 
-演出強化版の結果は [開発記録](../PROGRESS.md)、旧版の結果は [VERIFICATION.md](VERIFICATION.md)、残る問題は [KNOWN_ISSUES.md](../KNOWN_ISSUES.md)。ここでは新しい作業コピーから同じ条件を作る。各コマンドはリポジトリのルートで実行する。生成先には空のフォルダーを選ぶ。旧7区間の試験は [過去の記録](legacy/TESTS.md) に保管している。
+アニメーション改修版と演出強化版の結果は [開発記録](../PROGRESS.md)、旧版の結果は [VERIFICATION.md](VERIFICATION.md)、残る問題は [KNOWN_ISSUES.md](../KNOWN_ISSUES.md)。ここでは新しい作業コピーから同じ条件を作る。各コマンドはリポジトリのルートで実行する。生成先には空のフォルダーを選ぶ。旧7区間の試験は [過去の記録](legacy/TESTS.md) に保管している。
 
 ## 1　環境と初回読み込み
 
@@ -31,7 +31,7 @@ TEST_OUT="$PWD/outputs/cover" godot --path game --audio-driver Dummy --disable-v
 
 | 別途確認する動作 | `--script` で指定するもの | 引数例 |
 |---|---|---|
-| 4衣装の連続コマ、骨、階段 | qa/actor.gd | `-- --wardrobe --video`、`-- --ik --stairs` |
+| 4衣装の連続コマ、骨、階段 | qa/actor.gd | `-- --wardrobe --video --long`、`-- --ik --stairs` |
 | 12通りの歩相で停止 | qa/stance.gd | なし |
 | 姿勢の比較台 | qa/rehearsal.gd | なし |
 | 3地点から座る、即退席 | qa/changes.gd | `-- --sitting --jpg` |
@@ -45,7 +45,7 @@ TEST_OUT="$PWD/outputs/cover" godot --path game --audio-driver Dummy --disable-v
 
 ## 3　通し録画、短編と音
 
-専用のディスプレイで本編の入力・描画・音を実行する。録画中のフォーカス喪失は検査失敗にする。録画に約900 MB の空きが必要。FFmpeg と ffprobe を使う。カット位置は今回の30 fps の既定ルート用で、判定や尺を変えた場合は時刻を測り直す。
+専用のディスプレイで本編の入力・描画・音を実行する。録画中のフォーカス喪失は検査失敗にする。録画に約900 MB の空きが必要。FFmpeg と ffprobe を使う。アニメーション改修版は開始から光まで272.13秒、前後を含めて8,427コマ（280.90秒）。カット位置は今回の30 fps の既定ルート用で、判定や尺を変えた場合は時刻を測り直す。
 
 ```sh
 godot --path game --write-movie "$PWD/outputs/night.avi" --disable-vsync --fixed-fps 30 --script "$PWD/qa/movie.gd"
@@ -57,7 +57,7 @@ python3 qa/levels.py outputs/Cruising-salon.mp4
 python3 qa/levels.py outputs/Cruising-preview.mp4
 ```
 
-動画は本編の音のまま。ダイジェストでは切り替わりの短いフェードを使う。開始画面が無音、左右に環境音があり、黒い道には弱い足音、手が去った後には呼吸が残ることを数値と試聴で見る。[録画の時刻](revision/movie.txt)、[音量](revision/levels.txt)、[MP4 変換後](revision/mp4-levels.txt)、[章と時間](revision/media.txt) を参照。
+動画は本編の音のまま。ダイジェストでは切り替わりの短いフェードを使う。開始画面が無音、左右に環境音があり、黒い道には弱い足音、手が去った後には呼吸が残ることを数値と試聴で見る。改修版の結果は [PROGRESS](../PROGRESS.md) 冒頭。旧版の記録は [録画の時刻](revision/movie.txt)、[音量](revision/levels.txt)、[MP4 変換後](revision/mp4-levels.txt)、[章と時間](revision/media.txt) を参照。
 
 ## 4　配布物の作成と別フォルダーでの起動
 
