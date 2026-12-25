@@ -17,6 +17,7 @@ const WALLS:=[
 const ORIGIN:=-480.0
 var run:Run
 var actor:=A.new()
+var shadow:=preload("res://scripts/other_self.gd").new()
 var carriage:=preload("res://scripts/carriage.gd").new()
 var glass:=preload("res://scripts/looking_glass.gd").new()
 var rooms:=preload("res://scripts/rooms.gd").new()
@@ -64,6 +65,7 @@ func _ready() -> void:
 	add_child(glass)
 	add_child(special)
 	add_child(stranger)
+	add_child(shadow)
 	add_child(actor)
 	add_child(masking)
 	add_child(runner)
@@ -152,6 +154,7 @@ func refresh() -> void:
 	if shade>0: actor.modulate=actor.modulate.lerp(Color("091521"),shade)
 	actor.fallen=smoothstep(0,.32,run.mode_time) if run.mode==Run.Mode.HIT else float(run.mode==Run.Mode.LOST)
 	actor.act(run)
+	shadow.follow(run,self)
 	population()
 	carriage.show_passengers(run,self)
 	rooms.refresh()

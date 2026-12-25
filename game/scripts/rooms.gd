@@ -354,12 +354,17 @@ func rail():
 					delta=lerpf(delta,.01,contact)
 					if run.gaze_side and i==1:delta+=.095*exp(-pow((run.window_look-.33)/.17,2))
 				sprite(props.strap,hook,Vector2(52,105),Vector2(.5,.0),delta,Color("f5e4da"))
+	# The last pole is a step further from the kerb. A player stopping
+	# beside it can always see the face and the hand, even mid-transfer.
+	if stage.on_screen(30240,145):
+		var tone:=Color("98818d").lerp(Color.BLACK,smoothstep(28750,30560,vx))
+		sprite(props.pole,Vector2(30240,357),Vector2(78,762),Vector2(.5,.5),0,tone)
 	if stage.on_screen(30415,1260):
 		var opacity:=1-smoothstep(30586,31376,vx)
 		glow(Vector2(30991,52),Vector2(330,417),Color(1,.66,.28,.35*opacity))
 		glow(Vector2(30991,599),Vector2(530,181),Color(1,.75,.38,.17*opacity))
 		if vx>30570:
-			var person:=Color(.52,.45,.48,stage.window(vx,30570,30693,30799,30946))
+			var person:=Color(.52,.45,.48,stage.window(vx,30570,30693,30799,30946)*(1-run.motion.sight))
 			sprite(people.red,Vector2(31128,577),Vector2(89,260),Vector2(.5,1),.01,person)
 
 func train_passing():

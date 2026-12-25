@@ -152,6 +152,28 @@ func mirrors():
 			if tick<=29:check(r.shower_open()>.91,"door opens before threshold")
 			if tick>=51:check(r.shower_open()==0 and r.behind_glass(),"shower change hidden")
 
+func footsteps():
+	for watch in [0,84,264]:
+		var r:=Run.new()
+		r.begin(30190)
+		var clicks:=0
+		var took:=-1
+		for tick in 1400:
+			r.tick(DT,tick>=84 and tick<84+watch)
+			for cue in r.cue_queue:
+				if cue[0]=="heel2":clicks+=1
+			if r.no_bag and took<0:took=tick-84
+			if r.action==A.CHASE:break
+		check(clicks>2 and r.mode==Run.Mode.WALK and r.action==A.CHASE,"audible echo and clear path")
+		check(r.no_bag==(watch==264) and r.memory.stolen==r.no_bag,"only sustained gaze loses bag")
+		if watch==264:check(took>136 and took<197,"time to let go before contact")
+		for tick in 160:r.tick(DT,tick>55)
+		check(r.cause=="hands","last turn")
+		r.retry()
+		check(r.x==31660 and r.no_bag==(watch==264),"last checkpoint keeps bag choice")
+		r.begin()
+		check(not r.no_bag and not r.memory.stolen and not r.echo.present(),"no leakage into next run")
+
 func final_run():
 	for tick in [0,1,17,41,42,43,44,101,303,478,863,904,905,906,929,1050,-1]:
 		var r:=Run.new()
@@ -189,6 +211,7 @@ func _init():
 	stall()
 	cinema()
 	mirrors()
+	footsteps()
 	final_run()
 	print("timing checks=",tests," failures=",failures)
 	quit(int(failures>0))

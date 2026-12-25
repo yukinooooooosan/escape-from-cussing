@@ -48,7 +48,7 @@ func light(p:Vector2,size:Vector2,c:Color):
 func joins():
 	# All architectural joins have different widths and profiles. With
 	# perspective the near edge arrives earlier, without stretching a plate.
-	for seam in [800,2080,3360,4640,12320,13600,14880,16160,17440,18720,20000,21280,22560,23840,25120,26400,27680,28960,30240]:
+	for seam in [800,2080,3360,4640,12320,13600,14880,16160,17440,18720,20000,21280,22560,23840,25120,26400,27680,28960]:
 		if not stage.on_screen(seam,179):continue
 		var parallax:=.035
 		var dark:=0.0
@@ -64,7 +64,7 @@ func joins():
 		elif seam in [14880,16160]:
 			var wind:=sin(t*1.49+seam*.046)*.42
 			drape(props.curtain,pos-Vector2(0,383),142,783,wind,.06,Color("674646"))
-		elif seam in [3360,4640,28960,30240]:
+		elif seam in [3360,4640,28960]:
 			var tone:=Color("98818d").lerp(Color.BLACK,dark)
 			var w:=58.0 if seam==3360 else 84.0
 			sprite(props.pole,pos,Vector2(w,760),Vector2(.5,.5),0,tone)
@@ -267,7 +267,7 @@ func finale():
 			arm(image,tip,w,lean,curl,depth,before*(1-drop),slack)
 	# Detachment and free flight are separate from the fixed-time chase.
 	# Keep the first frames at body scale. A loose strap twists out last.
-	if run.no_bag:
+	if run.no_bag and not run.memory.stolen:
 		var u:=age-Run.PURSE_LOSS
 		if u>=0 and u<=2.38:
 			var rotate:=minf(u,.88)*2.31+.28

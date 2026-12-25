@@ -11,6 +11,8 @@ const Action=Slots.Action
 var slots:Slots
 const Memory=preload("res://scripts/encounters/memory.gd")
 var memory:=Memory.new()
+const Footfalls=preload("res://scripts/encounters/footfalls.gd")
+var echo:=Footfalls.new()
 const Mirror=preload("res://scripts/encounters/mirror.gd")
 var mirror:Mirror=Mirror.new(0.0)
 
@@ -131,6 +133,7 @@ func title():
 
 func begin(at:=0.0):
 	memory=Memory.new()
+	echo=slots.footfalls.new()
 	mirror=slots.mirror.new(at)
 	x=at
 	checkpoint=at
@@ -207,6 +210,7 @@ func retry():
 	saw_face=face
 	if face:recording=1.0
 	memory.restore(old,checkpoint)
+	no_bag=memory.stolen
 	retries=count+1
 
 func beat(kind:String)->Beat:
@@ -446,6 +450,7 @@ func tick(dt:float,hold:bool):
 		saw_face=true
 		recording=0
 	if x>21280 and x<23000:mirror.advance(self,dt,use)
+	if x>Footfalls.START and x<DARK:echo.advance(self,dt,use)
 	if x>22560 and x<24000 and train_time<1.14 and motion.sight>.8: gaze_side=true
 	if x>=23400 and x<BOARD and train_time<0:
 		train_time=0

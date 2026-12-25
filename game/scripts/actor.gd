@@ -145,11 +145,16 @@ func act(r:Run)->void:
 		var recoil:=r.mirror.pressure()
 		flinch=.74*recoil
 		look_down=.12*recoil
+	if r.memory.stolen:
+		var since:=r.echo.taken
+		hands_free=1 if since<0 else smoothstep(.32,.98,since)
+		flinch=exp(-pow((since-.19)/.16,2))
+		look_down=-.134*smoothstep(.04,.32,since)*(1-smoothstep(.79,1.17,since))
 	if gait.perched:
 		bending=sin(sit*PI)*.66
 		turn_back=.43*(1-r.progress_in(.43,.65))
 	if r.action==Run.Action.CHASE:
-		hands_free=r.progress_in(Run.PURSE_LOSS-.125,.34)
+		hands_free=maxf(hands_free,r.progress_in(Run.PURSE_LOSS-.125,.34))
 		vanishing=smoothstep(17.6,21.2,r.age)
 		loss=exp(-pow((r.age-Run.WIG_LOSS-.04)/.31,2))
 		look_down=fall_mass*.18-.101*loss+.08*sin(PI*r.progress_in(16.3,4.42))
