@@ -231,7 +231,7 @@ func city():
 		# even while walking stops.
 		var age:float=run.taxi_age
 		if age>=0 and age<4.37:
-			var car:=Vector2(5450-752*age,733+1.6*sin(14*age))
+			var car:=Vector2(run.taxi_x(),733+1.6*sin(14*age))
 			light(car-Vector2(538,138),Vector2(643,264),Color(1,.77,.39,.40))
 			sprite(props.taxi0,car,Vector2(1000,350),Vector2(.5,1))
 			# The same coat is at the entrance and in the back seat.

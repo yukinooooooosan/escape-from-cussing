@@ -19,6 +19,9 @@ var fold_in:=0.
 var watch:=0.
 var startled:=0.
 var brush:=0.
+var gust:=0.
+var collar:=0.
+var straighten:=0.
 var cheek:=0.
 var tuck:=0.
 var robe_tuck:=0.
@@ -59,6 +62,9 @@ func evaluate(r:Run):
 	watch=0.
 	startled=0.
 	brush=0.
+	gust=0.
+	collar=0.
+	straighten=0.
 	cheek=0.
 	tuck=0.
 	robe_tuck=0.
@@ -84,12 +90,16 @@ func evaluate(r:Run):
 	snatch=-1.
 	if r.x<1850.:at_bar(r)
 	elif r.x<5500.:
+		if r.taxi_age>=0.:
+			passing_car(r)
 		if r.hawk_response==1:
 			bashful=envelope(r.hawk_age-r.hawk_leave,.32,.63,.76,1.23)
 	elif r.x<Run.ENTRY_X:park(r)
 	elif r.x>=Run.BASINS and r.x<Run.STALL_OPEN:
 		lean=-.024*envelope(r.x,12460.,12580.,12780.,12852.)
 		chin=.104*envelope(r.x,12460.,12580.,12780.,12852.)*(1.-2.*r.motion.look)
+	elif r.x>13630. and r.x<14460.:
+		foyer(r)
 	elif r.x>=Run.BATH-152 and r.x<Run.VANITY:hotel(r)
 	elif r.x>=Run.VANITY and r.x<22600.:salon(r)
 	elif r.x>=22600. and r.x<Run.CHASE:homeward(r)
@@ -97,6 +107,31 @@ func evaluate(r:Run):
 	if r.action==Run.Action.STALL:in_stall(r)
 	if r.action==Run.Action.SEAT or r.left_seat>=0. and r.left_seat<5.:
 		in_cinema(r)
+
+func passing_car(r:Run):
+	# First the light, then the air pulled along by the passing cab.
+	# A player watching the other way still feels the gust.
+	var time:=(r.x-r.taxi_x())/920.
+	var glare:=1.-.84*r.motion.look
+	blink=envelope(time,-.76,-.71,-.65,-.575)*glare
+	chin=.146*glare*envelope(time,-.79,-.58,-.46,-.04)
+	wince=.61*envelope(time,-.72,-.46,-.22,.36)
+	lean=-.053*envelope(time,-.73,-.47,-.22,.21)+.036*envelope(time,-.08,.18,.46,1.04)
+	arm_tone=.69*envelope(time,-.54,-.32,.19,.91)
+	gust=envelope(time,-.52,-.14,.38,.98)*(.76+.24*sin(time*14.+2.))
+	gust-=.23*envelope(time,.81,1.02,1.09,1.38)
+
+func foyer(r:Run):
+	var front:=1.-smoothstep(.014,.56,r.motion.shoulder)
+	var glance:=envelope(r.x,13716.,13827.,13937.,14068.)*front
+	# Notice the new office uniform. Feel the knot under the chin
+	# briefly, then look up at the unmanned ticket booth.
+	chin=.31*glance-.093*envelope(r.x,14084.,14192.,14258.,14456.)*front
+	lean=.073*envelope(r.x,13756.,13885.,13937.,14074.)*front
+	arm_tone=.48*glance
+	blink=envelope(r.x,13933.,13941.,13949.,13962.)*front
+	collar=envelope(r.x,13761.,13842.,13947.,14066.)*front
+	straighten=smoothstep(13855.,13923.,r.x)
 
 func in_stall(r:Run):
 	var leave:=r.release_progress()

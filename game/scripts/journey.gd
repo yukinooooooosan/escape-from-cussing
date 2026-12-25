@@ -532,6 +532,10 @@ func tick(dt:float,hold:bool):
 			window_look=0
 			cue("scrape",26950,-7)
 
+# Car, headlights and the draft hitting the actor share one moving mark.
+func taxi_x()->float:
+	return 5450.-752.*taxi_age
+
 func commuter_x()->float:
 	# Same cadence at a different depth. At the blue seats we pass him.
 	return 22738.+(x-22560.)*.422

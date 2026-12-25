@@ -561,6 +561,9 @@ func draw_skirt() -> void:
 				key.x+=-18*sin(t*PI)
 				if dress==0:key.x+=24*(s-.5)*cos(t*PI)
 				base=base.lerp(key,sit)
+			if acting.gust!=0.:
+				var trailing:=acting.gust*bend*(1.-.8*s)
+				base-=Vector2(12.+3.*wind,5.3+1.1*wind)*trailing
 			base.y-=sprint*bend*(6+6*wave+9*(1-s))
 			if sprint>0:
 				# Lift the front hem with the higher knee; wind pulls only
@@ -704,7 +707,8 @@ func place_purse() -> void:
 	mid=mid.lerp(gait.hip+Vector2(61-14*flinch,-27-10*flinch),sit)
 	mid+=Vector2(-29*sprint-9*cos(gait.cycle),-9+7*sin(gait.cycle*2))*sprint
 	mid.x-=hands_free*21+rear*7*sin(4*PI*gait.threshold-.62)
-	var tug:=m.grip+.89*flinch
+	mid+=Vector2(-6.,-5.)*acting.gust+Vector2(3.,-10.)*acting.wince
+	var tug:=m.grip+.89*flinch+.76*acting.wince
 	var grip := shoulder + Vector2(24.0-3.8*tug,23.0-7.9*tug).rotated(roll)
 	grip.x-=22*rear+4.*m.grip
 	grip.y-=4.3*m.grip
@@ -714,7 +718,7 @@ func place_purse() -> void:
 	mid.x-=loose_wave*(6.+3.*cos(wave*7.))
 	mid+=Vector2(-12.,34.)*acting.slipping+Vector2(3.,-16.)*acting.windup
 	purse_center=mid.lerp(front,acting.hug)
-	var slack:=maxf(loose_wave,maxf(acting.brush,acting.cheek))
+	var slack:=maxf(maxf(loose_wave,acting.collar),maxf(acting.brush,acting.cheek))
 	grip=grip.lerp(shoulder+Vector2(16.,24.),slack)
 	grip+=Vector2(-24,43)*acting.slipping+Vector2(2.,-11.)*acting.windup
 	purse_grip=grip.lerp(front+Vector2(-10,-33),acting.hug)
@@ -859,6 +863,7 @@ func draw_head() -> void:
 			p.x += (m.hair+1.5*sin(m.clock*3.9+u*3.1))*hair_mask*locks
 			if not cropped:
 				var flutter:=sprint*(15+3*sin(m.clock*13+u)) + loss*12
+				flutter+=acting.gust*(16.+3.*sin(u*9.+m.clock*11.))
 				p.x-=flutter*hair_mask
 				p.y+=m.hair*dir*hair_mask*.17-.61*flutter*hair_mask
 			pts.append(center+p.rotated(tilt))
@@ -967,6 +972,9 @@ func pose_near_arm():
 		return
 	if glass_reach>=0.:
 		at_glass()
+		return
+	if acting.collar>.002:
+		check_collar()
 		return
 	if acting.brush+acting.cheek>.01:
 		feel_face()
@@ -1097,6 +1105,16 @@ func say_goodbye():
 	var turn:=lerpf(.58,-.16+.65*flick,lift)
 	var open:=Acting.envelope(wave,.088,.31,.99,1.37)
 	near.pose("clutch" if open<.18 else ("curl" if open<.7 else "wave"),turn)
+
+func check_collar():
+	from_strap()
+	var flex:=acting.collar
+	var tug:=acting.straighten
+	var split:=4.*flex*(1.-flex)
+	var elbow:=shoulder+Vector2(-22.+14.*tug,61.+5.*tug)
+	var wrist:=neck+Vector2(11.+7.*tug,42.+12.*tug).rotated(roll)
+	near.arc(elbow,wrist+Vector2(9.,3.)*split,flex)
+	near.pose("clutch" if flex<.47 or tug>.59 else "cheek",.56-.41*flex+.26*tug*flex)
 
 func feel_face():
 	from_strap()
