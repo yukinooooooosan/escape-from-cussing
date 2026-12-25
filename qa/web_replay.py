@@ -73,19 +73,19 @@ HARNESS="""
 })(PLAN)
 """
 
-def verify_ending(path):
+def verify_ending(path,quick=False):
     # A delivered key sequence alone cannot prove the character reached the
     # ending. Compare both the full plate and the two centered text lines.
     def normalize(p):
         with Image.open(p) as im:
             w,h=im.size
             return im.crop(((w-h*16/9)*.5,0,(w+h*16/9)*.5,h)).convert("L").resize((320,180))
-    name='light'
-    expected=normalize(ROOT/'docs/screens'/(name+'.webp'))
+    name='again' if quick else 'light'
+    expected=normalize(ROOT / ('docs/animation/again.webp' if quick else 'docs/screens/light.webp'))
     actual=normalize(path)
     diff=ImageChops.difference(expected,actual)
     image_error=ImageStat.Stat(diff).mean[0]
-    text_error=ImageStat.Stat(diff.crop((52,67,268,108))).mean[0]
+    text_error=ImageStat.Stat(diff.crop((76,154,244,178) if quick else (52,67,268,108))).mean[0]
     print("Ending",name,"image error %.2f, lettering error %.2f"%(image_error,text_error))
     assert image_error<8 and text_error<12,'Ending does not match the Godot capture'
 
@@ -167,7 +167,7 @@ def replay(a,server):
         browser.close()
     if not a.stop and not a.poses:
         assert info['done'] and info['count']==len(trace['input'])
-        verify_ending(a.out/'last.png')
+        verify_ending(a.out/'last.png',a.quick)
     assert n>0
 
 

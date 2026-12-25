@@ -257,9 +257,9 @@ func final_run():
 			r.tick(DT,tick>=0 and k>=tick and k<tick+44)
 			if r.mode!=Run.Mode.WALK:break
 		var danger:bool=tick>=43 and tick<884
-		check(r.mode==(Run.Mode.HIT if danger else Run.Mode.LIGHT),"turn at chase frame %d"%tick)
+		check(r.mode==(Run.Mode.HIT if danger else Run.Mode.DREAM),"turn at chase frame %d"%tick)
 		if danger:check(r.cause=="hands","correct final hint")
-		else:check(r.shoe_count==0 and r.no_hairpiece,"both shoes and wig")
+		else:check(r.shoe_count==2 and not r.no_hairpiece and r.x==0,"items restored after waking")
 	for stamp in [92,187,337,411,502,608,825]:
 		for duration in [1,7,15,20]:
 			var a:=Run.new()
@@ -268,12 +268,12 @@ func final_run():
 			for k in 1440:
 				a.tick(DT,k>=stamp and k<stamp+duration)
 				if a.mode!=Run.Mode.WALK:break
-			check(a.mode==Run.Mode.LIGHT and a.fallen_shoes.size()==2 and a.no_hairpiece and a.no_bag,"take back a partial turn %d for %d"%[stamp,duration])
+			check(a.mode==Run.Mode.DREAM and a.fallen_shoes.is_empty() and not a.no_hairpiece and not a.no_bag,"take back a partial turn %d for %d"%[stamp,duration])
 	var r:=Run.new()
 	r.begin(Run.CHASE-1)
 	r.tick(DT,false)
 	for k in 1420:r.tick(DT,true)
-	check(r.mode==Run.Mode.LIGHT and not r.chased,"held through the onset")
+	check(r.mode==Run.Mode.DREAM and not r.chased,"held through the onset")
 	r.begin(Run.DARK+85)
 	var p:=r.x
 	for k in 192:r.tick(DT,true)

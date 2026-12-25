@@ -7,7 +7,7 @@ const Motion=preload("res://scripts/motion.gd")
 # Observe the last attached pose on this physics tick, even on frames
 # that will never be drawn. The actor is not needed to run the game.
 signal shedding(item:StringName,source:RefCounted)
-enum Mode {TITLE, WALK, HIT, LOST, LIGHT}
+enum Mode {TITLE, WALK, HIT, LOST, LIGHT, DREAM}
 const Marks=preload("res://scripts/encounters/positions.gd")
 const Slots=preload("res://scripts/encounters/lineup.gd")
 const Action=Slots.Action
@@ -465,13 +465,26 @@ func tick(dt:float,hold:bool):
 			mode=Mode.LOST
 			mode_time=0
 		return
-	if mode==Mode.LIGHT and not memory.has_key and mode_time>=.4 and once("bar_again"):
-		cue("cloth",x-64,-5)
-	if mode!=Mode.WALK: return
-	alive_time+=dt
+	if mode not in [Mode.WALK,Mode.DREAM]:return
 	if speech!="":
 		speech_time+=dt
 		if speech_time>=speech_life: speech=""
+	if mode==Mode.DREAM:
+		# Stay on the opening stool. No input during the dream can carry
+		# over to the next goodbye, including a finger held through black.
+		motion.tick(dt,false,0,true,0,true)
+		if mode_time>=.65 and once("dream"):say("dream",3.48)
+		if mode_time>=1.06 and once("startle"):cue("exhale",x,-6)
+		if mode_time>=1.38 and once("sit_up"):cue("cloth",x,-5)
+		if mode_time>=4.4 and once("drink"):say("drink",1.63)
+		if mode_time>=6.42:
+			mode=Mode.WALK
+			mode_time=0.
+			alive_time=clock
+			require_up=hold
+			say("leaving",1.95)
+		return
+	alive_time+=dt
 	age+=dt
 	if out_time>=0: out_time+=dt
 	if wave_age>=0:
@@ -717,12 +730,21 @@ func chase(dt:float,use:bool,edge:bool):
 		if age>=18.87 and once("resist"):cue("latch",x+96,-1)
 		if age>=19.31 and once("pound"):cue("knock",x+58,0)
 		if age>=19.63 and once("pound2"):cue("knock",x+54,-1)
-		if age>=20.48 and once("answer"):cue("bell",x-4,-3)
-	if age>=19.95 and once("open_door"):cue("creak",x+96,-4)
+		if age>=19.73 and once("rush"):cue("heavy",x-330,-1)
+		if age>=20.08 and once("snared"):cue("cloth",x-64,1)
+		if age>=20.33 and once("cut"):cue("bang",x,-4)
+	if memory.has_key and age>=19.95 and once("open_door"):cue("creak",x+96,-4)
 	if age>=END_TIME:
-		mode=Mode.LIGHT
-		mode_time=0
-		speech=""
+		if memory.has_key:
+			mode=Mode.LIGHT
+			mode_time=0
+			speech=""
+		else:
+			begin()
+			mode=Mode.DREAM
+			speech=""
+			pressed=use
+			require_up=use
 
 func slip_shoe(which:int):
 	# Use this tick's toe path even if a browser skipped the moment of

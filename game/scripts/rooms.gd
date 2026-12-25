@@ -66,6 +66,7 @@ func bar():
 		var x:=-90.0
 		glow(Vector2(x,593),Vector2(155,22),Color(.07,.03,.02,.86))
 		var calling:=run.age+.47 if run.action==Run.Action.BYE else minf((vx-275.)/Run.SPEED,.47)
+		if run.mode==Run.Mode.DREAM:calling=minf(.55,run.mode_time-.48)*(1.-smoothstep(5.4,6.38,run.mode_time))
 		var returned:=run.wave_age-.21
 		companion(x,returned,calling)
 		# The last warm light goes with the hand.

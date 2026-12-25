@@ -21,7 +21,7 @@ func play(interval:int, offset:int, delay:int, whole:bool) -> Dictionary:
 	for i in limit:
 		# Sample what the game has signalled since the last presentation.
 		if i%interval==offset:
-			var wanted:=Controls.hold(r,6.5,0.)
+			var wanted:=Controls.hold(r,15.5,0.)
 			if bench.t>=0. and seen<0: seen=i
 			if wanted!=command:
 				command=wanted

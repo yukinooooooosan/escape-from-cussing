@@ -76,7 +76,7 @@ func tick(run,dt: float):
 		projector*=1-.92*run.audience_stare()*(1-smoothstep(.97,2.18,run.left_seat))
 	if run.action==run.Action.CHASE:
 		goals_pub=.41*run.reprise()
-		if not run.memory.has_key:goals_pub+=.48*smoothstep(20.,22.,run.age)
+		if not run.memory.has_key:goals_pub+=.48*smoothstep(21.46,22.2,run.age)
 	# Hear the tiled room while the shoes are still visible outside.
 	var room_x:=x
 	if run.entering_park_wc():room_x=lerpf(x,run.BASINS,smoothstep(.12,1.62,run.age))

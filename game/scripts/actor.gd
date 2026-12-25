@@ -238,6 +238,8 @@ func act(r:Run)->void:
 	if gait.perched:
 		bending=sin(sit*PI)*.66
 		turn_back=.43*(1-r.progress_in(.43,.65))
+		if r.mode==Run.Mode.DREAM:
+			turn_back=.43*smoothstep(1.38,2.08,r.mode_time)+.49*smoothstep(1.57,2.36,r.mode_time)*(1.-smoothstep(4.8,6.11,r.mode_time))
 	if r.action==Run.Action.CHASE:
 		hands_free=maxf(hands_free,r.progress_in(Run.PURSE_LOSS-.038,.375))
 		# Her elbow begins the goodbye of its own accord. Only the

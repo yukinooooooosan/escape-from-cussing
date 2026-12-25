@@ -175,6 +175,7 @@ func flight():
 
 func sprint():
 	r.begin(Run.CHASE-1)
+	r.memory.has_key=true
 	var strikes:=[]
 	var lost:=0
 	var ankle_sep:=0.0

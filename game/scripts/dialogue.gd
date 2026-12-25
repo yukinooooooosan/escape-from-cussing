@@ -2,6 +2,8 @@ extends RefCounted
 ## The story clock owns each line. No timers or input handlers survive retry.
 const Run = preload("res://scripts/journey.gd")
 const WORDS := {
+	"dream":"「あんた、うなされてたけど、夢でも見てたの？」",
+	"drink":"「飲みすぎよ」",
 	"leaving":"「じゃ、そろそろ帰るね」",
 	"bye":"「もう帰っちゃうの？」",
 	"wave":"「またね」",
@@ -57,5 +59,5 @@ static func guide(r:Run)->String:
 	return ""
 
 static func line(r:Run)->String:
-	if r.mode!=Run.Mode.WALK or r.speech=="": return ""
+	if r.mode not in [Run.Mode.WALK,Run.Mode.DREAM] or r.speech=="": return ""
 	return WORDS[r.speech]

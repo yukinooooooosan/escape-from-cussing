@@ -23,12 +23,16 @@ func play(omit:String,watch:float,rate:int,delay:float,divert:bool,recover:=fals
 	var steps:=0
 	var total:=0.0
 	for i in range(rate*365):
+		var at_door:=r.action==Run.Action.CHASE and r.age>21.
 		var b:=C.hold(r,watch,delay,omit if not got else "",divert)
 		if b!=down:
 			if b: changes+=1
 			down=b
 		var first_dress:=r.dress
 		r.tick(dt,b)
+		if r.mode==Run.Mode.DREAM:
+			require(at_door and r.x==0 and r.checkpoint==0 and not r.memory.has_key,"wake at counter after capture")
+			break
 		if before!=r.action:
 			if r.action!=0: sequence.append(Run.Action.keys()[r.action])
 			before=r.action
@@ -49,14 +53,15 @@ func play(omit:String,watch:float,rate:int,delay:float,divert:bool,recover:=fals
 		if r.mode==Run.Mode.LIGHT: break
 	require(got==(not omit.is_empty()),"missing failure "+omit)
 	if omit=="" or recover:
-		require(r.mode==Run.Mode.LIGHT,"no finish %s x %.1f action %s" % [omit,r.x,Run.Action.keys()[r.action]])
-		require(r.no_hairpiece and r.shoe_count==0 and r.no_bag,"lost items")
+		require(r.mode==(Run.Mode.LIGHT if watch>=Run.Marks.KEY_FRAME else Run.Mode.DREAM),"no finish %s x %.1f action %s" % [omit,r.x,Run.Action.keys()[r.action]])
+		if r.mode==Run.Mode.LIGHT:require(r.no_hairpiece and r.shoe_count==0 and r.no_bag,"lost items")
+		else:require(r.shoe_count==2 and not r.no_hairpiece and not r.no_bag,"clothes restored")
 		require(r.memory.has_key==(watch>=Run.Marks.KEY_FRAME),"ending by film choice")
 		print("Outcome ", "escape" if r.memory.has_key else "bar")
 	if omit=="":
 		require(total>180 and total<300,"pacing")
 		require(steps==4,"dress count "+str(steps))
-		require(r.hawk_response==(1 if divert else 2),"optional bystander")
+		if r.mode!=Run.Mode.DREAM:require(r.hawk_response==(1 if divert else 2),"optional bystander")
 		require(sequence==["STOOL","BYE","ENTRY","STALL","SEAT","BATH","VANITY","BOARD","ARRIVE","CHASE"],"visits "+str(sequence))
 	print("scenario=%s rate=%d film=%.2f response=%.2f t=%.2f presses=%d checkpoint=%d end=%s" % [omit,rate,watch,delay,total,changes,r.checkpoint,Run.Mode.keys()[r.mode]])
 

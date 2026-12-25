@@ -21,9 +21,10 @@ func test():
 		for key in [true,false]:
 			r.begin(Run.CHASE-1)
 			r.memory.has_key=key
-			for i in 1700:
+			for i in 2250:
 				tick(false)
 				if key:await series("chase",r.age,[2.6,3.62,4.12,4.48,4.78,5.08,5.58,5.86,6.28,7.31,8.56,9.51,10.6,11.72,13.52,14.78,15.55,16.69,17.54,18.1])
-				await series("door" if key else "loop",r.age,[18.42,18.92,19.62,20.13,20.54,21.17,21.75])
-				if r.mode==Run.Mode.LIGHT:await series("white" if key else "bar",r.mode_time,[.26,1.3,3.4,5.7])
+				await series("door" if key else "loop",r.age,[18.42,18.92,19.62,19.96,20.04,20.13,20.23,20.31,20.54,21.17,21.75])
+				if r.mode in [Run.Mode.LIGHT,Run.Mode.DREAM]:await series("white" if key else "bar",r.mode_time,[.26,.83,1.3,2.6,3.4,5.,5.7,6.36])
+				if not key and r.mode==Run.Mode.WALK and r.x<500:await series("again",r.clock,[6.58,7.8,10.1,12.,14.])
 	quit()

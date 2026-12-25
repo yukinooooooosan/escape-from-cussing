@@ -34,6 +34,10 @@ func _draw():
 			if run.alive_time<.45:
 				draw_rect(FULL,Color(.015,.008,.011,1-smoothstep(0,.45,run.alive_time)))
 			captions()
+		Run.Mode.DREAM:
+			var blink:=1.-smoothstep(.0,.88,t)+.54*exp(-pow((t-.99)/.105,2))
+			draw_rect(FULL,Color(.013,.005,.009,blink))
+			captions()
 		Run.Mode.LOST:
 			var words:Array=Text.HINTS[run.cause]
 			var a:=smoothstep(-.2,.3,t)
@@ -132,9 +136,6 @@ func light():
 	lock.shot(self,run.age)
 
 func ending():
-	if not run.memory.has_key:
-		lock.behind(self,run.END_TIME-20.36+run.mode_time)
-		return
 	var t:=run.mode_time
 	var a:=smoothstep(.38,1.91,t)
 	var b:=smoothstep(1.17,2.33,t)

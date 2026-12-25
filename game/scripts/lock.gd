@@ -1,57 +1,48 @@
 extends RefCounted
 ## Match the painted knob and escutcheon in the approach and the insert.
 const Flight=preload("res://scripts/flight_view.gd")
-const Plates=preload("res://scripts/plates.gd")
-const Companion=preload("res://scripts/companion.gd")
 const FULL=Rect2(0,0,1280,720)
 const HOLE=Vector2(50./260.,289./480.)
 const KNOB=Vector2(49./260.,222./480.)
-var wall:Texture2D
-
-func behind(v,elapsed:float):
-	if not wall:wall=Plates.picture("bar")
-	v.draw_texture_rect(wall,FULL,false,Color("e6cdbf"))
-	v.splash(Vector2(436,165),Vector2(470,286),Color(1,.46,.31,.29+.04*sin(7*elapsed)))
-	var time:=elapsed-1.24
-	Companion.draw(v,v.stage.people,v.stage.actor.parts,Vector2(390,594),332.,elapsed,time,time-1.08,1.)
-	v.sprite(v.stage.props.stool,Vector2(444,620),Vector2(115,198),Vector2(.5,1),0)
-	# The first object she carried home is already back on the counter.
-	v.sprite(v.stage.actor.parts.bag,Vector2(838,371),Vector2(75,61),Vector2(.5,1),.05)
-	v.splash(Vector2(1085,343),Vector2(1120,1450),Color(.021,.009,.013,.65))
-	if time>.0:
-		var a:=smoothstep(0,.43,time)*(1.-smoothstep(2.74,3.67,time))
-		v.line(v.Text.WORDS.bye,830,309,44,Color(v.PAPER,a),true)
-	if time>3.37:
-		var a:=smoothstep(3.37,4.49,time)
-		v.splash(Vector2(780,296),Vector2(1470,381),Color(.04,.016,.027,.82*a))
-		v.line("女装ハッテン場からの脱出",791,286,54,Color(v.PAPER,a),true)
-		v.line("〜Escape from Cruising〜",791,348,32,Color(v.PAPER,a))
-		var p:=Vector2(720,373)
-		v.sprite(Flight.KEY,p,Vector2(15,40),Vector2(.5,.5),-1.31,Color(1.,.92,.83,a))
-		v.splash(p,Vector2(54,28),Color(1.,.66,.27,a*(.49+.35*sin(time*3.))))
-	if v.run.mode_time>5.2 and v.run.mode==v.Run.Mode.LIGHT:
-		v.splash(Vector2(640,661),Vector2(760,147),Color(.03,.01,.02,.89))
-		v.line("はじめに戻る",640,664,27,Color(v.PAPER,smoothstep(5.2,5.87,v.run.mode_time)))
+# Closing in from behind, the first fingers pin her wrist to the wood.
+# Position each sleeve from its fingertips, keeping its cuff off camera.
+func grasp(v,t:float,wrist:Vector2):
+	var pull:=smoothstep(20.09,20.46,t)
+	for i in 12:
+		var side:=1. if i%2==0 else -1.
+		var delay:=i*.049
+		var reach:=smoothstep(19.63+delay,20.07+delay,t)
+		if reach<=0.:continue
+		var target:=wrist+Vector2(47*side,77.) if i<2 else Vector2(640.+side*(52.+114.*sin(3.4*i)),340.+308.*cos(7.67*i))
+		var angle:=(-.51+.87*sin(i*4.2))*(1.-.45*pull)
+		var p:=target+Vector2(-side*965.,150.+.18*i*72.)*(1.-reach)
+		var c:=.73-.025*i
+		var w:=1020.+i*21.
+		v.draw_set_transform(p,angle*side,Vector2(side,1))
+		v.draw_texture_rect(v.stage.people["hand"+str(i%6)],Rect2(-w,-135.,w,268.+i*7.),false,Color(c,c*.88,c*.79))
+		v.draw_set_transform(Vector2.ZERO)
+	v.draw_rect(FULL,Color(0.,0.,0.,smoothstep(20.31,20.43,t)))
 
 func shot(v,t:float):
 	if t<17.84:return
-	if not wall and not v.run.memory.has_key:wall=Plates.picture("bar")
 	var escape:bool=v.run.memory.has_key
+	if not escape and t>=20.43:
+		v.draw_rect(FULL,Color.BLACK)
+		return
 	var fade:=smoothstep(17.84,18.07,t)
 	if t<18.07:
 		v.draw_rect(FULL,Color(0,0,0,fade))
 		return
 	var frame:=Rect2(326, -266,644,1189)
 	var push:=smoothstep(18.07,19.69,t)
-	var open:=smoothstep(19.94,21.3,t)
+	var open:=smoothstep(19.94,21.3,t) if escape else 0.
 	var through:=smoothstep(20.51,22.16,t)
 	frame.position+=Vector2(-102,-163)*push
 	frame.size*=1.+.21*push
 	frame.position=frame.position.lerp(Vector2(-410,-1068),through)
 	frame.size=frame.size.lerp(Vector2(2130,3300),through)
 	if open<=0:v.draw_rect(FULL,Color.BLACK)
-	elif escape:v.draw_rect(FULL,Color("fff8e5"))
-	else:behind(v,t-20.36)
+	else:v.draw_rect(FULL,Color("fff8e5"))
 	var knock:=exp(-pow((t-19.31)/.066,2))+exp(-pow((t-19.63)/.065,2))
 	var rattle:=0. if escape else exp(-pow((t-18.29)/.17,2))
 	if not escape:rattle+=exp(-pow((t-18.87)/.21,2))
@@ -72,7 +63,7 @@ func shot(v,t:float):
 	v.splash(hole,Vector2(626,912),Color(1.,.68,.32,.13*(1.-open)))
 	if t<20.44:
 		var take:=smoothstep(18.44,18.91,t)
-		var release:=smoothstep(19.75,20.36,t)
+		var release:=smoothstep(19.75,20.36,t) if escape else .46*smoothstep(20.09,20.43,t)
 		var twist:=smoothstep(19.06,19.61,t)
 		var wrist:=knob+Vector2(15+6*sin(t*51)*rattle,61+6*cos(t*51)*rattle)
 		if escape:
@@ -92,6 +83,7 @@ func shot(v,t:float):
 		var arm:=Vector2(425,846)-wrist
 		v.sprite(v.stage.actor.parts.blouse_cuff,wrist,Vector2(210,arm.length()+83.),Vector2(.5,.96),arm.angle()+PI*.5,Color("bea28b"))
 		v.sprite(v.stage.actor.parts.clutch,wrist,Vector2(124,167),Vector2(.43,.94),-.22-.44*rattle+.26*twist,Color("edcfae"))
+		if not escape:grasp(v,t,wrist)
 	v.draw_rect(FULL,Color(0,0,0,1.-smoothstep(18.07,18.28,t)))
 	if escape:
 		v.splash(Vector2(450,341),Vector2(1734,1410),Color(1.,.94,.79,open*.91))

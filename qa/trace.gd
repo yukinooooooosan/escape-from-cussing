@@ -38,7 +38,7 @@ func _init():
 			edges.append([now,down,label])
 		previous=int(down)
 		for i in int(60/rate): r.tick(1./60,down)
-		if r.mode==Run.Mode.LIGHT:break
+		if r.mode in [Run.Mode.LIGHT,Run.Mode.DREAM]:break
 		if r.mode!=Run.Mode.WALK:
 			if r.cause!=expected or expected=="":
 				printerr("planner failed ",r.cause," expected ",expected)
@@ -57,16 +57,22 @@ func _init():
 			if r.x>=mark and not seen.has(mark):
 				frames[str(now)]="x%05d"%mark
 				seen.append(mark)
-		for pair in [[Run.Action.BYE,1.85],[Run.Action.STALL,2.2],[Run.Action.SEAT,6.4],[Run.Action.SEAT,14.3],[Run.Action.BATH,2.12],[Run.Action.BATH,4.46],[Run.Action.VANITY,1.01],[Run.Action.VANITY,3.41]]:
+		for pair in [[Run.Action.BYE,1.85],[Run.Action.STALL,2.2],[Run.Action.SEAT,6.4],[Run.Action.SEAT,14.3],[Run.Action.CHASE,6.28],[Run.Action.BATH,2.12],[Run.Action.BATH,4.46],[Run.Action.VANITY,1.01],[Run.Action.VANITY,3.41]]:
 			var marker:="%s_%d"%[Run.Action.keys()[pair[0]],roundi(pair[1]*100)]
 			if r.action==pair[0] and r.age>=pair[1] and marker not in seen:
 				frames[str(now)]=marker
 				seen.append(marker)
-	if r.mode!=Run.Mode.LIGHT or r.retries!=accidents.size():
+	var quick:=args.has("--quick")
+	if r.mode!=(Run.Mode.DREAM if quick else Run.Mode.LIGHT) or (not quick and r.retries!=accidents.size()) or r.memory.has_key==quick:
 		printerr("planner did not reach ending with all expected failures");quit(1);return
 	for why in accidents:
 		if not ("lost_"+why in frames.values() and "retry_"+why in frames.values()):
 			printerr("missing failure capture for ",why);quit(1);return
-	frames[str(now+rate*5)]=Run.Mode.keys()[r.mode]
+	if quick:
+		frames[str(now+rate*2)]="wake"
+		frames[str(now+rate*5)]="drink"
+		# Wait until the first interactive greeting is stable.
+		now+=rate*9
+	frames[str(now+rate*5)]="again" if quick else "LIGHT"
 	print(JSON.stringify({"fps":rate,"input":edges,"samples":frames,"last":now+rate*5}))
 	quit()

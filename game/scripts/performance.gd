@@ -183,6 +183,14 @@ func in_cinema(r:Run):
 	shiver=watch*exp(-maxf(t,.0)*1.36)*sin(t*28.)
 
 func at_bar(r:Run):
+	if r.mode==Run.Mode.DREAM:
+		var t:=r.mode_time
+		var drowse:=1.-smoothstep(.98,1.65,t)
+		chin=.48*drowse-.112*envelope(t,1.18,1.43,1.48,1.93)+.12*envelope(t,4.79,5.31,5.61,6.23)
+		blink=maxf(1.-smoothstep(.92,1.15,t),envelope(t,1.47,1.52,1.61,1.76))
+		eyes=envelope(t,1.24,1.68,4.8,5.33)
+		lean=.34*(1.-smoothstep(1.16,2.11,t))-.08*envelope(t,1.82,2.23,2.28,2.77)
+		return
 	if r.action==Run.Action.STOOL:
 		# Finish a word while still looking at the counter. Look at the
 		# floor just before putting the front shoe down from the stool.

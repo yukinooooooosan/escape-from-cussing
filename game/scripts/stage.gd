@@ -132,6 +132,10 @@ func refresh() -> void:
 		cy+=cos(run.mode_time*64.0)*8.0*strength
 	scale=Vector2.ONE
 	position=Vector2(-cx,-cy)
+	if run.mode==Run.Mode.DREAM:
+		var close:=1.-smoothstep(3.93,6.38,run.mode_time)
+		scale*=1.+.46*close
+		position=position*scale+Vector2(-cx-49.,370.)*(Vector2.ONE-scale)+Vector2(130,0)*close
 	if approach>0:
 		var push:=smoothstep(.0,Run.ENTRY_CUT,run.age) if run.entering_park_wc() else 0.
 		scale*=1+.15*approach+.39*push

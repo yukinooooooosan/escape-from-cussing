@@ -77,7 +77,7 @@ func clear_buttons():
 	confirm=-1
 
 func enter_portrait():
-	if run.mode in [Run.Mode.WALK,Run.Mode.HIT]:
+	if run.mode in [Run.Mode.WALK,Run.Mode.HIT,Run.Mode.DREAM]:
 		if not suspended:interrupt()
 	else:
 		# The release can happen over the orientation notice instead of
@@ -88,7 +88,7 @@ func enter_portrait():
 func interrupt(during_hold:=false):
 	if not suspended:
 		was_holding=down or during_hold
-		suspended=run.mode in [Run.Mode.WALK,Run.Mode.HIT]
+		suspended=run.mode in [Run.Mode.WALK,Run.Mode.HIT,Run.Mode.DREAM]
 		sound.pause(true)
 	clear_buttons()
 	render_state()
@@ -119,7 +119,7 @@ func check_background():
 	var epoch=page.cruisingPause
 	if epoch!=null and int(epoch)!=interrupt_epoch:
 		interrupt_epoch=int(epoch)
-		if run.mode in [Run.Mode.WALK,Run.Mode.HIT]:
+		if run.mode in [Run.Mode.WALK,Run.Mode.HIT,Run.Mode.DREAM]:
 			interrupt()
 		else:
 			# Do not let a touch from a hidden title/loss card confirm.
@@ -172,7 +172,7 @@ func _physics_process(dt:float):
 	if orientation!=null:
 		check_background()
 		if portrait!=orientation.matches: on_resize()
-		if page.hidden and not suspended and run.mode in [Run.Mode.WALK,Run.Mode.HIT]:
+		if page.hidden and not suspended and run.mode in [Run.Mode.WALK,Run.Mode.HIT,Run.Mode.DREAM]:
 			interrupt()
 	if suspended or portrait:
 		return

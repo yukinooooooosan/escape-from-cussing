@@ -14,7 +14,7 @@ func simulate(omissions:Array):
 	for i in 60*570:
 		total=i+1
 		var skip:String=omissions[deaths] if deaths<omissions.size() else ""
-		r.tick(DT,Controls.hold(r,6.5,.345,skip))
+		r.tick(DT,Controls.hold(r,15.5,.345,skip))
 		if r.mode==Run.Mode.LOST and r.mode_time>2.5:
 			if r.cause!=skip or deaths>=omissions.size():
 				errors+=1
