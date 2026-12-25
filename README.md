@@ -1,8 +1,8 @@
 # 女装ハッテン場からの脱出 〜Escape from Cruising〜
 
-**夜桜の公園とシネマすみれの深夜興行**　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
+**歩行と振り向きの調整版**　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
 
-**[ブラウザで遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=641efa3)**　スマホは横向きで、雨の店先をタップすると始まります。公開版は `enhancement/park-duet` の 641efa3 です。
+**[ブラウザで遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=447d277)**　スマホは横向きで、雨の店先をタップすると始まります。公開版は `enhancement/park-duet` の 447d277 です。
 
 > 「もう帰っちゃうの？」
 
@@ -35,7 +35,7 @@
 
 ## 今回の版で遊ぶ
 
-[GitHub Pages で遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=641efa3)。旧版の配布ファイルには公園と映画館の新しい演出が含まれません。手元で動かす場合は、下記の「ローカルで書き出す」を参照してください。
+[GitHub Pages で遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=447d277)。旧版の配布ファイルには公園と映画館の新しい演出が含まれません。手元で動かす場合は、下記の「ローカルで書き出す」を参照してください。
 
 ### PC からスマホでも試す場合
 

@@ -1,6 +1,6 @@
 # 制作を再開する人へ
 
-現在の作業ブランチは `enhancement/park-duet`（enhancement/cinema-key の 5d68439 から分岐）。Pages は公園と深夜興行の改修版 641efa3（gh-pages の d07fe63、実画面は docs/late/）。B案の顔の形はそのまま使う。横顔・斜め顔のマスクは tools/tokyo.py。アニメーションの進捗は PROGRESS.md 冒頭、実画面は docs/animation/。前版は [東京版](docs/TOKYO.md)、ギミックは [役割別の登録](docs/ENCOUNTERS.md) を先に確認。前版のログと区別する。
+現在の作業ブランチは `enhancement/park-duet`（enhancement/cinema-key の 5d68439 から分岐）。Pages は歩行調整版 447d277（gh-pages の 977c905）。速度と再加速の検査は qa/windows.gd。前版の実画面は docs/late/。B案の顔の形はそのまま使う。横顔・斜め顔のマスクは tools/tokyo.py。アニメーションの進捗は PROGRESS.md 冒頭、実画面は docs/animation/。前版は [東京版](docs/TOKYO.md)、ギミックは [役割別の登録](docs/ENCOUNTERS.md) を先に確認。前版のログと区別する。
 
 1. [README](README.md)、[PROGRESS](PROGRESS.md)、[KNOWN_ISSUES](KNOWN_ISSUES.md) を読んでから、[検証結果](docs/VERIFICATION.md)、[DESIGN](DESIGN.md)、[DIALOGUE](DIALOGUE.md)、[ASSETS](ASSETS.md)、[検証手順](docs/TESTS.md) を確認する。
 2. `git status --short --branch` で手元の変更を確認する。進捗と残る制約を更新し、復元可能な節目をコミットする。過去の版の確認には別の作業ツリーを使う。
