@@ -54,15 +54,21 @@ def match(a, b, box=PROMPT):
 
 
 def swarm(image):
-    # There is no common running pose across all playthroughs. The left
-    # edge must be full of hands at several heights, with a gap before
-    # the isolated moving figure and complete darkness beyond her.
-    left = image[:, :70].reshape(3, 60, 70).mean(axis=(1, 2))
-    person = image[36:169, 143:235]
-    return min(float(left.min()) - 21, 1.5 - image[:, 245:].mean(),
-               float((person > 42).sum()) / 100 - 2.6,
-               8 - image[12:160, 141:151].mean(),
-               1.5 - image[:32, 161:238].mean())
+    # After the swing the pale hands are at lower left, below a black
+    # void. A sliver of light spills from the door at the top right.
+    return min(image[98:179, :70].mean() - 38, 3 - image[:62, :89].mean(),
+               3 - image[:50, 130:206].mean(), image[42:85, 226:293].mean() - 13,
+               image[63:156, 130:188].mean() - 18)
+
+
+def key_on_screen(im):
+    # Gold on the monochrome film. Exclude the spectators and the brass
+    # on the much smaller doorknob in the previous shot.
+    w, h = im.size
+    side = (w - h * 16 / 9) / 2
+    screen = im.crop((side, 0, w-side, h)).convert('RGB').resize((320, 180))
+    rgb = np.asarray(screen, dtype=np.float32)[10:76, 112:208]
+    return int(((rgb[:, :, 0] - rgb[:, :, 2] > 70) & (rgb[:, :, 0] > 125)).sum()) - 160
 
 
 def miss(image):
@@ -79,11 +85,13 @@ def check(args, url):
     templates = {}
     for name in ('title', 'BYE_0032', 'BYE_0189', 'x07440', 'x07610', 'bench_0119',
                  'x09830', 'gaze_0162', 'x12942', 'STALL_0395', 'standing',
-                 'SEAT_0938', 'vacant', 'BATH_0260', 'BATH_0421', 'BATH_0443',
+                 'SEAT_0938', 'SEAT_1419', 'vacant', 'BATH_0260', 'BATH_0421', 'BATH_0443',
                  'VANITY_0331', 'mirror_help', 'glass_0106', 'x25730', 'x31891',
                  'CHASE_0618', 'lost_hands', 'LIGHT_0250'):
         with Image.open(args.gallery / (name + '.jpg')) as im:
             templates[name] = luminance(im)
+            if name.startswith("SEAT_"):
+                assert (key_on_screen(im) >= 0) == (name == "SEAT_1419"), name
     # Negative controls include black, the other park scenes, the opening, all the
     # action prompts and an actual failure card. The sampled airborne pose
     # is a positive control. This does not alter the final title comparison.
@@ -111,7 +119,7 @@ def check(args, url):
                 touchPoints=[dict(x=335, y=184, id=1)] if down else []))
             print('touch', 'press' if down else 'release', round(monotonic() - start, 2), flush=True)
 
-        def wait(name, criterion, timeout=25, interval=290):
+        def wait(name, criterion, timeout=25, interval=290, color=False):
             nonlocal captures
             stop = monotonic() + timeout
             best = -10000
@@ -122,7 +130,7 @@ def check(args, url):
                 captures += 1
                 with Image.open(io.BytesIO(snap)) as pic:
                     image = luminance(pic)
-                score = criterion(image)
+                    score = criterion(pic if color else image)
                 if score > best:
                     best = score
                     best_pic = snap
@@ -167,7 +175,7 @@ def check(args, url):
         react(False)
         cue('empty-seat', 'standing', 48)
         react(True)
-        cue('neighbor', 'SEAT_0938', 40, 180)
+        wait('film-key', key_on_screen, 65, 180, color=True)
         react(False)
         cue('bath', 'vacant', 70)
         react(True)

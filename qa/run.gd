@@ -24,6 +24,9 @@ func play(omit:String,watch:float,rate:int,delay:float,divert:bool,recover:=fals
 	var total:=0.0
 	for i in range(rate*365):
 		var at_door:=r.action==Run.Action.CHASE and r.age>21.
+		if at_door and r.age<21.+dt+.000001 and r.age-dt<=21.:
+			require(r.shoe_count==0 and r.no_bag and r.no_hairpiece,"lost items before lock")
+			if omit=="":require(r.hawk_response==(1 if divert else 2),"optional bystander before wake")
 		var b:=C.hold(r,watch,delay,omit if not got else "",divert)
 		if b!=down:
 			if b: changes+=1
@@ -61,7 +64,6 @@ func play(omit:String,watch:float,rate:int,delay:float,divert:bool,recover:=fals
 	if omit=="":
 		require(total>180 and total<300,"pacing")
 		require(steps==4,"dress count "+str(steps))
-		if r.mode!=Run.Mode.DREAM:require(r.hawk_response==(1 if divert else 2),"optional bystander")
 		require(sequence==["STOOL","BYE","ENTRY","STALL","SEAT","BATH","VANITY","BOARD","ARRIVE","CHASE"],"visits "+str(sequence))
 	print("scenario=%s rate=%d film=%.2f response=%.2f t=%.2f presses=%d checkpoint=%d end=%s" % [omit,rate,watch,delay,total,changes,r.checkpoint,Run.Mode.keys()[r.mode]])
 
