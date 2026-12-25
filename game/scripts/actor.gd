@@ -465,6 +465,19 @@ func edge(pts: PackedVector2Array, start: int, stride: int) -> PackedVector2Arra
 	for j in range(start,pts.size(),stride): result.append(pts[j])
 	return result
 
+# Clearance at each horizontal cut through the two thighs. Let the
+# cloth fall past the knee, then release the tension near the hem.
+func cloth_edge(y:float)->float:
+	var edge:=-INF
+	for leg in gait.legs:
+		var h:=maxf(1.,leg.knee.y-leg.hip.y)
+		var v:=clampf((y-leg.hip.y)/h,0.,1.)
+		var slack:=lerpf(29.,19.,v)
+		var contour:=lerpf(leg.hip.x,leg.knee.x,v)+slack
+		contour-=.225*maxf(0.,y-leg.knee.y)
+		edge=maxf(edge,contour)
+	return edge-waist.x
+
 func draw_skirt() -> void:
 	var m := motion
 	if sit>=.32:
@@ -493,6 +506,8 @@ func draw_skirt() -> void:
 	push*=1.-gait.hips_away
 	var size_y := float([184,188,183,219][dress]) - 39.0*m.crouch - 0.13*push
 	var wave := sin(2.0*gait.cycle+0.8)
+	var close_cut:=dress==2 or dress==3
+	var gait_load:=m.walk*(1.-sit)*(1.-sprint)*(1.-rear)
 	var c := 8
 	for j in 13:
 		var t := j/12.0
@@ -507,6 +522,18 @@ func draw_skirt() -> void:
 		if dress>=2: x_shift*=.72
 		x_shift += (9.-8.5*sin(gait.threshold*4.*PI-.92))*gait.hips_away*bend
 		x_shift-=sprint*pow(t,1.3)*(26.0+7*sin(m.clock*7.3))
+		# The straight skirt and the robe have much less spare width
+		# than the pleated ones. Pull the front seam, not the waistband.
+		var tension:=0.
+		if close_cut and t>.22:
+			var cut:=.96-.025*sin(PI*t)
+			var room:=x_shift+width*(cut-left_bias)-3.*sin(t*3.)
+			var level:=waist.y+t*size_y-7.
+			var contour:=cloth_edge(level)
+			if dress==3:
+				contour=.5*contour+.25*(cloth_edge(level-39.)+cloth_edge(level+39.))+3.
+			var tight:=contour-room
+			tension=.5*(tight+sqrt(tight*tight+25.))*smoothstep(.22,.5,t)
 		for i in c:
 			var s := i/float(c-1)
 			var local := (s-left_bias)
@@ -515,6 +542,14 @@ func draw_skirt() -> void:
 			var base := waist+Vector2(x_shift+width*local - 3.0*sin(t*3.0) + (m.waist*10.0)*depth,t*size_y-7)
 			base.x += bend*(wind*2.7 + 1.9*wave*m.walk) + 0.12*push*sin(t*PI)
 			base.y += bend*(s*(1.0-s)*9.0 - (1.0-s)*7.0 - 0.18*push*s - m.walk*3.4*wave*s + wind*2.3)
+			var lap:=smoothstep(.03,.94,s)
+			if close_cut:
+				base.x+=tension*lap
+				base.y-=(.23 if dress==2 else .095)*tension*lap
+			else:
+				var fold:=(2.*s-1.)*sin(9.4*s+gait.cycle-.72*t)
+				base.x+=fold*bend*3.3*gait_load
+				base.y-=bend*gait_load*(fold*2.8+2.7*lap*push/35.)
 			# Fold fabric over the thighs. The near edge wraps around the
 			# knees as they rise while the waistband stays on the pelvis.
 			if sit>0:

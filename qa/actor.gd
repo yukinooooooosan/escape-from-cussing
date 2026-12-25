@@ -49,7 +49,7 @@ func test():
 			var a := casts[i]
 			var press := k>=100 and k<168
 			if k>247: press = k<265 or (k>316 and k<325)
-			a.motion.tick(1.0/60,press,a.gait.cycle,a.dress not in [1,3],1.0 if args.has("--low") else 0.0)
+			a.motion.tick(1.0/60,press,T.phase(a.ground_x)*PI,a.dress not in [1,3],1.0 if args.has("--low") else 0.0)
 			a.ground_x += (72.0 if args.has("--stairs") else 144.0)/60*a.motion.walk_speed
 			a.pose()
 		if k%6==0 or (args.has("--video") and k%2==0):
