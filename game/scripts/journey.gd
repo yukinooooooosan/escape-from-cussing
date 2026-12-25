@@ -58,6 +58,7 @@ class Beat:
 	var resolved:=false
 	var spent:=false
 	var stop:=0.0
+	var lead:=0.0
 	func _init(k:String,a:float,b:float):
 		kind=k
 		start=a
@@ -98,6 +99,8 @@ var recording:=-1.0
 var shade_x:=0.0
 var shade_opacity:=0.0
 var shade_rest:=0.0
+var double_step:=-1.0
+var swing_age:=-1.0
 var shade_front:=0.0
 var shade_recoil:=0.0
 var gaze_side:=false
@@ -157,6 +160,8 @@ func begin(at:=0.0):
 	saw_face=false
 	recording=-1
 	shade_opacity=0
+	double_step=-1
+	swing_age=-1
 	shade_rest=0
 	shade_front=0
 	shade_recoil=0
@@ -609,12 +614,19 @@ func park(dt:float):
 		if b.spent: continue
 		slots.park[b.kind].advance(self,b,dt)
 		if mode!=Mode.WALK:return
-	if x>9460 and once("chain"): cue("chain",x+370,-2)
+	if double_step>=0:double_step+=dt
+	if swing_age>=0:swing_age+=dt
+	# A seat appears to be occupied for one swing, just as the man
+	# takes his weight off the path. Not linked to another decision.
+	if beat("gaze").resolved and x>10125 and once("chain"):
+		swing_age=0
+		cue("chain",10534,-2)
 	if x>FIRST_FOOTSTEP and x<10052 and once("feet"):
+		double_step=0
 		say("follower",2.62)
 		cue("heavy",x-312,-2)
 	# A player who reacts to the anomalous step on the last tread should
-	# already meet the man's eyes, even before the explicit prompt.
+	# already meet the man's eyes, even before he steps off the bridge.
 	if x>FIRST_FOOTSTEP and x<10062 and motion.press_time>=.35:
 		var seen:=beat("gaze")
 		seen.start=minf(seen.start,x)

@@ -134,6 +134,13 @@ func act(r:Run)->void:
 		turn_back=attention*.19+sidelong*.48
 		look_down=.14*sideways+.045*flinch
 		bending=sin(sit*PI)*.63
+	if r.x>7370 and r.x<8300:
+		var attack:=r.beat("bench")
+		if attack.t>=0 and not attack.spent:
+			# Pull the strap in, then look down at what hit the ground.
+			flinch=smoothstep(.21,.52,attack.t)*(1-smoothstep(.64,1.25,attack.t))
+			look_down=.13*smoothstep(.77,1.09,attack.t)*(1-smoothstep(1.35,1.84,attack.t))
+			look_down-=.103*flinch
 	if r.mirror.contact>=0 and r.x<22600:
 		var recoil:=r.mirror.pressure()
 		flinch=.74*recoil
@@ -419,7 +426,7 @@ func draw_grip() -> void:
 		var bend := t*t
 		var mid := start+Vector2(2+6.5*m.shoulder,107*t).rotated(roll*0.86)
 		mid.x += (-6.0*gait.sway + 4.3*m.shoulder + 0.46*m.purse)*bend
-		var wrist:=sin(PI*t)*m.grip
+		var wrist:=sin(PI*t)*(m.grip+.89*flinch)
 		mid+=Vector2(-4.2,-8.3)*wrist
 		mid.y += (-3.0*m.shrug+m.breath)*sin(PI*t) - 2.4*bend*m.shoulder
 		var d := Vector2(38.0-m.shoulder*4.0,0).rotated(roll*0.78+0.05*gait.sway)
@@ -430,7 +437,7 @@ func draw_grip() -> void:
 func draw_purse() -> void:
 	var m := motion
 	var mid := gait.hip+Vector2(-32-24.0*body_turn+m.purse,5.5 + m.walk*3.2*sin(2*gait.cycle+0.46)-16.0*m.crouch)
-	mid+=Vector2(2.6,-10.5)*m.grip
+	mid+=Vector2(2.6,-10.5)*(m.grip+.89*flinch)
 	var pivot := shoulder + Vector2(3,-13).rotated(roll)
 	var rot := 0.16-0.012*m.purse+0.044*sin(m.clock*3.25)
 	var w := 64.0-19.0*body_turn
@@ -439,7 +446,8 @@ func draw_purse() -> void:
 	mid.x-=hands_free*21
 	var left := mid+Vector2(-w*.42,-15).rotated(rot)
 	var right := mid+Vector2(w*.42,-14).rotated(rot)
-	var grip := shoulder + Vector2(24.0-3.8*m.grip,23.0-7.9*m.grip).rotated(roll)
+	var tug:=m.grip+.89*flinch
+	var grip := shoulder + Vector2(24.0-3.8*tug,23.0-7.9*tug).rotated(roll)
 	var crest := pivot+Vector2(1,-3)
 	for pair in [[left,pivot+Vector2(-8,0)],[right,grip],[pivot+Vector2(-8,0),crest],[crest,pivot+Vector2(13.0,0.0).rotated(roll)],[pivot+Vector2(13.0,0.0).rotated(roll),grip]]:
 		draw_line(pair[0],pair[1],Color("1e1616"),4.3,true)

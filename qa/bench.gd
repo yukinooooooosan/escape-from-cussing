@@ -8,15 +8,18 @@ func check(ok: bool, msg: String):
 		printerr("FAIL ",msg)
 		failures+=1
 func _init():
-	for gap in [132,55,34,33,14,1]:
+	for gap in [160,132,127,126,94,55,34,33,14,1]:
 		var r:=Run.new()
 		r.begin()
 		r.begin(r.beat("bench").start-gap)
 		var b:=r.beat("bench")
 		for i in 73: r.tick(dt,true)
-		if gap<=33:
+		if gap<=126:
 			check(b.resolved and b.t>0.9 and r.misses==1,"waist lifted")
-			check("通り抜ける" in Guides.guide(r),"timely release hint")
+			check(Guides.guide(r)=="","let the movement communicate the miss")
+			if gap==126:
+				for i in 115:r.tick(dt,true)
+				check("通り抜ける" in Guides.guide(r),"help after hesitation")
 			for i in 230:r.tick(dt,false)
 			check(b.spent and r.mode==Run.Mode.WALK,"safely past the bench")
 		else:
@@ -31,7 +34,7 @@ func _init():
 		var paused:=false
 		for k in 600:
 			var hold:=false
-			if delay==-0.5 and r.x>b.start-55 and early<1.1:
+			if delay==-0.5 and r.x>b.start-151 and early<1.1:
 				early+=dt
 				hold=true
 				check(b.t<0,"early hold fired")

@@ -74,6 +74,10 @@ func window(x:float,a:float,b:float,c:float,d:float)->float:
 func ambient()->float:
 	# In fixed rooms both edges matter. Keep the bed, other spectators and
 	# the visitor readable behind the reflected pool of light.
+	if vx>7350 and vx<8270:
+		return .38*window(vx,7350,7550,7860,8270)
+	if vx>9500 and vx<11300:
+		return .12*window(vx,9500,9730,10560,11300)
 	if vx>21100 and vx<22600:
 		var glow_back:=window(vx,21420,21990,22389,22600)
 		return (.38+run.mirror.pressure()*.28)*glow_back
@@ -188,6 +192,7 @@ func population():
 		stranger.stare=run.shade_front
 		stranger.time=now
 		stranger.recoil=run.shade_recoil
+		stranger.reaching=smoothstep(1.25,3.02,run.beat("gaze").t)*(1-run.shade_recoil)*(1-.8*run.shade_front)
 		stranger.modulate=Color(1.38,1.38,1.27,run.shade_opacity)
 		stranger.queue_redraw()
 	# The visitor walks across the foreground. Both trouser cuffs are in
@@ -313,6 +318,23 @@ func park():
 			var y:=346+i*10.0
 			draw_texture_rect_region(people.hawk2,Rect2(px-9+sin(i*2+now*2.17)*3,y,18,-9),Rect2(0,i*64,138,64),Color(.08,.1,.11,.77*other))
 	if on_screen(9114,951):bridge()
+	if run.shade_opacity>0:
+		var other:=Vector2(run.shade_x,T.FLOOR+T.height(run.shade_x))
+		# A second pool of light moves down the treads. The wet
+		# silhouette is readable in the periphery even with sound off.
+		var behind:=run.shade_opacity*(1-.84*focus)
+		glow(other-Vector2(0,192),Vector2(319,549),Color(.55,.73,.94,.72*behind))
+		glow(other,Vector2(217,54),Color(.62,.86,1,.25*behind))
+		for i in 3:
+			var k:=floori(T.phase(run.shade_x))
+			var foot:=T.anchor(k-i)
+			var age:=T.phase(run.shade_x)-k+i
+			var point:=Vector2(foot,T.FLOOR+T.height(foot)+2)
+			var a:=run.shade_opacity*(1-smoothstep(.18,2.75,age))
+			ellipse(point,Vector2(16+4*age,2.5),Color(.027,.042,.048,a))
+			draw_set_transform(point,.0,Vector2(1,.16))
+			draw_arc(Vector2.ZERO,14+age*27,0,TAU,22,Color(.73,.88,1,.61*a),1.9,true)
+			draw_set_transform(Vector2.ZERO)
 	if on_screen(10534,480):swing(10534)
 	if on_screen(11680):
 		var light:=smoothstep(11397,11445,vx)
@@ -392,22 +414,51 @@ func seat(x: float) -> void:
 	glow(Vector2(x,584),Vector2(182,27),Color(.034,.018,.02,.92))
 	sprite(props.seat,Vector2(x,584),Vector2(122,186),Vector2(.5,1))
 
-func reader(x:float,base:float,h:float):
+func reader(x:float,base:float,h:float,lit:=1.0,amount:=1.0):
 	# He has the same coat as the one on the bench, but the hands
 	# stay on the telephone. Only his screen lights up.
 	var p:=Vector2(x,base)
-	var light:=.68+.11*sin(now*3.8)+.07*sin(now*10.3)
+	var light:=(.77+.11*sin(now*3.8)+.07*sin(now*10.3))*lit*amount
 	var scr:=p+Vector2(-h*.106,-h*.628)
-	glow(p,Vector2(h*.8,27),Color(.02,.01,.01,.9))
-	sprite(people[7],p,Vector2(h*.649,h+1.3*sin(now*2.3)),Vector2(.5,1),0,Color("c4bdbe"))
-	glow(scr-Vector2(0,11),Vector2(75,82),Color(.42,.71,1,.37*light))
-	glow(scr,Vector2(28,11),Color(.76,.91,1,.54*light))
+	glow(p,Vector2(h*.8,27),Color(.02,.01,.01,.9*amount))
+	sprite(people[7],p,Vector2(h*.649,h+1.3*sin(now*2.3)),Vector2(.5,1),0,Color(Color("c4bdbe").lerp(Color("5f5d62"),1-lit),amount))
+	glow(scr-Vector2(0,18),Vector2(91,122),Color(.42,.71,1,.49*light))
+	glow(scr,Vector2(37,13),Color(.76,.91,1,.81*light))
 
-func reach(b: Run.Beat) -> void:
+func dropped_phone(b:Run.Beat):
+	var t:=b.t
+	if t<.04 or t>1.80:return
+	var fall:=smoothstep(.04,.87,t)
+	var up:=smoothstep(1.19,1.47,t)
+	var rest:=Vector2(b.target+34-b.lead*.8,598)
+	var fly:=Vector2(BENCH-100,477).lerp(rest,fall)
+	fly.y-=53*sin(PI*fall)+11*sin(PI*smoothstep(.87,1.12,t))
+	var pos:=fly.lerp(Vector2(BENCH-154-b.lead*.24,424),up)
+	pos=pos.lerp(Vector2(BENCH-58,438),smoothstep(1.46,1.83,t))
+	pos.y-=19*sin(PI*up)
+	var a:=window(t,.04,.16,1.61,1.89)
+	var turn:=-.93-2.2*fall+2.66*up
+	var tilt:=.86-.51*fall+.38*up
+	var lit:=window(t,.78,.91,1.34,1.74)
+	ellipse(Vector2(pos.x,607),Vector2(24,3),Color(.03,.04,.05,.8*fall*(1-up)))
+	glow(Vector2(pos.x,604),Vector2(109,23),Color(.66,.91,.98,.52*lit))
+	glow(pos,Vector2(73,45),Color(.35,.79,.95,.56*lit))
+	draw_set_transform(pos,turn,Vector2(1,tilt))
+	draw_rect(Rect2(-18,-11,36,22),Color(.56,.55,.47,a))
+	draw_rect(Rect2(-17,-10,34,20),Color(.019,.021,.025,a))
+	draw_rect(Rect2(-13,-8,26,15),Color(.63,.83,.91,lit*a))
+	draw_line(Vector2(-11,0),Vector2(-2,0),Color(.15,.37,.47,lit*a),1.55)
+	draw_circle(Vector2(15,0),1,Color(.59,.68,.77,a))
+	draw_set_transform(Vector2.ZERO)
+
+func reach(b: Run.Beat,tell:float) -> void:
 	var until := b.start-vx
 	var t := b.t
-	var anticipation := 1.0-smoothstep(22,213,until)
-	var phase := 0 if anticipation<.38 else (4 if anticipation<.83 else 1)
+	if not b.warn:
+		reader(BENCH-25,592,254)
+		return
+	var anticipation := maxf(1.0-smoothstep(15,tell,until),smoothstep(-.22,.01,t))
+	var phase := 4 if anticipation<.49 else 1
 	var scale_y := .55 if phase==0 else (.49 if phase==4 else .56)
 	var placed := BENCH-118.0
 	var y := 594.0
@@ -439,7 +490,7 @@ func reach(b: Run.Beat) -> void:
 		y+=17.0*smoothstep(.38,.63,t)
 	# He catches his balance, checks whether anyone noticed and
 	# pretends to be reading the screen again. Never retrigger.
-	if t>=1.31:
+	if t>=1.375:
 		phase=5
 		placed=lerpf(BENCH-174,BENCH-144,smoothstep(1.31,1.62,t))
 		y=606
@@ -452,7 +503,14 @@ func reach(b: Run.Beat) -> void:
 		anticipation=1-smoothstep(1.62,2.14,t)
 		y=594
 		scale_y=.5 if phase==4 else .55
-	var vanish:=smoothstep(2.19,2.40,t)
+	var vanish:=smoothstep(2.19,2.38,t)
+	# Let him put a foot out if his target stopped early, but still
+	# miss by the full stopping distance at the instant of contact.
+	var extra:=b.lead*.80*window(t,.061,.56,1.13,1.65)
+	placed-=extra
+	if t>=1.375:
+		placed+=extra*.45
+	shift+=7*smoothstep(1.33,1.61,t)
 	var tex:Texture2D=people[phase]
 	var wh:=tex.get_size()*scale_y
 	var anchor:=Vector2(placed+shift+13*fall,y)
@@ -478,19 +536,23 @@ func reach(b: Run.Beat) -> void:
 				q.y+=fall*146.0*(1.0-u)*lever
 				q.x+=fall*14*lever-32.0*smoothstep(.46,.93,v)*(1.0-u)
 			if phase==6:
-				q.y+=(-38+49*smoothstep(1.01,1.25,t))*(1.0-u)
+				var pickup:=smoothstep(1.19,1.47,t)*(1-smoothstep(.03,.28,u))
+				q.y+=(-38+62*smoothstep(1.01,1.22,t))*(1.0-u)-198*pickup
+				q.x+=pickup*(69+b.lead*.6)
 				q.x-=21.0*(1-u)*smoothstep(.27,.99,u)
-			q.y+=vanish*38*lever
+			q.y-=vanish*27*lever
 			pts.append(q+anchor)
 			var light:=.91+.16*anticipation+.28*(1.0-u)*smoothstep(0,.28,t)
-			tint.append(Color(light,light*.92,light*.85,clampf((1.0-vanish)*1.6-v*.55,0,1)))
+			tint.append(Color(light,light*.92,light*.85,1-smoothstep(.31,.98,vanish)))
 	glow(Vector2(BENCH-34,y),Vector2(226,28),Color(.01,.01,.01,.8*(1-vanish)))
+	if vanish>0:reader(BENCH-25,592,254,smoothstep(2.23,2.38,t),smoothstep(.0,.51,vanish))
 	var lightup:=smoothstep(-.035,.085,t)*(1.0-smoothstep(.37,.85,t))
 	glow(Vector2(BENCH-147,416),Vector2(245,178),Color(.96,.62,.34,.21*lightup))
 	strip(tex,pts,tint,c)
+	dropped_phone(b)
 
 func swing(x:float):
-	var t:=fposmod(now+2.84,8.3)-1.0
+	var t:=run.swing_age
 	for s in [-1,1]:
 		var a:=Vector2(x+s*152,222)
 		for b in [-1,1]:
@@ -505,7 +567,7 @@ func swing(x:float):
 		var theta := 0.066*sin(now*2.4+2.1*i)
 		if i==0 and t>0:
 			theta-=1.05*sin(t*PI*.53)*exp(-maxf(t-1.03,0)*1.55)
-		var rush:=smoothstep(-.05,.13,t)*(1.0-smoothstep(1.24,1.79,t)) if i==0 else 0.0
+		var rush:=smoothstep(0,.13,t)*(1.0-smoothstep(1.24,1.79,t)) if i==0 else 0.0
 		var flash:=rush*(.54+.46*pow(cos(6.4*t),2))
 		var bob:=Vector2(center-26*sin(theta),225+244*cos(theta*.62)+105*absf(theta))
 		var width:=46.0+42.0*absf(theta)
