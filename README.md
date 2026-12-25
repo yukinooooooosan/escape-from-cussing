@@ -1,8 +1,8 @@
 # 女装ハッテン場からの脱出 〜Escape from Cruising〜
 
-**歩行と振り向きの調整版**　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
+**振り向く選択と二周目**　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
 
-**[ブラウザで遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=447d277)**　スマホは横向きで、雨の店先をタップすると始まります。公開版は `enhancement/park-duet` の 447d277 です。
+**[ブラウザで遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=cec1110)**　スマホは横向きで、雨の店先をタップすると始まります。公開版は `enhancement/turning-choices` の cec1110 です。
 
 > 「もう帰っちゃうの？」
 
@@ -21,6 +21,10 @@
 
 ![横画面の WebGL 版から採取した振り向きと復帰の連続コマ](docs/screens/mobile.webp)
 
+**二つの言葉が浮かんだら**、長押しで振り向くか、そのまま歩くかを選びます。左右の文字をタップする必要はありません。映画館では押している間だけ座り、離すと立ち上がります。
+
+![繁華街で浮かぶ二つの気持ち](docs/choices/astreet.webp)
+
 台詞送りは不要です。持ち替えや別タブへの移動で止まったら横向きに戻し、「画面を押して再開」ならタップ、「長押しで再開」なら再び長押しします。再開地点はプレイ中だけ記憶します。制限時間はありません。
 
 | 友人との別れ | ベンチの男 |
@@ -35,7 +39,7 @@
 
 ## 今回の版で遊ぶ
 
-[GitHub Pages で遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=447d277)。旧版の配布ファイルには公園と映画館の新しい演出が含まれません。手元で動かす場合は、下記の「ローカルで書き出す」を参照してください。
+[GitHub Pages で遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=cec1110)。旧版の配布ファイルには公園と映画館の新しい演出が含まれません。手元で動かす場合は、下記の「ローカルで書き出す」を参照してください。
 
 ### PC からスマホでも試す場合
 
