@@ -1,8 +1,12 @@
 # 改訂版の進行と復元地点
 
+## 背景のつなぎ目を改修
+
+`enhancement/continuous-backdrops` の c1de0ae で屋外の路面と橋、4d5a672 で映画館と屋内の出入口を調整。[通過画面の比較](docs/PASSAGES.md)を参照。公開版は変更していない。
+
 ## バーの一枚絵と境界点検
 
-`enhancement/sumire-panorama` の 2dce1b1 で背景統合、f80731f で書体更新。次の候補は公園の路面、繁華街の縁石、橋の両端の順。[点検画像と座標](docs/JOINS.md)を参照。
+`enhancement/sumire-panorama` の 2dce1b1 で背景統合、f80731f で書体更新。ここで見つけた公園の路面、繁華街の縁石、橋の両端は上記で修正。[点検画像と座標](docs/JOINS.md)を参照。
 
 ## 階段と映画館の座り直し
 

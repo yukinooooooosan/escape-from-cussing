@@ -1,5 +1,9 @@
 # 素材台帳
 
+## 繁華街から帰り道の境界
+
+新規画像は使用していない。pavement.gd で既存背景の舗装を切り出し、bridge.png の下端を地面に沿わせる。以前の橋に重ねていた tread.png は原本を残し、Web と Linux への出力を除外。客席は seat.png、トイレの角は partition.png、出入口の陰影は grad.png と glow.png を共用する。
+
 ## すみれの横長背景
 
 `game/art/back/sumire.webp` は従来の店内と出口を参照して画像生成で新規制作した 2172×724 の一枚絵。WebP 品質94、Keep で読み込む。旧 bar.webp、foyer.webp は比較用に保存し、Web と Linux の出力から除外。掲示板の予定は sumire.gd で描き、tools/typeface.py で両書体に「会」を追加した。

@@ -1,5 +1,11 @@
 # 『女装ハッテン場からの脱出 〜Escape from Cruising〜』開発記録
 
+## 背景のつなぎ目　enhancement/continuous-backdrops
+
+- 691a75c から分岐。c1de0ae で繁華街、園路、橋、帰り道を調整。4d5a672 でトイレの角、客席、ホテルから駅までの照明を調整。[同じ位置での比較](docs/PASSAGES.md)。
+- Godot 4.8 で qa/check.py、qa/subtitles.py、qa/occlusion.gd（47カット）を通過。qa/joins.gd で LIGHT 到達。変更前後の frames.tsv 全126件が一致。14か所の通過動画を確認。
+- Web 書き出し後、Chromium 844×390 で qa/web_replay.py --mobile --reseat を完走。26回の押下・解放を再生し、二度の座り直しを経て鍵を受け取り LIGHT 到達。実機未検証。push と Pages 更新はしていない。
+
 ## すみれの一枚絵　enhancement/sumire-panorama
 
 - 190882c から分岐。2dce1b1 でボトル棚、ソファ、出口を一枚の絵に統合。通知、照明、扉、映画館の回想、踊り場から見える店内を合わせた。f80731f で「会」の不足を補い、qa/subtitles.py を通過。
