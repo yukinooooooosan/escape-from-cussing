@@ -178,12 +178,21 @@ func theater():
 		glow(Vector2(16923,147),Vector2(203,178),Color(.93,.94,1,flick))
 		var beam:=PackedVector2Array([Vector2(16928,142),Vector2(16928,156),Vector2(16194,489),Vector2(16194,82)])
 		draw_polygon(beam,PackedColorArray([Color(.84,.9,1,flick),Color(.84,.92,1,flick),Color(.64,.68,1,0),Color(.71,.78,1,0)]))
+		# The same front row resumes after the side aisle. Both halves
+		# share cushion height, pitch and the line of contact on the floor.
+		for i in 8:
+			var chair:=Vector2(16341+141*i,616)
+			if stage.on_screen(chair.x,89):front_chair(chair,Color("82717b"))
 		# One patron remains after the film. The other seats are empty.
 		if run.triggered.has(Run.Action.SEAT):
-			var back:=Vector2(16602,541)
-			Audience.seated(self,2,back,Vector2(111,221),0,Color("5e5357"),run.audience_stare())
+			var back:=Vector2(16623,615)
+			Audience.seated(self,2,back,Vector2(139,286),0,Color("5e5357"),run.audience_stare())
 			if vx>16700 and vx<17120 and run.motion.sight>.65:
-				Audience.seated(self,0,Vector2(17042,564),Vector2(117,254),0,Color("858382"),run.audience_stare())
+				Audience.seated(self,0,Vector2(17046,615),Vector2(139,286),0,Color("858382"),run.audience_stare())
+
+func front_chair(base:Vector2,color:Color):
+	glow(base-Vector2(0,6),Vector2(233,34),Color(.011,.012,.02,.91))
+	sprite(props.seat,base,Vector2(152,231),Vector2(.5,1),0,color)
 
 func auditorium():
 	var in_seat:=run.action==Run.Action.SEAT
@@ -229,9 +238,8 @@ func auditorium():
 		var k:=j-4
 		var x:=Run.SEAT-24+141*k
 		var base:=Vector2(x,616)
-		glow(base,Vector2(151,24),Color(.011,.012,.02,.91))
 		var color:=Color("f3c6a9") if k==0 else Color("90808a")
-		sprite(props.seat,base,Vector2(152,231),Vector2(.5,1),0,color)
+		front_chair(base,color)
 		if k==0:
 			var depth:=smoothstep(.14,1.08,run.film_length)
 			var spring:=maxf(0,run.left_seat-.32*depth)

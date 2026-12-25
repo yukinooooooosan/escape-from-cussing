@@ -42,12 +42,44 @@ func _draw():
 		street()
 	if vx>=19410 and vx<23100: salon()
 	if vx>21810 and vx<Run.DARK and run.mirror.passed: rail()
+	if vx>16040 and vx<23650:passages()
 	if vx<1880 or vx>13470 and vx<22880:
 		for i in 27:
 			var t:=now+i*3.37
 			var x:float=stage.cx+fposmod(i*44.31+18*cos(t*.67)-stage.cx*1.07,1290)
 			var p:=Vector2(x,fposmod(i*31.4+now*8+27*cos(.85*t),572))
 			draw_circle(p,1.3+.44*cos(t),Color(1,.85,.7,.27+.12*sin(t)))
+
+# Let both rooms light the floor as the door opens between them.
+func passages():
+	for edge in [17440,18720,20000,21280,Run.Mirror.SEAM]:
+		if not stage.on_screen(edge,365):continue
+		if edge==21280 and run.mirror.laps>0:continue
+		var light:=run.mirror.door() if edge==Run.Mirror.SEAM else 1.
+		if light<=0.:continue
+		var outside:bool=edge==Run.Mirror.SEAM
+		var left:=Color("c85b3a") if edge<20000 else Color("e19870")
+		var right:=Color("668fbb") if outside else (Color("c3aa93") if edge>=20000 else Color("aa5b78"))
+		var openness:float=stage.window(vx-edge,-302.,-54.,61.,316.)
+		var intensity:=.17+.15*openness
+		# A soft cast shadow on both walls and a narrow strip of
+		# reflected light from the next room along the jamb.
+		for side in [-1,1]:
+			var spill:=right if side<0 else left
+			var origin:=Vector2(edge+side*12,355)
+			var w:=292.-64.*openness
+			draw_set_transform(Vector2(edge,-8),0.,Vector2(side,1))
+			draw_texture_rect(props.grad,Rect2(0,0,w,744),false,Color(.018,.012,.026,.84*light))
+			draw_set_transform(Vector2.ZERO)
+			glow(origin+Vector2(side*133,28),Vector2(434,701),Color(spill,intensity*.55*light))
+			glow(origin+Vector2(side*101,267),Vector2(513,123),Color(spill,intensity*light))
+		if edge==21280:continue
+		glow(Vector2(edge,619),Vector2(268,61),Color(.017,.011,.019,.89*light),"pool")
+		if edge in [18720,20000]:
+			# Light falls through the widening gap beside the door.
+			var beam:=Color(right,.41*light*openness)
+			glow(Vector2(edge+70,324),Vector2(67,691),beam)
+			glow(Vector2(edge+21,623),Vector2(379,26),beam)
 
 func bar():
 	for lamp in [[-140,163],[-8,50],[370,133],[776,51],[992,150],[1211,52],[1625,331],[1825,98]]:

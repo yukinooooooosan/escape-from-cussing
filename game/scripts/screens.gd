@@ -105,12 +105,26 @@ func reveal()->float:
 	return smoothstep(.013,.57,1.-run.motion.walk)
 
 func behind(layer):
-	if run==null or x>=Run.DARK or reveal()<=0.:return
-	joins(layer)
-	if absf(x-13600.)<200.:
-		var glow:=reveal()*(1.-smoothstep(65.,163.,absf(x-13600.)))
-		layer.draw_texture_rect(props.glow,Rect2(x-191.,120.,410.,626.),false,Color(.63,.27,.22,.31*glow))
-		layer.draw_texture_rect(props.glow,Rect2(x-214.,577.,428.,94.),false,Color(.63,.40,.23,.39*glow))
+	if run==null or x>=Run.DARK:return
+	if stage.on_screen(13600,571):
+		# The return walls recede *behind* the actor. Only the tiled nose
+		# crosses in front, so the exit no longer swallows a full stride.
+		var left:=13550.-515.*smoothstep(13556.,13782.,x)
+		var right:=13650.+657.*(1.-smoothstep(13402.,13640.,x))
+		layer.draw_rect(Rect2(left,-6,right-left,737),Color("0b090e"))
+		for edge in [left,right]:
+			var dir:=1 if edge==left else -1
+			var width:=minf(96.,absf(13600.-edge))
+			var tint:=Color("45574f") if dir>0 else Color("824c3c")
+			layer.draw_set_transform(Vector2(edge,-6),0.,Vector2(dir,1))
+			layer.draw_texture_rect(props.partition,Rect2(0,0,width,737),false,tint)
+			layer.draw_texture_rect(props.grad,Rect2(0,0,width,737),false,Color(.015,.02,.03,.43))
+			layer.draw_set_transform(Vector2.ZERO)
+		layer.draw_line(Vector2(right,0),Vector2(right,725),Color("966341"),2.5)
+		layer.draw_texture_rect(props.glow,Rect2(right-280.,54.,561.,710.),false,Color(.96,.25,.14,.22))
+		layer.draw_texture_rect(props.glow,Rect2(right-372.,550.,712.,179.),false,Color(.86,.29,.15,.27))
+		layer.draw_texture_rect(props.glow,Rect2(left-195.,0.,391.,610.),false,Color(.31,.67,.58,.12))
+	if reveal()>0.:joins(layer)
 
 func tree_shadow()->float:
 	var lift:=smoothstep(.018,.28,run.motion.look)
@@ -125,8 +139,7 @@ func joins(layer):
 		if not stage.on_screen(seam,179):continue
 		var parallax:=.035
 		var pos:=Vector2(seam+parallax*(seam-x),357)
-		var radius:=300. if seam==13600 else 161.
-		var lift:=stop*(1.-smoothstep(radius-65.,radius,absf(x-seam)))
+		var lift:=stop*(1.-smoothstep(96.,161.,absf(x-seam)))
 		if seam in [12320,25120,27680]:lift=0.
 		if under and lift<=0.:continue
 		var alpha:=1. if under else 1.-lift*.946
@@ -148,15 +161,10 @@ func joins(layer):
 		elif seam==12320 and x>=12000:
 			tiled_corner(layer,pos.x+96,5,-1,Color("526660"),alpha)
 		elif seam==13600:
-			# Walk around a blind corner. The warm edge of the wall
-			# anticipates the booth, while the green edge follows us out.
-			var left:=13560-535*smoothstep(13519,13672,x)
-			var right:=13643+640*(1-smoothstep(13524,13670,x))
-			layer.draw_rect(Rect2(left,0,right-left,720),Color(Color("060609"),alpha))
-			tiled_corner(layer,left,3,1,Color("45574f"),alpha)
-			tiled_corner(layer,right,3,-1,Color("8b5640"),alpha)
-			if not under:light(Vector2(right,270),Vector2(226,683),Color(1,.48,.24,.14))
-			layer.draw_line(Vector2(right,0),Vector2(right,720),Color(Color("966341"),alpha),2.5)
+			var turn:=smoothstep(13518.,13682.,x)
+			pos.x=13600.+(0.5-turn)*24.
+			layer.sprite(props.partition,pos,Vector2(62,757),Vector2(.5,.5),0,Color(Color("44514a").lerp(Color("834e40"),turn),alpha))
+			layer.draw_line(pos+Vector2(30,-360),pos+Vector2(30,370),Color(.65,.43,.28,.7*alpha),2.5)
 		elif seam in [23840,25120,26400,27680]:
 			# Continue the platform or compartment as far as the edge.
 			# Only an opaque passing coach can reveal the next location.
@@ -169,7 +177,11 @@ func joins(layer):
 			layer.sprite(props.sconce,pos,Vector2(151,777),Vector2(.5,.5),0,Color(Color("ae8277"),alpha))
 			if not under:light(pos-Vector2(0,240),Vector2(320,317),Color(1,.32,.062,.21*stage.power))
 		elif seam in [18720,20000]:
-			layer.sprite(props.hotel_door,pos,Vector2(156 if seam==18720 else 196,763),Vector2(.5,.5),0,Color(Color("60444b") if seam==18720 else Color("7f6262"),alpha))
+			# See the numbered leaf edge-on as we walk past its hinge.
+			var open:float=stage.window(x-seam,-282.,-45.,55.,284.)
+			var width:=lerpf(156. if seam==18720 else 185.,94.,open)
+			var tint:=Color("60444b") if seam==18720 else Color("7f6262")
+			layer.sprite(props.hotel_door,pos,Vector2(width,763),Vector2(.5,.5),0,Color(tint.darkened(.19*open),alpha))
 			# The same number is stamped on both sides of the room.
 			if not under:light(pos-Vector2(0,136),Vector2(68,88),Color(1,.54,.17,.26*stage.power))
 
