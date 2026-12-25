@@ -33,6 +33,7 @@ func simulate(start: float, heels: bool, low: bool, frames: int, tag: String) ->
 		var v := 72.0 if T.stair(x) else 144.0
 		x += v*dt*m.walk_speed
 		gait.drive_off=m.drive_off
+		gait.settle=m.settle
 		gait.place(x,m.walk,m.heel,m.crouch,m.waist,m.breath,m.brake)
 		if hold: check(x==was_x,"root drift")
 		if frames<10: check(m.sight<0.6,"tap should not repel")
@@ -65,7 +66,7 @@ func _init():
 	for h in [true,false]:
 		for t in [0.0,T.UP-104,T.DOWN-104]:
 			for i in 24:
-				for duration in [4,17,57]:
+				for duration in [4,17,57,180]:
 					simulate(t+i*T.STEP/8,h,false,duration,"flat" if t==0.0 else "stair")
 		for i in 12: simulate(i*T.STEP/6,h,true,42,"low")
 	check(largest["stair knee/frame"]<12.0,"stair knee discontinuity")

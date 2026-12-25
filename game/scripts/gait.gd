@@ -33,6 +33,7 @@ var load_shift := 0.0
 var drive_off := 0.
 var compression := 0.
 var support := 0.
+var settle := 0.
 var shoe_mix := 0.0
 var floor_world := 0.0
 var step_left := 0
@@ -69,10 +70,10 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 		var local_phase := fposmod(phase+i,2)
 		# Finish settling the airborne step before the first new support.
 		# Using the braking weight after it landed dragged the shoe.
-		var settle:=walk
+		var stride:=walk
 		if threshold>=0 and local_phase>=1:
-			settle*=1-smoothstep(0,.24,threshold)
-		place_foot(legs[i],floori(phase-local_phase+0.5),local_phase,x,settle,heel,stairs)
+			stride*=1-smoothstep(0,.24,threshold)
+		place_foot(legs[i],floori(phase-local_phase+0.5),local_phase,x,stride,heel,stairs)
 		if run>0:
 			sprint(legs[i],local_phase,soles[i],run)
 		elif soles[i]<1:
@@ -104,6 +105,9 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 	hip = Vector2(-3.0+load_shift*0.6 + sin(cycle*2.0-0.6)*2.7*walk + 7.0*brake - (23.0+11.0*(1.0-walk))*crouch,
 		lift+(bob+2.2)*walk + 3.0*brake + (58.0+35.0*(1.0-walk))*crouch + 3.0*turn + 0.34*breath)
 	hip.x += support*15. + free*drive_off*7.
+	# After the first pivot, settle back as far as the rear toe allows.
+	# Preserve both foot marks and recompute the knees under the new load.
+	hip+=Vector2(-6.3,4.1)*free*settle*(1.-walk)
 	hip.y += 8.6*compression + 1.8*absf(support)
 	if sit>0:
 		hip=hip.lerp(Vector2(-42 if not perched else -34,-148 if not perched else -189)+Vector2(0,.64*breath),sit)
@@ -243,7 +247,7 @@ func place_foot(l: Leg, n: int, f: float, x: float, walk: float, heel: float, st
 	# appropriate tread instead of freezing in the air.
 	var center := lerpf(a,b,progress)
 	var ground_y := lerpf(ay,by,u_y)
-	var settle := (1.0-walk)*sin(PI*u)
+	var settle_step := (1.0-walk)*sin(PI*u)
 	var free_lift := sin(PI*u)*lerpf(29.0,22.0,heel)*(1.0 + 0.32*cos(PI*u))
 	if walk>=0.99999 or u<=0.0:
 		l.landing = -1000
@@ -275,7 +279,7 @@ func place_foot(l: Leg, n: int, f: float, x: float, walk: float, heel: float, st
 		var gap := catch-fixed
 		if l.landing_side!=0.:
 			catch = fixed+l.landing_side*maxf(25.,gap*l.landing_side)
-		center = lerpf(center,catch,settle)
+		center = lerpf(center,catch,settle_step)
 	var roll_in := lerpf(-0.22,-0.12,heel)
 	var roll_out := lerpf(0.46,0.32,heel)
 	var pivot_x := 10.0

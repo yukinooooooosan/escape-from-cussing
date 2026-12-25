@@ -37,6 +37,9 @@ var shrug := 0.0
 var crouch := 0.0
 var grip := 0.0
 var glance := 0.0
+var catch_breath:=0.
+var settle:=0.
+var check_low:=0.
 
 func reset(high: bool) -> void:
 	heel = float(high)
@@ -84,8 +87,17 @@ func tick(d: float, press: bool, cycle: float, high: bool, low: float, waiting :
 	breath = sin(clock*2.42) + sin(clock*4.84-0.6)*0.16
 	# First listen with the chin raised. After a longer pause the free
 	# shoulder relaxes and the other hand draws up the bag by its strap.
+	# A small intake when she first sees behind her. On a long pause
+	# let the load settle, then check the ground behind her once. The
+	# envelopes decay rather than resetting if the button is released.
+	var intake:=smoothstep(.23,.49,press_time)*(1.-smoothstep(.63,1.14,press_time))
+	var lean:=smoothstep(.72,1.56,press_time)*(1.-smoothstep(2.6,4.11,press_time))
+	var downward:=smoothstep(1.58,1.99,press_time)*(1.-smoothstep(2.09,2.74,press_time))
+	catch_breath=damp(catch_breath,intake if not running else .0,14.,d)
+	settle=damp(settle,lean if not running else .0,6.5,d)
+	check_low=damp(check_low,downward if not running else .0,9.6,d)
 	var still := smoothstep(.91,1.15,press_time)*(1.0-walk)
-	var tug := pow(maxf(0.0,cos(press_time*1.39-3.62)),5.5)*still
+	var tug := pow(maxf(0.0,cos(press_time*1.39-3.62+.23*sin(press_time*1.12))),5.5)*still
 	grip = damp(grip,tug,10.5,d)
 	shrug = damp(shrug,pow(maxf(0.0,cos(press_time*1.16-2.45)),12.0)*still,11.0,d)
 	glance = damp(glance,still*sin(press_time*1.37-.45)*.83,6.0,d)

@@ -270,6 +270,7 @@ func _ready() -> void:
 func pose() -> void:
 	var m := motion
 	gait.drive_off = m.drive_off
+	gait.settle = m.settle
 	gait.place(ground_x,m.walk,m.heel,m.crouch,m.waist,m.breath,m.brake)
 	body_turn = maxf(maxf(m.shoulder,turn_back),.88*rear)
 	fabric = PALETTE[dress][0]
@@ -279,6 +280,7 @@ func pose() -> void:
 	var swing := gait.sway
 	var inhale := -m.breath*(1.35-0.52*m.walk)
 	inhale+=acting.slow_air*2.21*sin(m.clock*1.66+.6)
+	inhale+=-3.3*m.catch_breath+1.42*m.settle
 	roll = 0.063 + 0.035*m.walk + 0.024*swing + 0.011*m.breath + 0.082*m.brake - 0.156*m.shoulder + (0.73+0.22*(1.0-m.walk))*m.crouch + fallen*0.33
 	roll-=rear*(.064+.045*sin(4*PI*gait.threshold+.65))
 	roll += .212*sprint+.335*fall_mass+.42*bending-.18*attention-.09*flinch+.103*nod-.103*turn_back
@@ -286,12 +288,14 @@ func pose() -> void:
 	roll += .021*lerpf(.78,1.3,m.heel)*sin(gait.cycle-.49)*m.walk*(1.-sprint)
 	loose_wave=Acting.envelope(wave,.025,.36,1.02,1.50) if glass_reach<0 else 0.
 	roll += acting.lean-.042*loose_wave+.031*acting.bashful
+	roll+=.049*m.catch_breath-.075*m.settle+.024*m.grip
 	waist = gait.hip + Vector2(1.2*swing,-46).rotated(roll*0.46)
 	neck = waist + Vector2(0,-109.0+inhale).rotated(roll) + Vector2(-7.0*m.shoulder,0)
 	neck.y+=sprint*2.44*sin(2*gait.cycle-.5)+vanishing*1.41*sin(m.clock*5.46)
 	chest_width = 80.0 + 43.0*body_turn + 2.0*m.breath
 	shoulder = neck + Vector2(-10 - 33*body_turn - (6+9*sprint)*swing,21.5 + 2.3*swing + inhale - 4*m.shrug).rotated(roll)
-	shoulder+=Vector2(4,-7)*listening
+	shoulder+=Vector2(4,-7)*listening+Vector2(4.7,-4.3)*m.catch_breath
+	shoulder+=Vector2(-2.7,3.6)*m.settle+Vector2(-3.6,-4.2)*m.grip
 	shoulder+=Vector2(-9,-2.8)*rear+Vector2(-1,4)*gait.transfer
 	far_shoulder = neck + Vector2(2 + 41*body_turn + (6+9*sprint)*swing,22 - 2*swing + inhale).rotated(roll)
 	far_shoulder+=Vector2(8,0)*rear+Vector2(1,-4)*gait.transfer
@@ -301,6 +305,7 @@ func pose() -> void:
 	far_shoulder+=Vector2(-2.,3.)*acting.shoulder_sag+Vector2(2.7,1.7)*acting.carriage
 	shoulder+=Vector2(5.,-9.)*acting.wince+Vector2(1.3,-1.6)*acting.shiver
 	far_shoulder+=Vector2(-4.,-4.)*acting.wince
+	far_shoulder+=Vector2(2.,-3.)*m.catch_breath+Vector2(2.3,5.7)*m.settle
 	blink = pow(maxf(0.0,cos(m.clock*1.47+0.5*sin(m.clock*1.1)-2.97)),462.0)
 	blink=maxf(blink*(1-smoothstep(.02,.27,meet)),acting.blink)
 	blink=maxf(blink,Acting.envelope(wave,.33,.407,.45,.535))
@@ -407,7 +412,8 @@ func draw_turning_shoe(l:Gait.Leg,i:int,shoe:String,w:float,h:float):
 	var lace := lerpf(lerpf(15./w,.275,face),.405,close)
 	var x := Gait.turned_ankle(l)-width*lace
 	var heel_down := 1.-smoothstep(10.,55.,l.pivot.x)
-	var base := l.foot_origin+Vector2(x,heel_down*(4.*face+2.*close)).rotated(angle)
+	var gap:=lerpf(1.2*face+.6*close,1.64*face+1.73*close,1.-heel_down)
+	var base := l.foot_origin+Vector2(x,gap).rotated(angle)
 	# Small overlaps conceal the seam; avoid drawing ghost soles.
 	var middle := smoothstep(.13,.34,u)
 	var end := smoothstep(.61,.83,u)
@@ -427,12 +433,23 @@ func draw_ankle(l:Gait.Leg,i:int,bare:bool,shin:Vector2):
 	var colors:=PackedColorArray()
 	var sz:=Vector2(58,36) if bare else Vector2(59,33.5)
 	var cx:=.22 if bare else .19
+	var across:=smoothstep(.06,.53,l.facing) if bare else 0.
+	var forward:=smoothstep(.46,.89,l.facing) if bare else 0.
+	var opening:=Gait.turned_ankle(l)
+	var height:=lerpf(36.,28.,across)+4.*forward
 	for j in 17:
 		var v:=j/16.0
 		var flex:=smoothstep(.025,.63,v)
 		for k in 5:
 			var u:=k/4.0
 			var fixed:=l.foot_origin+Vector2(u*sz.x,(v-1)*sz.y-(4.2 if bare else 0.0)).rotated(l.foot_angle)
+			if across>0.:
+				# The hem of a slipper pivots with the ankle. Keep the visible
+				# heel in its opening as the long bare foot turns into depth.
+				var back:=opening-lerpf(12.,10.,forward)
+				var side:=back+u*lerpf(45.,22.,forward)
+				var point:=Vector2(side,(v-1)*height-8.-forward*6.)
+				fixed=fixed.lerp(l.foot_origin+point.rotated(l.foot_angle),across)
 			var calf:=l.ankle+shin*(v*32-11)+shin.orthogonal()*(u-cx)*60
 			pts.append(calf.lerp(fixed,flex))
 			var light:=.78+.22*smoothstep(.02,.31,u)
@@ -568,16 +585,21 @@ func draw_hanging_arm() -> void:
 	var upper := -swing*0.225 + 0.081 - 0.28*m.crouch - 0.23*m.waist + 0.055*m.grip
 	upper=lerpf(upper,-.067-.084*gait.sway,acting.arm_tone)+.033*acting.carriage
 	upper-=rear*(.23+.092*sin(4*PI*gait.threshold))
+	upper-=.155*m.catch_breath+.109*m.settle
 	var elbow := arm_top + Vector2(0,95).rotated(upper)
 	var lower := -0.145 - 0.19*cos(gait.cycle-0.38)*m.walk - 0.3*m.crouch + 0.025*m.shoulder + 0.08*m.glance + 0.017*m.breath
 	lower-=.26*acting.arm_tone+.06*acting.carriage
 	lower+=rear*(.17+.14*sin(4*PI*gait.threshold))
+	lower+=.34*m.catch_breath+.41*m.check_low-.172*m.settle
 	var tip := elbow + Vector2(0,106).rotated(lower)
 	var points := PackedVector2Array()
 	for j in 13:
 		var t := j/12.0
 		var mid := arm_top.lerp(elbow,t*2.0) if t<0.5 else elbow.lerp(tip,t*2-1)
-		var tangent := Vector2.RIGHT.rotated(lerpf(upper,lower,smoothstep(0.37,0.66,t)))*21.0
+		var wrist:=smoothstep(.72,1.,t)
+		var flex:=.42*m.catch_breath+.18*m.check_low-.08*m.settle
+		mid+=Vector2(-14.,-11.)*wrist*flex
+		var tangent := Vector2.RIGHT.rotated(lerpf(upper,lower,smoothstep(0.37,0.66,t))+wrist*flex)*21.0
 		points.append(mid-tangent)
 		points.append(mid+tangent)
 	strip(tex,points,PackedColorArray([fabric*far_tint]))
@@ -595,6 +617,7 @@ func draw_grip() -> void:
 		mid.x -= (10.+6.*sin(PI*t))*rear + 6.*gait.transfer*bend
 		var wrist:=sin(PI*t)*(m.grip+.89*flinch)
 		mid+=Vector2(-4.2,-8.3)*wrist
+		mid+=Vector2(-3.,-5.)*sin(PI*t)*m.grip+Vector2(6.,-.5)*m.catch_breath*bend
 		mid.y += (-3.0*m.shrug+m.breath)*sin(PI*t) - 2.4*bend*m.shoulder
 		var d := Vector2(38.0-m.shoulder*4.0,0).rotated(roll*0.78+0.05*gait.sway)
 		# Tuck the fist out of sight around the front of the blouse.
@@ -614,7 +637,8 @@ func place_purse() -> void:
 	mid.x-=hands_free*21+rear*7*sin(4*PI*gait.threshold-.62)
 	var tug:=m.grip+.89*flinch
 	var grip := shoulder + Vector2(24.0-3.8*tug,23.0-7.9*tug).rotated(roll)
-	grip.x-=22*rear
+	grip.x-=22*rear+4.*m.grip
+	grip.y-=4.3*m.grip
 	# The strap slides inwards under the fingers as the bag comes up.
 	var front:=neck+Vector2(27.-15.*body_turn,106.+sin(m.clock*3.)*2.).rotated(roll)
 	mid+=Vector2(7.2,-1.)*acting.carriage
@@ -686,6 +710,10 @@ func place_head():
 	tilt += (0.008+0.088*m.shrug-0.075*m.glance)*dir + .065*pace*dir - .046*turn_arc + fallen*0.38
 	tilt+=look_down+acting.chin+nod*.16-.13*attention+.043*sprint*sin(gait.cycle*2-1.38)
 	center+=Vector2(2,4)*nod+Vector2(-1,2)*fall_mass+Vector2(4,-1)*sprint
+	# Let the eyes clear the shoulder on the intake. The head stays
+	# behind the retreating shoulder for a beat on the way back.
+	tilt+=.082*m.catch_breath-.126*m.check_low
+	center+=Vector2(-5.,2.)*m.check_low+Vector2(-3.,-2.7)*m.catch_breath
 	if cropped:center.x+=6.4*dir
 	center.x-=9.*crown
 	width-=7.*crown

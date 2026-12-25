@@ -4,7 +4,8 @@ extends RefCounted
 const FPS:=15
 const CHANNELS:=[
 	"clock","look","eyes","shoulder","waist","walk","brake","heel",
-	"hair","skirt","purse","breath","shrug","grip","glance","drive_off","head_speed"
+	"hair","skirt","purse","breath","shrug","grip","glance","drive_off","head_speed",
+	"catch_breath","settle","check_low"
 ]
 
 class Take:
