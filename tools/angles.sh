@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Split the transparent angle sheets. First argument is the directory
-# containing back.png, turn.png, hands.png and bough.png. Existing side views remain unchanged.
+# containing back.png, turn.png, hands.png, bough.png and reader.png. Existing side views remain unchanged.
 set -eu
 out="$(dirname "$0")/../game/art/actor"
 cut_sheet() {
@@ -27,3 +27,9 @@ done
 # Retain the open gaps between the petals on the foreground bough.
 convert "$1/bough.png" -channel A -level '19%,91%' +channel -filter Lanczos \
   -resize 840x560 -strip -depth 8 -define png:color-type=6 "$out/../props/bough.png"
+# The reaching toe crosses the centre line of the paper.
+for cell in "8 715x512+0+0" "9 766x512+770+0" "10 916x512+0+512" "11 620x512+916+512"; do
+  read -r index crop <<< "$cell"
+  convert "$1/reader.png" -crop "$crop" +repage -channel A -level '29%,94%' +channel \
+    -trim +repage -filter Lanczos -resize x455 -strip -depth 8 "PNG32:$out/../people/reach$index.png"
+done

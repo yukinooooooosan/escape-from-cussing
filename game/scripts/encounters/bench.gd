@@ -15,11 +15,12 @@ func prompt(r)->String:
 
 func draw_actor(stage,b):
 	if b.spent:stage.reader(BENCH-25,592,254)
-	else:stage.reach(b,TELL)
+	else:stage.bench_actor.draw(stage,b)
 
 func advance(r,b,dt:float):
 	if b.t<0:
 		if b.start-r.x>TELL:return
+		b.warning_age+=dt
 		if not b.warn:
 			b.warn=true
 			r.say("watch",1.14)

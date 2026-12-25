@@ -67,6 +67,7 @@ class Beat:
 	var target:float
 	var t:=-1.0
 	var warn:=false
+	var warning_age:=0.
 	var resolved:=false
 	var spent:=false
 	var stop:=0.0

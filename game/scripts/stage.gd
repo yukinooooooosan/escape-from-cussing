@@ -18,6 +18,7 @@ const ORIGIN:=-480.0
 const SIGN_FONT=preload("res://ui/inscription.otf")
 var run:Run
 var actor:=A.new()
+var bench_actor:=preload("res://scripts/bench_actor.gd").new()
 var shadow:=preload("res://scripts/other_self.gd").new()
 var carriage:=preload("res://scripts/carriage.gd").new()
 var glass:=preload("res://scripts/looking_glass.gd").new()
@@ -49,7 +50,7 @@ func _ready() -> void:
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	for n in ["bench","seat","trunk","trunk_front","branch","bough","leaves","curtain","glow","pool","grad","grain","mist","filmpark","film_a","film_b","taxi0","taxi1","stool","filmnight","filmtaxi","filmrow","bridge","strap","tread","sconce","hotel_door","cloaks","lintel","partition","girder","pole","bank","door","key","frock"]:
 		props[n]=load("res://art/props/"+n+".png")
-	for i in 8: people[i]=load("res://art/people/reach%d.png"%i)
+	for i in 12: people[i]=load("res://art/people/reach%d.png"%i)
 	for name in ["friend0","friend1","friend2","red","hawk0","hawk1","hawk2","crowd0","crowd1","crowd2","crowd3","crowd4","rise0","rise1","rise2","rise3","guest0","guest1","guest2","hand0","hand1","hand2","hand3","hand4","hand5","rear0","rear1","rear2","rear3","rear4","cross_face","cross_mask","cross_shirt","cross_arm","cross_leg","cross_boot"]:
 		people[name]=load("res://art/people/"+name+".png")
 	glass.stage=self
@@ -534,138 +535,6 @@ func reader(x:float,base:float,h:float,lit:=1.0,amount:=1.0):
 	glow(scr-Vector2(3,49),Vector2(49,45),Color(.54,.83,1,.48*light))
 	glow(scr,Vector2(48,18),Color(.76,.91,1,.88*light))
 	draw_line(scr-Vector2(9,1),scr+Vector2(13,2),Color(.72,.92,1,light),3.8,true)
-
-func dropped_phone(b:Run.Beat):
-	var t:=b.t
-	if run.cause=="bench":t=minf(1.16,t+run.aftershock())
-	if t<.04 or t>1.80:return
-	var fall:=smoothstep(.04,.87,t)
-	var up:=smoothstep(1.19,1.47,t)
-	var rest:=Vector2(b.target+34-b.lead*.8,598)
-	var fly:=Vector2(BENCH-100,477).lerp(rest,fall)
-	fly.y-=53*sin(PI*fall)+11*sin(PI*smoothstep(.87,1.12,t))
-	var pos:=fly.lerp(Vector2(BENCH-154-b.lead*.24,424),up)
-	pos=pos.lerp(Vector2(BENCH-58,438),smoothstep(1.46,1.83,t))
-	pos.y-=19*sin(PI*up)
-	var a:=window(t,.04,.16,1.61,1.89)
-	var turn:=-.93-2.2*fall+2.66*up
-	var tilt:=.86-.51*fall+.38*up
-	var lit:=window(t,.78,.91,1.34,1.74)
-	ellipse(Vector2(pos.x,607),Vector2(24,3),Color(.03,.04,.05,.8*fall*(1-up)))
-	glow(Vector2(pos.x,604),Vector2(109,23),Color(.66,.91,.98,.52*lit))
-	glow(pos,Vector2(73,45),Color(.35,.79,.95,.56*lit))
-	draw_set_transform(pos,turn,Vector2(1,tilt))
-	draw_rect(Rect2(-18,-11,36,22),Color(.56,.55,.47,a))
-	draw_rect(Rect2(-17,-10,34,20),Color(.019,.021,.025,a))
-	draw_rect(Rect2(-13,-8,26,15),Color(.63,.83,.91,lit*a))
-	draw_line(Vector2(-11,0),Vector2(-2,0),Color(.15,.37,.47,lit*a),1.55)
-	draw_circle(Vector2(15,0),1,Color(.59,.68,.77,a))
-	draw_set_transform(Vector2.ZERO)
-
-func reach(b: Run.Beat,tell:float) -> void:
-	var until := b.start-vx
-	var t := b.t
-	if not b.warn:
-		reader(BENCH-25,592,254)
-		return
-	var anticipation := maxf(1.0-smoothstep(51,tell,until),smoothstep(-.22,.01,t))
-	var caught:=run.lunge() if run.cause=="bench" else .0
-	var phase := 4 if anticipation<.49 else 1
-	var scale_y := .55 if phase==0 else (.49 if phase==4 else .56)
-	var placed := BENCH-118.0
-	var y := 594.0
-	var shift := -4.0*anticipation
-	var fall:=smoothstep(.75,1.12,t)
-	if t>=0:
-		var rise := smoothstep(0,.35,t)
-		scale_y += .048*rise
-		shift-=18*rise
-		y+=12*rise
-		if t>=.068:
-			var load_leg:=smoothstep(.066,.228,t)
-			phase=5
-			scale_y=.508+.031*load_leg
-			placed=BENCH-161.0-11*load_leg
-			shift=0.0
-		if t>=.225:
-			phase=2
-			scale_y=.607
-			placed=BENCH-194.0-11*smoothstep(.225,.386,t)
-		if t>=.385:
-			phase=3
-			placed=lerpf(BENCH-218.0,b.target+5,smoothstep(.385,.55,t))
-			scale_y=.615
-		if t>=1.012:
-			phase=6
-			placed=b.target+18.0
-			scale_y=.627
-		y+=17.0*smoothstep(.38,.63,t)
-	# He catches his balance, checks whether anyone noticed and
-	# pretends to be reading the screen again. Never retrigger.
-	if t>=1.375:
-		phase=5
-		placed=lerpf(BENCH-174,BENCH-144,smoothstep(1.31,1.62,t))
-		y=606
-		fall=0
-		scale_y=.538
-	if t>=1.62:
-		phase=4 if t<1.93 else 0
-		placed=BENCH-124
-		shift=0
-		anticipation=1-smoothstep(1.62,2.14,t)
-		y=594
-		scale_y=.5 if phase==4 else .55
-	var vanish:=smoothstep(2.19,2.38,t)
-	# Let him put a foot out if his target stopped early, but still
-	# miss by the full stopping distance at the instant of contact.
-	var extra:=b.lead*.80*window(t,.061,.56,1.13,1.65)
-	placed-=extra
-	if t>=1.375:
-		placed+=extra*.45
-	shift+=7*smoothstep(1.33,1.61,t)
-	var tex:Texture2D=people[phase]
-	var wh:=tex.get_size()*scale_y
-	var anchor:=Vector2(placed+shift+13*fall,y)
-	var pts:=PackedVector2Array()
-	var tint:=PackedColorArray()
-	var c:=6
-	for j in 9:
-		var v:=j/8.0
-		for k in c:
-			var u:=k/float(c-1)
-			var q:=Vector2(u*wh.x,(v-1)*wh.y)
-			var lever:=1.0-smoothstep(.32,.92,v)
-			if phase==0: q.y-=(21.0*anticipation+1.4*sin(now*2.8))*lever
-			if phase==4: q.y+=(18.0*(.79-anticipation)+sin(now*2.8))*lever
-			if phase==1:
-				q.y+=(17.0*(1-anticipation)-14*anticipation)*lever
-				q.x-=12*anticipation*lever
-			if phase==5:
-				q.x-=(1-u)*13.0*smoothstep(.066,.22,t)*lever
-				q.y+=(1.0-u)*29*(1.0-smoothstep(.066,.22,t))*lever
-			if phase==2:
-				q.x-=(1-u)*14.0*smoothstep(.23,.37,t)
-				q.y+=(1-u)*23.0*(1.0-smoothstep(.22,.32,t))*lever
-			if phase==3:
-				q.y+=fall*146.0*(1.0-u)*lever
-				q.y-=caught*72*lever*pow(1-u,3)
-				q.x-=caught*29*lever*pow(1-u,2)
-				q.x+=fall*14*lever-32.0*smoothstep(.46,.93,v)*(1.0-u)
-			if phase==6:
-				var pickup:=smoothstep(1.19,1.47,t)*(1-smoothstep(.03,.28,u))
-				q.y+=(-38+62*smoothstep(1.01,1.22,t))*(1.0-u)-198*pickup
-				q.x+=pickup*(69+b.lead*.6)
-				q.x-=21.0*(1-u)*smoothstep(.27,.99,u)
-			q.y-=vanish*27*lever
-			pts.append(q+anchor)
-			var light:=.91+.16*anticipation+.28*(1.0-u)*smoothstep(0,.28,t)
-			tint.append(Color(light,light*.92,light*.85,1-smoothstep(.31,.98,vanish)))
-	glow(Vector2(BENCH-34,y),Vector2(226,28),Color(.01,.01,.01,.8*(1-vanish)))
-	if vanish>0:reader(BENCH-25,592,254,smoothstep(2.23,2.38,t),smoothstep(.0,.51,vanish))
-	var lightup:=smoothstep(-.035,.085,t)*(1.0-smoothstep(.37,.85,t))
-	glow(Vector2(BENCH-147,416),Vector2(245,178),Color(.96,.62,.34,.21*lightup))
-	strip(tex,pts,tint,c)
-	dropped_phone(b)
 
 func swing_reflection(bob:Vector2,width:float,t:float):
 	# Only the puddle remembers the reader on the bench. The reflection
