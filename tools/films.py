@@ -12,9 +12,9 @@ import tempfile
 NAME = '女装ハッテン場からの脱出 〜Escape from Cruising〜'
 SCENES = [
     (0, '店の外'), (2.30, '女装バー'), (20.05, '深夜の繁華街'), (46.10, '夜桜の公園'),
-    (98.93, '公衆トイレ'), (112.08, '成人映画館'), (152.95, 'ラブホテル'),
-    (177.12, '女装サロン'), (198.32, '郊外の駅'), (211.42, '終電'),
-    (225.60, '帰り道'), (248.27, '暗闇と光'), (275.43, 'タイトル')
+    (94.17, '公衆トイレ'), (109.12, '成人映画館'), (154.70, 'ラブホテル'),
+    (174.15, '女装サロン'), (197.30, '郊外の駅'), (210.40, '終電'),
+    (225.60, '帰り道'), (245.00, '暗闇と光'), (275.43, 'タイトル')
 ]
 
 
@@ -31,14 +31,14 @@ def inspect(path):
 def encode(source, output, part):
     video, _, _ = inspect(source)
     total = int(video['nb_frames'])
-    assert abs(total - 8458) <= 2, 'Record the complete default 30 Hz route first.'
+    assert abs(total - 8427) <= 2, 'Record the complete default 30 Hz route first.'
     vf = 'scale=in_range=full:out_range=tv,format=yuv420p'
     argv = ['ffmpeg', '-nostdin', '-loglevel', 'error', '-threads', '1', '-filter_threads', '1']
     audio = []
     if part == 'salon':
         at, length = 166.5, 34.6
         title = 'ラブホテルから女装サロン、駅へ'
-        chapters = [(0, 'ラブホテル'), (177.12-at, '女装サロン'), (198.32-at, '郊外の駅')]
+        chapters = [(0, 'ラブホテル'), (174.15-at, '女装サロン'), (197.30-at, '郊外の駅')]
         argv += ['-ss', str(at), '-t', str(length)]
         vf += ',fade=t=in:d=0.28,fade=t=out:st=34.2:d=0.4'
         audio += ['-af', 'afade=t=in:d=0.25,afade=t=out:st=34.1:d=0.47']

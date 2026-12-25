@@ -7,10 +7,10 @@ import numpy as np
 
 # Times for the default, uncut qa/movie.gd run at 30 fps.
 ROUTE = [('title', .2, 1.80), ('bar', 2.30, 19.50), ('street', 21, 45),
-         ('park', 46.55, 98.5), ('stall', 100.2, 112), ('cinema', 114, 152.90),
-         ('hotel', 153, 177), ('salon', 178, 197.4), ('station', 198.4, 212),
-         ('train', 214.5, 224.0), ('home', 228, 242), ('black', 249, 253),
-         ('chase', 254, 268.3), ('light', 269, 281)]
+         ('park', 46.55, 94.1), ('stall', 96.5, 108.9), ('cinema', 111, 154.3),
+         ('hotel', 155, 173.6), ('salon', 175, 197), ('station', 198.4, 210),
+         ('train', 214.5, 223.0), ('home', 228, 242), ('black', 247, 252),
+         ('chase', 253, 268.3), ('light', 269, 280.7)]
 
 
 def db(amp):
