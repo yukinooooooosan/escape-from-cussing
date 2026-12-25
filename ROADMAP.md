@@ -2,7 +2,7 @@
 
 ## 背景のつなぎ目を改修
 
-`enhancement/continuous-backdrops` の c1de0ae で屋外の路面と橋、4d5a672 で映画館と屋内の出入口を調整。[通過画面の比較](docs/PASSAGES.md)を参照。公開版は変更していない。
+`enhancement/continuous-backdrops` の c1de0ae で屋外の路面と橋、4d5a672 で映画館と屋内の出入口を調整。[通過画面の比較](docs/PASSAGES.md)を参照。すみれの一枚絵と合わせて 135f4c0 を gh-pages の abc998a に反映。
 
 ## バーの一枚絵と境界点検
 

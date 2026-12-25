@@ -1,10 +1,16 @@
 # 『女装ハッテン場からの脱出 〜Escape from Cruising〜』開発記録
 
+## バーの一枚絵と背景のつなぎ目を公開
+
+- 開発ブランチ `enhancement/continuous-backdrops` の 135f4c0 を [GitHub Pages](https://yukinooooooosan.github.io/escape-from-cussing/?v=135f4c0) に反映。配信コミットは `gh-pages` の abc998a。main はそのまま。
+- 通常・版番号付きの両方で配信 HTML が一致し、配信された index.pck は通し確認した Web 出力と全 37,135,516 バイトが一致。sumire.webp、sumire.gd、pavement.gd を含む。
+- 公開先を Chromium 844×390 のタッチ環境で確認。縦起動から横へ、タイトル、長押しと解放、複数指、回転中の中断、タブ移動と復帰に成功。初回の WebGL 初期化失敗は古い DISPLAY 指定を外して再検証。冒頭の比較には新しい背景を使った Godot の bye_0070 を別途指定し、旧版の比較基準は保持。スマホ実機は未確認。
+
 ## 背景のつなぎ目　enhancement/continuous-backdrops
 
 - 691a75c から分岐。c1de0ae で繁華街、園路、橋、帰り道を調整。4d5a672 でトイレの角、客席、ホテルから駅までの照明を調整。[同じ位置での比較](docs/PASSAGES.md)。
 - Godot 4.8 で qa/check.py、qa/subtitles.py、qa/occlusion.gd（47カット）を通過。qa/joins.gd で LIGHT 到達。変更前後の frames.tsv 全126件が一致。14か所の通過動画を確認。
-- Web 書き出し後、Chromium 844×390 で qa/web_replay.py --mobile --reseat を完走。26回の押下・解放を再生し、二度の座り直しを経て鍵を受け取り LIGHT 到達。実機未検証。push と Pages 更新はしていない。
+- Web 書き出し後、Chromium 844×390 で qa/web_replay.py --mobile --reseat を完走。26回の押下・解放を再生し、二度の座り直しを経て鍵を受け取り LIGHT 到達。実機未検証。公開結果は上記を参照。
 
 ## すみれの一枚絵　enhancement/sumire-panorama
 
