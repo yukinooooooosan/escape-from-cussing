@@ -29,7 +29,7 @@ func _draw():
 	if x>22000 and x<22600:reflecting()
 	if x<5880: city()
 	if x>5090 and x<6830: blossom()
-	if stage.on_screen(11372,611):
+	if x<12000 and stage.on_screen(11372,611):
 		var pivot:=Vector2(11412,85)
 		sprite(props.branch,pivot,Vector2(653,311),Vector2(.45,.38),-.15+.022*sin(1.84*t),Color("ac9eaf"))
 		sprite(props.branch,pivot+Vector2(-54,88),Vector2(566,183),Vector2(.36,.38),.071+.026*sin(1.52*t),Color("cfa6ad"))
@@ -40,6 +40,16 @@ func _draw():
 
 func light(p:Vector2,size:Vector2,c:Color):
 	draw_texture_rect(props.glow,Rect2(p-size*.5,size),false,c)
+
+func tiled_corner(edge:float,count:int,dir:int,tone:Color):
+	for i in count:
+		var p:=Vector2(edge+dir*(48+i*96),357)
+		var col:=tone*pow(.51,i)
+		col.a=1
+		sprite(props.partition,p,Vector2(97,762),Vector2(.5,.5),0,col)
+	var span:=count*96
+	var start:=edge-span if dir<0 else edge
+	draw_texture_rect(props.grad,Rect2(start,-5,-dir*span,750),false,Color(.01,.015,.022,.72))
 
 func joins():
 	# All architectural joins have different widths and profiles. With
@@ -64,11 +74,18 @@ func joins():
 			var tone:=Color("98818d").lerp(Color.BLACK,dark)
 			var w:=58.0 if seam==3360 else 84.0
 			sprite(props.pole,pos,Vector2(w,760),Vector2(.5,.5),0,tone)
-		elif seam in [12320,13600]:
-			var color:=Color("526660") if seam==12320 else Color("605a5c")
-			for i in 2:
-				sprite(props.partition,pos+Vector2(i*96-48,0),Vector2(97,762),Vector2(.5,.5),0,color)
-			draw_texture_rect(props.grad,Rect2(pos.x-97,-5,194,750),false,Color(.01,.015,.022,.8))
+		elif seam==12320 and x>=12000:
+			tiled_corner(pos.x+96,5,-1,Color("526660"))
+		elif seam==13600:
+			# Walk around a blind corner. The warm edge of the wall
+			# anticipates the booth, while the green edge follows us out.
+			var left:=13560-535*smoothstep(13519,13672,x)
+			var right:=13643+640*(1-smoothstep(13524,13670,x))
+			draw_rect(Rect2(left,0,right-left,720),Color("060609"))
+			tiled_corner(left,3,1,Color("45574f"))
+			tiled_corner(right,3,-1,Color("8b5640"))
+			light(Vector2(right,270),Vector2(226,683),Color(1,.48,.24,.14))
+			draw_line(Vector2(right,0),Vector2(right,720),Color("966341"),2.5)
 		elif seam in [23840,25120,26400,27680]:
 			# Continue the platform or compartment as far as the edge.
 			# Only an opaque passing coach can reveal the next location.

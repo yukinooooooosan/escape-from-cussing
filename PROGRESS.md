@@ -2,7 +2,17 @@
 
 ## 演出強化　enhancement/horror-direction
 
-東京版 a236c3d から分岐。開発成果をこのブランチだけに保存。Pages は東京版。
+### 公園から公衆トイレへ
+
+公園の入口を通り過ぎてから壁を抜けていた。今は看板の下で顔、肩の順に奥を向き、4歩で敷居を越える。[入口の実画面](docs/direction/entrance.jpg)。蛍光灯が消えた瞬間に洗面台側に移り、室内から再開できる。出口ではタイル壁の角を回ると映画館の灯りが見える。
+
+- 建物への入場は自動。個室の長押し範囲と解放時刻は維持。入口で押し続けた場合も、個室には新たな押下が必要。
+- Godot 4.8 で連続描画して確認。qa/windows.gd は441項目、qa/run.gd は128項目で失敗なし。自動操作で約4分11秒〜4分33秒。今回の差分の Web 版と実機は未確認。
+- Pages は演出強化版 90b81fe のまま。以下はその版までの記録。
+
+### 演出強化版 90b81fe
+
+東京版 a236c3d から分岐。
 
 **今回の実画面**　[階段](docs/direction/bridge.jpg) ・ [上映中](docs/direction/cinema.jpg) ・ [姿見](docs/direction/mirror.jpg) ・ [終電](docs/direction/carriage.jpg)
 

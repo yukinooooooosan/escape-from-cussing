@@ -38,6 +38,7 @@ var perched:=false
 var seat_slide:=0.0
 var seat_distance:=0.0
 var threshold:=-1.0
+var shrink:=.128
 var recess:=Vector2.ZERO
 
 func place(x: float, walk: float, heel: float, crouch: float, turn: float, breath: float, brake: float) -> void:
@@ -116,7 +117,7 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 func cross_sill(l:Leg,i:int,heel:float,phase:float):
 	var t:=threshold
 	var depth:=smoothstep(0,1,t)
-	var size:=T.SIZE*(1-.128*depth)
+	var size:=T.SIZE*(1-shrink*depth)
 	var first:=fposmod(phase+i,2.0)>=1
 	var path:=recess.length()
 	var start:=.0
@@ -144,9 +145,9 @@ func cross_sill(l:Leg,i:int,heel:float,phase:float):
 	var pivot:=l.pivot.lerp(Vector2(31,0),travel)
 	var foot:=l.contact+Vector2(31,0)-l.pivot
 	var hidden:=Vector2(-27+i*47,0)
-	var goal:=recess+hidden*T.SIZE*.872
+	var goal:=recess+hidden*T.SIZE*(1-shrink)
 	var world:=(foot*T.SIZE).lerp(goal,travel)
-	world+=(pivot-Vector2(31,0))*lerpf(T.SIZE,.872*T.SIZE,travel)
+	world+=(pivot-Vector2(31,0))*lerpf(T.SIZE,(1-shrink)*T.SIZE,travel)
 	l.surface=(recess.y*(travel-depth))/size
 	l.pivot=pivot
 	l.foot_angle=l.foot_angle*(1-travel)+rise*(.08+.12*cos(PI*u))*signf(recess.x)

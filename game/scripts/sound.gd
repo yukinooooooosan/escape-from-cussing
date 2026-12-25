@@ -70,11 +70,14 @@ func tick(run,dt: float):
 		projector*=1.0-.85*seats
 		goals_pub=caught*.31
 	if run.action==run.Action.CHASE:goals_pub=.41*run.reprise()
+	# Hear the tiled room while the shoes are still visible outside.
+	var room_x:=x
+	if run.entering_park_wc():room_x=lerpf(x,run.BASINS,smoothstep(.12,1.62,run.age))
 	var goals:={
 		"pub":goals_pub+.44*(1-smoothstep(1510,2060,x)),
 		"night":.21*band(x,1640,2130,5340,6240),
-		"park":.35*band(x,5430,6150,11850,12860)+.11*band(x,28500,29000,29650,30960),
-		"hall":.29*band(x,11890,12680,13150,14100)+.18*band(x,16960,17950,22120,22890),
+		"park":.35*band(room_x,5430,6150,11620,12380)+.11*band(x,28500,29000,29650,30960),
+		"hall":.29*band(room_x,11710,12380,13150,14100)+.18*band(x,16960,17950,22120,22890),
 		"reel":projector,
 		"runningwater":bath*.62,
 		"platform":.29*band(x,22200,22930,24650,25530)+.20*band(x,27172,27860,28400,29490),

@@ -199,7 +199,7 @@ func render_state():
 		var pressure:=smoothstep(.0,.16,run.aftershock())*(1-smoothstep(.23,1.13,run.aftershock()))
 		lens.set_shader_parameter("threat",pressure if physical else .0)
 		lens.set_shader_parameter("cold",pressure if not physical else .0)
-		lens.set_shader_parameter("veil",.64*smoothstep(.92,1.28,run.aftershock()))
+		lens.set_shader_parameter("veil",maxf(run.entry_dim(),.64*smoothstep(.92,1.28,run.aftershock())))
 		lens.set_shader_parameter("dawn",stage.ambient())
 	cards.waiting=suspended
 	cards.resume_hold=was_holding

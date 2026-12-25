@@ -2,7 +2,7 @@
 
 **演出強化版**　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
 
-このブランチは `enhancement/horror-direction` です。[公園](docs/direction/bridge.jpg) ・ [映画館](docs/direction/cinema.jpg) ・ [サロン](docs/direction/mirror.jpg) ・ [車窓](docs/direction/carriage.jpg) はこの版を Godot で撮影したものです。GitHub Pages と配布物は従来の[東京版](docs/TOKYO.md)です。
+このブランチは `enhancement/horror-direction` です。[公園](docs/direction/bridge.jpg) ・ [映画館](docs/direction/cinema.jpg) ・ [サロン](docs/direction/mirror.jpg) ・ [車窓](docs/direction/carriage.jpg) はこの版を Godot で撮影したものです。GitHub Pages は演出強化版 90b81fe です。[公衆トイレの出入り](docs/direction/entrance.jpg) の変更はこのブランチにのみ反映しています。配布物は[東京版](docs/TOKYO.md)です。
 
 > 「もう帰っちゃうの？」
 
@@ -29,7 +29,7 @@
 | 夜桜の公園 | 池の橋で振り向く |
 | ![夜桜の下でベンチから伸びる腕](docs/screens/bench.webp) | ![足音が増えた橋の階段](docs/direction/bridge.jpg) |
 
-## 公開中の東京版で遊ぶ
+## 公開中の演出強化版で遊ぶ
 
 [GitHub Pages でプレイ](https://yukinooooooosan.github.io/escape-from-cussing/)。スマホは横向きにして読み込みを待ち、雨の店先で一度タップしてください。旧版が表示される場合は、少し待って再読み込みしてください。
 

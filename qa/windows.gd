@@ -51,6 +51,34 @@ func bath():
 	r.tick(DT,false)
 	check(r.mode==Run.Mode.WALK and r.out_time==0,"late release accepted")
 
+func park_entrance():
+	for hold in [false,true]:
+		var r:=Run.new()
+		r.begin(Run.ENTRY_X-1)
+		r.tick(DT,false)
+		check(r.entering_park_wc(),"automatic entrance")
+		var steps:=0
+		var cut:=false
+		for i in 160:
+			var outside:=r.entering_park_wc()
+			r.tick(DT,hold)
+			for cue in r.cue_queue:
+				if cue[0]=="loafer":steps+=1
+			if outside and not r.entering_park_wc():
+				cut=true
+				check(r.entry_dim()==1 and r.x==Run.BASINS,"cut under dark tube")
+			if r.action==A.FREE:break
+		check(steps==4 and cut and r.require_up==hold,"single passage, no carried press")
+		var heard:=false
+		for i in 240:
+			r.tick(DT,false)
+			for cue in r.cue_queue:
+				if cue[0]=="heavy":heard=true
+			if r.x>=Run.STALL_OPEN:break
+		check(heard and r.checkpoint==Run.BASINS,"visitor audible after entrance")
+		r.tick(DT,true)
+		check(r.action==A.STALL and not r.handoff,"first valid press enters stall")
+
 func stall():
 	for start in [Run.STALL_OPEN-1,Run.STALL_OPEN,Run.STALL-113,Run.STALL_END]:
 		for frames in [1,80,163,164,230,231,232,480]:
@@ -234,6 +262,7 @@ func _init():
 	check(not timed("gaze",.08,.30),"a glimpse is not a stare")
 	check(timed("gaze",.52,1.02),"a stare is enough")
 	bath()
+	park_entrance()
 	stall()
 	cinema()
 	mirrors()

@@ -15,6 +15,7 @@ const WALLS:=[
 	"station","station_b","train","return","arrival","shutters","fence"
 ]
 const ORIGIN:=-480.0
+const SIGN_FONT=preload("res://ui/inscription.otf")
 var run:Run
 var actor:=A.new()
 var shadow:=preload("res://scripts/other_self.gd").new()
@@ -106,10 +107,14 @@ func refresh() -> void:
 		center+=call*(52+focus*(68+maxf(0,vx-run.caller()-518)))
 	if vx>21700 and vx<22650:
 		center+=88*window(vx,21730,22015,22380,22648)*focus
+	var approach:=window(vx,11002,Run.ENTRY_X,11750,12000)
+	center+=131*approach
 	cx=maxf(ORIGIN,vx-center)
 	for shot in Run.Marks.SHOTS:
 		var bounds:Vector4=shot[0]
 		cx=lerpf(cx,shot[1],window(vx,bounds.x,bounds.y,bounds.z,bounds.w))
+	if vx>=12000 and vx<=12840:
+		cx=lerpf(12052,12320,smoothstep(Run.BASINS,12840,vx))
 	# Let the camera descend a little later than the leading foot. On a
 	# prompt turn the upper landing and the pursuer's face stay in frame.
 	cy=-T.level(vx-135*smoothstep(T.DOWN-84,T.DOWN+260,vx))*T.RISE*.32
@@ -121,6 +126,11 @@ func refresh() -> void:
 		cy+=cos(run.mode_time*64.0)*8.0*strength
 	scale=Vector2.ONE
 	position=Vector2(-cx,-cy)
+	if approach>0:
+		var push:=smoothstep(.0,Run.ENTRY_CUT,run.age) if run.entering_park_wc() else 0.
+		scale*=1+.15*approach+.39*push
+		var door:=Vector2(Run.ENTRY_X+Run.ENTRY_PATH.x-cx,370)
+		position=position*scale+door*(Vector2.ONE-scale)-Vector2(69*push,0)
 	if run.action==Run.Action.STALL:
 		# Push in on the bottom edge while his hand tests the lock.
 		# A fixed pivot leaves the strip of visible shoes in the frame.
@@ -162,6 +172,11 @@ func refresh() -> void:
 	actor.scale=Vector2.ONE*T.SIZE
 	actor.rotation=ride*(.011*sin(now*2.5+.55)+.004*sin(now*6.02))
 	var shade:=0.0
+	if run.entering_park_wc():
+		var depth:=smoothstep(0,1,run.threshold())
+		actor.position+=Run.ENTRY_PATH*depth
+		actor.scale*=1-Run.ENTRY_SHRINK*depth
+		shade=.81*smoothstep(.45,1,depth)
 	if run.action in [Run.Action.STALL,Run.Action.BATH]:
 		var inside:=smoothstep(0,1,run.threshold())
 		actor.position=Vector2(run.outside(),T.FLOOR)+run.recess()*inside
@@ -289,7 +304,7 @@ func _draw() -> void:
 			var px:=ORIGIN+1280*i
 			if on_screen(px+640,680):
 				plate(plates[i],px,i)
-	if vx>5090 and vx<13100: park()
+	if vx>5090 and vx<12000:park()
 
 func plate(tex:Texture2D,px:float,index:int) -> void:
 	# Rigid rooms have exactly the same feathered seam. Keep it in
@@ -409,7 +424,21 @@ func park():
 			draw_set_transform(Vector2.ZERO)
 	if on_screen(10534,480):swing(10534)
 	if on_screen(11680):
+		# Keep the enamel sign legible through the push-in. Borrow the
+		# concrete next to the sign for its worn surface.
+		var sign_box:=Rect2(11610,152,166,46)
+		draw_rect(sign_box,Color("ad9f95"))
+		draw_texture_rect_region(plates[9],sign_box,Rect2(790,156,155,42),Color(1,1,1,.5))
+		draw_rect(sign_box,Color("514949"),1.6)
+		draw_string(SIGN_FONT,Vector2(11610,180),"ト イ レ",HORIZONTAL_ALIGNMENT_CENTER,166,26,Color("211c21"))
+		draw_string(SIGN_FONT,Vector2(11610,194),"PUBLIC TOILET",HORIZONTAL_ALIGNMENT_CENTER,166,12,Color("312a26"))
+		for dx in [11616,11770]:
+			for dy in [158,192]:draw_circle(Vector2(dx,dy),1.5,Color("544d47"))
 		var light:=smoothstep(11397,11445,vx)
+		if run.entering_park_wc():
+			light*=1-.72*window(run.age,1.29,1.34,1.37,1.42)-run.entry_dim()
+			var feet:=actor.position
+			glow(feet+Vector2(-14,21),Vector2(113,80),Color(.009,.008,.022,.8),"pool")
 		glow(Vector2(11680,363),Vector2(423,510),Color(.014,.029,.032,.86*(1-light)),"pool")
 		glow(Vector2(11680,255),Vector2(428,231),Color(.83,1,.7,.26*light*power))
 	for k in range(-1,4):
@@ -704,7 +733,7 @@ func swing(x:float):
 		glow(Vector2(bob.x,564+absf(theta)*51),Vector2(177+absf(theta)*70,23),Color(.05,.04,.06,.95))
 
 func front() -> void:
-	if vx>5150 and vx<13050:
+	if vx>5150 and vx<12000:
 		for i in 56:
 			var v:=float(i)
 			var z:=fposmod(i*0.735,1.0)

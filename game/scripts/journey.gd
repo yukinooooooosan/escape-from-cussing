@@ -24,6 +24,14 @@ const DOOR:=1740.0
 const TREE:=5920.0
 const CALL:=2820.0
 const TAXI:=3720.0
+# Follow the path into the painted entrance before cutting to the basins.
+const ENTRY_X:=11604.0
+const ENTRY_PATH:=Vector2(96,-112)
+const ENTRY_SHRINK:=.355
+const ENTRY_START:=.12
+const ENTRY_WALK:=1.52
+const ENTRY_CUT:=1.88
+const BASINS:=12422.0
 const BENCH:=Marks.BENCH
 const FIRST_FOOTSTEP:=Marks.FIRST_FOOTSTEP
 const SPEED:=150.0
@@ -48,7 +56,7 @@ const OTHER_LOSS:=7.0
 const WIG_LOSS:=10.35
 const LAST_HAND:=15.1
 const END_TIME:=22.2
-const SAVES:=[0,2120,6000,7300,9530,12355,13830,15000,17600,18560,20070,21590,22700,25648,28110,31660]
+const SAVES:=[0,2120,6000,7300,9530,BASINS,13830,15000,17600,18560,20070,21590,22700,25648,28110,31660]
 const WEAR_PRIVATE:=0
 const WEAR_SAILOR:=1
 const WEAR_OFFICE:=2
@@ -308,9 +316,17 @@ func shower_open()->float:
 func behind_glass()->bool:
 	return action==Action.BATH and age>=.46 and release_progress()<.56
 
-# Both long holds use one path into depth. 0 = corridor, 1 = inside.
-# A safe exit starts at the last planted posture in the room.
+func entering_park_wc()->bool:
+	return action==Action.ENTRY and x==ENTRY_X
+
+func entry_dim()->float:
+	if action!=Action.ENTRY:return 0
+	return smoothstep(1.48,ENTRY_CUT-.04,age)*(1-smoothstep(ENTRY_CUT+.055,2.29,age))
+
+# 0 = street or corridor, 1 = inside. Only the two long holds
+# retrace the path from the final planted stance on a safe exit.
 func threshold()->float:
+	if action==Action.ENTRY:return clampf((age-ENTRY_START)/ENTRY_WALK,0,1)
 	var shower:=action==Action.BATH
 	var enter:=clampf((age-.035)/(.92 if shower else .96),0,1)
 	var leave:=clampf((release_progress()-(.15 if shower else .11))/(1.37 if shower else 1.09),0,1)
@@ -320,6 +336,7 @@ func outside()->float:
 	return STALL+32 if action==Action.STALL and out_time>=0 else entry_x
 
 func recess()->Vector2:
+	if action==Action.ENTRY:return ENTRY_PATH
 	if action==Action.STALL:return Vector2(STALL-outside(),-43)
 	return Vector2(BATH-138-outside(),-94)
 
@@ -538,6 +555,9 @@ func arrival(old:float):
 		taxi_age=0
 		cue("taxi",x+200,-4)
 	elif cross_at(old,11450): cue("buzz",x+233)
+	elif cross_at(old,ENTRY_X):
+		x=ENTRY_X
+		start_action(Action.ENTRY)
 	elif cross_at(old,VANITY):
 		x=VANITY
 		start_action(Action.VANITY)
@@ -569,6 +589,9 @@ func steps_inside(dt:float):
 	var leaving:=out_time>=0
 	var duration:=(1.37 if bath else 1.09) if leaving else (.92 if bath else .96)
 	var phase:=(out_time if leaving else age)-((.15 if bath else .11) if leaving else .035)
+	if action==Action.ENTRY:
+		duration=ENTRY_WALK
+		phase=age-ENTRY_START
 	if phase<0 or phase>duration+dt:return
 	var dist:=recess().length()
 	var strikes:=[.5,1.]
@@ -576,15 +599,22 @@ func steps_inside(dt:float):
 	elif dist>64:strikes=[.30,.70,1.]
 	for t in strikes:
 		if phase+.0000001>=duration*t and phase-dt+.0000001<duration*t:
-			if bath:cue("softstep" if leaving else "heel",x-86,-11 if leaving else -8)
+			if action==Action.ENTRY:cue("loafer",x+ENTRY_PATH.x*t,-4-5*t)
+			elif bath:cue("softstep" if leaving else "heel",x-86,-11 if leaving else -8)
 			else:cue("heel" if leaving else "loafer",STALL,-7)
 
 func special(dt:float,use:bool):
-	if action in [Action.STALL,Action.BATH]:steps_inside(dt)
+	if action in [Action.STALL,Action.BATH,Action.ENTRY]:steps_inside(dt)
 	if slots.holds.has(action):
 		slots.holds[action].advance(self,dt,use)
 		return
 	match action:
+		Action.ENTRY:
+			if age>=1.49 and once("tube"):cue("buzz",x+ENTRY_PATH.x,-5)
+			if age>=ENTRY_CUT and x==ENTRY_X:
+				x=BASINS
+				last_step=floori(T.phase(x))
+			if age>=2.31:finish()
 		Action.STOOL:
 			if age>=.97 and once("stool"): cue("creak",x,-4)
 			if age>=2.16: finish()
