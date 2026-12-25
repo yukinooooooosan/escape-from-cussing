@@ -79,7 +79,10 @@ func tick(d: float, press: bool, cycle: float, high: bool, low: float, waiting :
 	shoulder = damp(shoulder,smoothstep(.145,.86,_chest),26.,d)
 	waist = damp(waist,smoothstep(.31,.99,_hips),20.,d)
 	sight = damp(sight,smoothstep(0.0,0.96,_intent),16.5,d)
-	_drive = move_toward(_drive,float(not waiting and (running or (not press and _intent<0.49))),d/(0.28 if press else 0.34))
+	# Begin while the face is returning. Ease the weight transfer over the planted foot.
+	var advance:=not waiting and (running or (not press and _intent<.72))
+	var ramp:=.28 if press else (.36 if _recovering else .34)
+	_drive = move_toward(_drive,float(advance),d/ramp)
 	walk = smoothstep(0.0,1.0,_drive)
 	walk_speed = 0.0 if (press and not running) or waiting else walk
 	brake = damp(brake,_push,14.0,d)

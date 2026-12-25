@@ -254,7 +254,26 @@ func costume()->int:
 func heels()->bool:
 	return (dress==WEAR_PRIVATE or dress==WEAR_OFFICE) and shoe_count>0
 
+# Approach, start/end of original timing, return to open-path speed.
+const SLOW_ZONES:=[
+	Vector4(1490,1660,1740,1920), # keep the hand on the rotating bar door
+	Vector4(7010,7440,7930,8340), # bench
+	Vector4(8170,8410,10460,10800), # stairs and footsteps
+	Vector4(10970,11180,13130,13460), # duck, turn and stall
+	Vector4(21500,21800,22560,22900), # mirror
+	Vector4(29400,29870,32250,32400), # walk home
+]
+
 func speed()->float:
+	var base:=usual_speed()
+	# Taper into anticipatory cues; keep entry timing and the return of the footsteps.
+	var free:=1.
+	for zone:Vector4 in SLOW_ZONES:
+		if x>=zone.x and x<=zone.w:
+			free=minf(free,1.-smoothstep(zone.x,zone.y,x)*(1.-smoothstep(zone.z,zone.w,x)))
+	return base*(1.+free*(.25 if dress==WEAR_ROBE else (.18 if dress==WEAR_SAILOR else .15)))
+
+func usual_speed()->float:
 	if dress==WEAR_ROBE:return 132.0
 	if dress==WEAR_SAILOR:
 		var crossing:=smoothstep(T.UP-115,T.UP,x)*(1-smoothstep(T.DOWN+T.FLIGHT,T.DOWN+T.FLIGHT+112,x))

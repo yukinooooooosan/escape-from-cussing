@@ -279,7 +279,25 @@ func final_run():
 	for k in 192:r.tick(DT,true)
 	check(r.x==p and r.action==A.FREE and r.mode==Run.Mode.WALK and r.motion.sight>.99,"ordinary turn in darkness")
 
+func walking():
+	var r:=Run.new()
+	for pair in [[4300.,193.2],[6030.,177.],[Run.BENCH-250.,150.],
+			[8540.,81.],[Run.STALL_OPEN,150.],[19350.,165.],[Run.Mirror.OPEN,168.],[31200.,153.]]:
+		r.begin(pair[0])
+		r.tick(DT,false)
+		check(is_equal_approx(r.speed(),pair[1]),"walking speed at %s"%pair[0])
+	r.begin(4500.)
+	for i in 72:r.tick(DT,true)
+	check(r.x==4500.,"stationary throughout turn")
+	for i in 9:r.tick(DT,false)
+	check(r.x==4500.,"weight transfer before first step")
+	r.tick(DT,false)
+	check(r.x>4500.,"step begins on release tick 10")
+	for i in 20:r.tick(DT,false)
+	check(r.motion.walk_speed>=.99,"back at pace within half a second")
+
 func _init():
+	walking()
 	for name in ["bench","gaze"]:
 		var success:=[]
 		for n in 110:

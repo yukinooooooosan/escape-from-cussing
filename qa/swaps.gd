@@ -20,7 +20,12 @@ func _init():
 	check(b.cause=="bench","default independent")
 	for r in [a,b]:
 		r.begin(15000)
-		for i in 286:r.tick(DT,false)
+		# Measure the line from reaching the seat, independent of approach speed.
+		for i in 286:
+			r.tick(DT,false)
+			if r.x>=Run.SEAT:break
+		check(r.x>=Run.SEAT,"reached seat")
+		for i in 100:r.tick(DT,false)
 	check(b.waiting() and b.speech=="stand","mandatory seat")
 	check(a.x>Run.SEAT and a.speech=="" and Text.guide(a)=="","pass through")
 	a.retry()
