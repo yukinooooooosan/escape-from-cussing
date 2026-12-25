@@ -50,18 +50,18 @@ func _draw():
 			draw_circle(p,1.3+.44*cos(t),Color(1,.85,.7,.27+.12*sin(t)))
 
 func bar():
-	for lamp in [[-331,100],[-124,147],[199,132],[482,118],[896,162],[1241,113],[1608,372],[1834,94]]:
+	for lamp in [[-140,163],[-8,50],[370,133],[776,51],[992,150],[1211,52],[1625,331],[1825,98]]:
 		var x:int=lamp[0]
 		if stage.on_screen(x):
 			var flick:=.17+.041*cos(now*2.61+x)+.009*cos(now*16+x)
 			glow(Vector2(x,lamp[1]),Vector2(294,270),Color(1,.53,.17,flick))
 			glow(Vector2(x,557),Vector2(365,109),Color(.99,.47,.19,flick*.39))
-	if stage.on_screen(563):
+	if stage.on_screen(580):
 		# A notification lights up on the plugged-in phone after the goodbye.
 		var ping:float=stage.window(run.wave_age,.14,.25,1.36,2.11)
-		var handset:=Vector2(575,361)
+		var handset:=Vector2(580,383)
 		glow(handset,Vector2(171,102),Color(.46,.76,1,.28*ping))
-		draw_colored_polygon(PackedVector2Array([handset+Vector2(-28,0),handset+Vector2(8,-4),handset+Vector2(32,0),handset+Vector2(-2,4)]),Color(.6,.84,.96,.72*ping))
+		draw_colored_polygon(PackedVector2Array([handset+Vector2(-38,-1),handset+Vector2(5,-5),handset+Vector2(38,0),handset+Vector2(-4,4)]),Color(.6,.84,.96,.72*ping))
 	if stage.on_screen(80,540):
 		# The companion has been there from the start. The wave only
 		# comes after the protagonist actually turns back to her.
@@ -85,7 +85,7 @@ func bar():
 			glow(Vector2(1776,460),Vector2(119,299),Color(.27,.44,.79,.26*open))
 			var w:=153.0*(1-open*.978)
 			var plate:Texture2D=stage.plates[1]
-			draw_texture_rect_region(plate,Rect2(1914-w,146,w,454),Rect2(951,149,148,448))
+			draw_texture_rect_region(plate,Rect2(1914-w,146,w,454),stage.Sumire.LEAF)
 			draw_line(Vector2(1914-w,146),Vector2(1914-w,600),Color(.58,.36,.18,open),2.1,true)
 
 func companion(x:float,answer:float,calling:float,amount:=1.0):

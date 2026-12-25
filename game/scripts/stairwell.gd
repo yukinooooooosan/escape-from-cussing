@@ -41,7 +41,7 @@ func outer_leaf(s:Art,amount:float):
 	# Seen from the other side, both hinge and lever change sides.
 	var panel:=Rect2(1723,-4,187,396)
 	s.draw_rect(panel,Color("261719"))
-	s.draw_texture_rect_region(s.stage.plates[1],panel,Rect2(326,130,224,457),Color("8a665e"))
+	s.draw_texture_rect_region(s.stage.plates[1],panel,Rect2(1189,147,226,449),Color("8a665e"))
 	s.glow(Vector2(1810,262),Vector2(321,525),Color(1,.46,.14,.32*amount))
 	var w:=187.*(1.-.94*amount)
 	s.draw_set_transform(Vector2(1723+w,-4),0.,Vector2(-1,1))

@@ -44,4 +44,4 @@ func test():
 			print(name," difference")
 		total+=1
 	print("plates=",total," different=",mismatches," read + upload + readback in ms ",work/1000," compared to ",native/1000)
-	quit(int(mismatches>0 or total!=42))
+	quit(int(mismatches>0 or total!=43))

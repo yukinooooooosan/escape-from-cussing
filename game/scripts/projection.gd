@@ -61,7 +61,7 @@ func roll(state:Run,stage,projector:SubViewport):
 			if take.poses.is_empty():
 				take=null # A rehearsal begun in the cinema.
 			else:
-				var source:="bar" if scene=="pub" else "alley"
+				var source:="sumire" if scene=="pub" else "alley"
 				# A sparse render can skip the whole street between frames.
 				if not stage.film_walls.has(source):
 					stage.film_walls[source]=stage.Plates.picture(source)
@@ -130,7 +130,7 @@ func still(img:Texture2D,wide:float,narrow:float,pan:float):
 func replay():
 	var pub:=scene=="pub"
 	if pub:
-		draw_texture_rect_region(wall,RECT,Rect2(4,148,961,420),Color("c5c5c5"))
+		draw_texture_rect_region(wall,RECT,Rect2(15,134,854,397),Color("c5c5c5"))
 		Companion.draw(self,people,player.parts,Vector2(111,310),253.,
 			player.motion.clock,local+.47,player.wave-.21,1.,true)
 	else:

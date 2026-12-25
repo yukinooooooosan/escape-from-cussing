@@ -1,17 +1,18 @@
 extends "res://scripts/mesh_art.gd"
-## World layout and camera. Every plate has a foreground partner that
-## hides its join: a door jamb, utility pole, sakura, stall or train body.
+## World layout and camera. Sumire spans both of the first two camera tiles.
 const T=preload("res://scripts/terrain.gd")
 const Run=preload("res://scripts/journey.gd")
 const A=preload("res://scripts/actor.gd")
 const S=preload("res://scripts/stranger.gd")
 const BENCH:=Run.BENCH
+const Sumire=preload("res://scripts/sumire.gd")
+var sumire:=Sumire.new()
 const Hall=preload("res://scripts/stairwell.gd")
 var hall:Hall
 const Duet=preload("res://scripts/park_duet.gd")
 const Plates=preload("res://scripts/plates.gd")
 const WALLS:=[
-	"bar","foyer","alley","crossing","konbini",
+	"sumire","sumire","alley","crossing","konbini",
 	"park_b","park_a","pond","park_d","park_c",
 	"wc","cinema_c","cinema_b","cinema_a",
 	"hotelhall","hotel","salon_a","salon_b",
@@ -229,7 +230,7 @@ func refresh() -> void:
 	if run.action==Run.Action.SEAT:
 		actor.position.x+=run.seat_slide()
 	var warm:=0.0
-	for lamp in [-64,178,1312,1668,2720,4014,5275,7994,8721,10931,11833,13100,14240,15665,16850,18120,19150,20630,22200,22900,24510,25770,27125,28320]:
+	for lamp in [-78,199,777,1201,1620,1825,2720,4014,5275,7994,8721,10931,11833,13100,14240,15665,16850,18120,19150,20630,22200,22900,24510,25770,27125,28320]:
 		warm=maxf(warm,maxf(0.0,1.0-absf(lamp-vx)/354.0)*power)
 	actor.edge_light=warm+.48*dark
 	actor.modulate=Color("dad4d8").lerp(Color("fff4e5"),warm)
@@ -351,17 +352,15 @@ func _draw() -> void:
 	if run==null:return
 	if dark>.0: draw_rect(Rect2(cx-40,-10,1360,750),Color.BLACK)
 	if dark>=1: return
-	for i in WALLS.size():
+	if run.in_bar():
+		sumire.paint(self,plates[1])
+		return
+	for i in range(2,WALLS.size()):
 		if i in plates:
 			var px:=ORIGIN+1280*i
 			if on_screen(px+640,680):
 				plate(plates[i],px,i)
-	if run.in_bar() and cx>690:
-		# No glimpse of the street through the solid wall beside the door.
-		draw_texture_rect_region(plates[1],Rect2(2060,-5,491,730),Rect2(1160,0,119,720),Color("95817a"))
-		sprite(props.lintel,Vector2(2104,356),Vector2(137,795),Vector2(.5,.5),0,Color("845d4e"))
-		draw_rect(Rect2(2158,-5,393,730),Color(.033,.018,.025,.84))
-	elif not run.in_bar() and hall!=null:
+	if hall!=null:
 		if cy<0:
 			# Reflect the top strip into the headroom above the street.
 			draw_set_transform(Vector2(0,-5),0,Vector2(1,-1))
@@ -377,7 +376,7 @@ func plate(tex:Texture2D,px:float,index:int) -> void:
 	# Rigid rooms have exactly the same feathered seam. Keep it in
 	# local coordinates. Trees and the final road deform every frame.
 	var still:=(index<5 or index>9) and index<22
-	var key:=index if index in [0,21] else 1
+	var key:=21 if index==21 else 1
 	if still and static_plates.has(key):
 		var mesh:Array=static_plates[key]
 		draw_set_transform(Vector2(px,0))
@@ -407,7 +406,7 @@ func plate(tex:Texture2D,px:float,index:int) -> void:
 				var drift:=clampf((cx+640-(px+640))*.032,-26,26)
 				u-=depth*drift*(1.0-smoothstep(.25,.72,t))/1320
 			uv.append(Vector2(1.0-u if index==21 else u,t))
-			var alpha:=0.0 if k==0 and index>0 else 1.0
+			var alpha:=0.0 if k==0 else 1.0
 			var tint:=Color.WHITE
 			if index==22: tint=Color("b8c6e5")
 			if index>=22:
