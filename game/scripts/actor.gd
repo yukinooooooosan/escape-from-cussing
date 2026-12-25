@@ -7,7 +7,11 @@ const Motion = preload("res://scripts/motion.gd")
 const PART = "res://art/actor/"
 const HEAD = ["head0","head1","head2","head3","leftquarter","head4","head5"]
 const H_PIVOT = [0.54,0.52,0.51,0.50,0.49,0.48,0.46]
-const H_WIDTH = [91,83,89,82,89,83,91]
+const H_WIDTH = [91,85,89,84,89,85,91]
+# Eye-line and bridge of nose, measured in the drawings. A cut between
+# adjacent portraits happens on a shared angle, not at the same UV.
+const BRIDGE := [.935,.866,.653,.57,.347,.134,.065]
+const EYE_LINE := [.544,.494,.495,.508,.495,.494,.544]
 const JACKETS:=["blouse","sailor","office","robe"]
 const SKIRTS:=["ruby","navy","pencil","terry"]
 const PALETTE := [
@@ -229,10 +233,14 @@ func _ready() -> void:
 	for j in JACKETS:
 		for suffix in ["","_f","_hold","_swing","_cuff"]:
 			parts[j+suffix]=load(PART+j+suffix+".png")
+	for n in ["pump","shoe","slipper"]:
+		for suffix in ["_angle","_in"]:
+			parts[n+suffix] = load(PART+n+suffix+".png")
 	pose()
 
 func pose() -> void:
 	var m := motion
+	gait.drive_off = m.drive_off
 	gait.place(ground_x,m.walk,m.heel,m.crouch,m.waist,m.breath,m.brake)
 	body_turn = maxf(maxf(m.shoulder,turn_back),.88*rear)
 	fabric = PALETTE[dress][0]
@@ -244,7 +252,8 @@ func pose() -> void:
 	roll = 0.063 + 0.035*m.walk + 0.024*swing + 0.011*m.breath + 0.082*m.brake - 0.156*m.shoulder + (0.73+0.22*(1.0-m.walk))*m.crouch + fallen*0.33
 	roll-=rear*(.064+.066*sin(4*PI*gait.threshold))
 	roll += .212*sprint+.335*fall_mass+.42*bending-.18*attention-.09*flinch+.103*nod-.103*turn_back
-	roll+=.112*meet
+	roll+=.112*meet + .081*m.drive_off - .036*gait.support
+	roll += .021*lerpf(.78,1.3,m.heel)*sin(gait.cycle-.49)*m.walk*(1.-sprint)
 	waist = gait.hip + Vector2(1.2*swing,-46).rotated(roll*0.46)
 	neck = waist + Vector2(0,-109.0+inhale).rotated(roll) + Vector2(-7.0*m.shoulder,0)
 	neck.y+=sprint*2.44*sin(2*gait.cycle-.5)+vanishing*1.41*sin(m.clock*5.46)
@@ -323,9 +332,36 @@ func draw_leg(i: int) -> void:
 	if shoe=="foot" or shoe=="slipper":
 		draw_ankle(l,i,shoe=="slipper",v)
 		if shoe=="foot":return
+	if l.facing>.001:
+		draw_turning_shoe(l,i,shoe,width,shoe_h)
+		return
 	var narrow:=rear*26.0
 	width-=narrow
 	sprite(parts[shoe],l.foot_origin+Vector2(.27*narrow,0).rotated(l.foot_angle),Vector2(width,shoe_h),Vector2(0,1),l.foot_angle,Color("d6cacc") if i==0 else Color("88818b"))
+
+func draw_turning_shoe(l:Gait.Leg,i:int,shoe:String,w:float,h:float):
+	# The new angles are complete shoes. Attach the opening of each to
+	# the ankle, then rotate around the toe, not the image centre.
+	var u := l.facing
+	var face := smoothstep(.06,.46,u)
+	var close := smoothstep(.48,.96,u)
+	var col := Color("d6cacc") if i==0 else Color("88818b")
+	var angle := l.foot_angle
+	var width := lerpf(lerpf(w,58.,face),33.,close)
+	var height := h+6.*face+4.*close
+	var lace := lerpf(lerpf(15./w,.275,face),.405,close)
+	var x := Gait.turned_ankle(l)-width*lace
+	var heel_down := 1.-smoothstep(10.,55.,l.pivot.x)
+	var base := l.foot_origin+Vector2(x,heel_down*(4.*face+2.*close)).rotated(angle)
+	# Small overlaps conceal the seam; avoid drawing ghost soles.
+	var middle := smoothstep(.13,.34,u)
+	var end := smoothstep(.61,.83,u)
+	if middle<1.:
+		sprite(parts[shoe],base,Vector2(width,height),Vector2(0,1),angle,Color(col,1.-middle*middle))
+	if middle>0. and end<1.:
+		sprite(parts[shoe+"_angle"],base,Vector2(width,height),Vector2(0,1),angle,Color(col,(1.-(1.-middle)*(1.-middle))*(1.-end*end)))
+	if end>0.:
+		sprite(parts[shoe+"_in"],base,Vector2(width,height),Vector2(0,1),angle,Color(col,1.-(1.-end)*(1.-end)))
 
 func draw_ankle(l:Gait.Leg,i:int,bare:bool,shin:Vector2):
 	# Curve the canvas from the direction of the shin to the arch.
@@ -544,7 +580,11 @@ func draw_ribbon() -> void:
 		var t := i/9.0
 		var distance := 24.0*(1.0-body_turn)
 		var mid := neck+Vector2(distance + 14.0*t,17.0+t*102).rotated(roll*(1.0-t))
-		mid.x += m.ribbon*t*t + 9.0*m.crouch*t - 16.0*body_turn*t
+		# The knot moves with the shoulders. The loose end catches up
+		# after the chest and dips again on the next step.
+		var bow := (m.ribbon-m.skirt*.38)*sin(PI*t)*.35
+		mid.x += m.ribbon*t*t + 9.0*m.crouch*t - 16.0*body_turn*t + bow
+		mid.y -= .28*absf(m.ribbon)*t*t
 		mid.y += 1.65*sin(4.1*m.clock-3.0*t)*t - 5.0*m.crouch
 		var width := 13.0 + 8.0*body_turn + 4.2*t
 		pts.append(mid-Vector2(width,0))
@@ -554,6 +594,8 @@ func draw_ribbon() -> void:
 func draw_head() -> void:
 	var m := motion
 	var yaw := maxf(m.look,maxf(turn_back,sidelong))*6.0
+	# Use the same keys in both directions. During a reversal the hair
+	# keeps moving for a few frames after the neck has changed direction.
 	var index := clampi(roundi(yaw),0,6)
 	var tex: Texture2D = parts[HEAD[index]]
 	if index==0 or index==6:
@@ -569,9 +611,15 @@ func draw_head() -> void:
 	if cropped: width=[76,75,73,68,68,75,76][index]
 	var h := 84.5 + 1.5*sin(PI*m.look)
 	var dir := 1.0-2.0*yaw/6.0
-	var center := neck+Vector2(10.0*dir+11.5*m.crouch,-41.5+2.9*sin(PI*m.look)+3.8*m.brake+2.0*m.shrug)
+	var turn_arc := sin(PI*yaw/6.)
+	var center := neck+Vector2(10.0*dir+11.5*m.crouch,-41.5+2.9*turn_arc+3.8*m.brake+2.0*m.shrug)
+	var pace := clampf(m.head_speed*.29,-1.,1.)
+	center += Vector2(1.6*pace,2.7*absf(pace)+2.2*m.drive_off)
+	if not cropped:
+		center.y += (.544-EYE_LINE[index])*h*.68
+		center.x -= (BRIDGE[index]-.443*dir-.5)*width*.32
 	var tilt := 0.020 + 0.031*sin(gait.cycle*2-0.55)*m.walk + 0.014*m.breath + 0.092*m.brake + 0.20*m.crouch
-	tilt += (0.008+0.088*m.shrug-0.075*m.glance)*dir - 0.095*sin(PI*m.look) + fallen*0.38
+	tilt += (0.008+0.088*m.shrug-0.075*m.glance)*dir + .065*pace*dir - .046*turn_arc + fallen*0.38
 	tilt+=look_down+nod*.16-.13*attention+.043*sprint*sin(gait.cycle*2-1.38)
 	center+=Vector2(2,4)*nod+Vector2(-1,2)*fall_mass+Vector2(4,-1)*sprint
 	if cropped:center.x+=6.4*dir
@@ -579,9 +627,14 @@ func draw_head() -> void:
 	width-=21*crown
 	var pts := PackedVector2Array()
 	var colors := PackedColorArray()
-	var c := 9
-	for j in 11:
-		var t := j/10.0
+	var c := 15
+	var sweep := yaw-index
+	var adjacent := clampi(index+int(signf(sweep)),0,6)
+	var guide :float= BRIDGE[index]
+	var lead := clampf((m.eyes-m.look)*3.,-1.,1.)
+	var nose :float= (BRIDGE[adjacent]-guide)*absf(sweep)*width*.76
+	for j in 15:
+		var t := j/14.0
 		for i in c:
 			var u := i/float(c-1)
 			var side: float = (u-H_PIVOT[index])*width
@@ -589,8 +642,13 @@ func draw_head() -> void:
 			var p := Vector2(side,(t-0.5)*h)
 			# Shift features by a few pixels within a drawing. Keep the
 			# contour and the ears stable while the gaze leads the chin.
-			p.x -= (11.6*(yaw-index) + 2.1*(m.eyes-m.look))*sin(u*PI)*smoothstep(.09,.72,t)
-			p.x += m.hair*hair_mask + 1.5*sin(m.clock*3.9+u*3.1)*hair_mask
+			var distance := u-guide
+			var bridge := (1.-smoothstep(.08,.52,absf(distance)))*smoothstep(.06,.57,t)
+			p.x += nose*bridge - 1.4*lead*bridge
+			var gaze := 1.-smoothstep(.0,.10,absf(t-EYE_LINE[index]))
+			p.x -= .96*lead*gaze*bridge
+			var locks := .34 if cropped else 1.
+			p.x += (m.hair+1.5*sin(m.clock*3.9+u*3.1))*hair_mask*locks
 			if not cropped:
 				var flutter:=sprint*(15+3*sin(m.clock*13+u)) + loss*12
 				p.x-=flutter*hair_mask

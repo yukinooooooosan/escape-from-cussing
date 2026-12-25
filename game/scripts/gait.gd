@@ -18,6 +18,10 @@ class Leg:
 	var weight := 0.0
 	var landing := -1000
 	var half_step := 0.0
+	# 0 = side view, 1 = turned towards us. A negative value goes
+	# into the picture. The standing toe is the centre of rotation.
+	var facing := 0.0
+	var footprint := 0.0
 
 var legs: Array[Leg] = [Leg.new(),Leg.new()]
 var hip := Vector2.ZERO
@@ -25,6 +29,9 @@ var sway := 0.0
 var cycle := 0.0
 var near_phase := 0.0
 var load_shift := 0.0
+var drive_off := 0.
+var compression := 0.
+var support := 0.
 var shoe_mix := 0.0
 var floor_world := 0.0
 var step_left := 0
@@ -52,6 +59,7 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 	var step_time := fposmod(phase,1.0)
 	var stairs := T.stair(x)
 	for i in 2:
+		legs[i].facing = 0.
 		var local_phase := fposmod(phase+i,2)
 		# Finish settling the airborne step before the first new support.
 		# Using the braking weight after it landed dragged the shoe.
@@ -64,6 +72,15 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 		elif soles[i]<1:
 			legs[i].ankle.y+=(1-soles[i])*6.1
 		if threshold>=0:cross_sill(legs[i],i,heel,phase)
+	# Let the front leg take the load. Only roll a shoe on its toe
+	# on level ground. Rails, seats and the chase own their own contacts.
+	var level := 1.-smoothstep(T.UP-172,T.UP-26,x)*(1.-smoothstep(T.DOWN+T.FLIGHT+26,T.DOWN+T.FLIGHT+172,x))
+	var free := level*(1.-run)*(1.-sit)*(1.-crouch)*minf(soles.x,soles.y) if threshold<0 else 0.
+	support = 0.
+	compression = (brake*1.55+.53*drive_off)*free
+	if free>0. and (walk<1. or turn>.0):
+		var swivel := turn*(1.-smoothstep(.0,.68,walk))*free
+		turn_feet(phase,swivel,heel,drive_off*free)
 	if sit>0:
 		# The trailing shoe comes forward first. The other stays planted
 		# until that foot can carry the load, then crosses the last inch.
@@ -71,13 +88,17 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 			var rear:=fposmod(phase+i,2.0)
 			var behind:=rear>=1.0
 			sit_down(legs[i],behind)
-	var bob := cos(step_time*TAU-0.79)*lerpf(4.65,3.55,heel)
+	# Weight sinks into a loafer on heel strike. In pumps, keep the
+	# pelvis higher and move over the ball before the other foot swings.
+	var bob := cos(step_time*TAU-lerpf(.86,.66,heel))*lerpf(5.65,3.35,heel)
 	var midfoot := (legs[0].ankle.x+legs[1].ankle.x)*0.5
 	# Transition to a balanced stance by moving the pelvis over the feet.
 	load_shift = clampf(midfoot+12,-26,22)*(1.0-walk)
 	var lift := -260.0 - heel*5.4 + 8.0*maxf(smoothstep(T.UP-68,T.UP+38,x)*(1.0-smoothstep(T.UP+T.FLIGHT-10,T.UP+T.FLIGHT+58,x)),smoothstep(T.DOWN-68,T.DOWN+38,x)*(1.0-smoothstep(T.DOWN+T.FLIGHT-10,T.DOWN+T.FLIGHT+58,x)))
 	hip = Vector2(-3.0+load_shift*0.6 + sin(cycle*2.0-0.6)*2.7*walk + 7.0*brake - (23.0+11.0*(1.0-walk))*crouch,
-		lift+(bob+2.2)*walk + 3.0*brake + (58.0+35.0*(1.0-walk))*crouch + 3.0*turn + 0.7*breath)
+		lift+(bob+2.2)*walk + 3.0*brake + (58.0+35.0*(1.0-walk))*crouch + 3.0*turn + 0.34*breath)
+	hip.x += support*15. + free*drive_off*7.
+	hip.y += 8.6*compression + 1.8*absf(support)
 	if sit>0:
 		hip=hip.lerp(Vector2(-42 if not perched else -34,-148 if not perched else -189)+Vector2(0,.64*breath),sit)
 	hip+=Vector2(-10,20)*fold
@@ -110,6 +131,39 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 		var along := (THIGH*THIGH-SHIN*SHIN+length*length)/(2.0*length)
 		var bent := sqrt(maxf(0.01,THIGH*THIGH-along*along))
 		l.knee = l.hip+delta.normalized()*along+delta.normalized().orthogonal()*bent
+
+# Roll the rear shoe about the ball. The planted front heel never
+# translates. Both influences fall to zero as the ankles pass each other.
+func turn_feet(phase:float,swivel:float,heel:float,push:float):
+	for i in 2:
+		var l := legs[i]
+		var f := fposmod(phase+i,2.)
+		var gap := legs[1-i].footprint-l.footprint
+		var behind := smoothstep(-4,64,gap)*smoothstep(.52,.83,f)
+		var front := smoothstep(8,65,-gap)*(1.-smoothstep(.28,.5,f))
+		var open := swivel*behind
+		var rise := behind*push
+		l.facing = .86*open + .37*front*swivel
+		if l.facing<=0. and rise<=0.: continue
+		var roll := lerpf(.24,.19,heel)*open + .30*rise
+		l.weight = lerpf(l.weight,.19 if behind>0 else .91,swivel)
+		# When the leg that has nearly passed the standing one is
+		# lowered, finish the pivot on its forefoot before raising it.
+		if not l.planted:
+			var tip := lerpf(l.pivot.x,55.,smoothstep(.0,.14,roll))
+			l.contact.x += tip-l.pivot.x
+			l.pivot.x = tip
+		l.foot_angle += roll
+		l.foot_origin = l.contact - l.pivot.rotated(l.foot_angle)
+		var ankle_x := turned_ankle(l)
+		l.ankle = l.foot_origin + Vector2(ankle_x,-23.-6.*heel).rotated(l.foot_angle)
+		support += open
+
+static func turned_ankle(l:Leg)->float:
+	# Measured from the rim to the end of the toe on the drawings.
+	var depth := smoothstep(.46,.96,l.facing)
+	var angle := smoothstep(.06,.46,l.facing)
+	return 15.+(3.5*angle+17.*depth)*clampf((l.pivot.x-10.)/45.,0.,1.)
 
 # Reproject the two shoes from the fixed floor into the shrinking actor.
 # Only one shoe moves at a time. Longer crossings add a short extra step,
@@ -194,10 +248,18 @@ func place_foot(l: Leg, n: int, f: float, x: float, walk: float, heel: float, st
 			l.landing=n+1
 			var gap:=center-T.anchor(n+1)
 			var sign_of_step:=-1.0 if gap<0 else 1.0
-			l.half_step=sign_of_step*maxf(24.0-absf(gap),0.0)
-		center += ((x+8-center)*.13+l.half_step)*settle
+			l.half_step=sign_of_step
+		# During a stop finish the free step nearer the supporting
+		# foot. Keep both ends of the swing tangent to the stance.
+		var close := smoothstep(0.,.25,u)*(1.-smoothstep(.66,1.,u))
+		var catch := lerpf(center,x+8,.13+.31*close)
+		var fixed := T.anchor(n+1)
+		var gap := catch-fixed
+		if l.half_step!=0.:
+			catch = fixed+l.half_step*maxf(25.,gap*l.half_step)
+		center = lerpf(center,catch,settle)
 	var roll_in := lerpf(-0.22,-0.12,heel)
-	var roll_out := lerpf(0.42,0.34,heel)
+	var roll_out := lerpf(0.46,0.32,heel)
 	var pivot_x := 10.0
 	var angle := roll_in*(1.0-smoothstep(0,0.155,f))
 	if f>0.5:
@@ -206,6 +268,7 @@ func place_foot(l: Leg, n: int, f: float, x: float, walk: float, heel: float, st
 		angle = lerpf(angle,roll_in,smoothstep(0.2,0.93,u))
 		pivot_x = lerpf(55,10,smoothstep(0.40,0.80,u))
 	if stairs or climb!=0: angle *= 0.58
+	l.footprint = (center-x)/T.SIZE
 	l.foot_angle = angle*walk
 	l.planted = f <= end_stance
 	l.weight = smoothstep(0.0,0.16,f)*(1.0-smoothstep(0.84,end_stance,f))

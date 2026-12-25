@@ -51,14 +51,24 @@ func tiled_corner(edge:float,count:int,dir:int,tone:Color):
 	var start:=edge-span if dir<0 else edge
 	draw_texture_rect(props.grad,Rect2(start,-5,-dir*span,750),false,Color(.01,.015,.022,.72))
 
+# Keep solid scenery behind the actor when a stationary look would
+# otherwise be completely masked. Story reveals (blossom, WC, mirror,
+# train) always retain their original, opaque foreground.
+const POLES:=[3360,4640,28960]
+
+func pole(layer,seam:int,amount:float):
+	var pos:=Vector2(seam+.035*(seam-run.x),357)
+	var dark:=smoothstep(28750,30560,run.x) if seam>28200 else .0
+	var tone:=Color("98818d").lerp(Color.BLACK,dark)
+	var width:=58. if seam==3360 else 84.
+	layer.sprite(props.pole,pos,Vector2(width,760),Vector2(.5,.5),0,Color(tone,amount))
+
 func joins():
 	# All architectural joins have different widths and profiles. With
 	# perspective the near edge arrives earlier, without stretching a plate.
 	for seam in [800,2080,3360,4640,12320,13600,14880,16160,17440,18720,20000,21280,22560,23840,25120,26400,27680,28960]:
 		if not stage.on_screen(seam,179):continue
 		var parallax:=.035
-		var dark:=0.0
-		if seam>28200: dark=smoothstep(28750,30560,x)
 		var pos:=Vector2(seam+parallax*(seam-x),357)
 		if seam==22560 or (seam==21280 and run.mirror.laps>0):
 			var cut:=float(Run.Mirror.SEAM if seam==22560 else Run.Mirror.SEAM-Run.Mirror.SPAN)
@@ -70,10 +80,10 @@ func joins():
 		elif seam in [14880,16160]:
 			var wind:=sin(t*1.49+seam*.046)*.42
 			drape(props.curtain,pos-Vector2(0,383),142,783,wind,.06,Color("674646"))
-		elif seam in [3360,4640,28960]:
-			var tone:=Color("98818d").lerp(Color.BLACK,dark)
-			var w:=58.0 if seam==3360 else 84.0
-			sprite(props.pole,pos,Vector2(w,760),Vector2(.5,.5),0,tone)
+		elif seam in POLES:
+			var overlap:=1.-smoothstep(76.,157.,absf(x-seam))
+			var stop:=smoothstep(.012,.39,1.-run.motion.walk)
+			pole(self,seam,1.-.9*overlap*stop)
 		elif seam==12320 and x>=12000:
 			tiled_corner(pos.x+96,5,-1,Color("526660"))
 		elif seam==13600:
