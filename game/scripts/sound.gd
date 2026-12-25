@@ -69,6 +69,8 @@ func tick(run,dt: float):
 		var seats:=band(run.age,12.8,15.77,17.2,17.6)
 		projector*=1.0-.85*seats
 		goals_pub=caught*.31
+	if run.left_seat>=0:
+		projector*=1-.92*run.audience_stare()*(1-smoothstep(.97,2.18,run.left_seat))
 	if run.action==run.Action.CHASE:goals_pub=.41*run.reprise()
 	# Hear the tiled room while the shoes are still visible outside.
 	var room_x:=x

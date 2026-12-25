@@ -2,7 +2,7 @@
 
 **演出強化版**　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
 
-このブランチは `enhancement/horror-direction` です。[公園](docs/direction/bridge.jpg) ・ [映画館](docs/direction/cinema.jpg) ・ [サロン](docs/direction/mirror.jpg) ・ [車窓](docs/direction/carriage.jpg) はこの版を Godot で撮影したものです。GitHub Pages は演出強化版 90b81fe です。[公衆トイレの出入り](docs/direction/entrance.jpg) の変更はこのブランチにのみ反映しています。配布物は[東京版](docs/TOKYO.md)です。
+このブランチは `enhancement/horror-direction` です。[公園](docs/direction/bridge.jpg) ・ [映画館](docs/direction/cinema.jpg) ・ [サロン](docs/direction/mirror.jpg) ・ [車窓](docs/direction/carriage.jpg) はこの版を Godot で撮影したものです。GitHub Pages は演出強化版 90b81fe です。[公衆トイレの出入り](docs/direction/entrance.jpg) と[映画館の視線](docs/direction/stare.jpg)の変更はこのブランチにのみ反映しています。配布物は[東京版](docs/TOKYO.md)です。
 
 > 「もう帰っちゃうの？」
 

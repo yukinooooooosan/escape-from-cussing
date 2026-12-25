@@ -131,6 +131,13 @@ func refresh() -> void:
 		scale*=1+.15*approach+.39*push
 		var door:=Vector2(Run.ENTRY_X+Run.ENTRY_PATH.x-cx,370)
 		position=position*scale+door*(Vector2.ONE-scale)-Vector2(69*push,0)
+	if run.left_seat>=0 and run.left_seat<3.66:
+		# Hold on the line of faces while the seat springs up. Ease
+		# back to the tracking shot as she passes the first spectator.
+		var pressure:=window(run.left_seat,.04,.85,1.43,3.66)
+		var pivot:=Vector2(Run.SEAT-cx,362)
+		scale*=1+.129*pressure
+		position=position*scale+pivot*(Vector2.ONE-scale)
 	if run.action==Run.Action.STALL:
 		# Push in on the bottom edge while his hand tests the lock.
 		# A fixed pivot leaves the strip of visible shoes in the frame.

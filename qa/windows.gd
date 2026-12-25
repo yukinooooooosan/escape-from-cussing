@@ -112,14 +112,21 @@ func cinema():
 		for k in frames:r.tick(DT,true)
 		var holds:bool=frames<1056
 		check((r.mode==Run.Mode.WALK)==holds,"cinema timer %d"%frames)
+		check(r.audience_stare()==0,"no stare while seated or on capture")
 		if frames<220:check(r.speech=="","early screening")
 		r.tick(DT,false)
 		check(Text.line(r)=="" and Text.guide(r)=="","left no dialogue")
 		for k in 130:r.tick(DT,false)
 		if holds:
 			check(r.mode==Run.Mode.WALK and r.action==A.FREE and r.x>Run.SEAT and r.seat_weight()==0,"stand up")
+			check(r.audience_stare()==1,"even a short visit draws every gaze")
+			for j in 75:r.tick(DT,true)
+			check(r.audience_stare()==1 and r.motion.sight>.95,"looking back cannot break the stare")
 			check(absf(r.projection_time()-frames*DT)<.0001,"seated audience remains")
-		else:check(r.mode==Run.Mode.LOST and r.cause=="row","unable to leave")
+		else:
+			check(r.mode==Run.Mode.LOST and r.cause=="row","unable to leave")
+			r.retry()
+			check(r.left_seat<0 and r.audience_stare()==0,"no eyes carried into retry")
 	var r:=Run.new()
 	r.begin(Run.SEAT-92)
 	for j in 90:r.tick(DT,j%2==0)

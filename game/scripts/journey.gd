@@ -382,6 +382,13 @@ func stall_x()->float:
 	var u:=age-SWITCH_SHOES
 	return STALL-208.0*(u-.195*(1-exp(-u/.195)))
 
+# Even a brief tap has a recovery beat. The looks land together as
+# she lifts off the cushion, regardless of how far she sat down.
+func audience_stare()->float:
+	if left_seat<0 or x>18020:return 0.
+	var depth:=smoothstep(.14,1.08,film_length)
+	return smoothstep(.04+.25*depth,.21+.29*depth,left_seat)
+
 func seat_weight()->float:
 	if action==Action.STOOL: return 1.0-progress_in(.87,1.17)
 	if action!=Action.SEAT: return 0.0

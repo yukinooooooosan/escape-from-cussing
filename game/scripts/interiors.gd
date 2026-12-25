@@ -11,6 +11,7 @@ var props:Dictionary
 var people:Dictionary
 var t:=0.0
 var vx:=0.0
+const Audience=preload("res://scripts/audience.gd")
 const Projector=preload("res://scripts/projector.gd")
 var projector:Projector
 
@@ -180,24 +181,25 @@ func theater():
 		# One patron remains after the film. The other seats are empty.
 		if run.triggered.has(Run.Action.SEAT):
 			var back:=Vector2(16602,541)
-			sprite(people.crowd2,back,Vector2(111,221),Vector2(.5,1),0,Color("5e5357"))
+			Audience.seated(self,2,back,Vector2(111,221),0,Color("5e5357"),run.audience_stare())
 			if vx>16700 and vx<17120 and run.motion.sight>.65:
-				sprite(people.crowd0,Vector2(17042,564),Vector2(117,254),Vector2(.5,1),0,Color("858382"))
+				Audience.seated(self,0,Vector2(17042,564),Vector2(117,254),0,Color("858382"),run.audience_stare())
 
 func auditorium():
 	var in_seat:=run.action==Run.Action.SEAT
 	var held:=run.projection_time()
 	var u:=run.seat_weight()
 	var center:=Vector2(15515,215)
+	var lock:=run.audience_stare()
 	var flick:=.026*sin(t*27.4)+.018*cos(t*47)
-	glow(center,Vector2(901,434),Color(.88,.92,1,.27+flick))
+	glow(center,Vector2(901,434),Color(.88,.92,1,(.27+flick)*(1-.78*lock)))
 	var shutter:=projector.reel.shutter if projector else 0.0
 	var film_frame:=floorf(t*18)
 	var area:=Rect2(15194,80,645,279)
 	for i in 5:
 		var scratch:float=area.position.x+fposmod(53+film_frame*(.5+i*8),638)
 		draw_line(Vector2(scratch,80),Vector2(scratch+3,359),Color(.98,.9,.78,.034+.08*pow(sin(i+t*24),8)),.74,true)
-	glow(center,Vector2(684,318),Color(.93,.96,1,.074+shutter*.22))
+	glow(center,Vector2(684,318),Color(.93,.96,1,(.074+shutter*.22)*(1-lock)))
 	var rush:=run.lunge() if run.cause=="row" else 0.0
 	if rush>0:
 		glow(center,Vector2(940,528),Color(.027,.014,.039,rush*.57))
@@ -210,12 +212,14 @@ func auditorium():
 		var k:=j-5
 		var base:=Vector2(15563+104*k,534)
 		sprite(props.seat,base,Vector2(104,158),Vector2(.5,1),0,Color("6b606b"))
-		var start:float=[16.26,14.52,10.86,7.94,11.4,13.90,10.65,12.57,15.04,16.16][j]
-		var a:=arrival(held,start,start+.68)
+		var start:float=[16.26,-1.,10.86,-1.,11.4,13.90,10.65,-1.,15.04,-1.][j]
+		# The far seats are already occupied on a quick exit. Leave
+		# the seats immediately beside her empty until the film fills them.
+		var a:=1.0 if start<0 else arrival(held,start,start+.68)
 		if a>.01:
 			base.x+=36*signf(k)*(1-a)-9*signf(k)*rush
 			base.y+=11*sin(PI*a)
-			crowd((j+1)%5,base,230+13*sin(j*4.17),a,.038*sin(.88*t+j)-.14*rush*signf(k),Color(.65,.64,.74,smoothstep(.0,.43,a)))
+			crowd((j+1)%5,base,230+13*sin(j*4.17),a,.038*sin(.88*t+j)*(1-lock)-.14*rush*signf(k),Color(.65,.64,.74,smoothstep(.0,.43,a)))
 	for j in 9:
 		var k:=j-4
 		var x:=Run.SEAT-24+141*k
@@ -281,12 +285,22 @@ func neighbor(held:float,close:float):
 			pts.append(base+pos.rotated(lean))
 			col.append(tint*Color(.86,.89,.91).lerp(Color.WHITE,z))
 	strip(img,pts,col,7)
+	# The next seat may still be in mid-step when she gets up.
+	var lock:=run.audience_stare()
+	if lock>0:
+		var uv:Vector2=Audience.RISING[index]/img.get_size()
+		var head:=base+(wh*(uv-Vector2(.5,1))-Vector2(weight*(14.5+6.*sin(u*TAU)),0)).rotated(lean)
+		var gaze:Vector2=(Audience.target(stage)-head).normalized()
+		draw_set_transform(head,lean,wh/img.get_size())
+		Audience.eye(self,Vector2.ZERO,gaze,lock,11.,0.)
+		draw_set_transform(Vector2.ZERO)
 
 func crowd(id:int,p:Vector2,h:float,a:float,tilt:float,c:Color):
 	var tx:Texture2D=people["crowd"+str(id)]
-	var wh:=Vector2(h*tx.get_width()/tx.get_height(),h+27*(1-a)+1.9*cos(2.48*t+id))
+	var lock:=run.audience_stare()
+	var wh:=Vector2(h*tx.get_width()/tx.get_height(),h+27*(1-a)+1.9*cos(2.48*t+id)*(1-lock))
 	glow(p,Vector2(h*.71,24),Color(.015,.013,.011,c.a*.79))
-	sprite(tx,p,wh,Vector2(.5,1),tilt+.011*sin(2.1*t+p.x),c)
+	Audience.seated(self,id,p,wh,tilt+.011*sin(2.1*t+p.x)*(1-lock),c,lock)
 
 # Use the exact plate transform on both sides of the actor. Crop each
 # sliding panel at the frame instead of squashing the handles.

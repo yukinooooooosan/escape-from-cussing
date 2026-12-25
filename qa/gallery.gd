@@ -35,7 +35,7 @@ func snap(label:String):
 	if args.has("--selected") and label not in [
 		"title","x00052","x00580","BYE_0032","BYE_0189","hawk_0160","x03860","x04020","x05280","x05920",
 		"x06610","x07440","x07610","bench_0047","bench_0119","x08460","x08820","x09240","x09570","x09830","gaze_0162",
-		"ENTRY_0094","x12942","STALL_0184","STALL_0273","STALL_0395","x13144","x14200","standing","SEAT_0227","SEAT_0459","SEAT_0938","SEAT_1419",
+		"ENTRY_0094","x12942","STALL_0184","STALL_0273","STALL_0395","x13144","x14200","standing","SEAT_0227","SEAT_0459","SEAT_0938","SEAT_1419","stare_0088",
 		"x18120","vacant","BATH_0260","BATH_0421","BATH_0443","x19633","VANITY_0134","VANITY_0331",
 		"x21740","glass_0065","glass_0106","mirror_help","x22680","x23200","x23580","x24080",
 		"x25730","x26010","x26730","x28510","x29930","x30760","x31891","CHASE_0618","CHASE_0858","CHASE_1125",
@@ -94,6 +94,7 @@ func test():
 			next+=1
 		var name:String=Run.Action.keys()[r.action]
 		if MOMENTS.has(name):await series(name,r.age,MOMENTS[name])
+		if r.left_seat>=0 and r.left_seat<4:await series("stare",r.left_seat,[.42,.88,2.45,3.44])
 		if r.mirror.contact>=0 and not r.mirror.passed:await series("glass",r.mirror.contact,[.12,.65])
 		if r.waiting() and r.age>=2.35:await snap("standing" if r.x==Run.SEAT else "vacant")
 		if r.hawk_age>=0 and r.hawk_age<3.6:await series("hawk",r.hawk_age,[.22,1.6,2.9])

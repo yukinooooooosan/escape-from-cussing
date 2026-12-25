@@ -178,7 +178,26 @@ func edge_row():
 		var p:=Vector2(15045+i*237+(14880-cx)*.21,977-158*a-49*close)
 		var face:Texture2D=people["rear"+str(i)]
 		var tall:=220+23*cos(3.81*i)
-		sprite(face,p,Vector2(tall*face.get_width()/face.get_height(),tall),Vector2(.5,1),.05*sin(i*3.12+1.61*t),Color(.47,.37,.42,1))
+		var lock:=run.audience_stare()
+		var turn:=clampf((stage.actor.position.x-p.x)/210,-1,1)*lock
+		var lean:=.05*sin(i*3.12+1.61*t)*(1-lock)
+		var width:=tall*face.get_width()/face.get_height()
+		var tint:=Color(.47,.37,.42,1)
+		if lock<=0:
+			sprite(face,p,Vector2(width,tall),Vector2(.5,1),lean,tint)
+			continue
+		# In the extreme foreground the audience is seen from behind.
+		# Their necks turn inwards but their coat collars stay put.
+		var pts:=PackedVector2Array()
+		for j in 10:
+			var v:=j/9.
+			var amount:=1-smoothstep(.29,.84,v)
+			var mid:=Vector2(38*turn*amount,tall*(v-1)-16*lock*a*amount)
+			var half_span:=Vector2(width*.5*(1-.09*amount*absf(turn)),0).rotated(.21*turn*amount)
+			if i==1 and turn<-.18:half_span=-half_span
+			pts.append(p+(mid-half_span).rotated(lean))
+			pts.append(p+(mid+half_span).rotated(lean))
+		strip(face,pts,PackedColorArray([tint]))
 
 func glass():
 	if run.action!=A.BATH or not stage.plates.has(15):return
