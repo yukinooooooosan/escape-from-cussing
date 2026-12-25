@@ -64,6 +64,7 @@ var hands_free:=0.0
 var vanishing:=0.0
 var turn_back:=0.0
 var glass_reach:=-1.0
+var falter:=.0
 var handle_target:=Vector2.ZERO
 var fetch:=0.0
 
@@ -72,7 +73,8 @@ func act(r:Run)->void:
 	ground_x=r.x
 	dress=r.dress
 	sit=r.seat_weight()
-	sprint=r.running()*(1-smoothstep(.01,.44,r.chase_press))
+	sprint=r.running()*(1-r.lunge())
+	falter=.0
 	fall_mass=r.stumble()
 	shoes=r.shoe_count
 	cropped=r.no_hairpiece
@@ -155,9 +157,14 @@ func act(r:Run)->void:
 		turn_back=.43*(1-r.progress_in(.43,.65))
 	if r.action==Run.Action.CHASE:
 		hands_free=maxf(hands_free,r.progress_in(Run.PURSE_LOSS-.125,.34))
+		# Her elbow begins the goodbye of its own accord. Only the
+		# player can turn the face far enough to look back.
+		falter=r.progress_in(8.28,.47)*(1-r.progress_in(8.92,.56))
+		flinch=.84*falter
+		turn_back=.22*falter
 		vanishing=smoothstep(17.6,21.2,r.age)
 		loss=exp(-pow((r.age-Run.WIG_LOSS-.04)/.31,2))
-		look_down=fall_mass*.18-.101*loss+.08*sin(PI*r.progress_in(16.3,4.42))
+		look_down=fall_mass*.18-.101*loss-.093*falter+.08*sin(PI*r.progress_in(16.3,4.42))
 	else: loss=0.0
 	gait.fold=bending
 	gait.sit=sit
@@ -537,12 +544,17 @@ func gesture(origin:Vector2,upper:float,lower:float,tint:Color,open:float=0.0,tw
 		var t:=j/22.0
 		var bend:=smoothstep(.452,.666,t)
 		var hinge:=top.lerp(elbow,t/.565).lerp(elbow.lerp(wrist,(t-.565)/.435),bend)
-		var tangent:=(Vector2.RIGHT*radius).rotated(lerpf(upper,lower,bend))
+		# Match the direction of the weave through a tightly folded
+		# elbow. The rearward half-wave crosses the -PI seam.
+		var elbow_rot:=lerp_angle(upper,lower,bend) if falter>0 and origin==shoulder else lerpf(upper,lower,bend)
+		var tangent:=(Vector2.RIGHT*radius).rotated(elbow_rot)
 		points.append(hinge-tangent)
 		points.append(hinge+tangent)
 	strip(parts[shirt+"_cuff"],points,PackedColorArray([tint]))
 	if fetch>.10 and origin==far_shoulder:
 		sprite(parts.lap,wrist,Vector2(51,31),Vector2(.29,.28),lerpf(lower+PI*.5,0,fetch),Color("eee0d4"))
+	elif falter>.67 and origin==shoulder:
+		sprite(parts.wave,wrist,Vector2(25,43),Vector2(.29,.96),lower+PI+.19+twist,tint)
 	elif sprint>.14 and fall_mass<.34:
 		sprite(parts.run_fist,wrist,Vector2(49,27),Vector2(.36,.46),lower+PI*.5+twist,tint)
 	elif sit>.25:
@@ -584,6 +596,10 @@ func near_arm():
 		a=lerpf(a,rhythm*sprint+.11*(1-sprint),hands_free)-.99*fall_mass
 		b=lerpf(b,-.12-sprint*1.44+.78*pump,hands_free)-.55*fall_mass
 		twist=.09*pump-.23*fall_mass
+		if falter>0:
+			a=lerpf(a,.89+.10*pump,falter)
+			b=lerpf(b,-3.48+.11*pump,falter)
+			twist+=falter*.15
 	elif bathing>0:
 		a=lerpf(a,-1.22+.24*sin(motion.clock*2.17),bathing)
 		b=lerpf(b,-3.74+.26*cos(motion.clock*2.17),bathing)

@@ -31,7 +31,7 @@ func _initialize():call_deferred("test")
 func snap(label:String):
 	if marks.has(label):return
 	marks[label]=true
-	if args.has("--selected") and label not in ["title","x00052","x00580","BYE_0032","BYE_0189","hawk_0160","x03860","x04020","x05280","x05920","x06610","bench_0047","x08460","x08820","x09240","x09570","x22680","x23200","x23580","x24080","x28510","gaze_0110","x11641","STALL_0184","STALL_0273","STALL_0395","x13144","x14200","SEAT_0459","SEAT_1419","x18120","BATH_0260","BATH_0443","x19633","VANITY_0134","VANITY_0331","x21740","glass_0065","x22928","x25730","x26010","x26730","x29930","x31891","CHASE_0618","CHASE_1125","CHASE_1506","CHASE_1854","LIGHT_0250","lost_room"]:return
+	if args.has("--selected") and label not in ["title","x00052","x00580","BYE_0032","BYE_0189","hawk_0160","x03860","x04020","x05280","x05920","x06610","bench_0047","x08460","x08820","x09240","x09570","x22680","x23200","x23580","x24080","x28510","gaze_0110","x11641","STALL_0184","STALL_0273","STALL_0395","x13144","x14200","SEAT_0459","SEAT_1419","x18120","BATH_0260","BATH_0443","x19633","VANITY_0134","VANITY_0331","x21740","glass_0065","x22928","x25730","x26010","x26730","x29930","x31891","CHASE_0618","CHASE_0858","CHASE_1125","CHASE_1506","CHASE_1854","LIGHT_0250","lost_room"]:return
 	if args.has("--acting") and not (label.begins_with("hit_") or label.begins_with("SEAT") or label.begins_with("BATH") or label in ["x11290","x11641","x15228","standing","x15660","x15920","x19230","x19633","x19980","x20341","VANITY_0032","x12942","x13144"]):return
 	if args.has("--wardrobe") and not ("STALL" in label or "VANITY" in label or "BATH" in label or label in ["x05830","x05920","x06020"]):return
 	prefix=label

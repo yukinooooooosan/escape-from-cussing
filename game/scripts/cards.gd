@@ -80,7 +80,7 @@ func captions():
 	var guide:=Text.guide(run)
 	var text:=Text.line(run)
 	if text!="":
-		var y:=82 if guide!="" or run.speech in ["bye","wave","follower","stall","breath","gone","stand","water"] else 675
+		var y:=82 if guide!="" or run.speech in ["echo","bye","wave","follower","stall","breath","gone","stand","water"] else 675
 		var a:=smoothstep(0,.115,run.speech_time)*smoothstep(0,.21,run.speech_life-run.speech_time)
 		var x:=640.0
 		if run.speech in ["bye","hello","what","oh","echo"]: x=420.0

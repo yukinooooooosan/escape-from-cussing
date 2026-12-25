@@ -29,7 +29,9 @@ func glow(p:Vector2,wh:Vector2,c:Color,kind:="glow"):
 	draw_texture_rect(props[kind],Rect2(p-wh*.5,wh),false,c)
 
 func _draw():
-	if run==null or vx>=Run.DARK: return
+	if run==null:return
+	if run.action==Run.Action.CHASE:last_seat()
+	if vx>=Run.DARK:return
 	if vx<2790: bar()
 	if vx>1410 and vx<6590: street()
 	if vx>=19410 and vx<23100: salon()
@@ -60,29 +62,7 @@ func bar():
 		var x:=-90.0
 		glow(Vector2(x,593),Vector2(155,22),Color(.07,.03,.02,.86))
 		var calling:=run.action==Run.Action.BYE or vx>275 and vx<354
-		var answer:=run.wave_age
-		var id:=1 if calling else 0
-		if answer>=-.01 and answer<3.52:id=2
-		var raise:=smoothstep(.0,.36,answer)*(1-smoothstep(2.3,3.16,answer))
-		var guest:Texture2D=people["friend"+str(id)]
-		var mesh:=PackedVector2Array()
-		var c:=PackedColorArray()
-		for j in 17:
-			var t:=j/16.0
-			for k in 12:
-				var u:=k/11.0
-				var point:=Vector2(x+(u-.5)*135,594+(t-1)*332)
-				point.x+=1.26*(1-t)*sin(now*1.64)
-				point.y+=(1-t)*1.5*cos(now*2.06)+raise*(1-t)*.72*sin(now*4)
-				if id==2:
-					var weight:=smoothstep(.46,.71,u)*(1-smoothstep(.22,.42,t))
-					point.x+=weight*raise*6.3*sin(11.51*answer)
-					point.y+=weight*5.3*(1-raise)
-				mesh.append(point)
-				c.append(Color("efcfa8"))
-		strip(guest,mesh,c,12)
-		glow(Vector2(-36,624),Vector2(153,26),Color(.044,.018,.018,.95))
-		sprite(props.stool,Vector2(-36,620),Vector2(115,198),Vector2(.5,1))
+		companion(x,run.wave_age,calling)
 	if stage.on_screen(1813):
 		# The latch swings into the dark reveal and the street projects
 		# a slice of reflected light across the carpet.
@@ -96,6 +76,51 @@ func bar():
 			var plate:Texture2D=stage.plates[1]
 			draw_texture_rect_region(plate,Rect2(1914-w,146,w,454),Rect2(951,149,148,448))
 			draw_line(Vector2(1914-w,146),Vector2(1914-w,600),Color(.58,.36,.18,open),2.1,true)
+
+func companion(x:float,answer:float,calling:bool,amount:=1.0):
+	var id:=1 if calling else 0
+	if answer>=-.01 and answer<3.52:id=2
+	var raise:=smoothstep(.0,.36,answer)*(1-smoothstep(2.3,3.16,answer))
+	var guest:Texture2D=people["friend"+str(id)]
+	var mesh:=PackedVector2Array()
+	var c:=PackedColorArray()
+	for j in 17:
+		var t:=j/16.0
+		for k in 12:
+			var u:=k/11.0
+			var point:=Vector2(x+(u-.5)*135,594+(t-1)*332)
+			point.x+=1.26*(1-t)*sin(now*1.64)
+			point.y+=(1-t)*1.5*cos(now*2.06)+raise*(1-t)*.72*sin(now*4)
+			if id==2:
+				var weight:=smoothstep(.46,.71,u)*(1-smoothstep(.22,.42,t))
+				point.x+=weight*raise*6.3*sin(11.51*answer)
+				point.y+=weight*5.3*(1-raise)
+			mesh.append(point)
+			c.append(Color(Color("efcfa8"),amount))
+	strip(guest,mesh,c,12)
+	glow(Vector2(x+54,624),Vector2(153,26),Color(.044,.018,.018,.95*amount))
+	sprite(props.stool,Vector2(x+54,620),Vector2(115,198),Vector2(.5,1),0,Color(1,1,1,amount))
+
+func last_seat():
+	var amount:=run.reprise()*(1-run.lunge())
+	if amount<.001:return
+	# Exactly where we left her. The table only survives as two glints.
+	var x:float=stage.cx+224-21*(run.age-8.5)
+	var ground:=Vector2(x+61,605)
+	glow(Vector2(x,333),Vector2(518,598),Color(.96,.44,.14,.23*amount))
+	glow(ground,Vector2(492,51),Color(.9,.32,.1,.46*amount))
+	for i in 2:glow(Vector2(x+59,372+i*5),Vector2(450,5),Color(1,.57,.32,amount*(.66-.42*i)))
+	companion(x,run.age-8.11,true,amount)
+	if run.memory.stolen:
+		var p:=Vector2(x+61,457)
+		ellipse(p+Vector2(-3,18),Vector2(33,4),Color(.06,.022,.013,.68*amount))
+		var strap:=PackedVector2Array()
+		for j in 25:
+			var d:=j/24.*PI
+			strap.append(p+Vector2(22*cos(d),-4-52*sin(d)))
+		draw_polyline(strap,Color(.12,.04,.02,amount),3.8,true)
+		draw_polyline(strap,Color(.94,.67,.37,amount),1.1,true)
+		sprite(paper.bag,p,Vector2(55,39),Vector2(.5,.5),-.012,Color(1,.84,.74,amount))
 
 func street():
 	for n in [[2184,241],[2457,226],[2898,359],[3263,233],[3633,209],[4036,267],[4485,344],[4832,224],[5196,229],[5650,251]]:

@@ -119,7 +119,6 @@ var left_seat:=-1.0
 var mirror_depart:=-1.0
 var fallen_shoes:Array[Vector3]=[]
 var chased:=false
-var chase_press:=0.0
 var blocked_final:=false
 var fallen_time:=-1.0
 var shoe_count:=2
@@ -182,7 +181,6 @@ func begin(at:=0.0):
 	coach_time=-1
 	chased=false
 	fallen_shoes.clear()
-	chase_press=0
 	blocked_final=false
 	fallen_time=-1
 	shoe_count=2
@@ -567,23 +565,30 @@ func special(dt:float,use:bool):
 				cue("scrape",x+165,-4)
 			if age>=3.02: finish()
 
+func reprise()->float:
+	return smoothstep(7.4,8.17,age)*(1-smoothstep(9.58,10.41,age))
+
 func chase(dt:float,use:bool,edge:bool):
-	if not use: blocked_final=false
-	if age<.72 and edge: blocked_final=true
-	if edge and age>=.72 and age<LAST_HAND-.0000001 and not blocked_final: chased=true
-	if chased:
-		chase_press+=dt
-		motion.tick(dt,true,T.phase(x)*PI,heels(),0)
-		if motion.look>=.77: lose("hands")
+	# A touch can be taken back until she actually sees the hands.
+	# On a phone even a press and release between frames arrives as one tick.
+	if not use:blocked_final=false
+	if age<.72 and edge:blocked_final=true
+	chased=use and not blocked_final and age>=.72 and age<LAST_HAND-.0000001
+	motion.tick(dt,chased,T.phase(x)*PI,heels(),0,age>20.77,true)
+	if chased and motion.look>=.77:
+		lose("hands")
 		return
 	if age>=PURSE_LOSS and not no_bag: cue("cloth",x-117); no_bag=true
 	if age>=WIG_LOSS and not no_hairpiece: cue("cloth",x-170,1); no_hairpiece=true
-	if age>=7.9 and once("again"):say("echo",2.73)
+	if age>=7.44 and once("chime"):cue("bell",x-390,-4)
+	if age>=7.9 and once("again"):say("echo",2.39)
+	if age>=10.08 and once("return"):cue("close",x-340,-4)
 	if age>=12.2 and once("lungs"):cue("exhale",x,-3)
-	if age<13 and pulse<=0: cue("pulse",x-260,-5);pulse=.65
+	if age<13 and pulse<=0 and reprise()<.25:
+		cue("pulse",x-260,-5)
+		pulse=.65
 	var sprint:=running()
 	speed_px=lerpf(132.0,303.0+17.0*sin(age*1.79),sprint)-82*stumble()
-	motion.tick(dt,false,T.phase(x)*PI,heels(),0,age>20.77)
 	x+=speed_px*motion.walk_speed*dt
 	if shoe_count>1 and age>=HEEL_LOSS-.000001: slip_shoe(1)
 	if shoe_count>0 and age>=OTHER_LOSS-.000001: slip_shoe(0)

@@ -69,6 +69,7 @@ func tick(run,dt: float):
 		var seats:=band(run.age,12.8,15.77,17.2,17.6)
 		projector*=1.0-.85*seats
 		goals_pub=caught*.31
+	if run.action==run.Action.CHASE:goals_pub=.41*run.reprise()
 	var goals:={
 		"pub":goals_pub+.44*(1-smoothstep(1510,2060,x)),
 		"night":.21*band(x,1640,2130,5340,6240),
@@ -100,6 +101,8 @@ func tick(run,dt: float):
 			if cue[0]=="loafer": rate=.77 if run.dress!=run.WEAR_ROBE else 1.05
 			db-=smoothstep(29870,31400,x)*(1-smoothstep(32250,32550,x))*14.0
 			rate*=1+.021*sin(run.clock*11.2)
+		if run.action==run.Action.CHASE and cue[0] in ["heel","softstep"]:
+			db-=run.reprise()*14.
 		play(cue[0],cue[1]-x,db,rate)
 
 func pause(quiet: bool):

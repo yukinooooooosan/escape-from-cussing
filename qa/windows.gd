@@ -175,18 +175,27 @@ func footsteps():
 		check(not r.no_bag and not r.memory.stolen and not r.echo.present(),"no leakage into next run")
 
 func final_run():
-	for tick in [0,1,17,41,42,43,44,101,303,478,863,904,905,906,929,1050,-1]:
+	for tick in [0,1,17,41,42,43,44,101,303,478,863,882,883,884,885,904,905,906,929,1050,-1]:
 		var r:=Run.new()
 		r.begin(Run.CHASE-1)
 		r.tick(DT,false)
 		check(r.action==A.CHASE,"reached chase")
 		for k in 1500:
-			r.tick(DT,k==tick)
+			r.tick(DT,tick>=0 and k>=tick and k<tick+44)
 			if r.mode!=Run.Mode.WALK:break
-		var danger:bool=tick>=43 and tick<905
+		var danger:bool=tick>=43 and tick<884
 		check(r.mode==(Run.Mode.HIT if danger else Run.Mode.LIGHT),"turn at chase frame %d"%tick)
 		if danger:check(r.cause=="hands","correct final hint")
 		else:check(r.shoe_count==0 and r.no_hairpiece,"both shoes and wig")
+	for stamp in [92,187,337,411,502,608,825]:
+		for duration in [1,7,15,20]:
+			var a:=Run.new()
+			a.begin(Run.CHASE-1)
+			a.tick(DT,false)
+			for k in 1440:
+				a.tick(DT,k>=stamp and k<stamp+duration)
+				if a.mode!=Run.Mode.WALK:break
+			check(a.mode==Run.Mode.LIGHT and a.fallen_shoes.size()==2 and a.no_hairpiece and a.no_bag,"take back a partial turn %d for %d"%[stamp,duration])
 	var r:=Run.new()
 	r.begin(Run.CHASE-1)
 	r.tick(DT,false)

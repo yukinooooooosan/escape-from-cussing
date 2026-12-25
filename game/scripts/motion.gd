@@ -34,11 +34,11 @@ func reset(high: bool) -> void:
 	walk = 1.0
 	walk_speed = 1.0
 
-func tick(d: float, press: bool, cycle: float, high: bool, low: float, waiting := false) -> void:
+func tick(d: float, press: bool, cycle: float, high: bool, low: float, waiting := false, running := false) -> void:
 	clock += d
 	var old_face := look
 	var old_shoulder := shoulder
-	if press and not _held:
+	if press and not _held and not running:
 		_push = walk
 	_held = press
 	press_time = press_time+d if press else 0.0
@@ -49,9 +49,9 @@ func tick(d: float, press: bool, cycle: float, high: bool, low: float, waiting :
 	shoulder = damp(shoulder,smoothstep(0.145,0.86,_intent),26.0,d)
 	waist = damp(waist,smoothstep(0.31,0.99,_intent),20.0,d)
 	sight = damp(sight,smoothstep(0.0,0.96,_intent),16.5,d)
-	_drive = move_toward(_drive,float(not press and not waiting and _intent<0.49),d/(0.28 if press else 0.34))
+	_drive = move_toward(_drive,float(not waiting and (running or (not press and _intent<0.49))),d/(0.28 if press else 0.34))
 	walk = smoothstep(0.0,1.0,_drive)
-	walk_speed = 0.0 if press or waiting else walk
+	walk_speed = 0.0 if (press and not running) or waiting else walk
 	brake = damp(brake,_push,14.0,d)
 	_push = damp(_push,0.0,8.0,d)
 	heel = move_toward(heel,float(high),d*4.5)
