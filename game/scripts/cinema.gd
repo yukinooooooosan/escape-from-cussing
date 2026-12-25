@@ -16,11 +16,11 @@ const CAST=[
  [0,-4,2,-1.,10.55],[0,4,6,3.72,12.32],[0,2,5,8.05,13.53],
  [0,-2,1,9.22,12.1],[0,5,7,10.5,13.74],[0,-5,3,10.5,11.2],
  [0,-1,0,13.5,13.5],[0,1,4,13.5,13.5],[0,-3,3,15.,15.],
- [0,3,7,16.7,16.7],[1,-2,3,5.31,9.21],[1,3,6,8.05,11.93],
- [1,1,7,10.5,13.42],[1,-1,1,12.2,13.24],[1,-3,2,13.5,13.5],
- [1,2,5,15.,15.],[2,1,4,9.22,11.32],[2,2,6,13.5,13.5],
+ [0,3,7,16.7,16.7],[1,-2,3,5.31,9.21],
+ [1,1,7,10.5,13.42],[1,-1,1,12.2,13.24],
+ [1,-3,2,13.5,13.5],[2,1,4,9.22,11.32],[2,2,6,13.5,13.5],
  [2,-2,2,15.,15.]]
-const SHUTTERS=[3.72,5.31,8.05,9.22,10.5,12.2,13.5,15.,16.7]
+const SHUTTERS=[1.93,3.72,5.31,8.05,9.22,10.5,12.2,13.5,15.,16.7]
 var r:Run
 var people:Dictionary
 var parts:Dictionary
@@ -35,6 +35,7 @@ var stop:=0.
 var flash:=0.
 var level:=0.
 var crowd:=0.
+var warmth:=0.
 var lift:=0.
 var contact:=Vector2.ZERO
 
@@ -62,6 +63,7 @@ func refresh(state:Run,stage):
 	props=stage.props
 	parts=stage.actor.parts
 	var projector=stage.special.projector
+	warmth=float(projector.reel.scene in ["lovers","eyes"] and t<M.DOOR_FILM)
 	film.texture=projector.booth.get_texture()
 	film.material=projector.lens
 	film.visible=t<M.DOOR_FILM and r.cause!="row"
@@ -110,20 +112,45 @@ func _draw():
 		var p:=Vector2(fposmod(i*151.37+floor(age*15)*28.,877.),fposmod(i*17.8+floor(age*15)*99.,319.))
 		draw_circle(IMAGE.position+p,.36+.56*cos(5.*i),Color(1.,.95,.82,.22*level))
 
-func patron(id:int,p:Vector2,h:float,turn:float,light:float,seed:float):
+func patron(id:int,p:Vector2,h:float,turn:float,light:float,seed:float,lean:=0.):
 	var dir:=signf(640.-p.x)
 	var lurch:=smoothstep(.52,.91,r.aftershock())*h
 	var breath:=sin(age*2.55+seed)*h*.009
-	var tilt:=.014*cos(age*2.1+seed)+dir*(.11*sin(PI*turn)+.05*stop+.33*lurch/h)
+	var tilt:=lean+.014*cos(age*2.1+seed)+dir*(.11*sin(PI*turn)+.05*stop+.33*lurch/h)
 	p+=Vector2(dir*(.08*turn*h+.44*lurch),breath-.07*h*sin(turn*PI)-.46*lurch)
 	var k:=light*(.94+.1*sin(seed))
-	var tint:=Color(k,k*.95,k*1.08)
+	var tint:=Color(k,k*.95,k*1.08)*Color(1.+.33*warmth,1.-.3*warmth,1.-.17*warmth)
 	var back:Texture2D=people["rear"+str(id%5)]
 	if turn<.67:
 		rows.sprite(back,p,Vector2(h*(1.04-.42*turn),h*.95),Vector2(.5,1),tilt,Color(tint,1.-smoothstep(.34,.67,turn)))
 	if turn>.29:
 		var w:=h*(1.06 if id==0 else .96)*(.72+.28*turn)
 		rows.sprite(men[id],p,Vector2(w,h),Vector2(.5,1),tilt,Color(tint,smoothstep(.29,.63,turn)))
+
+# These two ignore the film. At the close-up they stop murmuring,
+# pull apart, then look straight at the seat behind them.
+func whisper(y:float,h:float,k:float):
+	var release:=smoothstep(.0,.42,out)
+	for i in 2:
+		var turn:=maxf(smoothstep(6.37+i*.95,6.98+i*.95,age),release)
+		var close:=(1.-maxf(release,smoothstep(4.19+i*.31,5.94+i*.48,age)))
+		var side:=1.-2.*i
+		var lean:=close*(.23+.06*sin(4.*age+i))
+		var p:=Vector2(978.+169.*i+side*24.*close,y+40.+close*(6.+3.*sin(age*6.+i)))
+		patron(6 if i==0 else 5,p,h,turn,k,i*1.9,side*lean)
+
+	# Smoke catches the projected light above the aisle.
+	if age<7.5 and out<.38:
+		var fade:=(1.-smoothstep(5.,7.5,age))*(1.-release)
+		var drag:=smoothstep(.45,1.85,age)*(1.-smoothstep(2.57,4.9,age))
+		var tip:=Vector2(1197.-23.*drag,y+25.-80.*drag)
+		var wrist:=tip+Vector2(-20.+4.*drag,28.)
+		sleeve(Vector2(1186.,y+79.),wrist,30.,Color(.46,.36,.35,fade))
+		rows.sprite(parts.curl,wrist,Vector2(22,34),Vector2(.43,.9),-.32,Color(.67,.49,.45,fade*crowd))
+		rows.draw_line(tip,tip+Vector2(-18,6),Color(.59,.49,.41,fade),3.)
+		rows.draw_circle(tip,2.2,Color(1.,.32,.08,fade))
+		glow(rows,tip,Vector2(48,42),Color(1.,.16,.03,fade*(.25+.52*drag)))
+		preload("res://scripts/late_show.gd").smoke(rows,tip,age,fade*crowd)
 
 func seats(row:int):
 	var stride:float=[108.,169.,269.][row]
@@ -135,6 +162,7 @@ func seats(row:int):
 		var x:float=640.+seat[1]*stride
 		var turn:=maxf(smoothstep(seat[4],seat[4]+.58,age),smoothstep(.02,.38,out))
 		patron(seat[2],Vector2(x,y+39),h,turn,k,x*.14)
+	if row==1:whisper(y,h,k)
 	if row==2:
 		# Only the first neighbor visibly crosses the empty seats.
 		if t>2.81:
@@ -206,6 +234,11 @@ func golden_key():
 func front():
 	if r.cause=="row" and flash<=0:return
 	glow(rows,CENTER,Vector2(1510,816),Color(.61,.70,.89,.108*crowd))
+	if warmth>0.:
+		glow(rows,CENTER,Vector2(1595,1044),Color(.96,.025,.14,.16*crowd))
+	for side in [-1.,1.]:
+		var aisle:=Vector2(640.+side*567.,332.)
+		glow(rows,aisle,Vector2(206,436),Color(.94,.015,.067,.28*crowd))
 	for row in 3:seats(row)
 	for side in [-1,1]:
 		if t>(13.5 if side<0 else 15.):

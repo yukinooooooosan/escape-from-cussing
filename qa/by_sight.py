@@ -62,13 +62,15 @@ def swarm(image):
 
 
 def key_on_screen(im):
-    # Gold on the monochrome film. Exclude the spectators and the brass
+    # Reject the pink feature and its skin tones by checking green over
+    # blue as well as red. Exclude the spectators and the brass
     # on the much smaller doorknob in the previous shot.
     w, h = im.size
     side = (w - h * 16 / 9) / 2
     screen = im.crop((side, 0, w-side, h)).convert('RGB').resize((320, 180))
     rgb = np.asarray(screen, dtype=np.float32)[10:76, 112:208]
-    return int(((rgb[:, :, 0] - rgb[:, :, 2] > 70) & (rgb[:, :, 0] > 125)).sum()) - 160
+    r, g, b = rgb.transpose(2, 0, 1)
+    return int(((r - b > 70) & (r > 125) & (g - b > 28) & (g > 80)).sum()) - 160
 
 
 def miss(image):
@@ -85,7 +87,7 @@ def check(args, url):
     templates = {}
     for name in ('title', 'BYE_0032', 'BYE_0189', 'x07440', 'x07610', 'bench_0119',
                  'x09830', 'gaze_0162', 'x12942', 'STALL_0395', 'standing',
-                 'SEAT_0938', 'SEAT_1419', 'vacant', 'BATH_0260', 'BATH_0421', 'BATH_0443',
+                 'SEAT_0139', 'SEAT_0459', 'SEAT_0938', 'SEAT_1419', 'vacant', 'BATH_0260', 'BATH_0421', 'BATH_0443',
                  'VANITY_0331', 'mirror_help', 'glass_0106', 'x25730', 'x31891',
                  'CHASE_0618', 'lost_hands', 'LIGHT_0250'):
         with Image.open(args.gallery / (name + '.jpg')) as im:

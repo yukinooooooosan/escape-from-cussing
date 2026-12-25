@@ -19,6 +19,7 @@ func _ready():
 
 func show_film(run,stage):
 	reel.roll(run,stage,booth)
+	lens.set_shader_parameter("dye",float(reel.scene in ["lovers","eyes"]))
 	var jam:float=run.aftershock() if run.cause=="row" else .0
 	# Interrupt the projection for a fraction of a second at the turn.
 	var stare:float=run.audience_stare()

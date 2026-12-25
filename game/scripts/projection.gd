@@ -7,7 +7,8 @@ const Memory=preload("res://scripts/encounters/memory.gd")
 const Run=preload("res://scripts/journey.gd")
 const SIZE:=Vector2(644,280)
 const RECT:=Rect2(Vector2.ZERO,SIZE)
-const CUTS:=[0.0,.92,3.72,5.31,8.05,9.22,11.57]
+const FEATURE=preload("res://art/late/film.png")
+const CUTS:=[0.0,1.93,3.72,5.31,8.05,9.22,11.57]
 var player:=Actor.new()
 var props:Dictionary
 var people:Dictionary
@@ -43,10 +44,11 @@ func roll(state:Run,stage,projector:SubViewport):
 	for i in CUTS.size():
 		if time>=CUTS[i]:cut=i
 	local=time-CUTS[cut]
-	var next:String=["face","pub","loft","street","taxi","park","future"][cut]
+	var next:String=["lovers","pub","eyes","street","taxi","park","future"][cut]
 	if held<0:
 		local=fposmod(time,5.2)
-		next="face" if local<3.66 else "loft"
+		next="lovers" if local<3.66 else "eyes"
+		if next=="eyes":local-=3.66
 	elif leaving and run.left_seat>.23 and held<11.57:
 		next="future"
 		local=4.28+run.left_seat
@@ -91,8 +93,13 @@ func roll(state:Run,stage,projector:SubViewport):
 func _draw():
 	if run==null:return
 	match scene:
-		"face":still(props.film_a,.86,.71,.4)
-		"loft":still(props.filmnight,.96,.85,.62)
+		"lovers","eyes":
+			# The camera pushes closer until the actress looks into the stalls.
+			var eyes:=scene=="eyes"
+			var push:=smoothstep(.02,1.66 if eyes else 3.62,local)
+			var center:=Vector2(419,665 if eyes else 201+27*push)
+			var size:=SIZE*(1.12-.12*push if eyes else 1.27-.23*push)
+			draw_texture_rect_region(FEATURE,RECT,Rect2(center-size*.5,size))
 		"taxi":
 			if run.memory.answered:still(props.filmtaxi,.92,.76,.4)
 			else:still(props.filmpark,.71,.64,.0)

@@ -4,6 +4,10 @@ func _init():
 	project=true
 	configure(SEAT-80,SEAT,true,"stand","長押しで空席に座る")
 
+func approach(r,old:float):
+	super.approach(r,old)
+	if r.cross_at(old,16867): r.cue("latch",17169,-9)
+
 func advance(r,dt:float,use:bool):
 	if r.out_time<0:
 		if not use:
@@ -19,7 +23,8 @@ func advance(r,dt:float,use:bool):
 		elif r.age>=8.64 and r.once("close"): r.say("strange",1.89)
 		elif r.age>=11.45 and r.once("notice"): r.say("eyes",1.79)
 		if use and r.age>=.35 and r.once("seat"): r.cue("chair",r.x,-2)
-		if use and r.age>=1.02 and r.once("doorbell"): r.cue("bell",SEAT-245,-6)
+		if use and r.age>=1.96 and r.once("doorbell"): r.cue("bell",SEAT-245,-6)
+		if use and r.age>=4.27 and r.once("whisper"): r.cue("cloth",SEAT+378,-4)
 		if use and r.age>=10.59 and r.once("slip"): r.cue("scrape",SEAT-480,-1)
 		if use and r.age>=10.98 and r.once("flare"): r.cue("latch",SEAT+70,-6)
 		for i in [3.65,5.3,6.3,8.05,9.22,10.5,12.2,13.5,15.0,16.7]:

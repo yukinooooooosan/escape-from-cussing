@@ -11,6 +11,7 @@ var props:Dictionary
 var people:Dictionary
 var t:=0.0
 var vx:=0.0
+const Late=preload("res://scripts/late_show.gd")
 const Audience=preload("res://scripts/audience.gd")
 const Projector=preload("res://scripts/projector.gd")
 var projector:Projector
@@ -169,11 +170,10 @@ func theater():
 		for i in 2:
 			var needle:=Vector2.from_angle(-1.54+(t*.17 if i else -t*.016))*(38.0 if i else 24.0)
 			draw_line(center,center+needle,Color("301b19"),1.75,true)
-		# A tiny moving shadow behind the ticket window.
-		var moving:float=stage.window(vx,13843,13942,14143,14219)
-		glow(Vector2(14068+moving*186,267),Vector2(95,170),Color(.013,.015,.026,.75*moving))
+		Late.foyer(self)
 	if stage.on_screen(15520,760): auditorium()
 	if stage.on_screen(16800,717):
+		Late.exit_wall(self)
 		var flick:=.18+.062*sin(t*26)
 		glow(Vector2(16923,147),Vector2(203,178),Color(.93,.94,1,flick))
 		var beam:=PackedVector2Array([Vector2(16928,142),Vector2(16928,156),Vector2(16194,489),Vector2(16194,82)])
@@ -212,14 +212,19 @@ func auditorium():
 		var k:=j-5
 		var base:=Vector2(15563+104*k,534)
 		sprite(props.seat,base,Vector2(104,158),Vector2(.5,1),0,Color("6b606b"))
-		var start:float=[16.26,3.71,10.86,5.31,11.4,13.90,10.65,-1.,15.04,9.22][j]
+		var start:float=[16.26,3.71,10.86,5.31,11.4,13.90,10.65,-1.,-1.,9.22][j]
 		# The far seats are already occupied on a quick exit. Leave
 		# the seats immediately beside her empty until the film fills them.
 		var a:=1.0 if start<0 else arrival(held,start,start+.68)
 		if a>.01:
 			base.x+=36*signf(k)*(1-a)-9*signf(k)*rush
 			base.y+=11*sin(PI*a)
-			crowd((j+1)%5,base,230+13*sin(j*4.17),a,.038*sin(.88*t+j)*(1-lock)-.14*rush*signf(k),Color(.65,.64,.74,smoothstep(.0,.43,a)))
+			var tilt:=.038*sin(.88*t+j)*(1-lock)-.14*rush*signf(k)
+			if j in [7,8]:
+				# Keep the whispering pair together in the side view too.
+				var close:=(1.-lock)*(1.-smoothstep(4.19,5.94,held))
+				tilt+=(.176+.026*sin(4.*t+j))*close*(1 if j==7 else -1)
+			crowd((j+1)%5,base,230+13*sin(j*4.17),a,tilt,Color(.65,.64,.74,smoothstep(.0,.43,a)))
 	for j in 9:
 		var k:=j-4
 		var x:=Run.SEAT-24+141*k
