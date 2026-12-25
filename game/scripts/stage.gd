@@ -5,6 +5,7 @@ const Run=preload("res://scripts/journey.gd")
 const A=preload("res://scripts/actor.gd")
 const S=preload("res://scripts/stranger.gd")
 const BENCH:=Run.BENCH
+const Pavement=preload("res://scripts/pavement.gd")
 const Sumire=preload("res://scripts/sumire.gd")
 var sumire:=Sumire.new()
 const Hall=preload("res://scripts/stairwell.gd")
@@ -53,7 +54,7 @@ var cold:=0.0
 
 func _ready() -> void:
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	for n in ["bench","seat","trunk","trunk_front","branch","bough","leaves","curtain","glow","pool","grad","grain","mist","filmpark","film_a","film_b","taxi0","taxi1","stool","filmnight","filmtaxi","filmrow","bridge","strap","tread","sconce","hotel_door","cloaks","lintel","partition","girder","pole","bank","door","key","frock"]:
+	for n in ["bench","seat","trunk","trunk_front","branch","bough","leaves","curtain","glow","pool","grad","grain","mist","filmpark","film_a","film_b","taxi0","taxi1","stool","filmnight","filmtaxi","filmrow","bridge","strap","sconce","hotel_door","cloaks","lintel","partition","girder","pole","bank","door","key","frock"]:
 		props[n]=load("res://art/props/"+n+".png")
 	for i in 12: people[i]=load("res://art/people/reach%d.png"%i)
 	for name in ["friend0","friend1","friend2","red","hawk0","hawk1","hawk2","hawk3","hawk4","hawk5","hawk6","crowd0","crowd1","crowd2","crowd3","crowd4","rise0","rise1","rise2","rise3","rise4","rise5","rise6","rise7","guest0","guest1","guest2","guest3","guest4","guest5","guest6","hand0","hand1","hand2","hand3","hand4","hand5","rear0","rear1","rear2","rear3","rear4","cross_face","cross_mask","cross_shirt","cross_arm","cross_leg","cross_boot"]:
@@ -236,6 +237,11 @@ func refresh() -> void:
 	actor.modulate=Color("dad4d8").lerp(Color("fff4e5"),warm)
 	if run.in_bar():actor.modulate*=Color("ffede1")
 	elif vx<3440:actor.modulate*=Color("bcbfca").lerp(Color("ffede1"),smoothstep(2270.,2550.,vx))
+	if vx>13320. and vx<13880.:
+		var bounce:=Color("93bdab").lerp(Color("f99378"),smoothstep(13485.,13669.,vx))
+		actor.modulate=actor.modulate.lerp(bounce,.42*window(vx,13320.,13553.,13655.,13880.))
+	if vx>19752. and vx<20275.:
+		actor.modulate=actor.modulate.lerp(Color("f4eddd"),.6*window(vx,19752.,19976.,20113.,20275.))
 	actor.modulate=actor.modulate.lerp(Color("d4e3fd"),cold*.46)
 	actor.modulate=actor.modulate.lerp(Color("fff2de"),dark*.6)
 	if shade>0: actor.modulate=actor.modulate.lerp(Color("091521"),shade)
@@ -360,6 +366,9 @@ func _draw() -> void:
 			var px:=ORIGIN+1280*i
 			if on_screen(px+640,680):
 				plate(plates[i],px,i)
+	if plates.has(3) and on_screen(4000,930):Pavement.street(self)
+	if vx>5090 and vx<12000:Pavement.park(self)
+	if vx>27800:Pavement.home(self)
 	if hall!=null:
 		if cy<0:
 			# Reflect the top strip into the headroom above the street.
@@ -397,6 +406,9 @@ func plate(tex:Texture2D,px:float,index:int) -> void:
 			var x:float=edges[k]
 			var y:=t*730.0-5.0
 			if index in [6,7,8]:y=t*796.0-69.0
+			# Align the back edge of the paving behind each tree.
+			if index==5:y+=11.*smoothstep(.46,.75,t)*(1.-smoothstep(.83,1.,t))
+			if index==9:y+=18.*smoothstep(.51,.75,t)*(1.-smoothstep(.83,1.,t))*(1.-smoothstep(30.,910.,x))
 			p.append(Vector2(x+dx,y))
 			var u:=(x+20)/1320
 			# Distant apartments move more slowly than the bank. Hold
@@ -522,36 +534,10 @@ func bridge():
 	for i in 15:
 		var ripple:=sin(i*4.99+now*1.61)
 		glow(Vector2(9140+53*ripple,560+i*9),Vector2(147+77*cos(i+now),4),Color(.76,.64,.44,.26+.18*ripple))
-	draw_texture_rect(props.bridge,Rect2(8345,134,1562,700),false,Color("b0bdd2"))
-	for j in 2:
-		# Wet sleepers abut the first riser, fanning into the path.
-		# Vary opacity along both axes to keep the pavement reflections.
-		var edge_x:=8582 if j==0 else 9672
-		var outward:=(-1 if j==0 else 1)
-		for k in 4:
-			var pts:=PackedVector2Array()
-			var colors:=PackedColorArray()
-			var alpha:float=[1.0,.88,.63,.31][k]
-			for h in 3:
-				var y:=618.0+29*k+15*h
-				for n in 13:
-					var u:=n/12.0
-					var d:float=u*(317+15*k+19*sin(k+1.5))
-					var a:=alpha*(1-smoothstep(.33,.99,u))*(1-.35*smoothstep(672,723,y))
-					var ink:Color=Color("7a828d").lerp(Color("525662"),.29*k)
-					if h>0: ink=ink.darkened(.14+.10*h)
-					pts.append(Vector2(edge_x+outward*(d-1),y))
-					colors.append(Color(ink,a))
-			strip(props.tread,pts,colors,13)
-			var lip:=Vector2(edge_x,619.0+29*k)
-			for n in 9:
-				var q:=lip+Vector2(n*outward*28,0)
-				draw_line(q,q+Vector2(outward*28,0),Color(.67,.8,1,.53*alpha*(1-smoothstep(3,9,n))),1.8,true)
-			var joint:=lip+Vector2(outward*(68+k%2*60),0)
-			draw_line(joint,joint+Vector2(0,27),Color(.075,.04,.05,alpha),1.6)
-			for n in 4:
-				var glint:=Vector2(outward*(52+86*sin(n+k*3.2)*.46),9+n*4)
-				glow(lip+glint,Vector2(51,4),Color(.73,.85,1,.09*alpha))
+	for foot in [8432,9815]:
+		glow(Vector2(foot,619),Vector2(202,36),Color(.01,.02,.034,.98),"pool")
+		glow(Vector2(foot,646),Vector2(335,122),Color(.009,.018,.026,.71))
+	Pavement.bridge(self)
 	for p in [Vector2(8432,494),Vector2(9022,276),Vector2(9228,276),Vector2(9815,493)]:
 		glow(p,Vector2(263,273),Color(.76,.89,1,.26+.024*cos(7.4*now+p.x)))
 		glow(p,Vector2(64,53),Color(.81,.92,1,.35))
