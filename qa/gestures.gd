@@ -12,6 +12,10 @@ var r:=Run.new()
 var max_slip:=.0
 var max_jump:=.0
 var passing:=0
+var wrist_slip:=0.
+var wrist_speed:=0.
+var on_wood:=0
+var on_jamb:=0
 
 func check(ok:bool,label:String):
 	if not ok:
@@ -22,6 +26,7 @@ func seat(gap:int,press:int):
 	r.begin(Run.SEAT-gap)
 	var last:=[Vector2.INF,Vector2.INF]
 	var hip:=Vector2.INF
+	var wrist:=Vector2.INF
 	var support:=0
 	for n in press+110:
 		r.tick(DT,n<press)
@@ -30,6 +35,13 @@ func seat(gap:int,press:int):
 		var origin:=Vector2(r.x+r.seat_slide(),0)
 		if r.action!=Run.Action.SEAT:break
 		samples+=1
+		var palm:=origin+(a.near.wrist+Vector2(15,8))*T.SIZE
+		if wrist!=Vector2.INF:wrist_speed=maxf(wrist_speed,wrist.distance_to(palm))
+		wrist=palm
+		if is_equal_approx(a.acting.chair,1.):
+			on_wood+=1
+			wrist_slip=maxf(wrist_slip,palm.distance_to(a.acting.REST-Vector2(0,T.FLOOR)))
+		elif press<28:check(a.acting.chair==0.,"short tap tried to plant a palm")
 		var waist:=a.gait.hip*T.SIZE+origin
 		if hip!=Vector2.INF:max_jump=maxf(max_jump,waist.distance_to(hip))
 		hip=waist
@@ -48,6 +60,19 @@ func seat(gap:int,press:int):
 		support+=1
 	check(r.mode==Run.Mode.WALK and r.action==Run.Action.FREE and a.sit==0,"release")
 	check(support>0 or press<10,"never sat")
+
+func stall():
+	for start in [Run.STALL_OPEN, Run.STALL-80, Run.STALL_END]:
+		r.begin(start)
+		for i in 333:
+			r.tick(DT,i<247)
+			a.act(r)
+			if not is_equal_approx(a.acting.brace,1.):continue
+			on_jamb+=1
+			var depth:=smoothstep(0.,1.,r.threshold())
+			var base:=Vector2(r.outside(),T.FLOOR)+r.recess()*depth
+			var fingers:=base+(a.far.wrist+Vector2(34,0))*T.SIZE*(1.-.128*depth)
+			wrist_slip=maxf(wrist_slip,fingers.distance_to(a.acting.JAMB))
 
 func sprint():
 	r.begin(Run.CHASE-1)
@@ -99,10 +124,13 @@ func sprint():
 
 func _init():
 	for i in range(0,81,4):
-		for n in [1,9,20,31,42,59,80]:
+		for n in [1,9,20,31,42,59,80,125]:
 			seat(i,n)
 	check(max_slip<.01 and max_jump<5.1,"seat transition")
 	print("seat support horizontal max ",snappedf(max_slip,.001)," hip max px/tick ",snappedf(max_jump,.001))
+	stall()
+	print("palms on armrest ",on_wood,", jamb ",on_jamb," max error ",wrist_slip," px, wrist speed ",wrist_speed)
+	check(on_wood>300 and on_jamb>45 and wrist_slip<.005 and wrist_speed<14.,"hand marks")
 	sprint()
 	a.free()
 	print("gesture samples=",samples," errors=",errors)

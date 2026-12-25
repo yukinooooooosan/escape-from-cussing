@@ -228,7 +228,9 @@ func auditorium():
 		var color:=Color("f3c6a9") if k==0 else Color("90808a")
 		sprite(props.seat,base,Vector2(152,231),Vector2(.5,1),0,color)
 		if k==0:
-			var bounce:=.0 if run.left_seat<0 else sin(run.left_seat*15)*exp(-run.left_seat*3.2)
+			var depth:=smoothstep(.14,1.08,run.film_length)
+			var spring:=maxf(0,run.left_seat-.32*depth)
+			var bounce:=depth*sin(spring*15)*exp(-spring*3.2)
 			draw_texture_rect_region(props.seat,Rect2(x-53,542+u*7-bounce*8,109,31+5*bounce),Rect2(26,125,99,40),color)
 			if not in_seat and not run.triggered.has(Run.Action.SEAT):
 				glow(Vector2(x,468),Vector2(217,321),Color(.94,.76,.53,.18+.046*sin(t*2.61)))
