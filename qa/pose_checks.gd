@@ -34,6 +34,7 @@ func simulate(start: float, heels: bool, low: bool, frames: int, tag: String) ->
 		x += v*dt*m.walk_speed
 		gait.drive_off=m.drive_off
 		gait.settle=m.settle
+		gait.brake_phase=m.brake_phase
 		gait.place(x,m.walk,m.heel,m.crouch,m.waist,m.breath,m.brake)
 		if hold: check(x==was_x,"root drift")
 		if frames<10: check(m.sight<0.6,"tap should not repel")

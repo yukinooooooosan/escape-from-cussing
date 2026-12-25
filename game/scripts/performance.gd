@@ -39,6 +39,7 @@ var catch_hair:=0.
 var fingers:=0.
 var windup:=0.
 var run_age:=-1.
+var snatch:=-1.
 
 static func envelope(t:float,a:float,b:float,c:float,d:float)->float:
 	return smoothstep(a,b,t)*(1.-smoothstep(c,d,t))
@@ -76,6 +77,7 @@ func evaluate(r:Run):
 	fingers=0.
 	windup=0.
 	run_age=-1.
+	snatch=-1.
 	if r.x<1850.:at_bar(r)
 	elif r.x<5500.:
 		if r.hawk_response==1:
@@ -231,7 +233,8 @@ func homeward(r:Run):
 	var late:=smoothstep(Run.HOME+115,Run.DARK,r.x)*(1.-smoothstep(Run.CHASE-210,Run.CHASE,r.x))
 	tired=envelope(r.x,22600.,23500.,Run.DARK,Run.CHASE)
 	carriage=deck*(sin(r.clock*2.5+.13)+.37*sin(r.clock*6.02-.5))
-	var shadow_near:=smoothstep(0,1,r.echo.reach) if r.echo.taken<0 else 0.
+	snatch=r.echo.taken
+	var shadow_near:=smoothstep(0,1,r.echo.reach)*(1.-smoothstep(.0,.26,snatch))
 	shadow=envelope(r.x,Run.Footfalls.START,30100.,Run.DARK-82,Run.DARK+189.)*(1.-smoothstep(0,.32,r.echo.taken))
 	var glance:=envelope(r.x,26634.,26871.,26950.,27090.)
 	eyes=shadow*.61+glance*.53
@@ -241,6 +244,16 @@ func homeward(r:Run):
 	chin=facing*(.072*tired+.071*late-.179*glance-.121*shadow)+.019*carriage
 	slow_air=tired*.67
 	wince=.43*shadow_near+.35*glance
+	if snatch>=0.:
+		# A late reach into the gap, then a look at the empty palm.
+		var slip:=envelope(snatch,.025,.176,.201,.43)
+		var check:=envelope(snatch,.48,.79,.94,1.32)
+		lean-=.13*slip*(.32+.68*r.motion.look)
+		lean+=check*.049
+		wince+=.51*slip
+		chin-=.16*check*r.motion.look
+		blink=envelope(snatch,.08,.14,.22,.33)
+		eyes-=.76*check
 
 func flight(r:Run):
 	run_age=r.age

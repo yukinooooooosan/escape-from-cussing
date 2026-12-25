@@ -75,6 +75,37 @@ func stall():
 			var fingers:=base+(a.far.wrist+Vector2(34,0))*T.SIZE*(1.-.128*depth)
 			wrist_slip=maxf(wrist_slip,fingers.distance_to(a.acting.JAMB))
 
+func transfer():
+	var shadow:=preload("res://scripts/other_self.gd").new()
+	var drops:=Drops.new()
+	r.shedding.connect(drops.capture)
+	shadow.add_child(shadow.twin)
+	shadow.twin.hands_free=1.
+	var max_gap:=.0
+	var slide:=.0
+	var count:=0
+	for start in [30193,30250,30321,30447]:
+		r.begin(start)
+		var old:=Vector2.INF
+		for k in 331:
+			r.tick(DT,k>=83 and k<309)
+			if k<210:continue
+			a.position=Vector2(r.x,T.FLOOR)
+			a.act(r)
+			shadow.pose(r,a,drops)
+			if r.echo.taken>=0.:
+				var real:=shadow.base+(shadow.twin.far.wrist+Vector2(28,16))*T.SIZE
+				max_gap=maxf(max_gap,real.distance_to(shadow.handle))
+				if r.echo.taken==0:
+					slide=maxf(slide,old.distance_to(drops.crest()))
+					count+=1
+			old=a.position+a.strap()[2]*T.SIZE
+			samples+=1
+	r.shedding.disconnect(drops.capture)
+	shadow.free()
+	print("stolen bags ",count," first jump ",slide," grip error ",max_gap," px")
+	check(count==4 and slide<1. and max_gap<.005,"lost shoulder mark during theft")
+
 func flight():
 	# No viewport or presentations between physics ticks. Include two
 	# interrupted turns and the branch that has already lost the bag.
@@ -176,6 +207,7 @@ func _init():
 	check(on_wood>300 and on_jamb>45 and wrist_slip<.005 and wrist_speed<14.,"hand marks")
 	sprint()
 	flight()
+	transfer()
 	a.free()
 	print("gesture samples=",samples," errors=",errors)
 	quit(int(errors>0))

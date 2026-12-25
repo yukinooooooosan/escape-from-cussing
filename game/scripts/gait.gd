@@ -16,8 +16,6 @@ class Leg:
 	var planted := false
 	var contact := Vector2.ZERO
 	var weight := 0.0
-	var landing := -1000
-	var landing_side := 0.0
 	# 0 = side view, 1 = turned towards us. A negative value goes
 	# into the picture. The standing toe is the centre of rotation.
 	var facing := 0.0
@@ -34,6 +32,7 @@ var drive_off := 0.
 var compression := 0.
 var support := 0.
 var settle := 0.
+var brake_phase:=-1.
 var shoe_mix := 0.0
 var floor_world := 0.0
 var step_left := 0
@@ -249,36 +248,31 @@ func place_foot(l: Leg, n: int, f: float, x: float, walk: float, heel: float, st
 	var ground_y := lerpf(ay,by,u_y)
 	var settle_step := (1.0-walk)*sin(PI*u)
 	var free_lift := sin(PI*u)*lerpf(29.0,22.0,heel)*(1.0 + 0.32*cos(PI*u))
-	if walk>=0.99999 or u<=0.0:
-		l.landing = -1000
-		l.landing_side = 0.0
+	# Derive the target from the phase on the braking tick, never from
+	# the last draw. This is also used on a retry, a skipped presentation,
+	# an off-tree handoff and the silent film inside the game.
+	var stopped:=center
+	if brake_phase>=0.:
+		# Both actors with a local two-step cycle and long world paths
+		# report the last stance relative to this leg, in [0,2).
+		var mark:=fposmod(brake_phase-n,2.)
+		stopped=lerpf(a,b,smoothstep(end_stance,2.,mark))
 	if climb != 0:
 		free_lift += 4.0*sin(PI*u)
-		# Latch which step receives the loose foot on the braking frame.
-		# Re-evaluating the nearest tread during takeoff causes a knee pop.
-		if l.landing==-1000 and walk<0.99999 and u>0:
-			l.landing = floori(T.phase(center))
-		if l.landing!=-1000:
-			var tread_center := T.anchor(l.landing)
+		if walk<.99999 and u>0.:
+			var tread_center := T.anchor(floori(T.phase(stopped)))
 			var blend := (1.0-walk)*smoothstep(0.0,0.22,u)*(1.0-smoothstep(0.77,1.0,u))
 			ground_y = lerpf(ground_y,T.height(tread_center),blend)
 			center = lerpf(center,tread_center,blend)
 	elif u>0 and u<1:
-		# Catch the moving shoe just behind or ahead of the loaded ankle.
-		# Latch the side on braking, or it could switch mid-recovery.
-		if walk<0.99999 and l.landing==-1000:
-			l.landing=n+1
-			var gap:=center-T.anchor(n+1)
-			var sign_of_step:=-1.0 if gap<0 else 1.0
-			l.landing_side=sign_of_step
 		# During a stop finish the free step nearer the supporting
 		# foot. Keep both ends of the swing tangent to the stance.
 		var close := smoothstep(0.,.25,u)*(1.-smoothstep(.66,1.,u))
 		var catch := lerpf(center,x+8,.13+.31*close)
 		var fixed := T.anchor(n+1)
 		var gap := catch-fixed
-		if l.landing_side!=0.:
-			catch = fixed+l.landing_side*maxf(25.,gap*l.landing_side)
+		var side:=-1. if stopped<fixed else 1.
+		catch = fixed+side*maxf(25.,gap*side)
 		center = lerpf(center,catch,settle_step)
 	var roll_in := lerpf(-0.22,-0.12,heel)
 	var roll_out := lerpf(0.46,0.32,heel)

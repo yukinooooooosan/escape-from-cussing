@@ -20,7 +20,7 @@ func capture(item:StringName,run:Run):
 	var pose:=Actor.new()
 	pose.act(run)
 	var root:=Vector2(run.x,T.FLOOR)
-	if item==&"bag":
+	if item==&"bag" or item==&"snatch":
 		bag_time=run.age
 		bag=root+pose.purse_center*T.SIZE
 		bag_size=Vector2(pose.purse_width,46.)*T.SIZE
@@ -33,6 +33,35 @@ func capture(item:StringName,run:Run):
 		wig_tilt=pose.head_tilt
 		wig=root+(pose.head_center+Vector2(-13.,-5.).rotated(wig_tilt))*T.SIZE
 	pose.free()
+
+func crest()->Vector2:
+	return bag+line[2].rotated(bag_tilt)
+
+# There is only one strap. Hold its crest at the other wrist while the
+# bag follows late, with the last swing about the new point of support.
+func transfer(view:View,tex:Texture2D,handle:Vector2,t:float):
+	var u:=smoothstep(.026,.67,t)
+	var swing:=.49*sin(8.34*t)*exp(-1.33*t)
+	var drop:=-line[2].rotated(bag_tilt)
+	var size:=bag_size.lerp(Vector2(49.,35.),u)
+	var theta:=lerpf(bag_tilt,.13,u)-swing
+	var offset:=drop.lerp(Vector2(-4.,88.),u)
+	var p:=handle+offset.rotated(-swing)
+	var path:=PackedVector2Array()
+	for i in line.size():
+		var pt:=p+line[i].rotated(theta)
+		if i==0 or i==5:
+			var end:=Vector2(-.42*size.x if i==0 else .42*size.x,-11.)
+			pt=pt.lerp(p+end.rotated(theta),u)
+		elif i==2:pt=handle
+		else:
+			var pinch:=smoothstep(.0,.165,t)
+			var q:=Vector2(-8.,3.) if i==1 else (Vector2(8.,3.) if i==3 else Vector2(14.,27.))
+			pt=pt.lerp(handle+q.rotated(-swing),pinch)
+		path.append(pt)
+	view.draw_polyline(path,Color("241715"),3.29,true)
+	view.draw_polyline(path,Color("a67f52"),1.02,true)
+	view.sprite(tex,p,size,Vector2(.5,.5),theta,Color("d3c0ab").lerp(Color("f7d4a9"),u))
 
 func draw(view:View,run:Run,paper:Dictionary):
 	if run.no_bag and not run.memory.stolen and bag_time>=0.:

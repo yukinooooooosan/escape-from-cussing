@@ -214,7 +214,7 @@ func act(r:Run)->void:
 	if r.memory.stolen:
 		var since:=r.echo.taken
 		hands_free=1 if since<0 else smoothstep(.32,.98,since)
-		flinch=exp(-pow((since-.19)/.16,2))
+		flinch=smoothstep(.0,.095,since)*exp(-pow((since-.19)/.16,2))
 		look_down=-.134*smoothstep(.04,.32,since)*(1-smoothstep(.79,1.17,since))
 	if r.cause=="bench":
 		flinch=.91*r.lunge()
@@ -271,6 +271,7 @@ func pose() -> void:
 	var m := motion
 	gait.drive_off = m.drive_off
 	gait.settle = m.settle
+	gait.brake_phase = m.brake_phase
 	gait.place(ground_x,m.walk,m.heel,m.crouch,m.waist,m.breath,m.brake)
 	body_turn = maxf(maxf(m.shoulder,turn_back),.88*rear)
 	fabric = PALETTE[dress][0]
@@ -885,6 +886,9 @@ func draw_hand(arm:Arm,tint:Color):
 		_:sprite(parts.loose,p,Vector2(17.8,45),Vector2(.35,.079),a,tint)
 
 func pose_near_arm():
+	if acting.snatch>=0. and acting.snatch<1.43:
+		empty_hand()
+		return
 	if acting.run_age>.44:
 		run_for_it()
 		return
@@ -927,6 +931,28 @@ func pose_near_arm():
 		near.pose("clutch",wrapf(b-PI,-PI,PI))
 	else:
 		near.pose("loose",b+twist)
+
+func empty_hand():
+	var t:=acting.snatch
+	var grab:=Acting.envelope(t,.0,.304,.428,.86)
+	var palm:=Acting.envelope(t,.32,.67,.841,1.28)
+	var drop:=smoothstep(.87,1.425,t)
+	var spin:=1.-motion.look
+	from_strap()
+	var elbow:=shoulder+Vector2(-42.,44.)
+	var touch:=shoulder+Vector2(-29.,-14.)
+	near.arc(elbow,touch,grab)
+	near.arc(shoulder+Vector2(-51.+22.*spin,55.),shoulder+Vector2(-28.+32.*spin,19.),palm)
+	var hand:=lerpf(.44,-1.31,grab)
+	hand=lerp_angle(hand,-.61+.86*spin,palm)
+	var a:=.11-gait.sway*.225
+	var b:=-.12-.19*cos(gait.cycle-.38)*motion.walk
+	var rest:=shoulder+Vector2.DOWN.rotated(a)*Arm.UPPER
+	near.arc(rest,rest+Vector2.DOWN.rotated(b)*Arm.LOWER,drop)
+	if drop>.5:near.pose("loose",lerp_angle(hand-PI,b,drop))
+	elif t<.083:near.pose("clutch",hand)
+	elif t<.25 or t>.62:near.pose("curl",lerp_angle(hand,b-PI,drop))
+	else:near.pose("brush",hand)
 
 func run_for_it():
 	var t:=acting.run_age

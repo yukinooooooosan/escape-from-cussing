@@ -11,6 +11,9 @@ var sight := 0.0
 var walk := 0.0
 var walk_speed := 0.0
 var brake := 0.0
+# Which side of the supporting leg (or which tread) received the
+# braking foot. Store the unwrapped phase on the fixed clock.
+var brake_phase:=-1.
 var _push := 0.0
 var _drive := 0.0
 var _intent := 0.0
@@ -60,6 +63,8 @@ func tick(d: float, press: bool, cycle: float, high: bool, low: float, waiting :
 		_release = 1.0-walk
 	if press or waiting or running:
 		_recovering = false
+	if (press or waiting) and brake_phase<0. and not running:
+		brake_phase=cycle/PI
 	_held = press
 	press_time = press_time+d if press else 0.0
 	# Reversible envelope with a short inertial tail on all joints.
@@ -81,7 +86,9 @@ func tick(d: float, press: bool, cycle: float, high: bool, low: float, waiting :
 	_push = damp(_push,0.0,8.0,d)
 	var push := _release*(1-smoothstep(.08,.68,walk))*(1-smoothstep(.31,.85,shoulder)) if _recovering else 0.
 	drive_off = damp(drive_off,push,18.0,d)
-	if walk >= 1.: _recovering = false
+	if walk>=.99999:
+		_recovering=false
+		brake_phase=-1.
 	heel = move_toward(heel,float(high),d*4.5)
 	crouch = low
 	breath = sin(clock*2.42) + sin(clock*4.84-0.6)*0.16

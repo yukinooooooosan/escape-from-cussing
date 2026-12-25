@@ -23,6 +23,7 @@ func advance(r,dt:float,use:bool):
 		if sees:
 			x=minf(r.x-GRAB,x+dt*lerpf(88,58,smoothstep(0,.8,reach)))
 			if r.x-x<=GRAB+.001 and reach>.98:
+				r.shedding.emit(&"snatch",r)
 				r.cue("key",x,1)
 				taken=0
 				r.memory.stolen=true
