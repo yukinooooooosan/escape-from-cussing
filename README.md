@@ -1,8 +1,8 @@
 # 女装ハッテン場からの脱出 〜Escape from Cruising〜
 
-**映画館と終幕の改修版**　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
+**夜桜の公園とシネマすみれの深夜興行**　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
 
-**[ブラウザで遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=ade7dd2)**　スマホは横向きで、雨の店先をタップすると始まります。公開版は `enhancement/cinema-key` の ade7dd2 です。
+**[ブラウザで遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=641efa3)**　スマホは横向きで、雨の店先をタップすると始まります。公開版は `enhancement/park-duet` の 641efa3 です。
 
 > 「もう帰っちゃうの？」
 
@@ -10,7 +10,7 @@
 
 いつもの店で手を振って、終電に乗って、家まで歩く。それだけのはずだった。止まっても続く足音、空いているのに埋まっていく隣の席。何度、振り向くことになるだろう。
 
-横画面で遊ぶ日本語のワンボタン心理ホラー。**約4〜5分**。登場人物は全員成人です。暗い場面、局所的な明滅、急な物音や接近、短い揺れを含みます。最初は音量を控えめにしてください。
+横画面で遊ぶ日本語のワンボタン心理ホラー。**約4〜5分**。登場人物は全員成人です。成人映画のポスターや親密な場面、暗い場面、局所的な明滅、急な物音や接近、短い揺れを含みます。最初は音量を控えめにしてください。
 
 ## 遊び方
 
@@ -26,14 +26,16 @@
 | 友人との別れ | ベンチの男 |
 |---|---|
 | ![バーの友人に手を振る](docs/animation/farewell.jpg) | ![空振りした腕](docs/animation/bench.jpg) |
-| 公園の奥の扉 | 映画館の客席 |
-| ![奥へ踏み替える](docs/animation/turn.jpg) | ![映写中の正面の客席](docs/animation/key.jpg) |
+| 夜桜の公園 | シネマすみれの窓口 |
+| ![桜の下の二人](docs/late/park.webp) | ![二本立ての看板と窓口の係員](docs/late/foyer.webp) |
+| 『蜜の終電』 | 客席を見つめる目 |
+| ![上映中の右手に顔を寄せる二人](docs/late/seat.webp) | ![スクリーンに映る目元](docs/late/eyes.webp) |
 
 ![ブラウザの実画面から抜粋した振り向きと手振りの連続コマ](docs/animation/turn-mobile.webp)
 
 ## 今回の版で遊ぶ
 
-まず `Hatten-web.zip` を使うのがおすすめです。PC では、ブラウザがローカルの HTML に対応していれば単体版 `Hatten-key.html` も使えます。雨の店先で一度押して離すと始まります。
+[GitHub Pages で遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=641efa3)。旧版の配布ファイルには公園と映画館の新しい演出が含まれません。手元で動かす場合は、下記の「ローカルで書き出す」を参照してください。
 
 ### PC からスマホでも試す場合
 
