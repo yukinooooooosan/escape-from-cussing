@@ -51,7 +51,7 @@ func _ready() -> void:
 	for n in ["bench","seat","trunk","trunk_front","branch","bough","leaves","curtain","glow","pool","grad","grain","mist","filmpark","film_a","film_b","taxi0","taxi1","stool","filmnight","filmtaxi","filmrow","bridge","strap","tread","sconce","hotel_door","cloaks","lintel","partition","girder","pole","bank","door","key","frock"]:
 		props[n]=load("res://art/props/"+n+".png")
 	for i in 12: people[i]=load("res://art/people/reach%d.png"%i)
-	for name in ["friend0","friend1","friend2","red","hawk0","hawk1","hawk2","hawk3","hawk4","hawk5","hawk6","crowd0","crowd1","crowd2","crowd3","crowd4","rise0","rise1","rise2","rise3","rise4","rise5","rise6","rise7","guest0","guest1","guest2","hand0","hand1","hand2","hand3","hand4","hand5","rear0","rear1","rear2","rear3","rear4","cross_face","cross_mask","cross_shirt","cross_arm","cross_leg","cross_boot"]:
+	for name in ["friend0","friend1","friend2","red","hawk0","hawk1","hawk2","hawk3","hawk4","hawk5","hawk6","crowd0","crowd1","crowd2","crowd3","crowd4","rise0","rise1","rise2","rise3","rise4","rise5","rise6","rise7","guest0","guest1","guest2","guest3","guest4","guest5","guest6","hand0","hand1","hand2","hand3","hand4","hand5","rear0","rear1","rear2","rear3","rear4","cross_face","cross_mask","cross_shirt","cross_arm","cross_leg","cross_boot"]:
 		people[name]=load("res://art/people/"+name+".png")
 	glass.stage=self
 	rooms.stage=self

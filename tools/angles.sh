@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Split the transparent angle sheets. First argument is the directory
 # containing back.png, turn.png, hands.png, bough.png reader.png, watch.png,
-# caller.png and stepper.png. Existing side views remain unchanged.
+# caller.png, stepper.png and guest.png. Existing side views remain unchanged.
 set -eu
 out="$(dirname "$0")/../game/art/actor"
 cut_sheet() {
@@ -58,4 +58,10 @@ for cell in "4 0 417" "5 417 601" "6 1018 465" "7 1483 500"; do
   read -r index x w <<< "$cell"
   convert "$1/stepper.png" -crop "${w}x+$x+0" +repage -channel A -level '26%,96%' +channel \
     -trim +repage -filter Lanczos -resize x391 -strip -depth 8 "PNG32:$out/../people/rise$index.png"
+done
+# Seated, hand to the mattress, lift, second step.
+for cell in "3 0 464" "4 464 479" "5 943 553" "6 1496 676"; do
+  read -r index x w <<< "$cell"
+  convert "$1/guest.png" -crop "${w}x+$x+0" +repage -channel A -level '22%,95%' +channel \
+    -trim +repage -filter Lanczos -resize x416 -strip -depth 8 "PNG32:$out/../people/guest$index.png"
 done

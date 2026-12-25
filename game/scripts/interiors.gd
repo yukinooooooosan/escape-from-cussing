@@ -427,36 +427,80 @@ func lamp(x:float,amount:float):
 	glow(p,Vector2(474,453),Color(1,.37,.25,.17*amount))
 	glow(p+Vector2(.0,69),Vector2(98,26),Color(1,.65,.32,.26*amount))
 
+# His eyes lift before the robe pulls taut at the knees. While he is
+# gone the bed, not his opacity, carries the residue of the movement.
+const GUEST_EYES:=[Vector2(.186,.143),Vector2(.344,.083),Vector2(.433,.1),
+	Vector2(.279,.133),Vector2(.226,.121),Vector2(.31,.121),Vector2(.412,.107)]
+const GUEST_FEET:=[Vector2(.31,.676),Vector2(.151,.75),Vector2(.341,.918),
+	Vector2(.32,.56),Vector2(.29,.53),Vector2(.35,.749),Vector2(.279,.925)]
 func guest(time:float):
-	var rising:=run.lunge() if run.cause=="room" else 0.0
-	var up:=smoothstep(.93,1.45,time)*(1-smoothstep(7.32,7.77,time))
-	var id:=0 if up<.39 else 1
-	if rising>.24:id=2
-	var h:float=[256,288,376][id]
+	var shock:=run.aftershock() if run.cause=="room" else .0
+	var rise:=smoothstep(.022,.281,shock)
+	var dash:=smoothstep(.132,.47,shock)
+	var up:=maxf(stage.window(time,.84,1.63,7.24,7.77),smoothstep(.0,.13,shock))
+	var head:=maxf(stage.window(time,.71,1.31,7.33,7.78),smoothstep(.0,.086,shock))
+	var listen:float=stage.window(time,1.57,2.39,2.64,3.12)*(1.-rise)
+	var shift:float=maxf(stage.window(time,3.01,3.78,4.41,5.),stage.window(time,6.85,7.12,7.2,7.49))
+	var lean:=maxf(shift,smoothstep(.016,.128,shock))
+	var id:=0 if head<.28 else (3 if up<.66 else 1)
+	if lean>.48:id=4
+	if rise>.29:id=5
+	if dash>.24:id=2
+	if dash>.622:id=6
 	var tex:Texture2D=people["guest"+str(id)]
-	var dash:=smoothstep(.10,.84,rising)
-	var p:=Vector2(19644-dash*(19644-vx-164),596+24*dash)
-	var scale_y:=1+.089*(up-float(id==1))*(1-rising) if id!=2 else .98+.02*rising
-	var w:=h*tex.get_width()/tex.get_height()
+	var step:=sin(PI*dash)
+	var h:=256.+32.*up+84.*rise-8.*step
+	var size:=Vector2(h*tex.get_width()/tex.get_height(),h)
+	var marks:Vector2=GUEST_EYES[id]
+	var pins:Vector2=GUEST_FEET[id]
+	var base:=Vector2(19644.,596.)
+	var target:Vector2=stage.actor.transform*(stage.actor.shoulder+Vector2(3.,5.))
+	var travel:=base.x-target.x-116.
+	base+=Vector2(-travel*dash,24.*dash)
+	var mid:=Vector2(-35.+12.*up-17.*lean-9.*listen,-218.-45.*head+2.6*sin(t*2.41))
+	mid+=Vector2(-2.,-66.)*rise+Vector2(-9.,-8.)*step
+	var angle:=.08*(1.-head)-.073*head+.142*listen-.091*rise
+	var pivot:=Vector2(0.,2.8*lean-4.*sin(PI*up)+3.*cos(t*2.41))
+	var drive:=smoothstep(.15,.33,shock)
+	var drag:=smoothstep(.32,.51,shock)
+	# The room folds during his crossing. Only the first and last
+	# footprints are fixed to the floor. Limit the projection of
+	# either leg so the hotel distance never stretches the robe.
+	var open:=rise*smoothstep(.0,.82,dash)
+	var front:=clampf(travel*(dash-drive),-32.,12.)
+	var rear:=clampf(travel*(dash-drag),.0,37.)
+	var feet:=Vector2(-21.-16.*up-32.*open+front,17.+14.*up+55.*open+rear)
+	var tuck:float=stage.window(time,2.93,3.58,7.28,7.64)*(1.-rise)
+	feet.x+=20.*tuck
+	feet.y-=17.*tuck
+	var reach:=smoothstep(.288,.46,shock)
 	var pts:=PackedVector2Array()
-	for j in 14:
-		var v:=j/13.0
-		var bend:=1-smoothstep(.34,.9,v)
-		for i in 6:
-			var u:=i/5.0
-			var lean:=(up-float(id==1))*(1-rising) if id!=2 else .0
-			var top:=18*lean+1.2*sin(t*1.46)
-			var q:=Vector2(w*(u-.5)-top*bend,h*(v-1)*scale_y)
-			if id==2:
-				var weight:=sin(dash*PI)
-				var leg:=smoothstep(.53,.92,v)
-				q.y-=weight*leg*(1-u)*54
-				q.x+=weight*leg*(u-.50)*97
-				q.x-=19*dash*(1-u)*bend
-			q.y+=bend*(2.3*sin(t*2.41)+.86*cos(t*4.82)+8*lean*(.5-u))
-			pts.append(p+q.rotated(-.08*rising))
-	glow(p,Vector2(166,34),Color(.08,.022,.034,.75))
-	strip(tex,pts,PackedColorArray([Color("ddbbaf")]),6)
+	for j in 19:
+		var v:=j/18.
+		var weight:=smoothstep(.57,.984,v)
+		var jaw:=1.-smoothstep(.155,.434,v)
+		for i in 15:
+			var u:=i/14.
+			var uv:=Vector2(u,v)
+			var q:=size*(uv-Vector2(.5,1.))+pivot
+			q.x+=15.*lean-17.*step-6.*listen
+			if id==4:q.x+=8.*smoothstep(.24,.57,v)
+			q=q.lerp(mid+(size*(uv-marks)).rotated(angle),jaw)
+			var braced:float=smoothstep(.697,.911,u)*stage.window(v,.364,.52,.61,.724)
+			if id in [4,5]:
+				q.y+=braced*(4.*lean+3.*sin(PI*shift))
+			var foot:=smoothstep(pins.x+.057,pins.y-.057,u)
+			var lift:=lerpf(18.*sin(PI*drive),29.*sin(PI*drag),foot)
+			var planted:=Vector2(lerpf(feet.x,feet.y,foot),-lift)
+			planted+=size*(uv-Vector2(lerpf(pins.x,pins.y,foot),1.))
+			q=q.lerp(planted,weight)
+			if id in [2,6]:
+				var fingers:=1.-smoothstep(.074,.41,uv.distance_to(Vector2(.04,.214)))
+				var palm:=target-base+(uv-Vector2(.05,.214))*size
+				q=q.lerp(palm,reach*fingers)
+			pts.append(base+q)
+	glow(base,Vector2(166,34),Color(.08,.022,.034,.75))
+	strip(tex,pts,PackedColorArray([Color("ddbbaf")]),15)
 
 func hotel():
 	for n in [[17509,245],[17931,231],[18070,349],[18232,117]]:
@@ -473,7 +517,10 @@ func hotel():
 	var warm:float=stage.power
 	var cool:=0.0
 	var weight:=.87+.027*sin(t*2.41) if man else .0
-	if man and run.cause=="room":weight*=1-run.lunge()
+	if man:
+		weight+=.12*stage.window(time,3.,3.6,4.16,4.35)
+		weight-=.12*sin(PI*smoothstep(.89,1.64,time))
+		if run.cause=="room":weight*=1.-smoothstep(.07,.264,run.aftershock())
 	if shower or freed:
 		var empty:=Run.Marks.BED_EMPTY
 		var back:=Run.Marks.BED_RETURN
@@ -483,7 +530,9 @@ func hotel():
 		cool=tail*stage.window(hold,empty-.05,empty+.33,back-1.33,back+.02)
 		warm*=1-.912*dark*tail
 		if not man:
-			weight=tail*(.89-.83*smoothstep(empty+.02,empty+1.66,hold)+.79*smoothstep(back-1.13,back,hold))
+			var recoil:=maxf(.0,hold-empty)
+			var spring:=.119*sin(13.2*recoil)*exp(-3.2*recoil)
+			weight=tail*(.89-.83*smoothstep(empty+.02,empty+1.66,hold)+.79*smoothstep(back-1.13,back,hold)-spring)
 	if freed:painting(smoothstep(2.15,3.21,run.leaving_bath))
 	sheets(weight)
 	if run.cause=="room":
