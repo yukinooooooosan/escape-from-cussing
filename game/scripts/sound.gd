@@ -64,14 +64,19 @@ func tick(run,dt: float):
 		bath*=1.0-.78*band(run.bed_clock(),4.29,4.58,6.07,7.17)
 	var goals_pub:=0.0
 	var projector:=cinema*.27
+	loops.reel.pitch_scale=1.
 	if run.action==run.Action.SEAT:
 		var caught:=band(run.age,.94,1.35,3.14,4.74)
-		var seats:=band(run.age,12.8,15.77,17.2,17.6)
-		projector*=1.0-.85*seats
+		var stop:=smoothstep(16.48,run.LIMIT,run.age)
+		projector*=1.0-.74*stop
+		loops.reel.pitch_scale=1.-.34*stop+.051*stop*sin(21.*run.age)
+		if run.memory.has_key:projector*=1.-smoothstep(.0,.34,run.out_time)
 		goals_pub=caught*.31
 	if run.left_seat>=0:
 		projector*=1-.92*run.audience_stare()*(1-smoothstep(.97,2.18,run.left_seat))
-	if run.action==run.Action.CHASE:goals_pub=.41*run.reprise()
+	if run.action==run.Action.CHASE:
+		goals_pub=.41*run.reprise()
+		if not run.memory.has_key:goals_pub+=.48*smoothstep(20.,22.,run.age)
 	# Hear the tiled room while the shoes are still visible outside.
 	var room_x:=x
 	if run.entering_park_wc():room_x=lerpf(x,run.BASINS,smoothstep(.12,1.62,run.age))
@@ -92,7 +97,9 @@ func tick(run,dt: float):
 		goals.hall*=1-.68*m.pressure()
 	if run.mode in [run.Mode.HIT,run.Mode.LOST]:
 		for name in goals:goals[name]*=.23
-		if run.cause=="row":goals.reel=0
+		if run.cause=="row":
+			goals.reel=0
+			loops.reel.volume_db=-75
 		if run.cause=="room":goals.runningwater=0
 		if run.cause=="glass":goals.platform=.17*run.lunge()
 	for name in loops:

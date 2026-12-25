@@ -33,6 +33,7 @@ var goodbye:=Take.new()
 var street:=Take.new()
 var answered:=false
 var watched:=0.0
+var has_key:=false
 var stolen:=false
 
 func record(r):
@@ -48,5 +49,7 @@ func restore(earlier,checkpoint:float):
 	if checkpoint>=6000:
 		street=earlier.street
 		answered=earlier.answered
-	if checkpoint>=17600:watched=earlier.watched
+	if checkpoint>=17600:
+		watched=earlier.watched
+		has_key=earlier.has_key
 	if checkpoint>=31660:stolen=earlier.stolen

@@ -5,6 +5,7 @@ uniform float shutter;
 uniform float heat;
 uniform float jam;
 uniform float dim;
+uniform float blank;
 void fragment(){
 	vec2 p=UV;
 	float b=floor(tick*15.);
@@ -20,5 +21,5 @@ void fragment(){
 	image=mix(image,image*vec3(1.6,.52,.2)+vec3(.21,.025,0.),burn*heat);
 	float slit=1.0-smoothstep(.48-.508*jam,.54-.508*jam,abs(p.y-.5));
 	image=mix(vec3(.018,.012,.027),image,slit*(1.-smoothstep(.81,1.,jam)));
-	COLOR=vec4(image*mix(vec3(1.),vec3(.14,.17,.21),dim),1.);
+	COLOR=vec4(mix(image*mix(vec3(1.),vec3(.14,.17,.21),dim),vec3(.83,.84,.86)*vignette,blank),1.);
 }

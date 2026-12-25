@@ -212,7 +212,7 @@ func auditorium():
 		var k:=j-5
 		var base:=Vector2(15563+104*k,534)
 		sprite(props.seat,base,Vector2(104,158),Vector2(.5,1),0,Color("6b606b"))
-		var start:float=[16.26,-1.,10.86,-1.,11.4,13.90,10.65,-1.,15.04,-1.][j]
+		var start:float=[16.26,3.71,10.86,5.31,11.4,13.90,10.65,-1.,15.04,9.22][j]
 		# The far seats are already occupied on a quick exit. Leave
 		# the seats immediately beside her empty until the film fills them.
 		var a:=1.0 if start<0 else arrival(held,start,start+.68)
@@ -239,7 +239,7 @@ func auditorium():
 	var move:=held
 	if run.left_seat>=0 and held>2.81:
 		move=minf(3.96 if held<4.63 else 6.26,held+run.left_seat)
-	neighbor(move,lean_in)
+	if move>=2.81:neighbor(move,lean_in)
 	for j in 7:
 		var start:float=[7.56,9.14,11.51,13.1,14.8,15.8,16.52][j]
 		var p:float=[-1,-3,2,-2,3,-4,4][j]

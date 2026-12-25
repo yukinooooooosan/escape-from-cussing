@@ -13,6 +13,7 @@ const PAPER=Color("f6e8d6")
 const ROSE=Color("ed9e84")
 const FULL=Rect2(0,0,1280,720)
 var title_art:=Plates.picture("front")
+var stage
 var run:Run
 var hand:=false
 var waiting:=false
@@ -23,7 +24,9 @@ func _draw():
 	match run.mode:
 		Run.Mode.TITLE: title()
 		Run.Mode.WALK:
-			if run.action==Run.Action.CHASE:
+			if run.action==Run.Action.SEAT and run.projection_time()<.91:
+				draw_rect(FULL,Color(0,0,0,.94*smoothstep(.69,.91,run.seat_weight())))
+			elif run.action==Run.Action.CHASE:
 				light()
 			elif run.action==Run.Action.VANITY:
 				draw_rect(FULL,Color(.018,.014,.019,run.mirror_black()))

@@ -281,7 +281,7 @@ func lose(why:String):
 		"gaze":cue("exhale",x-79,-2)
 		"late":cue("heavy",x+236,1)
 		"early":cue("bang",STALL,-2)
-		"row":cue("latch",x+162,-3)
+		"row":cue("latch",x+162,-8)
 		"room":cue("scrape",BATH+410,-3)
 		"glass":cue("knock",x-174,0)
 		"hands":cue("sting",x-180,-4)
@@ -456,10 +456,17 @@ func tick(dt:float,hold:bool):
 				"row":cue("chair",x-64,1)
 				"room":cue("close",x+142,-1)
 				"glass":cue("bell",x-137,-4)
+		if cause=="row":
+			if mode_time>=.43 and once("row_up"):cue("chair_up",x+375,-1)
+			if mode_time>=.57 and once("row_left"):cue("heavy",x-303,0)
+			if mode_time>=.71 and once("row_close"):cue("cloth",x+42,0)
+			if mode_time>=.84 and once("row_air"):cue("exhale",x,-3)
 		if mode_time>=1.28:
 			mode=Mode.LOST
 			mode_time=0
 		return
+	if mode==Mode.LIGHT and not memory.has_key and mode_time>=.4 and once("bar_again"):
+		cue("cloth",x-64,-5)
 	if mode!=Mode.WALK: return
 	alive_time+=dt
 	if speech!="":
@@ -702,6 +709,16 @@ func chase(dt:float,use:bool,edge:bool):
 	if planted!=last_step:
 		if shoe_count==0 or (shoe_count==1 and planted%2==1):cue("softstep",x,-2.7)
 		else:step()
+	if age>=18.25 and once("try_lock"):cue("latch",x+156,-3)
+	if memory.has_key:
+		if age>=18.91 and once("insert"):cue("key",x+109,1)
+		if age>=19.59 and once("unlock"):cue("latch",x+93,-1)
+	else:
+		if age>=18.87 and once("resist"):cue("latch",x+96,-1)
+		if age>=19.31 and once("pound"):cue("knock",x+58,0)
+		if age>=19.63 and once("pound2"):cue("knock",x+54,-1)
+		if age>=20.48 and once("answer"):cue("bell",x-4,-3)
+	if age>=19.95 and once("open_door"):cue("creak",x+96,-4)
 	if age>=END_TIME:
 		mode=Mode.LIGHT
 		mode_time=0

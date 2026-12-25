@@ -23,6 +23,7 @@ func show_film(run,stage):
 	# Interrupt the projection for a fraction of a second at the turn.
 	var stare:float=run.audience_stare()
 	lens.set_shader_parameter("dim",stare*(1-.66*smoothstep(.79,1.86,run.left_seat)))
+	lens.set_shader_parameter("blank",float(run.memory.has_key and run.left_seat>=0.))
 	lens.set_shader_parameter("jam",smoothstep(.08,.57,jam))
 	lens.set_shader_parameter("tick",run.clock)
 	lens.set_shader_parameter("shutter",reel.shutter)

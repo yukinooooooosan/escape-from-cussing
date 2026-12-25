@@ -7,6 +7,7 @@ const Cards=preload("res://scripts/cards.gd")
 var run:=Run.new()
 var stage:=Stage.new()
 var sound:=preload("res://scripts/sound.gd").new()
+var cinema:=preload("res://scripts/cinema.gd").new()
 var shade:=ColorRect.new()
 var lens:=ShaderMaterial.new()
 var cards:=Cards.new()
@@ -35,7 +36,9 @@ func _ready():
 	shade.size=Vector2(1280,720)
 	shade.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
+	add_child(cinema)
 	cards.run=run
+	cards.stage=stage
 	add_child(cards)
 	# A stretch-mode viewport stays 1280 x 720 when CSS rotates. Observe
 	# the very same media query as the HTML curtain instead of its pixels.
@@ -201,6 +204,7 @@ func render_state():
 		lens.set_shader_parameter("cold",pressure if not physical else .0)
 		lens.set_shader_parameter("veil",maxf(run.entry_dim(),.64*smoothstep(.92,1.28,run.aftershock())))
 		lens.set_shader_parameter("dawn",stage.ambient())
+	cinema.refresh(run,stage)
 	cards.waiting=suspended
 	cards.resume_hold=was_holding
 	cards.hand=down and confirm==run.mode
