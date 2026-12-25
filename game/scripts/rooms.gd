@@ -36,8 +36,10 @@ func _draw():
 		# The released strap and hair pass behind her open fingers.
 		drops.draw(self,run,paper)
 	if vx>=Run.DARK:return
-	if vx<2790: bar()
-	if vx>1410 and vx<6590: street()
+	if run.in_bar():bar()
+	elif vx<6590:
+		if stage.hall!=null and stage.on_screen(1816,110):stage.hall.outer_leaf(self,run.bar_open())
+		street()
 	if vx>=19410 and vx<23100: salon()
 	if vx>21810 and vx<Run.DARK and run.mirror.passed: rail()
 	if vx<1880 or vx>13470 and vx<22880:
@@ -73,13 +75,13 @@ func bar():
 		var warm:=smoothstep(.0,.32,returned)*(1-smoothstep(1.67,2.82,returned))
 		glow(Vector2(x+22,319),Vector2(128,147),Color(1,.64,.22,.146*warm))
 	if stage.on_screen(1813):
-		# The latch swings into the dark reveal and the street projects
+		# The latch swings into the hallway. Its fluorescent tube casts
 		# a slice of reflected light across the carpet.
 		var open:float=run.bar_open()
 		if open>.001:
 			var pts:=PackedVector2Array([Vector2(1761,598),Vector2(1914,598),Vector2(1727,722),Vector2(1397,722)])
 			draw_polygon(pts,PackedColorArray([Color(.73,.83,.96,.24*open),Color(.73,.72,.85,.21*open),Color(.4,.51,.75,.012),Color(.67,.79,.86,.015*open)]))
-			draw_rect(Rect2(1761,146,153,454),Color(.018,.016,.039))
+			draw_texture_rect_region(stage.hall.image,Rect2(1761,146,153,454),Rect2(1047,176,171,503),Color("5c697c"))
 			glow(Vector2(1776,460),Vector2(119,299),Color(.27,.44,.79,.26*open))
 			var w:=153.0*(1-open*.978)
 			var plate:Texture2D=stage.plates[1]
@@ -113,7 +115,7 @@ func last_seat():
 		sprite(paper.bag,p,Vector2(55,39),Vector2(.5,.5),-.012,Color(1,.84,.74,amount))
 
 func street():
-	for n in [[2184,241],[2457,226],[2898,359],[3263,233],[3633,209],[4036,267],[4485,344],[4832,224],[5196,229],[5650,251]]:
+	for n in [[2507,226],[2898,359],[3263,233],[3633,209],[4036,267],[4485,344],[4832,224],[5196,229],[5650,251]]:
 		var x:float=n[0]
 		if not stage.on_screen(x):continue
 		var t:=power*.18+.042*cos(now*3+x)

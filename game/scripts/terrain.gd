@@ -11,6 +11,16 @@ const DOWN := 89.0 * STEP
 const FLOOR := 622.0
 const SIZE := STEP / 136.0
 
+# Reuse the bridge's descending flight in local coordinates. The offset
+# between the lower landings is an even number of strides (including the
+# bridge's extra treads), so the legs rejoin the street in the same phase.
+const LANDING:=1820.
+const FIRST:=19.*STEP
+const BOTTOM:=FIRST+FLIGHT
+
+static func footing(x:float)->float:
+	return DOWN+x-FIRST if x>=LANDING and x<BOTTOM+2.*STEP else x
+
 static func stair(x: float) -> bool:
 	return (x >= UP and x < UP + FLIGHT) or (x >= DOWN and x < DOWN + FLIGHT)
 

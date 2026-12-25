@@ -90,22 +90,33 @@ func test():
 	verify(not g.suspended and r.x>at+60 and r.motion.look<.001,"intentional release resumes")
 	# An orientation change between the DOM event and the next game
 	# tick must give the correct instructions, even for a cancelled tap.
-	r.begin(2190)
-	touch(2,true)
-	touch(2,false,true)
-	verify(g.suspended and not r.pressed and g.cards.resume_hold,"cancel before physics")
-	touch(2,true)
-	advance(1)
-	touch(2,false)
-	g.interrupt()
-	verify(g.suspended and r.pressed and not g.cards.resume_hold,"release before physics")
-	at=r.x
-	touch(0,true)
-	advance(60)
-	verify(g.suspended and r.x==at,"stop behind prompt")
-	touch(0,false)
-	advance(55)
-	verify(not g.suspended and r.x>at+90,"resume on release")
+	# Preserve the original flat-road expectation. On the flight compare
+	# against an uninterrupted release at the same point on the stair.
+	for start in [2190.,2600.]:
+		var minimum:=90.
+		if start==2190.:
+			var ref:=Run.new()
+			ref.begin(start)
+			ref.tick(DT,true)
+			for i in 55:ref.tick(DT,false)
+			minimum=ref.x-start-.01
+			verify(minimum>65.,"descending at walking pace")
+		r.begin(start)
+		touch(2,true)
+		touch(2,false,true)
+		verify(g.suspended and not r.pressed and g.cards.resume_hold,"cancel before physics")
+		touch(2,true)
+		advance(1)
+		touch(2,false)
+		g.interrupt()
+		verify(g.suspended and r.pressed and not g.cards.resume_hold,"release before physics")
+		at=r.x
+		touch(0,true)
+		advance(60)
+		verify(g.suspended and r.x==at,"stop behind prompt")
+		touch(0,false)
+		advance(55)
+		verify(not g.suspended and r.x>at+minimum,"resume on release at "+str(start))
 	keyboard(true,true)
 	verify(not g.down,"no keyboard echo")
 

@@ -82,9 +82,9 @@ func walk(r,old:float):
 	# Use crossings, not a backlog of captions. A retry begins at its own mark.
 	if r.x<r.CALL:
 		if r.cross_at(old,404):r.say("textme",2.25)
-		if r.cross_at(old,903):r.say("sent" if again else "makeup",2.17)
-		if r.cross_at(old,1350):r.say("fresh" if again else "waste",2.64)
-		if r.cross_at(old,2195):r.say("short",2.68)
+		if r.cross_at(old,1880):r.say("sent" if again else "makeup",2.17)
+		if r.cross_at(old,2130):r.say("fresh" if again else "waste",2.64)
+		if r.cross_at(old,2420):r.say("short",2.18)
 	elif r.x<r.TREE:
 		if r.cross_at(old,5060):r.say("want",1.96)
 		if r.cross_at(old,5468):r.say("anyone",2.22)

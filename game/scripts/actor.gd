@@ -109,7 +109,7 @@ func act(r:Run)->void:
 	flight_time=r.chase_clock()
 	carrying=r.memory.has_key
 	acting.evaluate(r)
-	ground_x=r.x
+	ground_x=r.footing()
 	dress=r.dress
 	sit=r.seat_weight()
 	sprint=r.running()*(1-r.lunge())
@@ -129,7 +129,7 @@ func act(r:Run)->void:
 	fetch=0
 	attention=0
 	reach=0
-	if r.x>1533 and r.x<1845:
+	if r.in_bar() and r.x>1533:
 		fetch=smoothstep(1533,1673,r.x)*(1-smoothstep(1730,1845,r.x))*(1-smoothstep(0,.3,motion.shoulder))
 		handle_target=(r.knob()-Vector2(ground_x,T.FLOOR))/T.SIZE
 		reach=fetch
@@ -145,7 +145,20 @@ func act(r:Run)->void:
 	crown=0
 	rear=0
 	gait.to_door=r.entering_park_wc()
-	if gait.to_door:
+	if r.action==Run.Action.BAR_EXIT:
+		gait.to_door=r.in_bar()
+		gait.recess=r.recess()
+		gait.threshold=r.threshold()
+		gait.shrink=.20 if gait.to_door else .095
+		if gait.to_door:
+			fetch*=1.-smoothstep(.0,.36,r.age)
+			reach=fetch
+			crown=r.progress_in(.01,.47)
+			rear=r.progress_in(.09,.56)
+		else:
+			turn_back=.42*gait.threshold
+			look_down=.095*sin(PI*gait.threshold)
+	elif gait.to_door:
 		crown=r.progress_in(.01,.54)
 		rear=r.progress_in(.13,.56)
 		bending=.08*sin(PI*r.threshold())
@@ -408,7 +421,13 @@ func draw_leg(i: int) -> void:
 		var toe := l.foot_origin+Vector2(15.+14.*turn,0).rotated(l.foot_angle)
 		var size := Vector2(lerpf(69.,30.,turn),31.+9.*turn)
 		var pivot := Vector2(lerpf(15./69.,.49,turn),1)
-		if turn<.28:sprite(parts.shoe,toe,size,pivot,l.foot_angle,tint)
+		if shoe=="pump":
+			if turn<.34:sprite(parts.pump,toe,Vector2(size.x,40),pivot,l.foot_angle,tint)
+			else:
+				var pin:=toe+Vector2(0,-11.*back)
+				draw_line(pin,pin+Vector2(0,11.*back),Color("281c1e"),5.)
+				sprite(parts.pump_in,pin,Vector2(size.x,39.-8.*back),pivot,l.foot_angle,tint.darkened(.18))
+		elif turn<.28:sprite(parts.shoe,toe,size,pivot,l.foot_angle,tint)
 		elif turn<.69:sprite(parts.shoe_away,toe,size,pivot,l.foot_angle,tint)
 		else:sprite(parts.shoe_back,toe,size,pivot,l.foot_angle,Color(tint,1.-.06*back))
 		return
@@ -613,7 +632,7 @@ func draw_shirt() -> void:
 	for view in 2:
 		if (view==1 and front<=0.0) or (view==0 and front>=1.0): continue
 		var tex: Texture2D = parts[shirt+("_f" if view else "")]
-		if view==1 and rear>0.:tex=parts.sailor_back
+		if view==1 and rear>0. and shirt=="sailor":tex=parts.sailor_back
 		var pts := PackedVector2Array()
 		var col := PackedColorArray()
 		for j in 8:
@@ -628,7 +647,19 @@ func draw_shirt() -> void:
 			pts.append(mid+side*widening*0.5)
 			col.append(Color(fabric*Color("c8baba"),amount))
 			col.append(Color(fabric,amount))
-		strip(tex,pts,col)
+		if view==1 and rear>0. and shirt=="blouse":
+			# Use the two fabric panels, leaving the front buttons inside.
+			var w:=tex.get_width()*.5
+			var h:=float(tex.get_height())
+			for side in 2:
+				var panel:=PackedVector2Array()
+				for row in 8:
+					var l:=pts[row*2]
+					var r:=pts[row*2+1]
+					panel.append(l.lerp(r,.5*side))
+					panel.append(l.lerp(r,.5*(side+1)))
+				strip(tex,panel,col,2,Rect2(w*(.075+side),.17*h,.82*w,.79*h))
+		else:strip(tex,pts,col)
 
 # Upper edge of the painted parapet, measured in stage coordinates.
 static func railing(x:float)->float:
@@ -658,8 +689,11 @@ func pose_hanging_arm():
 	wrist_flex=.42*m.catch_breath+.18*m.check_low-.08*m.settle+.29*acting.balance
 	swing_tip=elbow+Vector2(0,106).rotated(lower)
 	if acting.rail>0.:
-		var edge_x:=ground_x+61.
-		var local:=Vector2(edge_x-ground_x,railing(edge_x)+6.-T.FLOOR-gait.floor_world)/T.SIZE
+		var edge_x:=ground_x+(38. if dress==Run.WEAR_PRIVATE else 61.)
+		var y:=railing(edge_x)+6.
+		if dress==Run.WEAR_PRIVATE:
+			y=225.+.632*(edge_x-T.DOWN-39.)
+		var local:=Vector2(edge_x-ground_x,y-T.FLOOR-gait.floor_world)/T.SIZE
 		var goal:=local-LEADING_FINGER.rotated(-.43)
 		var bend:=clampf(5.+.34*(201.-arm_top.distance_to(goal)),3.,21.)
 		elbow=elbow.lerp(arm_top.lerp(goal,.472)+Vector2(-bend,1.1),acting.rail)

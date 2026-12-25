@@ -121,7 +121,7 @@ func joins(layer):
 	var stop:=reveal()
 	# All architectural joins have different widths and profiles. With
 	# perspective the near edge arrives earlier, without stretching a plate.
-	for seam in [800,2080,3360,4640,12320,13600,14880,16160,17440,18720,20000,21280,22560,23840,25120,26400,27680,28960]:
+	for seam in [800,3360,4640,12320,13600,14880,16160,17440,18720,20000,21280,22560,23840,25120,26400,27680,28960]:
 		if not stage.on_screen(seam,179):continue
 		var parallax:=.035
 		var pos:=Vector2(seam+parallax*(seam-x),357)
@@ -134,7 +134,7 @@ func joins(layer):
 			var cut:=float(Run.Mirror.SEAM if seam==22560 else Run.Mirror.SEAM-Run.Mirror.SPAN)
 			pos.x=cut+parallax*(cut-x)
 			layer.sprite(props.cloaks,pos,Vector2(176,780),Vector2(.5,.5),0,Color(Color("927c71"),alpha))
-		elif seam in [800,2080,21280]:
+		elif seam in [800,21280]:
 			var light:=Color("d9986b") if seam<2300 else Color("875858")
 			layer.sprite(props.lintel,pos+Vector2(26,0),Vector2(130,821),Vector2(.5,.5),0,Color(light,alpha))
 		elif seam in [14880,16160]:
@@ -217,14 +217,14 @@ func reflecting():
 	strip(people.hand4,points,colours,25)
 
 func city():
-	if x>1940:
+	if not run.in_bar():
 		# Suppress the last part of the rain where petals take its place.
 		var rain:float=stage.window(x,1880,2390,5060,5790)
 		for i in 66:
 			var px:=cx+fposmod(i*134.73-73*t-cx*1.14,1297)
 			var py:=fposmod(i*91.88+t*(519.5+17*(i%13)),751)-20
 			var p:=Vector2(px,py)
-			if px<2087:continue
+			if px<stage.Hall.EDGE:continue
 			draw_line(p,p+Vector2(-2,14+.4*(i%13)),Color(.86,.94,1,rain*(.042+.022*(i%5))),.82,true)
 	if x>3540 and x<4760:
 		# Foreground taxi and its beams follow the same experience clock

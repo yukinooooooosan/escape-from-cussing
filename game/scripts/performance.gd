@@ -90,7 +90,17 @@ func evaluate(r:Run):
 	windup=0.
 	run_age=-1.
 	snatch=-1.
-	if r.x<1850.:at_bar(r)
+	if r.in_bar():at_bar(r)
+	elif r.x<T.BOTTOM+160.:
+		var attention:=1.-smoothstep(.01,.49,r.motion.look)
+		var slope:=envelope(r.x,T.FIRST-104,T.FIRST+24,T.BOTTOM-26,T.BOTTOM+153)*attention
+		rail=envelope(r.x,T.FIRST-64,T.FIRST+4,T.BOTTOM-130,T.BOTTOM-58)*attention
+		balance=.51*slope
+		chin=.157*slope
+		eyes=.16*slope
+		lean=-.046*slope
+		shoulder_sag=.37*rail
+		blink=envelope(r.x,2364.,2378.,2384.,2398.)
 	elif r.x<5500.:
 		if r.taxi_age>=0.:
 			passing_car(r)

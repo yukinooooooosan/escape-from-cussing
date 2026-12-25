@@ -26,6 +26,11 @@ func _init(replacements:Dictionary={}):
 
 const WAVE:=354.0
 const DOOR:=1740.0
+const SILL:=1756.
+const TO_HALL:=Vector2(80,-75)
+const FROM_BAR:=Vector2(-10,-39)
+const REVERSE:=1.32
+const EXIT_END:=2.24
 const TREE:=5920.0
 const CALL:=2820.0
 const TAXI:=3720.0
@@ -61,7 +66,7 @@ const OTHER_LOSS:=7.0
 const WIG_LOSS:=10.35
 const LAST_HAND:=15.1
 const END_TIME:=22.2
-const SAVES:=[0,2120,6000,7300,9530,BASINS,13830,15000,17600,18560,20070,21590,22700,25648,28110,31660]
+const SAVES:=[0,2540,6000,7300,9530,BASINS,13830,15000,17600,18560,20070,21590,22700,25648,28110,31660]
 const WEAR_PRIVATE:=0
 const WEAR_SAILOR:=1
 const WEAR_OFFICE:=2
@@ -102,6 +107,7 @@ var pressed:=false
 var require_up:=false
 var dress:=0
 var speed_px:=0.0
+var heel_echo:=-1.
 var last_step:=0
 var cue_queue:=[]
 var events:Array[Beat]=[]
@@ -204,6 +210,7 @@ func begin(at:=0.0):
 	left_seat=-1
 	mirror_depart=-1
 	taxi_age=-1
+	heel_echo=-1.
 	train_time=-1
 	coach_time=-1
 	chased=false
@@ -219,7 +226,7 @@ func begin(at:=0.0):
 			b.resolved=true
 			b.spent=true
 	dress=costume()
-	last_step=floori(T.phase(x))
+	last_step=floori(T.phase(footing()))
 	motion=Motion.new()
 	motion.reset(heels())
 	if at==0:
@@ -271,7 +278,16 @@ const SLOW_ZONES:=[
 	Vector4(29400,29870,32250,32400), # walk home
 ]
 
+func in_bar()->bool:
+	return x<T.LANDING
+
+func footing()->float:
+	return T.footing(x)
+
 func speed()->float:
+	if x>=T.LANDING and x<T.BOTTOM+130:
+		var descent:=smoothstep(T.FIRST-95,T.FIRST,x)*(1.-smoothstep(T.BOTTOM,T.BOTTOM+130,x))
+		return lerpf(193.2,94.,descent)
 	var base:=usual_speed()
 	# Taper into anticipatory cues; keep entry timing and the return of the footsteps.
 	var free:=1.
@@ -354,12 +370,17 @@ func entering_park_wc()->bool:
 	return action==Action.ENTRY and x==ENTRY_X
 
 func entry_dim()->float:
+	if action==Action.BAR_EXIT:
+		return smoothstep(REVERSE-.18,REVERSE-.01,age)*(1.-smoothstep(REVERSE+.01,REVERSE+.19,age))
 	if action!=Action.ENTRY:return 0
 	return smoothstep(1.48,ENTRY_CUT-.04,age)*(1-smoothstep(ENTRY_CUT+.055,2.29,age))
 
 # 0 = street or corridor, 1 = inside. Only the two long holds
 # retrace the path from the final planted stance on a safe exit.
 func threshold()->float:
+	if action==Action.BAR_EXIT:
+		if in_bar():return clampf((age-.05)/1.12,0.,1.)
+		return 1.-smoothstep(REVERSE+.08,EXIT_END-.06,age)
 	if action==Action.ENTRY:return clampf((age-ENTRY_START)/ENTRY_WALK,0,1)
 	var shower:=action==Action.BATH
 	var enter:=clampf((age-.035)/(.92 if shower else .96),0,1)
@@ -370,6 +391,7 @@ func outside()->float:
 	return STALL+32 if action==Action.STALL and out_time>=0 else entry_x
 
 func recess()->Vector2:
+	if action==Action.BAR_EXIT:return TO_HALL if in_bar() else FROM_BAR
 	if action==Action.ENTRY:return ENTRY_PATH
 	if action==Action.STALL:return Vector2(STALL-outside(),-43)
 	return Vector2(BATH-138-outside(),-94)
@@ -442,7 +464,10 @@ func mirror_black()->float:
 
 # The player and the actual moving leaf share the same hinge.
 func bar_open()->float:
-	return smoothstep(DOOR-63,DOOR+84,x)*(1-smoothstep(DOOR+154,DOOR+370,x))
+	if action==Action.BAR_EXIT:
+		if not in_bar():return 1.-smoothstep(REVERSE+.24,EXIT_END,age)
+		return smoothstep(DOOR-63,DOOR+84,x+age*153.)
+	return smoothstep(DOOR-63,DOOR+84,x) if in_bar() else 0.
 
 func knob()->Vector2:
 	return Vector2(1781+130*bar_open(),383)
@@ -535,7 +560,7 @@ func tick(dt:float,hold:bool):
 		if action==Action.BYE and out_time>=0: turn=wave_age<.79
 		dress=costume()
 		var duck:=smoothstep(11161,11327,x)*(1-smoothstep(11418,11574,x))
-		motion.tick(dt,turn,T.phase(x)*PI,heels(),duck*.87,still)
+		motion.tick(dt,turn,T.phase(footing())*PI,heels(),duck*.87,still)
 		if action==Action.FREE:
 			if not still:
 				var before:=x
@@ -543,7 +568,10 @@ func tick(dt:float,hold:bool):
 				arrival(before)
 		else: special(dt,use)
 	dress=costume()
-	var phase:=floori(T.phase(x))
+	var phase:=floori(T.phase(footing()))
+	if heel_echo>=0:
+		heel_echo-=dt
+		if heel_echo<0:cue("heel_tail",x-125,-14)
 	if action!=Action.CHASE and phase!=last_step and abs(phase-last_step)<=1:
 		step()
 	last_step=phase
@@ -598,7 +626,10 @@ func sees_commuter()->bool:
 	return mirror.passed and man<x-92 and (train_time<0 or express_edge()>man+25)
 
 func step():
-	if dress==WEAR_ROBE: cue("loafer",x,-8)
+	if x>=T.LANDING and x<=T.BOTTOM:
+		heel_echo=.105
+		cue("heel",x,-1)
+	elif dress==WEAR_ROBE: cue("loafer",x,-8)
 	elif heels(): cue("heel",x,-1)
 	else:cue("loafer",x,-1)
 
@@ -621,7 +652,10 @@ func arrival(old:float):
 		start_action(Action.BYE)
 		say("bye",2.12)
 	elif cross_at(old,DOOR-65): cue("bell",DOOR)
-	elif cross_at(old,DOOR+328): cue("close",DOOR,-3)
+	elif cross_at(old,SILL):
+		x=SILL
+		start_action(Action.BAR_EXIT)
+		cue("creak",DOOR,-6)
 	elif cross_at(old,TAXI):
 		taxi_age=0
 		cue("taxi",x+200,-4)
@@ -680,11 +714,20 @@ func special(dt:float,use:bool):
 		slots.holds[action].advance(self,dt,use)
 		return
 	match action:
+		Action.BAR_EXIT:
+			for foot in [.39,.83,1.17,1.79,2.11]:
+				if age-dt<foot and age>=foot:cue("heel",x,-4)
+			if age>=REVERSE and in_bar():
+				x=T.LANDING
+				last_step=floori(T.phase(footing()))
+				motion.brake_phase=T.phase(footing())
+			if age>=EXIT_END-.04 and once("shut"):cue("close",x-95,-3)
+			if age>=EXIT_END:finish()
 		Action.ENTRY:
 			if age>=1.49 and once("tube"):cue("buzz",x+ENTRY_PATH.x,-5)
 			if age>=ENTRY_CUT and x==ENTRY_X:
 				x=BASINS
-				last_step=floori(T.phase(x))
+				last_step=floori(T.phase(footing()))
 			if age>=2.31:finish()
 		Action.STOOL:
 			if age>=.97 and once("stool"): cue("creak",x,-4)

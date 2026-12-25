@@ -6,6 +6,8 @@ const Run=preload("res://scripts/journey.gd")
 const A=preload("res://scripts/actor.gd")
 const S=preload("res://scripts/stranger.gd")
 const BENCH:=Run.BENCH
+const Hall=preload("res://scripts/stairwell.gd")
+var hall:Hall
 const Duet=preload("res://scripts/park_duet.gd")
 const Plates=preload("res://scripts/plates.gd")
 const WALLS:=[
@@ -88,6 +90,7 @@ func window(x:float,a:float,b:float,c:float,d:float)->float:
 func ambient()->float:
 	# In fixed rooms both edges matter. Keep the bed, other spectators and
 	# the visitor readable behind the reflected pool of light.
+	if not run.in_bar() and vx<2375:return .54*(1.-smoothstep(2010,2375,vx))
 	if vx>7350 and vx<8270:
 		return .38*window(vx,7350,7550,7860,8270)
 	if vx>9500 and vx<11300:
@@ -117,6 +120,11 @@ func refresh() -> void:
 	var approach:=window(vx,11002,Run.ENTRY_X,11750,12000)
 	center+=131*approach
 	cx=maxf(ORIGIN,vx-center)
+	if run.in_bar():
+		cx-=173.*smoothstep(1120.,Run.SILL,vx)
+	elif vx<T.BOTTOM+200.:
+		cx-=221.*(1.-smoothstep(T.LANDING,T.BOTTOM+200.,vx))
+		cx=maxf(1112,cx)
 	for shot in Run.Marks.SHOTS:
 		var bounds:Vector4=shot[0]
 		cx=lerpf(cx,shot[1],window(vx,bounds.x,bounds.y,bounds.z,bounds.w))
@@ -125,6 +133,8 @@ func refresh() -> void:
 	# Let the camera descend a little later than the leading foot. On a
 	# prompt turn the upper landing and the pursuer's face stay in frame.
 	cy=-T.level(vx-135*smoothstep(T.DOWN-84,T.DOWN+260,vx))*T.RISE*.32
+	if not run.in_bar() and vx<T.BOTTOM+200.:
+		cy=-151.*(1.-smoothstep(T.FIRST-42.,T.BOTTOM+70.,vx))
 	ride=window(vx,24620,25648,27241,28110)
 	cy+=ride*(1.7*sin(now*8.7)+.73*sin(now*14))
 	if run.mode==Run.Mode.HIT and run.cause in ["bench","late","early","hands"]:
@@ -133,6 +143,11 @@ func refresh() -> void:
 		cy+=cos(run.mode_time*64.0)*8.0*strength
 	scale=Vector2.ONE
 	position=Vector2(-cx,-cy)
+	if run.in_bar() and vx>1110.:
+		var push:=smoothstep(1110.,Run.SILL,vx)
+		var inside:=smoothstep(.0,1.25,run.age) if run.action==Run.Action.BAR_EXIT else .0
+		scale*=1.+.13*push+.15*inside
+		position=position*scale+Vector2(730,363)*(Vector2.ONE-scale)
 	if run.mode==Run.Mode.DREAM:
 		var close:=1.-smoothstep(3.93,6.38,run.mode_time)
 		scale*=1.+.46*close
@@ -179,6 +194,9 @@ func refresh() -> void:
 			# gestures. Never decode a full backdrop on a cut in the reel.
 			if i in [0,2] and run.slots.holds[Run.Action.SEAT].project:
 				film_walls[WALLS[i]]=plates[i]
+	if vx>1300 and cx<Hall.EDGE+50:
+		if hall==null:hall=Hall.new()
+	elif hall!=null:hall=null
 	if vx>16560:film_walls.clear()
 	if vx>22900 and vx<29000:
 		if not coach:coach=Plates.picture("coach")
@@ -186,13 +204,18 @@ func refresh() -> void:
 	power=1.0-.22*pow(maxf(0.0,sin(now*1.43)),35.0)*(.5+.5*cos(now*27.5))
 	dark=smoothstep(28110,Run.DARK,vx)
 	cold=window(vx,5870,6250,12300,12700)+window(vx,22250,22660,24000,24550)
-	actor.position=Vector2(vx,T.FLOOR-T.level(vx)*T.RISE)
+	actor.position=Vector2(vx,T.FLOOR-T.level(run.footing())*T.RISE)
 	actor.scale=Vector2.ONE*T.SIZE
 	actor.rotation=ride*(.011*sin(now*2.5+.55)+.004*sin(now*6.02))
 	if run.action==Run.Action.CHASE:
 		actor.position.y=A.Flight.foot(run.age).y
 		actor.scale*=A.Flight.zoom(run.age)
 	var shade:=0.0
+	if run.action==Run.Action.BAR_EXIT:
+		var depth:=smoothstep(0.,1.,run.threshold())
+		actor.position+=run.recess()*depth
+		actor.scale*=1.-(.20 if run.in_bar() else .095)*depth
+		shade=.62*depth if run.in_bar() else .27*depth
 	if run.entering_park_wc():
 		var depth:=smoothstep(0,1,run.threshold())
 		actor.position+=Run.ENTRY_PATH*depth
@@ -210,7 +233,8 @@ func refresh() -> void:
 		warm=maxf(warm,maxf(0.0,1.0-absf(lamp-vx)/354.0)*power)
 	actor.edge_light=warm+.48*dark
 	actor.modulate=Color("dad4d8").lerp(Color("fff4e5"),warm)
-	if vx<3440: actor.modulate*=Color("ffede1")
+	if run.in_bar():actor.modulate*=Color("ffede1")
+	elif vx<3440:actor.modulate*=Color("bcbfca").lerp(Color("ffede1"),smoothstep(2270.,2550.,vx))
 	actor.modulate=actor.modulate.lerp(Color("d4e3fd"),cold*.46)
 	actor.modulate=actor.modulate.lerp(Color("fff2de"),dark*.6)
 	if shade>0: actor.modulate=actor.modulate.lerp(Color("091521"),shade)
@@ -269,7 +293,7 @@ func population():
 			parallel.stride=.98
 			parallel.stare=.0
 			parallel.time=now
-			parallel.modulate=Color(.61,.48,.52,window(passage,66,279,1278,1521)*.93)
+			parallel.modulate=Color(.61,.48,.52,window(passage,312,456,1278,1521)*.93)
 			parallel.queue_redraw()
 	stranger.visible=run.shade_opacity>.001
 	if stranger.visible:
@@ -332,6 +356,18 @@ func _draw() -> void:
 			var px:=ORIGIN+1280*i
 			if on_screen(px+640,680):
 				plate(plates[i],px,i)
+	if run.in_bar() and cx>690:
+		# No glimpse of the street through the solid wall beside the door.
+		draw_texture_rect_region(plates[1],Rect2(2060,-5,491,730),Rect2(1160,0,119,720),Color("95817a"))
+		sprite(props.lintel,Vector2(2104,356),Vector2(137,795),Vector2(.5,.5),0,Color("845d4e"))
+		draw_rect(Rect2(2158,-5,393,730),Color(.033,.018,.025,.84))
+	elif not run.in_bar() and hall!=null:
+		if cy<0:
+			# Reflect the top strip into the headroom above the street.
+			draw_set_transform(Vector2(0,-5),0,Vector2(1,-1))
+			draw_texture_rect_region(plates[2],Rect2(2410,0,945,160),Rect2(339,0,916,158),Color("989399"))
+			draw_set_transform(Vector2.ZERO)
+		hall.paint(self,now,power)
 	if vx>5090 and vx<12000:park()
 	if parallel.visible and vx>22100 and vx<24000:
 		var light:=parallel.modulate.a

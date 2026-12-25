@@ -40,6 +40,7 @@ func play(id: String, dx := 0.0, db := 0.0, rate := 1.0) -> void:
 	var source := players[n]
 	n=(n+1)%players.size()
 	source.position=Vector2(640+clampf(dx,-530,530),360)
+	if id=="heel_tail":id="heel"
 	source.stream=samples[id]
 	source.volume_db=GAIN[id]+db
 	source.pitch_scale=rate
@@ -80,11 +81,13 @@ func tick(run,dt: float):
 	# Hear the tiled room while the shoes are still visible outside.
 	var room_x:=x
 	if run.entering_park_wc():room_x=lerpf(x,run.BASINS,smoothstep(.12,1.62,run.age))
+	var outside:=smoothstep(1910,2500,x)
+	var muffled:=smoothstep(.7,1.58,run.age) if run.action==run.Action.BAR_EXIT else float(not run.in_bar())
 	var goals:={
-		"pub":goals_pub+.44*(1-smoothstep(1510,2060,x)),
-		"night":.21*band(x,1640,2130,5340,6240),
+		"pub":goals_pub+.44*(1.-.92*muffled)*(1.-outside),
+		"night":(.046*muffled+.164*outside)*(1.-smoothstep(5340.,6240.,x)),
 		"park":.35*band(room_x,5430,6150,11620,12380)+.11*band(x,28500,29000,29650,30960),
-		"hall":.29*band(room_x,11710,12380,13150,14100)+.18*band(x,16960,17950,22120,22890),
+		"hall":.16*muffled*(1.-outside)+.29*band(room_x,11710,12380,13150,14100)+.18*band(x,16960,17950,22120,22890),
 		"reel":projector,
 		"runningwater":bath*.62,
 		"platform":.29*band(x,22200,22930,24650,25530)+.20*band(x,27172,27860,28400,29490),
@@ -110,9 +113,10 @@ func tick(run,dt: float):
 		elif aim<=0.001 and player.volume_linear<0.001 and player.playing: player.stop()
 	for cue in run.cue_queue:
 		var db:float=cue[2]
-		var rate:=1.0
+		var rate:=.77 if cue[0]=="heel_tail" else 1.
 		if cue[0] in ["heel","loafer"]:
 			db -= cinema*7.0
+			if x>=run.T.LANDING and x<run.T.BOTTOM:rate*=1.07
 			if cue[0]=="loafer": rate=.77 if run.dress!=run.WEAR_ROBE else 1.05
 			db-=smoothstep(29870,31400,x)*(1-smoothstep(32250,32550,x))*14.0
 			rate*=1+.021*sin(run.clock*11.2)

@@ -10,9 +10,9 @@ func test():
 	game.sound.muted=true
 	if not args.has("--inside"):
 		r.begin(1480)
-		for n in 306:
+		for n in 676:
 			tick(false)
-			if n%4==0:await snap("door_%04d"%roundi(r.x))
+			if n%4==0:await snap("door_%04d"%n)
 	if not args.has("--door"):
 		for start in [Run.BATH-70,Run.STALL-138]:
 			var bath:bool=start>Run.STALL

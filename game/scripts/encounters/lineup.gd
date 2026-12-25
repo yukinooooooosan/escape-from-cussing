@@ -1,6 +1,6 @@
 extends RefCounted
 ## Bind scripts by role. Pass overrides when constructing a Run for rehearsal.
-enum Action {FREE, STOOL, BYE, STALL, SEAT, BATH, VANITY, BOARD, ARRIVE, CHASE, ENTRY}
+enum Action {FREE, STOOL, BYE, STALL, SEAT, BATH, VANITY, BOARD, ARRIVE, CHASE, ENTRY, BAR_EXIT}
 const DEFAULTS={
 	"bench":preload("bench.gd"),
 	"gaze":preload("gaze.gd"),
