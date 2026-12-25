@@ -3,7 +3,7 @@ extends Node2D
 ## independently positioned vertices plus edge lighting, in local pixels.
 static var _strips := {}
 
-func strip(tex: Texture2D, points: PackedVector2Array, colors: PackedColorArray, cols := 2) -> void:
+func strip(tex: Texture2D, points: PackedVector2Array, colors: PackedColorArray, cols := 2, region:=Rect2()) -> void:
 	var rows := int(points.size() / cols)
 	var key := cols * 1000 + rows
 	if not _strips.has(key):
@@ -17,7 +17,10 @@ func strip(tex: Texture2D, points: PackedVector2Array, colors: PackedColorArray,
 					idx.append_array([p,p+1,p+cols,p+cols,p+1,p+cols+1])
 		_strips[key] = [idx,uv]
 	var buf: Array = _strips[key]
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(),buf[0],points,colors,buf[1],[],[],tex.get_rid())
+	var coords:PackedVector2Array=buf[1]
+	if region.has_area():
+		coords=Transform2D(0,region.size/tex.get_size(),0,region.position/tex.get_size())*coords
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(),buf[0],points,colors,coords,[],[],tex.get_rid())
 
 func sprite(tex: Texture2D, pos: Vector2, size: Vector2, pivot := Vector2(0.5,0.5), angle := 0.0, tint := Color.WHITE) -> void:
 	draw_set_transform(pos,angle)

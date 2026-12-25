@@ -14,13 +14,23 @@ func advance(r,dt:float,use:bool):
 			else:
 				r.lose("room")
 		else:
+			var old:float=r.shower_cycle()
 			var was:bool=r.absent()
 			r.bath_time+=dt
+			var u:float=r.shower_cycle()
+			if old<1.07 and u>=1.07:
+				if r.bath_time>BED_REPEAT:r.cue("knock",BATH+48,-6)
+				else:r.cue("cloth",BATH+618,-4)
+			if old<BED_RETURN-1.08 and u>=BED_RETURN-1.08:r.cue("creak",BATH+618,-3)
 			if was!=r.absent():
-				r.cue("buzz",r.x+465,-1)
+				r.cue("buzz" if not was else "softstep",r.x+465,-3)
 				if r.absent() and r.once("dent"): r.say("dent",1.88)
 				if not r.absent(): r.speech=""
 	if r.out_time>=1.77: r.finish()
+
+func approach(r,old:float):
+	super.approach(r,old)
+	if r.leaving_bath>0 and r.cross_at(old,19400):r.cue("creak",19644,-6)
 
 func draw_room(view):
 	if view.vx>16670 and view.vx<20500:view.hotel()

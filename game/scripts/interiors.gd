@@ -318,35 +318,127 @@ func shower_doors():
 	glow(Vector2(19004,540),Vector2(461,38),Color(.76,.92,.85,.35))
 	panels(self,Color.WHITE)
 
+const HOTEL_ORIGIN:=Vector2(18700,-5)
+const HOTEL_SIZE:=Vector2(1.03125,1.013889)
+const SHEETS:=Rect2(692,390,421,173)
+
+func sheets(weight:float):
+	if weight<=.001:return
+	var pts:=PackedVector2Array()
+	var tint:=PackedColorArray()
+	for j in 15:
+		var v:=j/14.0
+		for i in 21:
+			var u:=i/20.0
+			var pos:=SHEETS.position+Vector2(u,v)*SHEETS.size
+			var d:=(u-.545)*2
+			var broad:=exp(-6.9*d*d)
+			var pressure:=weight*broad*exp(-pow((v-.47)/.219,2))
+			var edge:=sin(PI*v)*sin(PI*u)
+			var seam:=1+cos(d*23-5*v)
+			var wrinkle:=sin(d*50-8*v*signf(d))
+			pos.x-=d*edge*weight*22*broad
+			pos.y+=edge*(pressure*(21+1.96*seam)+4.2*wrinkle*weight*broad)
+			var crease:=(wrinkle*.10+.098*cos(d*27+4*v))*broad*weight
+			var shadow:=.38*pressure+.05*broad*weight
+			var ridge:=smoothstep(.44,.72,v)*(1-smoothstep(.73,.94,v))
+			var value:=1+edge*(crease-shadow+.14*ridge*weight)
+			pts.append(HOTEL_ORIGIN+pos*HOTEL_SIZE)
+			tint.append(Color(value,value,value+.02*pressure))
+	strip(stage.plates[15],pts,tint,21,SHEETS)
+
+func painting(returned:float):
+	if returned<=0:return
+	var image:Texture2D=people.guest1
+	var p:=Vector2(19627,192)
+	var paper:=Rect2(p-Vector2(54,52),Vector2(109,104))
+	draw_rect(paper,Color(.12,.047,.054,.82*returned))
+	# Only the upper part fits under the original mat.
+	var crop:=Rect2(1,0,166,159)
+	draw_texture_rect_region(image,paper,crop,Color(.69,.52,.43,.94*returned))
+	for i in 13:
+		var q:=p+Vector2(-49,-48+8*i)
+		draw_line(q,q+Vector2(98,1),Color(.19,.05,.07,.22*returned),1.6,true)
+	glow(p,Vector2(111,131),Color(.91,.42,.31,.22*returned))
+
+func lamp(x:float,amount:float):
+	var p:=Vector2(x,337)
+	if amount<1:
+		glow(p,Vector2(371,405),Color(.046,.039,.081,(1-amount)*.62))
+		var corners:=PackedVector2Array([p+Vector2(-23,-28),p+Vector2(23,-28),p+Vector2(35,27),p+Vector2(-35,27)])
+		draw_colored_polygon(corners,Color(.108,.08,.13,.64*(1-amount)))
+	glow(p,Vector2(164,129),Color(1,.67,.48,.37*amount))
+	glow(p,Vector2(474,453),Color(1,.37,.25,.17*amount))
+	glow(p+Vector2(.0,69),Vector2(98,26),Color(1,.65,.32,.26*amount))
+
+func guest(time:float):
+	var rising:=run.lunge() if run.cause=="room" else 0.0
+	var up:=smoothstep(.93,1.45,time)*(1-smoothstep(7.32,7.77,time))
+	var id:=0 if up<.39 else 1
+	if rising>.24:id=2
+	var h:float=[256,288,376][id]
+	var tex:Texture2D=people["guest"+str(id)]
+	var dash:=smoothstep(.10,.84,rising)
+	var p:=Vector2(19644-dash*(19644-vx-164),596+24*dash)
+	var scale_y:=1+.089*(up-float(id==1))*(1-rising) if id!=2 else .98+.02*rising
+	var w:=h*tex.get_width()/tex.get_height()
+	var pts:=PackedVector2Array()
+	for j in 14:
+		var v:=j/13.0
+		var bend:=1-smoothstep(.34,.9,v)
+		for i in 6:
+			var u:=i/5.0
+			var lean:=(up-float(id==1))*(1-rising) if id!=2 else .0
+			var top:=18*lean+1.2*sin(t*1.46)
+			var q:=Vector2(w*(u-.5)-top*bend,h*(v-1)*scale_y)
+			if id==2:
+				var weight:=sin(dash*PI)
+				var leg:=smoothstep(.53,.92,v)
+				q.y-=weight*leg*(1-u)*54
+				q.x+=weight*leg*(u-.50)*97
+				q.x-=19*dash*(1-u)*bend
+			q.y+=bend*(2.3*sin(t*2.41)+.86*cos(t*4.82)+8*lean*(.5-u))
+			pts.append(p+q.rotated(-.08*rising))
+	glow(p,Vector2(166,34),Color(.08,.022,.034,.75))
+	strip(tex,pts,PackedColorArray([Color("ddbbaf")]),6)
+
 func hotel():
-	for n in [[17509,245],[17931,231],[18070,349],[18232,117],[19401,331],[19892,331]]:
+	for n in [[17509,245],[17931,231],[18070,349],[18232,117]]:
 		var x:float=n[0]
 		if stage.on_screen(x):
 			glow(Vector2(x,n[1]),Vector2(311,303),Color(1,.27,.34,(.16+.047*cos(t*2+x))*stage.power))
-	if not stage.on_screen(19400,784): return
+	if not stage.plates.has(15) or not stage.on_screen(19400,784):return
 	var shower:=run.action==Run.Action.BATH
-	if shower and stage.plates.has(15):shower_doors()
+	if shower:shower_doors()
 	var time:=run.bed_clock()
 	var man:=not run.bed_empty()
-	if run.triggered.has(Run.Action.BATH) and vx>=19732: man=false
-	if vx>=Run.BATH and vx<20000 and not shower and not run.triggered.has(Run.Action.BATH) and not run.waiting(): man=false
-	var pos:=Vector2(19644,596)
-	var indented:=.66 if man else 1-smoothstep(4.35,6.88,time)*.51
-	glow(pos-Vector2(0,124),Vector2(248,39),Color(.12,.027,.06,indented))
-	if man:
-		var rising:=run.lunge() if run.cause=="room" else 0.0
-		var id:=0 if time<1.13 else 1
-		if rising>.24: id=2
-		var h:float=[256,288,376][id]
-		var tex:Texture2D=people["guest"+str(id)]
-		pos.x-=rising*(19644-vx-148)
-		pos.y+=rising*24
-		var w:=h*tex.get_width()/tex.get_height()
-		sprite(tex,pos,Vector2(w,h+2.0*sin(t*2.41)),Vector2(.5,1),-.08*rising,Color("d6b5aa"))
-		glow(pos,Vector2(166,34),Color(.08,.022,.034,.72))
+	if vx>=Run.BATH and vx<20000 and not shower and not run.triggered.has(Run.Action.BATH) and not run.waiting():man=false
+	var freed:=run.leaving_bath>=0
+	var warm:float=stage.power
+	var cool:=0.0
+	var weight:=.87+.027*sin(t*2.41) if man else .0
+	if man and run.cause=="room":weight*=1-run.lunge()
+	if shower or freed:
+		var empty:=Run.Marks.BED_EMPTY
+		var back:=Run.Marks.BED_RETURN
+		var hold:=run.shower_cycle()
+		var tail:=1-smoothstep(0,1.82,run.leaving_bath)
+		var dark:float=stage.window(hold,empty-.22,empty+.02,back-1.13,back-.08)
+		cool=tail*stage.window(hold,empty-.05,empty+.33,back-1.33,back+.02)
+		warm*=1-.912*dark*tail
+		if not man:
+			weight=tail*(.89-.83*smoothstep(empty+.02,empty+1.66,hold)+.79*smoothstep(back-1.13,back,hold))
+	if freed:painting(smoothstep(2.15,3.21,run.leaving_bath))
+	sheets(weight)
+	if cool>.001:
+		glow(Vector2(19624,378),Vector2(901,833),Color(.069,.069,.179,.55*cool))
+		glow(Vector2(19627,84),Vector2(623,574),Color(.56,.71,1,.27*cool))
+	lamp(19402,warm)
+	lamp(19832,warm)
+	if man:guest(time)
 	# A television flicker briefly lowers the room light. The two sconces
 	# remain on, and the darkening never hides the man.
-	var blink:=exp(-pow((time-2.6)/.23,2))
+	var blink:=exp(-pow((time-2.6)/.23,2)) if shower and not freed else .0
 	draw_rect(Rect2(19276,14,720,582),Color(.08,.02,.12,.26*blink))
 	var tv:=Vector2(19960,330)
 	glow(tv,Vector2(260,182),Color(.69,.8,1,.22*(1-blink)+.03*sin(18*t)))

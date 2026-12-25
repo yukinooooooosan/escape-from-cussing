@@ -297,11 +297,11 @@ func recess()->Vector2:
 	return Vector2(BATH-138-outside(),-94)
 
 func shower_cycle()->float:
-	return fposmod(snappedf(bath_time,.0000001)+.00000001,7.8)
+	return fposmod(snappedf(bath_time,.0000001)+.00000001,Marks.BED_REPEAT)
 
 func absent()->bool:
 	# Only a visibly vacant bed is safe, never the TV's blackout.
-	return shower_cycle()>=4.35 and shower_cycle()<7.18
+	return shower_cycle()>=Marks.BED_EMPTY and shower_cycle()<Marks.BED_RETURN
 
 func release_progress()->float:
 	# Failures keep the logical clock frozen but the room reacts. The
@@ -319,12 +319,13 @@ func projection_time()->float:
 	return age if action==Action.SEAT else -.1
 
 func bed_clock()->float:
-	# Once the release is accepted the bed continues its own cycle.
-	return fposmod(snappedf(bath_time+maxf(0,leaving_bath),.0000001)+.00000001,7.8)
+	# The last movement of the sheets completes, even on a quick exit.
+	return fposmod(snappedf(bath_time+maxf(0,leaving_bath),.0000001)+.00000001,Marks.BED_REPEAT)
 
 func bed_empty()->bool:
-	if leaving_bath<0:return action==Action.BATH and absent()
-	return bed_clock()>=4.35 and bed_clock()<7.18
+	# Once out, the guest returns in the picture above the pillows.
+	# The bed itself is never occupied on a successful exit.
+	return leaving_bath>=0 or (action==Action.BATH and absent())
 
 func stall_x()->float:
 	# The visitor pauses, then both trouser cuffs cross the changing shoes.

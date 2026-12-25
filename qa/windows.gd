@@ -41,7 +41,7 @@ func bath():
 			check(Text.line(r)=="" and Text.guide(r)=="","bath caption cleared")
 			if ok:
 				for i in 235:r.tick(DT,false)
-				check(r.mode==Run.Mode.WALK and r.action==A.FREE and r.x>Run.BATH and not r.bed_empty(),"safe despite reappearance")
+				check(r.mode==Run.Mode.WALK and r.action==A.FREE and r.x>Run.BATH and r.bed_empty(),"no second guest in the exit path")
 			else:check(r.cause=="room","correct room hint")
 	var r:=Run.new()
 	r.begin(Run.BATH)

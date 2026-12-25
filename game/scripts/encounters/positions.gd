@@ -8,6 +8,9 @@ const STALL_SAFE:=3.84
 const SEAT:=15516.0
 const LIMIT:=17.6
 const BATH:=19072.0
+const BED_EMPTY:=4.35
+const BED_RETURN:=7.18
+const BED_REPEAT:=7.80
 const BENCH:=8032.0
 const FIRST_FOOTSTEP:=9630.0
 

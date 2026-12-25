@@ -60,6 +60,8 @@ func tick(run,dt: float):
 	var bath:float=0
 	if run.action==run.Action.BATH:
 		bath=smoothstep(.17,1.35,run.bath_time)*(1-smoothstep(0,.76,run.out_time))
+		# When the room empties the water seems to recede behind a wall.
+		bath*=1.0-.78*band(run.bed_clock(),4.29,4.58,6.07,7.17)
 	var goals_pub:=0.0
 	var projector:=cinema*.27
 	if run.action==run.Action.SEAT:

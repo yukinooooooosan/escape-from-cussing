@@ -190,6 +190,28 @@ func glass():
 		var p:=Vector2(18990+106*sin(t*.6+i),510-fposmod(t*47+i*36.5,318))
 		light(p,Vector2(260,166),Color(.78,1,1,.093*water))
 
+	# The second time the water warms, something has already been
+	# pressing against the inside of the opposite pane.
+	if run.bath_time>Run.Marks.BED_REPEAT:
+		var cycle:=run.shower_cycle()
+		var mark:float=stage.window(cycle,.34,1.61,4.8,6.98)*water
+		if mark>.001:
+			var pos:=Vector2(19126,273+52*smoothstep(1.63,5.5,cycle))
+			light(pos,Vector2(196,242),Color(.018,.042,.08,.29*mark))
+			var hand:Texture2D=paper.wave
+			var points:=PackedVector2Array()
+			var tint:=PackedColorArray()
+			for j in 11:
+				var v:=j/10.0
+				for side in [-1,1]:
+					points.append(pos+Vector2(side*43+3.4*sin(v*2.12+cycle),143*(v-.5)).rotated(-.41))
+					tint.append(Color(.025,.066,.14,mark*.65*(1-smoothstep(.45,.91,v))))
+			strip(hand,points,tint)
+			for j in 4:
+				var q:=pos+Vector2(-17+13*j,-29+6*cos(j*1.82))
+				var length:=38*smoothstep(2.06,4.32,cycle)
+				draw_line(q-Vector2(0,length),q,Color(.11,.19,.26,.21*mark),3.4,true)
+
 func carriages():
 	if run.action not in [A.BOARD,A.ARRIVE]:return
 	var old:=run.age<1.49
