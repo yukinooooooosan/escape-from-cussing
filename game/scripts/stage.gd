@@ -33,7 +33,7 @@ var coach:Texture2D
 var film_walls:={}
 var static_plates:={}
 var people:={}
-var foreground:=Node2D.new()
+var foreground:=preload("res://scripts/mesh_art.gd").new()
 var cx:=0.0
 var cy:=0.0
 var vx:=0.0
@@ -631,6 +631,34 @@ func reach(b: Run.Beat,tell:float) -> void:
 	strip(tex,pts,tint,c)
 	dropped_phone(b)
 
+func swing_reflection(bob:Vector2,width:float,t:float):
+	# Only the puddle remembers the reader on the bench. The reflection
+	# touches the pavement at the shoes, then breaks up from the head.
+	var weight:=window(t,.09,.52,1.23,1.84)
+	if weight<=0:return
+	var edge:=566.+.25*(bob.y-490)
+	var h:=74.+.48*width
+	var p:=Vector2(bob.x,edge)
+	var colors:=PackedColorArray()
+	var points:=PackedVector2Array()
+	glow(p+Vector2(0,h*.53),Vector2(310,h*1.58),Color(.28,.42,.57,.68*weight),"pool")
+	for i in 43:
+		var z:=i/42.
+		var ripple:=sin(47*z+6.7*t)+.72*sin(144*z-13*t)
+		var blur:=.53+1.12*(1-z)+14*smoothstep(1.12,1.84,t)
+		var q:=p+Vector2(blur*ripple,h*(1-z))
+		var tint:=Color(1.11,1.3,1.51,weight*(.86+.07*ripple)*smoothstep(0,.09,z))
+		for s in [-1,1]:
+			points.append(q+Vector2(s*width*(.94-.11*z),.63*s*ripple))
+			colors.append(tint)
+	strip(people[7],points,colors)
+	var screen:=p+Vector2(-.28*width,h*.62)
+	var light:=window(t,.22,.6,1.,1.34)
+	glow(screen+Vector2(4,10),Vector2(77,53),Color(.46,.74,1,.55*light))
+	for i in 3:
+		var d:=Vector2(2*sin(11*t+i),i*3.8)
+		draw_line(screen+d-Vector2(9-i,0),screen+d+Vector2(8-i,0),Color(.7,.89,1,light*(.93-.35*i)),2.1)
+
 func swing(x:float):
 	var t:=run.swing_age
 	for s in [-1,1]:
@@ -652,6 +680,7 @@ func swing(x:float):
 		var bob:=Vector2(center-26*sin(theta),225+244*cos(theta*.62)+105*absf(theta))
 		var width:=46.0+42.0*absf(theta)
 		glow(Vector2(bob.x,519+95*rush),Vector2(212+111*rush,94+31*rush),Color(.042,.012,.017,.77*rush),"pool")
+		if i==0:swing_reflection(bob,width,t)
 		for j in [-1,1]:
 			var a := Vector2(center+45*j,226)
 			var end:=bob+Vector2(width*j,3*sin(theta)*j)
@@ -691,7 +720,17 @@ func front() -> void:
 			var y := 729.0+21*sin(id*7.3)
 			if x<5800 or x>12400: continue
 			var size := 320.0 + 70.0*cos(id*3.7)
-			var color := Color(.64,.64,.68,.92)
+			# The leaf painting is a crop. Bend the cut ends down below
+			# the frame so they don't slide over the path as vertical bars.
+			var colors:=PackedColorArray()
+			var pts:=PackedVector2Array()
+			var low:=window(x,9860,10300,10730,11080)
+			for j in 2:
+				for k in 7:
+					var u:=k/6.
+					var end:=pow(2*u-1,4.)
+					pts.append(Vector2((u-.5)*size,-95+sin(id*2.5)*18+160*j+end*85+low*47))
+					colors.append(Color(.64,.64,.68,.92*(1-end)))
 			foreground.draw_set_transform(Vector2(x,y),sin(now*.76+id)*.028)
-			foreground.draw_texture_rect(props.leaves,Rect2(-size*.5,-95+sin(id*2.5)*18,size,160),false,color)
+			foreground.strip(props.leaves,pts,colors,7)
 		foreground.draw_set_transform(Vector2.ZERO)

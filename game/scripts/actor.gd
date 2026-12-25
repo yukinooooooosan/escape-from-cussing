@@ -52,6 +52,8 @@ var sit:=0.0
 var wave:=-1.0
 var nod:=0.0
 var flinch:=0.0
+var listening:=0.0
+var meet:=0.0
 var sidelong:=0.0
 var reach:=0.0
 var attention:=0.0
@@ -82,6 +84,8 @@ func act(r:Run)->void:
 	gait.perched=r.action==Run.Action.STOOL
 	wave=r.wave_age
 	flinch=0
+	listening=0
+	meet=0
 	sidelong=0
 	nod=exp(-pow((wave-.52)/.17,2))
 	turn_back=0
@@ -145,8 +149,24 @@ func act(r:Run)->void:
 		if attack.t>=0 and not attack.spent:
 			# Pull the strap in, then look down at what hit the ground.
 			flinch=smoothstep(.21,.52,attack.t)*(1-smoothstep(.64,1.25,attack.t))
-			look_down=.13*smoothstep(.77,1.09,attack.t)*(1-smoothstep(1.35,1.84,attack.t))
-			look_down-=.103*flinch
+			# While her face is left the chin moves in the opposite arc.
+			var down:=1-2*motion.look
+			look_down=down*(.158*smoothstep(.77,1.09,attack.t)*(1-smoothstep(1.35,1.84,attack.t))-.103*flinch)
+	if r.double_step>=0 and r.x<10980 and r.cause=="":
+		var seen:=r.beat("gaze")
+		var elapsed:=seen.t-seen.stop if seen.resolved else -.1
+		var startle:=smoothstep(.03,.22,r.double_step)*(1-smoothstep(.33,.84,r.double_step))
+		var ease:=1-smoothstep(.07,.78,elapsed)
+		# The scrape makes the shoulder rise first. The head never turns
+		# by itself. Once facing left, follow the other pair of eyes as
+		# they descend the stairs. Let the gaze fall after he retreats.
+		meet=smoothstep(.46,.97,motion.look)*ease*r.shade_opacity
+		listening=maxf(.72*startle,meet)
+		flinch=.41*startle+.54*meet
+		var rise:=(T.level(r.shade_x)-T.level(r.x))*T.RISE
+		var slope:=atan2(rise+74,maxf(145,r.x-r.shade_x))
+		look_down=meet*clampf(.86*slope,.13,.49)-.058*startle
+		look_down-=.107*motion.look*smoothstep(.28,.74,elapsed)*(1-smoothstep(.75,1.18,elapsed))
 	if r.mirror.contact>=0 and r.x<22600:
 		var recoil:=r.mirror.pressure()
 		flinch=.74*recoil
@@ -213,13 +233,16 @@ func pose() -> void:
 	var inhale := -m.breath*(1.35-0.52*m.walk)
 	roll = 0.063 + 0.035*m.walk + 0.024*swing + 0.011*m.breath + 0.082*m.brake - 0.156*m.shoulder + (0.73+0.22*(1.0-m.walk))*m.crouch + fallen*0.33
 	roll += .212*sprint+.335*fall_mass+.42*bending-.18*attention-.09*flinch+.103*nod-.103*turn_back
+	roll+=.112*meet
 	waist = gait.hip + Vector2(1.2*swing,-46).rotated(roll*0.46)
 	neck = waist + Vector2(0,-109.0+inhale).rotated(roll) + Vector2(-7.0*m.shoulder,0)
 	neck.y+=sprint*2.44*sin(2*gait.cycle-.5)+vanishing*1.41*sin(m.clock*5.46)
 	chest_width = 80.0 + 43.0*body_turn + 2.0*m.breath
 	shoulder = neck + Vector2(-10 - 33*body_turn - (6+9*sprint)*swing,21.5 + 2.3*swing + inhale - 4*m.shrug).rotated(roll)
+	shoulder+=Vector2(4,-7)*listening
 	far_shoulder = neck + Vector2(2 + 41*body_turn + (6+9*sprint)*swing,22 - 2*swing + inhale).rotated(roll)
 	blink = pow(maxf(0.0,cos(m.clock*1.47+0.5*sin(m.clock*1.1)-2.97)),462.0)
+	blink*=1-smoothstep(.02,.27,meet)
 	queue_redraw()
 
 func _draw() -> void:
