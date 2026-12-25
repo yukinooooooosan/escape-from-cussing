@@ -1,6 +1,7 @@
 extends "res://scripts/mesh_art.gd"
 ## A silent 15-frame-per-second picture inside the stage. The projector
 ## reconstructs the player's two earlier gestures from joint samples.
+const Companion=preload("res://scripts/companion.gd")
 const Actor=preload("res://scripts/actor.gd")
 const Memory=preload("res://scripts/encounters/memory.gd")
 const Run=preload("res://scripts/journey.gd")
@@ -120,10 +121,8 @@ func replay():
 	var pub:=scene=="pub"
 	if pub:
 		draw_texture_rect_region(wall,RECT,Rect2(4,148,961,420),Color("c5c5c5"))
-		var a:=player.wave
-		var lifted:=smoothstep(.0,.32,a)
-		var response:Texture2D=people.friend2 if a>=.23 else people.friend1
-		sprite(response,Vector2(111,310+6*(1-lifted)),Vector2(99,253),Vector2(.5,1),.03*sin(a*10)*lifted)
+		Companion.draw(self,people,player.parts,Vector2(111,310),253.,
+			player.motion.clock,local+.47,player.wave-.21,1.,true)
 	else:
 		draw_texture_rect_region(wall,RECT,Rect2(248+shift,140,851,370),Color("c6c6c6"))
 		var seen:=run.memory.answered and local>=take.pivot/15.0-take.start()/15.0

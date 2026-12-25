@@ -1,5 +1,6 @@
 extends "res://scripts/mesh_art.gd"
 ## All coordinates in this layer are on the far side of the puppet.
+const Companion=preload("res://scripts/companion.gd")
 const Run=preload("res://scripts/journey.gd")
 const LETTERS=preload("res://ui/inscription.otf")
 var stage
@@ -66,7 +67,7 @@ func bar():
 		# comes after the protagonist actually turns back to her.
 		var x:=-90.0
 		glow(Vector2(x,593),Vector2(155,22),Color(.07,.03,.02,.86))
-		var calling:=run.action==Run.Action.BYE or vx>275 and vx<354
+		var calling:=run.age+.47 if run.action==Run.Action.BYE else minf((vx-275.)/Run.SPEED,.47)
 		var returned:=run.wave_age-.21
 		companion(x,returned,calling)
 		# The last warm light goes with the hand.
@@ -86,37 +87,8 @@ func bar():
 			draw_texture_rect_region(plate,Rect2(1914-w,146,w,454),Rect2(951,149,148,448))
 			draw_line(Vector2(1914-w,146),Vector2(1914-w,600),Color(.58,.36,.18,open),2.1,true)
 
-func companion(x:float,answer:float,calling:bool,amount:=1.0):
-	var id:=1 if calling else 0
-	if answer>=-.01 and answer<3.52:id=2
-	var raise:=smoothstep(.0,.36,answer)*(1-smoothstep(2.3,3.16,answer))
-	var guest:Texture2D=people["friend"+str(id)]
-	var dip:=exp(-pow((answer-.91)/.237,2))
-	var pin:=Vector2(0,-232)
-	var mesh:=PackedVector2Array()
-	var c:=PackedColorArray()
-	for j in 17:
-		var t:=j/16.0
-		for k in 12:
-			var u:=k/11.0
-			var point:=Vector2(x+(u-.5)*135,594+(t-1)*332)
-			# The upper body leans forward with her answer. Feet stay
-			# planted on the brass ring.
-			var torso:=1-smoothstep(.18,.71,t)
-			var bend:=Vector2(12.6,7.1)*dip+Vector2(4,0)*raise
-			point+=torso*bend
-			var head:=1-smoothstep(.12,.32,t)
-			var anchor:=Vector2(x,594)+pin+bend
-			point=point.lerp(anchor+(point-anchor).rotated(.105*dip),head)
-			point.x+=1.26*(1-t)*sin(now*1.64)
-			point.y+=(1-t)*1.5*cos(now*2.06)+raise*(1-t)*.72*sin(now*4)
-			if id==2:
-				var weight:=smoothstep(.46,.71,u)*(1-smoothstep(.22,.42,t))
-				point.x+=weight*raise*8.8*sin(10.6*answer)
-				point.y+=weight*5.3*(1-raise)
-			mesh.append(point)
-			c.append(Color(Color("efcfa8"),amount))
-	strip(guest,mesh,c,12)
+func companion(x:float,answer:float,calling:float,amount:=1.0):
+	Companion.draw(self,people,paper,Vector2(x,594),332.,now,calling,answer,amount)
 	glow(Vector2(x+54,624),Vector2(153,26),Color(.044,.018,.018,.95*amount))
 	sprite(props.stool,Vector2(x+54,620),Vector2(115,198),Vector2(.5,1),0,Color(1,1,1,amount))
 
@@ -129,7 +101,7 @@ func last_seat():
 	glow(Vector2(x,333),Vector2(518,598),Color(.96,.44,.14,.23*amount))
 	glow(ground,Vector2(492,51),Color(.9,.32,.1,.46*amount))
 	for i in 2:glow(Vector2(x+59,372+i*5),Vector2(450,5),Color(1,.57,.32,amount*(.66-.42*i)))
-	companion(x,run.age-8.11,true,amount)
+	companion(x,run.age-8.11,run.age-7.42,amount)
 	if run.memory.stolen:
 		var p:=Vector2(x+61,457)
 		ellipse(p+Vector2(-3,18),Vector2(33,4),Color(.06,.022,.013,.68*amount))
