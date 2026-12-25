@@ -104,6 +104,7 @@ var swing_age:=-1.0
 var shade_front:=0.0
 var shade_recoil:=0.0
 var gaze_side:=false
+var window_look:=-1.0
 var pulse:=0.0
 var taxi_age:=-1.0
 var train_time:=-1.0
@@ -166,6 +167,7 @@ func begin(at:=0.0):
 	shade_front=0
 	shade_recoil=0
 	gaze_side=false
+	window_look=-1
 	pulse=0
 	bath_time=0
 	leaving_bath=-1
@@ -449,6 +451,13 @@ func tick(dt:float,hold:bool):
 		train_time=0
 		cue("pass",x+520,-4)
 	if x>=ABOARD+49 and x<ALIGHT and once("coach"): say("train",2.5)
+	if x>26460 and x<ALIGHT:
+		if x>=26697 and once("pane"):cue("knock" if gaze_side else "cloth",27115,-5)
+		if window_look>=0:
+			window_look+=dt
+		elif x>=26630 and motion.sight>=.71:
+			window_look=0
+			cue("scrape",26950,-7)
 
 func step():
 	if dress==WEAR_ROBE: cue("loafer",x,-8)

@@ -17,6 +17,7 @@ const WALLS:=[
 const ORIGIN:=-480.0
 var run:Run
 var actor:=A.new()
+var carriage:=preload("res://scripts/carriage.gd").new()
 var glass:=preload("res://scripts/looking_glass.gd").new()
 var rooms:=preload("res://scripts/rooms.gd").new()
 var special:=preload("res://scripts/interiors.gd").new()
@@ -58,6 +59,7 @@ func _ready() -> void:
 	parallel.boot=people.cross_boot
 	add_child(parallel)
 	add_child(commuter)
+	add_child(carriage)
 	add_child(rooms)
 	add_child(glass)
 	add_child(special)
@@ -78,6 +80,8 @@ func ambient()->float:
 		return .38*window(vx,7350,7550,7860,8270)
 	if vx>9500 and vx<11300:
 		return .12*window(vx,9500,9730,10560,11300)
+	if vx>25400 and vx<27880:
+		return .35*window(vx,25400,25650,27200,27750)
 	if vx>21100 and vx<22600:
 		var glow_back:=window(vx,21420,21990,22389,22600)
 		return (.38+run.mirror.pressure()*.28)*glow_back
@@ -149,6 +153,7 @@ func refresh() -> void:
 	actor.fallen=smoothstep(0,.32,run.mode_time) if run.mode==Run.Mode.HIT else float(run.mode==Run.Mode.LOST)
 	actor.act(run)
 	population()
+	carriage.show_passengers(run,self)
 	rooms.refresh()
 	glass.refresh()
 	special.refresh()
@@ -161,14 +166,14 @@ func population():
 	# when she does. The passing coach takes him out of the picture.
 	parallel.visible=run.mirror.passed and vx>22100 and vx<24000 and run.train_time<1.14
 	if parallel.visible:
-		var across:=22504+(vx-21920)*.71
-		parallel.position=Vector2(across,454)
-		parallel.scale=Vector2(.443,.443)
+		var across:=22538+(vx-21920)*.622
+		parallel.position=Vector2(across,461)
+		parallel.scale=Vector2(.376,.376)
 		parallel.phase=run.motion.clock*.015+T.phase(vx)*PI+.46
 		parallel.stride=run.motion.walk
 		parallel.stare=maxf(run.motion.sight,float(run.gaze_side))
 		parallel.time=now
-		parallel.modulate=Color(.81,.83,.92,window(across,22620,22720,23748,24031)*smoothstep(22100,22270,vx)*run.mirror.door())
+		parallel.modulate=Color(1.14,1.15,1.28,window(across,22620,22720,23748,24031)*smoothstep(22100,22270,vx)*run.mirror.door())
 		parallel.queue_redraw()
 	# The commuters ignore the player. The walkers cross separately,
 	# behind the taxi and under the red lights before the park.

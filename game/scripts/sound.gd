@@ -79,6 +79,7 @@ func tick(run,dt: float):
 		"platform":.29*band(x,22200,22930,24650,25530)+.20*band(x,27172,27860,28400,29490),
 		"inside":.31*band(x,24420,25503,27165,27958)
 	}
+	if x>26400 and x<27600:goals.inside*=1-.67*band(x,26430,26656,27075,27385)
 	if x>21200 and x<22700:
 		var m=run.mirror
 		goals.platform*=m.door()

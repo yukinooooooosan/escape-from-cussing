@@ -296,13 +296,19 @@ func wigs(plate:Texture2D):
 			draw_line(centre+Vector2(-2.4,7.3),centre+Vector2(2,7.4),Color(.26,.071,.067,.63*looked),1.13,true)
 
 func rail():
-	if express!=null:
-		var center:float=stage.cx+1465-980*run.train_time
-		for i in 2:
-			var p:=Vector2(center+i*711,99)
-			draw_texture_rect(express,Rect2(p.x-357,p.y,714,382),false,Color("8e8d9a"))
-			glow(p+Vector2(-316,121),Vector2(128,145),Color(1,.72,.42,.21))
-			glow(p+Vector2(-138,393),Vector2(714,55),Color(1,.73,.48,.112))
+	if stage.plates.has(18) and vx<24100 and (stage.parallel.visible or express!=null):
+		# The opposite platform and train are behind the railing and
+		# station furniture. Restore the painted foreground in world space.
+		var plate:Texture2D=stage.plates[18]
+		if express!=null:train_passing()
+		for piece in [Rect2(0,382,1267,169),Rect2(609,155,367,127),Rect2(1002,240,267,152),Rect2(117,66,67,334)]:
+			draw_texture_rect_region(plate,Rect2(Vector2(22540,-5)+piece.position*Vector2(1.03125,1.013889),piece.size*Vector2(1.03125,1.013889)),piece)
+	elif express!=null:train_passing()
+	if vx>26395 and vx<27550:
+		var tunnel:float=stage.window(vx,26412,26746,27141,27389)
+		var panel:=Vector2(27258,93)
+		glow(panel,Vector2(1404,463),Color(.026,.069,.126,.52*tunnel))
+		glow(Vector2(27258,491),Vector2(1357,389),Color(.025,.039,.069,.58*tunnel))
 	if vx<29100:
 		for x in [22708,23171,23701,24031,24968,25446,26630,27494,27827,28772]:
 			if stage.on_screen(x):
@@ -338,30 +344,15 @@ func rail():
 				for j in 6:
 					var f:=fposmod(-now*(1.48+j*.24)+i*.17+j*.33,1)
 					glow(Vector2(x-89+178*f,300+(j%3)*26+sin(i*6+j)*8),Vector2(73+17*j,7),Color(.99,.65,.29,(.23+.18*cos(i+now))*sin(PI*f)))
-				if i==1:
-					var alpha:float=stage.window(vx-x,-323,-136,139,342)
-					var p:=Vector2(x+clampf((vx-x)*.46,-52,52),233+2.0*cos(now*2.45))
-					var see:=Color(.78,.73,.84,.54*alpha)
-					var points:=PackedVector2Array()
-					var tones:=PackedColorArray()
-					# The fixed window sash falls just below the chin.
-					# Let passing street lights show through the blouse.
-					for j in 8:
-						var u:=j/7.0
-						var y:=lerpf(p.y+31.5,367,u)
-						var a:=.83*(1-smoothstep(.67,1,u))
-						for k in 2:
-							points.append(Vector2(p.x+(k-.5)*91+2*u*sin(now*1.91),y))
-							tones.append(Color(see,see.a*a))
-					strip(paper.blouse_f,points,tones)
-					sprite(paper.head4 if run.motion.sight<.54 else paper.head3,p,Vector2(69,63),Vector2(.53,.5),.017*sin(now*2.28),see)
-				elif row==1 and i==2 and run.gaze_side:
-					var blink:float=stage.window(vx,26600,26680,26799,26941)
-					sprite(people.cross_mask,Vector2(x,250),Vector2(47,62),Vector2(.5,.5),-.017,Color(.69,.77,.89,.49*blink))
+
 			for i in 7:
 				var px:float=([125,235,345,456,566,675,788][i]+20)*1280.0/1320.0-20
 				var hook:=Vector2(o+px if row==0 else o+1280-px,86)
 				var delta:=.147*sin(now*2.5+i*.15)+.061*sin(now*1.62)
+				if row==1 and i in [1,5]:
+					var contact:float=stage.window(vx,26530,26732,27152,27298)
+					delta=lerpf(delta,.01,contact)
+					if run.gaze_side and i==1:delta+=.095*exp(-pow((run.window_look-.33)/.17,2))
 				sprite(props.strap,hook,Vector2(52,105),Vector2(.5,.0),delta,Color("f5e4da"))
 	if stage.on_screen(30415,1260):
 		var opacity:=1-smoothstep(30586,31376,vx)
@@ -370,3 +361,14 @@ func rail():
 		if vx>30570:
 			var person:=Color(.52,.45,.48,stage.window(vx,30570,30693,30799,30946))
 			sprite(people.red,Vector2(31128,577),Vector2(89,260),Vector2(.5,1),.01,person)
+
+func train_passing():
+	var center:float=stage.cx+1465-980*run.train_time
+	for i in 2:
+		var p:=Vector2(center+i*711,99)
+		var width:=minf(714,23840-(p.x-357))
+		if width<.1:continue
+		var source:=Rect2(Vector2.ZERO,express.get_size()*Vector2(width/714,1))
+		draw_texture_rect_region(express,Rect2(p.x-357,p.y,width,382),source,Color("8e8d9a"))
+		glow(p+Vector2(-316,121),Vector2(128,145),Color(1,.72,.42,.21))
+		glow(p+Vector2(-138,458),Vector2(714,55),Color(1,.73,.48,.088))
