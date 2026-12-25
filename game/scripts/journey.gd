@@ -14,6 +14,8 @@ const Action=Slots.Action
 var slots:Slots
 const Memory=preload("res://scripts/encounters/memory.gd")
 const Thoughts=preload("res://scripts/thoughts.gd")
+const Phone=preload("res://scripts/messages.gd")
+var phone:=Phone.new()
 var thoughts:=Thoughts.new()
 var memory:=Memory.new()
 const Footfalls=preload("res://scripts/encounters/footfalls.gd")
@@ -66,6 +68,8 @@ const OTHER_LOSS:=7.0
 const WIG_LOSS:=10.35
 const LAST_HAND:=15.1
 const END_TIME:=22.2
+const EPILOGUE:=9.0
+const RETURN_TITLE:=EPILOGUE+5.2
 const SAVES:=[0,2540,6000,7300,9530,BASINS,13830,15000,17600,18560,20070,21590,22700,25648,28110,31660]
 const WEAR_PRIVATE:=0
 const WEAR_SAILOR:=1
@@ -165,6 +169,7 @@ func title():
 
 func begin(at:=0.0):
 	returned=false
+	phone=Phone.new()
 	thoughts=Thoughts.new()
 	memory=Memory.new()
 	echo=slots.footfalls.new()
@@ -238,9 +243,9 @@ func begin(at:=0.0):
 	motion=Motion.new()
 	motion.reset(heels())
 	if at==0:
-		start_action(Action.STOOL)
+		start_action(Action.STOOL,-Thoughts.OPENING)
 		motion.reset_still()
-		say("leaving",1.95)
+		say("leaving",1.78)
 
 func retry():
 	var count:=retries
@@ -325,6 +330,7 @@ func lose(why:String):
 	cause=why
 	mode_time=0
 	speech=""
+	phone.page=""
 	# The cause stays audible even when the light goes out.
 	match why:
 		"bench":cue("cloth",x+54,1)
@@ -351,10 +357,11 @@ func start_action(kind:Action,first_tick:=0.0):
 	out_time=-1
 	speech=""
 	triggered[kind]=true
+	if kind in [Action.SEAT,Action.BATH,Action.STALL,Action.CHASE]:phone.page=""
 
 func depart():
 	out_time=0
-	speech=""
+	if speech!="gone":speech=""
 
 func finish():
 	action=Action.FREE
@@ -532,7 +539,12 @@ func tick(dt:float,hold:bool):
 			mode=Mode.LOST
 			mode_time=0
 		return
-	if mode not in [Mode.WALK,Mode.DREAM]:return
+	if mode not in [Mode.WALK,Mode.DREAM,Mode.LIGHT]:return
+	phone.tick(self,dt)
+	if mode==Mode.LIGHT:
+		if mode_time>=.42 and once("late_reply"):phone.show("late")
+		if mode_time>=6.45 and once("tomorrow"):cue("cloth",x,-8)
+		return
 	if speech!="":
 		speech_time+=dt
 		if speech_time>=speech_life: speech=""
@@ -550,7 +562,8 @@ func tick(dt:float,hold:bool):
 			mode_time=0.
 			alive_time=clock
 			require_up=hold
-			say("leaving",1.95)
+			age=-Thoughts.REPRISE
+			say("eleven",1.68)
 		return
 	alive_time+=dt
 	age+=dt
@@ -612,7 +625,7 @@ func tick(dt:float,hold:bool):
 	if x>=23400 and x<BOARD and train_time<0:
 		train_time=0
 		cue("pass",x+520,-4)
-	if x>=ABOARD+49 and x<ALIGHT and once("coach"): say("train",2.5)
+
 	if x>26460 and x<ALIGHT:
 		if pane_wave>=0.:pane_wave+=dt
 		if x>=26697 and once("pane"):
@@ -666,7 +679,7 @@ func arrival(old:float):
 	if cross_at(old,WAVE):
 		x=WAVE
 		start_action(Action.BYE)
-		say("bye",2.12)
+		say("cute",2.12)
 	elif cross_at(old,DOOR-65): cue("bell",DOOR)
 	elif cross_at(old,SILL):
 		x=SILL
@@ -690,6 +703,10 @@ func arrival(old:float):
 		cue("creak",20000,-5)
 	elif cross_at(old,17397):
 		cue("key",17440,-4)
+	elif cross_at(old,17440) and left_seat>=0:
+		x=17440
+		start_action(Action.DINNER)
+		say("really",1.27)
 	elif cross_at(old,BOARD):
 		x=BOARD
 		start_action(Action.BOARD)
@@ -724,6 +741,9 @@ func steps_inside(dt:float):
 			elif bath:cue("softstep" if leaving else "heel",x-86,-11 if leaving else -8)
 			else:cue("heel" if leaving else "loafer",STALL,-7)
 
+func dinner_duration()->float:
+	return 7.4 if thoughts.again else 9.72
+
 func special(dt:float,use:bool):
 	if action in [Action.STALL,Action.BATH,Action.ENTRY]:steps_inside(dt)
 	if slots.holds.has(action):
@@ -743,30 +763,49 @@ func special(dt:float,use:bool):
 			if age>=1.49 and once("tube"):cue("buzz",x+ENTRY_PATH.x,-5)
 			if age>=ENTRY_CUT and x==ENTRY_X:
 				x=BASINS
+				if not thoughts.again:say("wide",1.61)
 				last_step=floori(T.phase(footing()))
 			if age>=2.31:finish()
 		Action.STOOL:
+			thoughts.counter(self)
 			if age>=.97 and once("stool"): cue("creak",x,-4)
 			if age>=2.16: finish()
 		Action.BYE:
 			if use and motion.look>=.89 and wave_age<0:
 				wave_age=0
-				say("wave",1.55)
+				say("today",1.05)
 				cue("cloth",x)
 			if wave_age>=0 and not use and out_time<0: out_time=0
 			if out_time>=.28 and wave_age>=1.05:
 				finish()
+		Action.DINNER:
+			if age>=1.37 and once("glad"):say("glad",2.33)
+			if thoughts.again:
+				if age>=3.78 and once("thanks"):say("thanks",1.25)
+				if age>=5.15 and once("always_say"):say("always_say",2.23)
+			else:
+				if age>=3.78 and once("praise"):say("praise",1.93)
+				if age>=5.82 and once("treat"):say("treat",1.62)
+				if age>=7.53 and once("sometimes"):say("sometimes",2.26)
+			if age>=dinner_duration():finish()
 		Action.VANITY:
 			if age>=1.74 and once("bulb"): cue("buzz",x,-1)
 			if age>=2.11: active_salon=true
 			if age>=2.79 and once("back"):
 				cue("key",x)
-				if thoughts.watched_pair:say("lipstick",2.26)
+				if not thoughts.again:say("hundred",2.43)
 			if age>=4.11:
 				mirror_depart=0
 				finish()
 		Action.BOARD,Action.ARRIVE:
 			var boarding:=action==Action.BOARD
+			if boarding:
+				if age>=.16 and once("train_line"):say("train",2.0)
+				if age>=2.32 and once("beard"):say("line" if thoughts.again else "beard",1.87)
+			else:
+				if age>=.18 and once("lied"):
+					phone.show("home")
+					say("lied",2.25)
 			if age>=1.49 and once("doors_in" if boarding else "doors_out"):
 				x=ABOARD if boarding else HOME
 				coach_time=0
@@ -786,6 +825,9 @@ func chase(dt:float,use:bool,edge:bool):
 	if chased and motion.look>=.77:
 		lose("hands")
 		return
+	if age>=1.16 and once("sister_call"):say("sister_call",1.46)
+	if age>=3.21 and once("meet_call"):say("meet_call",1.57)
+	if age>=5.41 and once("pretty_call"):say("pretty_call",1.68)
 	if age>=7.44 and once("chime"):cue("bell",x-390,-4)
 	if age>=7.9 and once("again"):say("echo",2.39)
 	if age>=10.08 and once("return"):cue("close",x-340,-4)
@@ -890,7 +932,7 @@ func park(dt:float):
 		cue("chain",10534,-2)
 	if x>FIRST_FOOTSTEP and x<10052 and once("feet"):
 		double_step=0
-		say("follower",2.62)
+		say("coming" if thoughts.again else "follower",2.62)
 		cue("heavy",x-312,-2)
 	# A player who reacts to the anomalous step on the last tread should
 	# already meet the man's eyes, even before he steps off the bridge.

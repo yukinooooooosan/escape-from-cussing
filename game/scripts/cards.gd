@@ -12,6 +12,7 @@ const PALM=preload("res://art/actor/wave.png")
 const PAPER=Color("f6e8d6")
 const ROSE=Color("ed9e84")
 const FULL=Rect2(0,0,1280,720)
+var inbox:=preload("res://scripts/inbox.gd").new()
 var title_art:=Plates.picture("front")
 var lock:=preload("res://scripts/lock.gd").new()
 var stage
@@ -33,6 +34,8 @@ func _draw():
 				draw_rect(FULL,Color(.018,.014,.019,run.mirror_black()))
 			if run.alive_time<.45:
 				draw_rect(FULL,Color(.015,.008,.011,1-smoothstep(0,.45,run.alive_time)))
+			if run.action==Run.Action.DINNER:inbox.table(self,run)
+			if run.phone.page!="":inbox.draw(self,run)
 			captions()
 		Run.Mode.DREAM:
 			var blink:=1.-smoothstep(.0,.88,t)+.54*exp(-pow((t-.99)/.105,2))
@@ -126,10 +129,19 @@ func captions():
 		var y:=82 if pair or guide!="" or run.speech in ["hello","what","oh","together","nearby","stopped","go","echo","bye","wave","follower","stall","breath","gone","stand","water"] else 675
 		var a:=smoothstep(0,.115,run.speech_time)*smoothstep(0,.21,run.speech_life-run.speech_time)
 		var x:=640.0
-		if run.speech in ["bye","hello","what","oh","echo","textme"]: x=420.0
+		if run.speech in ["hello","what","oh","echo","textme"]: x=420.0
 		if run.speech=="breath":x=385.0
+		if run.in_bar() and run.mode==Run.Mode.WALK and run.speech not in ["today","cute","always","wave","textme"]:
+			y=667
+			x=497. if run.speech in Run.Thoughts.FRIEND else 768.
+		if run.in_bar() and run.speech in ["today","cute","always","wave","textme"]:y=82
+		if run.speech in ["sister_call","meet_call","pretty_call"]:
+			x=432.
+			y=97
+			a*=.78
 		splash(Vector2(x,y-12),Vector2(1340,152),Color(.024,.009,.016,a*.92))
-		line(text,x,y,35,Color(PAPER,a),text.begins_with("「"))
+		var hue:=Color("f1c3aa") if run.speech in Run.Thoughts.FRIEND or run.speech in ["glad","long_time","echo","dream","drink"] else PAPER
+		line(text,x,y,35,Color(hue,a),text.begins_with("「"))
 	if guide!="":
 		splash(Vector2(640,666),Vector2(1440,150),Color(.018,.008,.016,.94))
 		prompt(guide,640,678,1)
@@ -138,7 +150,10 @@ func light():
 	lock.shot(self,run.age)
 
 func ending():
-	var t:=run.mode_time
+	var t:=run.mode_time-Run.EPILOGUE
+	if t<0.:
+		inbox.dawn(self,run)
+		return
 	var a:=smoothstep(.38,1.91,t)
 	var b:=smoothstep(1.17,2.33,t)
 	draw_rect(FULL,Color(.998,.987,.974))
@@ -161,7 +176,7 @@ func alternatives():
 	match id:
 		"street","repeat","missed":leave=smoothstep(1.07,4.83,run.hawk_age)
 		"pair":leave=smoothstep(mind.PAIR_START,mind.PAIR_END,run.x)
-		"platform":leave=smoothstep(mind.PLATFORM,23540.,run.x)
+		"platform","again_platform":leave=smoothstep(mind.PLATFORM,23540.,run.x)
 		"film":
 			attention=.29
 			opacity*=1.-smoothstep(8.94,9.20,run.age)

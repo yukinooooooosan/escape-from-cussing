@@ -120,6 +120,9 @@ func act(r:Run)->void:
 	bag=not r.no_bag and r.dress!=Run.WEAR_ROBE
 	gait.perched=r.action==Run.Action.STOOL
 	wave=r.wave_age
+	if r.thoughts.again:
+		if r.mirror.contact>=0. and r.x<22600:wave=r.mirror.contact+maxf(0.,r.mirror.retreat)
+		elif r.thoughts.platform_wave>=0. and r.x<24000:wave=r.thoughts.platform_wave
 	flinch=0
 	listening=0
 	meet=0
@@ -251,6 +254,11 @@ func act(r:Run)->void:
 	if gait.perched:
 		bending=sin(sit*PI)*.66
 		turn_back=.43*(1-r.progress_in(.43,.65))
+		if r.age<0 and r.mode==Run.Mode.WALK:
+			var listen:=1.-smoothstep(-1.45,-.28,r.age)
+			var glance:=Acting.envelope(r.phone.elapsed,0.,.65,2.1,3.25) if r.phone.page!="" else 0.
+			turn_back+=listen*(.36+.12*sin(r.clock*1.37)-.56*glance)
+			look_down=.27*glance
 		if r.mode==Run.Mode.DREAM:
 			turn_back=.43*smoothstep(1.38,2.08,r.mode_time)+.49*smoothstep(1.57,2.36,r.mode_time)*(1.-smoothstep(4.8,6.11,r.mode_time))
 	if r.action==Run.Action.CHASE:

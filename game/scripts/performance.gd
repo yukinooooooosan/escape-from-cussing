@@ -211,6 +211,16 @@ func at_bar(r:Run):
 		chin=.117*envelope(r.age,.68,1.04,1.17,1.54)
 		blink=envelope(r.age,.79,.86,.92,1.0)
 		lean=.035*envelope(r.age,.70,.95,1.12,1.49)
+	if r.age<0. and r.action==Run.Action.STOOL:
+		var u:=r.speech_time
+		var talk:=envelope(u,.03,.15,.82,1.1) if r.speech!="" else 0.
+		if r.speech in Run.Thoughts.FRIEND:
+			chin=.068*sin(6.*u)*talk
+		else:
+			lip=(.55+.38*sin(19.*u))*talk
+			lean=.042*talk
+		blink=envelope(fposmod(r.clock,3.66),1.7,1.79,1.84,1.93)
+		eyes=.17*sin(3.1*r.clock)
 	var focus:=1.-smoothstep(.01,.71,r.motion.look)
 	brush=envelope(r.x,908.,980.,1045.,1128.)*focus
 	tuck=smoothstep(968.,1051.,r.x)

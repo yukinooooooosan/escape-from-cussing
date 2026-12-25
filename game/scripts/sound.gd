@@ -64,6 +64,10 @@ func tick(run,dt: float):
 		# When the room empties the water seems to recede behind a wall.
 		bath*=1.0-.78*band(run.bed_clock(),4.29,4.58,6.07,7.17)
 	var goals_pub:=0.0
+	if run.action==run.Action.DINNER:
+		var dinner:=band(run.age,.0,.65,run.dinner_duration()-.91,run.dinner_duration())
+		goals_pub=.34*dinner
+		cinema*=1.-dinner
 	var projector:=cinema*.27
 	loops.reel.pitch_scale=1.
 	if run.action==run.Action.SEAT:

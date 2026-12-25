@@ -47,6 +47,7 @@ func refresh():
 	twin.motion.breath=1.23*cos(t*2.1)
 	twin.motion.walk=.64*step
 	twin.motion.look=lerpf(.92,.5,near)+.096*sin(t*.97)*(1-near)
+	if run.thoughts.again and m.contact>=0.:twin.motion.look=.5
 	twin.motion.eyes=lerpf(twin.motion.look,.5,smoothstep(21862,22026,run.x))+.27*near*(1.-stare)
 	twin.motion.shoulder=.42+.56*near
 	twin.motion.waist=.37+.54*near
@@ -55,7 +56,7 @@ func refresh():
 	# The wave seen on the screen continues even if we stop short.
 	# An open hand can turn into a reach without going back to rest.
 	var release:=smoothstep(.06,.73,m.retreat)
-	twin.wave=m.greeting
+	twin.wave=m.contact if run.thoughts.again and m.contact>=0. else m.greeting
 	twin.glass_lift=smoothstep(0.,.49,m.contact)*(1.-release)
 	twin.glass_reach=smoothstep(.76,1.63,m.contact)*(1.-release)
 	twin.glass_fold=(1.-smoothstep(M.OPEN,M.OPEN+94.,run.x))*near

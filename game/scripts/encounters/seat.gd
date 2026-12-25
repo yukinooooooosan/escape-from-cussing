@@ -31,9 +31,12 @@ func advance(r,dt:float,use:bool):
 			if r.age>=LIMIT-.0000001:
 				r.lose("row")
 				return
-		if r.age>=2.04 and r.once("camera"): r.say("movie",2.36)
-		elif r.age>=5.52 and r.once("close"): r.say("strange",1.72)
-		elif r.age>=9.21 and r.once("notice"): r.say("eyes",1.27)
+		if r.age>=2.04 and r.once("camera"): r.say("stay" if r.thoughts.again else "movie",2.07)
+		elif r.age>=4.14 and r.once("filmed") and not r.thoughts.again:r.say("filmed",1.69)
+		elif r.age>=5.89 and r.once("close"):
+			var changed:bool=r.thoughts.again and r.thoughts.last_answer!=r.memory.answered
+			r.say("other" if changed else "strange",1.34)
+		elif r.age>=9.21 and r.once("notice"): r.say("more" if r.thoughts.again else "eyes",1.27)
 		if r.age>=.35 and r.once("seat"): r.cue("chair",r.x,-2)
 		if r.age>=1.96 and r.once("doorbell"): r.cue("bell",SEAT-245,-6)
 		if r.age>=4.27 and r.once("whisper"): r.cue("cloth",SEAT+378,-4)

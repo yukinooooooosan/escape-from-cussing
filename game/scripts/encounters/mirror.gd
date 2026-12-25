@@ -33,11 +33,11 @@ func step(r,old:float):
 	if passed:return
 	if r.cross_at(old,GLASS_X-217):
 		r.cue("cloth",GLASS_X,-6)
-	if r.cross_at(old,21870.) and r.memory.watched>=13.3:greeting=0.
+	if r.cross_at(old,21870.) and (r.memory.watched>=13.3 or r.thoughts.again):greeting=0.
 	if r.cross_at(old,GLASS_X+119):
 		knock=0
 		r.cue("knock",GLASS_X,-2)
-		r.say("call",2.11)
+		if not r.thoughts.again:r.say("call",2.11)
 	if laps>0 and r.cross_at(old,WAIT):
 		r.x=WAIT
 		stopped=0
@@ -62,6 +62,7 @@ func advance(r,dt:float,use:bool):
 			held+=dt
 			if held>=.18 and contact<0:
 				contact=0
+				if not r.thoughts.again:r.phone.show("mirror",true)
 				stopped=-1
 				r.speech=""
 				r.cue("bell",SEAM,-3)

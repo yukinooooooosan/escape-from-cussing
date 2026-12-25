@@ -150,6 +150,10 @@ func refresh() -> void:
 		var inside:=smoothstep(.0,1.25,run.age) if run.action==Run.Action.BAR_EXIT else .0
 		scale*=1.+.13*push+.15*inside
 		position=position*scale+Vector2(730,363)*(Vector2.ONE-scale)
+	if run.action==Run.Action.STOOL and run.mode==Run.Mode.WALK:
+		var push:float=smoothstep(.0,4.,run.mode_time)*(1.-smoothstep(-3.,1.,run.age))
+		scale*=1.+.29*push
+		position=position*scale+Vector2(434,377)*(Vector2.ONE-scale)+Vector2(89,0)*push
 	if run.mode==Run.Mode.DREAM:
 		var close:=1.-smoothstep(3.93,6.38,run.mode_time)
 		scale*=1.+.46*close
@@ -274,6 +278,13 @@ func population():
 		parallel.scale=Vector2(.463,.463)
 		parallel.phase=run.motion.clock*.015+T.phase(vx)*PI+.46
 		parallel.stride=run.motion.walk
+		var wave:=run.thoughts.platform_wave
+		parallel.grasp=window(wave,.18,.56,1.32,1.77) if run.thoughts.again else 0.
+		parallel.handle=Vector2(-80+12*sin(9*wave),-383)
+		if run.thoughts.again and not run.gaze_side:
+			parallel.position.x=minf(across,22958.)
+			parallel.stride*=1.-smoothstep(22914.,22958.,across)
+			parallel.phase=run.motion.clock*.015+T.phase(minf(vx,23081.))*PI+.46
 		parallel.stare=1. if run.gaze_side else run.motion.sight if run.sees_commuter() else 0.
 		parallel.time=now
 		parallel.modulate=Color(1.5,1.53,1.62,window(across,22620,22720,23748,24031)*smoothstep(22100,22270,vx)*run.mirror.door())
@@ -450,7 +461,7 @@ func park():
 		if on_screen(x):
 			sprite(props.trunk,Vector2(x-20,580),Vector2(360,681),Vector2(.44,1),.045,Color("77767b"))
 	if vx>7750 and on_screen(Duet.X,104.):
-		Duet.park(self,now,smoothstep(7750.,7980.,vx),run.thoughts.last_pair)
+		Duet.park(self,now,smoothstep(7750.,7980.,vx),run.thoughts.last_pair or (run.thoughts.again and run.thoughts.watched_pair))
 	if on_screen(6000):
 		glow(Vector2(6000,321),Vector2(391,438),Color(.65,.85,1,.13*power))
 		glow(Vector2(6000,619),Vector2(367,137),Color(.6,.79,1,.13*power))

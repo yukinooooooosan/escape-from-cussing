@@ -425,6 +425,24 @@ func finale():
 			var curl:=sin(u+1.2)*.76+.43*surge
 			arm(image,tip,w,lean,curl,depth,before*(1-drop),slack)
 
+		# One sleeve is her own. The reaching wrist slowly turns into the
+		# small goodbye from the bar as the other arms give up.
+		var presence:float=stage.window(age,10.91,12.27,15.63,16.91)*(1.-lost)
+		if presence>0.:
+			var wave:=smoothstep(13.71,15.13,age)
+			var wrist:=Vector2(cx+211+188*presence+19*sin(age*2.8),705-229*presence+67*wave)
+			var elbow:=Vector2(cx+16,747)
+			var dir:=wrist-elbow
+			var tint:=Color(Color("d0a290"),presence)
+			sprite(paper.blouse_cuff,wrist,Vector2(113,dir.length()+58),Vector2(.5,.956),dir.angle()-PI*.5,tint)
+			var tilt:=.96-.94*wave+.24*wave*sin(10.3*age)
+			var pivot:=Vector2(.29,.96)
+			var size:=Vector2(73,119)
+			sprite(paper.wave,wrist,size,pivot,tilt,tint)
+			for nail:Vector2 in [Vector2(.57,.046),Vector2(.79,.054),Vector2(.91,.22)]:
+				var point:=wrist+((nail-pivot)*size).rotated(tilt)
+				draw_circle(point,3.46,Color(.52,.094,.111,.83*presence),true,-1.,true)
+
 func arm(img:Texture2D,tip:Vector2,w:float,lean:float,f:float,z:float,a:float,slack:float):
 	var points:=PackedVector2Array()
 	var colors:=PackedColorArray()

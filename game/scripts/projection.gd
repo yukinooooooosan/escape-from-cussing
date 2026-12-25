@@ -27,6 +27,9 @@ func _ready():
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(player)
 
+func answered()->bool:
+	return run.thoughts.last_answer if run.thoughts.again else run.memory.answered
+
 func roll(state:Run,stage,projector:SubViewport):
 	run=state
 	props=stage.props
@@ -57,7 +60,7 @@ func roll(state:Run,stage,projector:SubViewport):
 		take=null
 		scene=next
 		if scene in ["pub","street"]:
-			take=run.memory.goodbye if scene=="pub" else run.memory.street
+			take=run.memory.goodbye if scene=="pub" else (run.thoughts.last_take if run.thoughts.again and run.thoughts.last_take!=null else run.memory.street)
 			if take.poses.is_empty():
 				take=null # A rehearsal begun in the cinema.
 			else:
@@ -77,7 +80,7 @@ func roll(state:Run,stage,projector:SubViewport):
 		var greeting:=local-(take.pivot-take.start())/15.
 		player.flinch=0
 		player.acting.bashful=0.
-		if scene=="street" and run.memory.answered:
+		if scene=="street" and answered():
 			player.acting.bashful=player.Acting.envelope(greeting,.32,.63,.76,1.23)
 			player.nod=.51*exp(-pow((greeting-.49)/.155,2))
 			player.flinch=.52*exp(-pow((greeting-.22)/.178,2))
@@ -101,7 +104,7 @@ func _draw():
 			var size:=SIZE*(1.12-.12*push if eyes else 1.27-.23*push)
 			draw_texture_rect_region(FEATURE,RECT,Rect2(center-size*.5,size))
 		"taxi":
-			if run.memory.answered:still(props.filmtaxi,.92,.76,.4)
+			if answered():still(props.filmtaxi,.92,.76,.4)
 			else:
 				still(props.filmpark,.71,.64,.0)
 				# The reverse angle she never saw on the street.
@@ -135,7 +138,7 @@ func replay():
 			player.motion.clock,local+.47,player.wave-.21,1.,true)
 	else:
 		draw_texture_rect_region(wall,RECT,Rect2(248+shift,140,851,370),Color("c6c6c6"))
-		var seen:=run.memory.answered and local>=take.pivot/15.0-take.start()/15.0
+		var seen:=answered() and local>=take.pivot/15.0-take.start()/15.0
 		var man:Texture2D=people.hawk1 if seen else people.hawk0
 		sprite(man,Vector2(113-shift,277),Vector2(97,237),Vector2(.43,1),-.09 if seen else -.015,Color("d2c9c7"))
 	# Someone in the room is filming from just behind a door frame.

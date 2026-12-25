@@ -76,8 +76,11 @@ func clear_buttons():
 	down=false
 	confirm=-1
 
+func in_story()->bool:
+	return run.mode in [Run.Mode.WALK,Run.Mode.HIT,Run.Mode.DREAM] or (run.mode==Run.Mode.LIGHT and run.mode_time<Run.EPILOGUE)
+
 func enter_portrait():
-	if run.mode in [Run.Mode.WALK,Run.Mode.HIT,Run.Mode.DREAM]:
+	if in_story():
 		if not suspended:interrupt()
 	else:
 		# The release can happen over the orientation notice instead of
@@ -88,7 +91,7 @@ func enter_portrait():
 func interrupt(during_hold:=false):
 	if not suspended:
 		was_holding=down or during_hold
-		suspended=run.mode in [Run.Mode.WALK,Run.Mode.HIT,Run.Mode.DREAM]
+		suspended=in_story()
 		sound.pause(true)
 	clear_buttons()
 	render_state()
@@ -119,7 +122,7 @@ func check_background():
 	var epoch=page.cruisingPause
 	if epoch!=null and int(epoch)!=interrupt_epoch:
 		interrupt_epoch=int(epoch)
-		if run.mode in [Run.Mode.WALK,Run.Mode.HIT,Run.Mode.DREAM]:
+		if in_story():
 			interrupt()
 		else:
 			# Do not let a touch from a hidden title/loss card confirm.
@@ -155,7 +158,7 @@ func _input(event:InputEvent) -> void:
 	if not prev and down:
 		if sound.muted and page!=null and not page.hidden: sound.pause(false)
 		if run.mode==Run.Mode.WALK: tap=true
-		if run.mode in [Run.Mode.TITLE,Run.Mode.LOST] or (run.mode==Run.Mode.LIGHT and run.mode_time>5.2):
+		if run.mode in [Run.Mode.TITLE,Run.Mode.LOST] or (run.mode==Run.Mode.LIGHT and run.mode_time>Run.RETURN_TITLE):
 			confirm=run.mode
 	if prev and not down:
 		if confirm==run.mode:
@@ -172,7 +175,7 @@ func _physics_process(dt:float):
 	if orientation!=null:
 		check_background()
 		if portrait!=orientation.matches: on_resize()
-		if page.hidden and not suspended and run.mode in [Run.Mode.WALK,Run.Mode.HIT,Run.Mode.DREAM]:
+		if page.hidden and not suspended and in_story():
 			interrupt()
 	if suspended or portrait:
 		return
