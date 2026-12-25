@@ -538,6 +538,11 @@ func hotel():
 			var recoil:=maxf(.0,hold-empty)
 			var spring:=.119*sin(13.2*recoil)*exp(-3.2*recoil)
 			weight=tail*(.89-.83*smoothstep(empty+.02,empty+1.66,hold)+.79*smoothstep(back-1.13,back,hold)-spring)
+	if shower and run.thoughts.watched_pair:
+		var memory:float=stage.window(run.bath_time,.41,1.04,2.13,2.82)
+		var picture:=Rect2(19573,140,109,104)
+		draw_rect(picture,Color(.07,.035,.06,.92*memory))
+		draw_texture_rect_region(preload("res://scripts/park_duet.gd").Sheet,picture,Rect2(81,0,590,563),Color(.99,.87,.78,memory))
 	if freed:painting(smoothstep(2.15,3.21,run.leaving_bath))
 	sheets(weight)
 	if run.cause=="room":

@@ -37,7 +37,7 @@ func step(r,old:float):
 	if r.cross_at(old,GLASS_X+119):
 		knock=0
 		r.cue("knock",GLASS_X,-2)
-		if laps>0:r.say("call",2.11)
+		r.say("call",2.11)
 	if laps>0 and r.cross_at(old,WAIT):
 		r.x=WAIT
 		stopped=0

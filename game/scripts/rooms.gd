@@ -418,7 +418,22 @@ func wigs(plate:Texture2D):
 				draw_circle(pupil-Vector2(-.85,.49),.71,Color(.96,.84,.72,.88*looked))
 			draw_line(centre+Vector2(-2.4,7.3),centre+Vector2(2,7.4),Color(.26,.071,.067,.63*looked),1.13,true)
 
+func empty_seat():
+	# Use the same texture coordinates as the coach wall. No passenger.
+	var weight:float=stage.window(vx,25684,25770,26162,26341)
+	var points:=PackedVector2Array()
+	var tint:=PackedColorArray()
+	for j in 8:
+		for i in 13:
+			var u:=float(i)/12.
+			var v:=float(j)/7.
+			var dent:float=weight*pow(sin(PI*u),2.)*sin(PI*v)
+			points.append(Vector2(25512+236*u,401+140*v+19*dent))
+			tint.append(Color.WHITE.darkened(.54*dent))
+	strip(stage.plates[20],points,tint,13,Rect2(412*1280./1320.,406*720./730.,236*1280./1320.,140*720./730.))
+
 func rail():
+	if not run.gaze_side and vx>25684 and vx<26341 and stage.plates.has(20):empty_seat()
 	if stage.plates.has(18) and vx<24100 and (stage.parallel.visible or express!=null):
 		# The opposite platform and train are behind the railing and
 		# station furniture. Restore the painted foreground in world space.

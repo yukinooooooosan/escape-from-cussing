@@ -102,7 +102,10 @@ func _draw():
 			draw_texture_rect_region(FEATURE,RECT,Rect2(center-size*.5,size))
 		"taxi":
 			if run.memory.answered:still(props.filmtaxi,.92,.76,.4)
-			else:still(props.filmpark,.71,.64,.0)
+			else:
+				still(props.filmpark,.71,.64,.0)
+				# The reverse angle she never saw on the street.
+				sprite(people.hawk1,Vector2(302,11-30*local),Vector2(784,1780),Vector2(.5,0.),.03,Color("c1aaa1"))
 		"pub","street":
 			if take!=null:replay()
 			else:still(props.filmnight if scene=="pub" else props.filmtaxi,.97,.83,.34)

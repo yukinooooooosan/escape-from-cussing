@@ -3,7 +3,9 @@ extends RefCounted
 const Sheet=preload("res://art/park_duet.png")
 const Art=preload("res://scripts/mesh_art.gd")
 const PERIOD:=4.8
-const X:=7325.
+const X:=8308.
+const Mask=preload("res://art/people/shade_mask.png")
+const Bob=preload("res://art/actor/short3.png")
 const SOLES:=1524.
 const HANDS:=[Rect2(730,850,267,203),Rect2(730,1064,249,191),Rect2(730,1283,230,173)]
 const PALM:=[Vector2(45,108),Vector2(45,105),Vector2(45,99)]
@@ -11,11 +13,17 @@ const PALM:=[Vector2(45,108),Vector2(45,105),Vector2(45,99)]
 static func envelope(t:float,begin:float,close:float,rest:float,end:float)->float:
 	return smoothstep(begin,close,t)*(1.-smoothstep(rest,end,t))
 
-static func park(v:Art,clock:float):
+static func park(v:Art,clock:float,alpha:float,returned:bool):
 	var feet:=Vector2(X,577.)
-	v.ellipse(feet+Vector2(0.,-1.),Vector2(67,7),Color(.018,.018,.023,.59))
-	v.ellipse(feet+Vector2(6.,-3.),Vector2(54,4.5),Color(.009,.01,.018,.74))
-	paint(v,feet,313.,clock,Color(.86,.88,.98))
+	v.ellipse(feet+Vector2(0.,-1.),Vector2(67,7),Color(.018,.018,.023,.59*alpha))
+	v.ellipse(feet+Vector2(6.,-3.),Vector2(54,4.5),Color(.009,.01,.018,.74*alpha))
+	if returned:
+		# On the next walk their bodies are still. Only the faces have turned.
+		paint(v,feet,313.,.34,Color(.62,.65,.79,alpha))
+		var rise:=1.13*sin(clock*2.)
+		v.sprite(Mask,feet+Vector2(-7,-282+rise),Vector2(46,61),Vector2(.5,.5),-.09,Color(1,1,1,alpha))
+		v.sprite(Bob,feet+Vector2(27,-268-rise),Vector2(45,55),Vector2(.5,.5),.14,Color(.73,.66,.72,alpha))
+	else:paint(v,feet,313.,clock,Color(.86,.88,.98,alpha))
 
 static func paint(v:Art,feet:Vector2,height:float,clock:float,tint:=Color.WHITE):
 	var t:=fposmod(clock,PERIOD)
@@ -69,7 +77,7 @@ static func paint(v:Art,feet:Vector2,height:float,clock:float,tint:=Color.WHITE)
 	var anchor:Vector2=PALM[index]
 	for shadow in [true,false]:
 		var offset:=Vector2(3.,11.) if shadow else Vector2.ZERO
-		var color:=Color(.06,.025,.02,.42) if shadow else tint
+		var color:=Color(.06,.025,.02,.42*tint.a) if shadow else tint
 		v.draw_set_transform(base+(wrist+offset)*scale_factor,grip_angle,hand_scale*scale_factor)
 		v.draw_texture_rect_region(Sheet,Rect2(-anchor,hand.size),hand,color)
 	# The sleeve covers the hand's attachment point at every wrist angle.

@@ -113,7 +113,7 @@ func cinema():
 		var holds:bool=frames<1056
 		check((r.mode==Run.Mode.WALK)==holds,"cinema timer %d"%frames)
 		check(r.audience_stare()==0,"no stare while seated or on capture")
-		if frames<220:check(r.speech=="","early screening")
+		if frames<122:check(r.speech=="","early screening")
 		r.tick(DT,false)
 		check(Text.line(r)=="" and Text.guide(r)=="","left no dialogue")
 		check(r.memory.has_key==(frames>=810 and holds),"film key frame %d"%frames)

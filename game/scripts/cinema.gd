@@ -239,6 +239,15 @@ func front():
 	for side in [-1.,1.]:
 		var aisle:=Vector2(640.+side*567.,332.)
 		glow(rows,aisle,Vector2(206,436),Color(.94,.015,.067,.28*crowd))
+	# A splice at the instant she stood up last time. Only the film slips.
+	if r.thoughts.again and out<0 and film.visible:
+		var gap:=t-clampf(r.thoughts.last_exit,1.35,M.DOOR_FILM-.32)
+		if gap>=0 and gap<.28:
+			var slip:=sin(PI*gap/.28)
+			for i in 5:
+				var x:=25.+slip*20.*sin(33.*gap+i*3.)
+				rows.draw_texture_rect_region(film.texture,Rect2(201,29+64*i,878,64),Rect2(x,23+46*i,593,46),Color(.95,.82,.69,.8*slip))
+			rows.draw_line(Vector2(201,59+247*slip),Vector2(1079,57+247*slip),Color(.88,.79,.68,.7*slip),3.)
 	for row in 3:seats(row)
 	for side in [-1,1]:
 		if t>(13.5 if side<0 else 15.):

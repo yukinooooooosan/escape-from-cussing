@@ -60,7 +60,7 @@ func refresh():
 	twin.glass_reach=smoothstep(.76,1.63,m.contact)*(1.-release)
 	twin.glass_fold=(1.-smoothstep(M.OPEN,M.OPEN+94.,run.x))*near
 	twin.glass_cross=smoothstep(.25,.55,weight)
-	twin.acting.lip=smoothstep(.21,.74,m.contact)
+	twin.acting.lip=maxf(smoothstep(.21,.74,m.contact),.93*stage.window(run.x,21804,21958,22032,22147))
 	twin.acting.eyes=.19*weight
 	twin.acting.lean=-.047*weight
 	twin.look_down=-.08*near+.18*weight-.121*release

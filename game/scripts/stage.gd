@@ -239,13 +239,13 @@ func population():
 	parallel.visible=run.mirror.passed and vx>22100 and vx<24000 and run.train_time<1.24
 	if parallel.visible:
 		var across:=run.commuter_x()
-		parallel.position=Vector2(across,461)
-		parallel.scale=Vector2(.376,.376)
+		parallel.position=Vector2(across,462)
+		parallel.scale=Vector2(.463,.463)
 		parallel.phase=run.motion.clock*.015+T.phase(vx)*PI+.46
 		parallel.stride=run.motion.walk
 		parallel.stare=1. if run.gaze_side else run.motion.sight if run.sees_commuter() else 0.
 		parallel.time=now
-		parallel.modulate=Color(1.14,1.15,1.28,window(across,22620,22720,23748,24031)*smoothstep(22100,22270,vx)*run.mirror.door())
+		parallel.modulate=Color(1.5,1.53,1.62,window(across,22620,22720,23748,24031)*smoothstep(22100,22270,vx)*run.mirror.door())
 		parallel.queue_redraw()
 	# The commuters ignore the player. The walkers cross separately,
 	# behind the taxi and under the red lights before the park.
@@ -333,6 +333,9 @@ func _draw() -> void:
 			if on_screen(px+640,680):
 				plate(plates[i],px,i)
 	if vx>5090 and vx<12000:park()
+	if parallel.visible and vx>22100 and vx<24000:
+		var light:=parallel.modulate.a
+		glow(parallel.position-Vector2(0,131),Vector2(288,333),Color(.65,.81,.91,.39*light))
 
 func plate(tex:Texture2D,px:float,index:int) -> void:
 	# Rigid rooms have exactly the same feathered seam. Keep it in
@@ -399,7 +402,8 @@ func park():
 	for x in [7200,8480,9760,11040]:
 		if on_screen(x):
 			sprite(props.trunk,Vector2(x-20,580),Vector2(360,681),Vector2(.44,1),.045,Color("77767b"))
-	if on_screen(Duet.X,104.):Duet.park(self,now)
+	if vx>7750 and on_screen(Duet.X,104.):
+		Duet.park(self,now,smoothstep(7750.,7980.,vx),run.thoughts.last_pair)
 	if on_screen(6000):
 		glow(Vector2(6000,321),Vector2(391,438),Color(.65,.85,1,.13*power))
 		glow(Vector2(6000,619),Vector2(367,137),Color(.6,.79,1,.13*power))

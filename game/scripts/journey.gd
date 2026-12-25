@@ -13,6 +13,8 @@ const Slots=preload("res://scripts/encounters/lineup.gd")
 const Action=Slots.Action
 var slots:Slots
 const Memory=preload("res://scripts/encounters/memory.gd")
+const Thoughts=preload("res://scripts/thoughts.gd")
+var thoughts:=Thoughts.new()
 var memory:=Memory.new()
 const Footfalls=preload("res://scripts/encounters/footfalls.gd")
 var echo:=Footfalls.new()
@@ -152,6 +154,7 @@ func title():
 
 func begin(at:=0.0):
 	returned=false
+	thoughts=Thoughts.new()
 	memory=Memory.new()
 	echo=slots.footfalls.new()
 	mirror=slots.mirror.new(at)
@@ -229,11 +232,15 @@ func retry():
 	var earlier:=lessons
 	if not cause.is_empty():earlier[cause]=true
 	var old:=memory
+	var prior:=thoughts
+	var met:=gaze_side and checkpoint>=ABOARD
 	var face:=saw_face and checkpoint>=21590
 	begin(checkpoint)
 	saw_face=face
 	if face:recording=1.0
 	memory.restore(old,checkpoint)
+	thoughts.restore(prior,checkpoint)
+	gaze_side=met
 	no_bag=memory.stolen
 	retries=count+1
 	lessons=earlier
@@ -495,7 +502,8 @@ func tick(dt:float,hold:bool):
 		if mode_time>=.65 and once("dream"):say("dream",3.48)
 		if mode_time>=1.06 and once("startle"):cue("exhale",x,-6)
 		if mode_time>=1.38 and once("sit_up"):cue("cloth",x,-5)
-		if mode_time>=4.4 and once("drink"):say("drink",1.63)
+		if mode_time>=4.25 and once("drink"):say("drink",1.14)
+		if mode_time>=5.42 and once("hour"):say("hour",.98)
 		if mode_time>=6.42:
 			mode=Mode.WALK
 			mode_time=0.
@@ -553,9 +561,10 @@ func tick(dt:float,hold:bool):
 		recording=0
 	if x>21280 and x<23000:mirror.advance(self,dt,use)
 	if x>Footfalls.START and x<DARK:echo.advance(self,dt,use)
-	if x>22560 and x<24000 and not gaze_side and sees_commuter() and motion.sight>.8:
+	if x>=Thoughts.PLATFORM and x<24000 and not gaze_side and use and sees_commuter() and motion.sight>.8:
 		gaze_side=true
 		cue("heavy",commuter_x(),-7)
+	if mode==Mode.WALK:thoughts.tick(self,dt,use)
 	if x>=23400 and x<BOARD and train_time<0:
 		train_time=0
 		cue("pass",x+520,-4)
@@ -603,6 +612,7 @@ func cross_at(a:float,b:float)->bool:
 	return a<b and x>=b
 
 func arrival(old:float):
+	thoughts.walk(self,old)
 	if x>21280 and x<22600:mirror.step(self,old)
 	for slot in slots.holds.values(): slot.approach(self,old)
 	# Automatic beats and stop points are clamped to exact world coordinates.
@@ -622,7 +632,7 @@ func arrival(old:float):
 	elif cross_at(old,VANITY):
 		x=VANITY
 		start_action(Action.VANITY)
-		say("belong",1.53)
+		say("bag",1.67)
 	elif cross_at(old,21120):cue("key",20923,-8)
 	elif cross_at(old,22482) and mirror.passed:
 		cue("bell",22560,-6)
@@ -682,7 +692,7 @@ func special(dt:float,use:bool):
 		Action.BYE:
 			if use and motion.look>=.89 and wave_age<0:
 				wave_age=0
-				say("wave",1.64)
+				say("wave",1.55)
 				cue("cloth",x)
 			if wave_age>=0 and not use and out_time<0: out_time=0
 			if out_time>=.28 and wave_age>=1.05:
@@ -692,7 +702,7 @@ func special(dt:float,use:bool):
 			if age>=2.11: active_salon=true
 			if age>=2.79 and once("back"):
 				cue("key",x)
-				say("bag",2.44)
+				if thoughts.watched_pair:say("lipstick",2.26)
 			if age>=4.11:
 				mirror_depart=0
 				finish()
@@ -759,7 +769,10 @@ func chase(dt:float,use:bool,edge:bool):
 			mode_time=0
 			speech=""
 		else:
+			var next:=Thoughts.new()
+			next.next_night(self)
 			begin()
+			thoughts=next
 			mode=Mode.DREAM
 			speech=""
 			pressed=use
@@ -789,7 +802,7 @@ func street(dt:float):
 			cue("heavy",x-133,-7)
 		hawk_age+=dt
 		if hawk_response==0:
-			if motion.look>.72 and hawk_age<=4.83:
+			if pressed and motion.look>.9 and hawk_age<=4.83:
 				hawk_response=1
 				hawk_leave=hawk_age
 				say("what",1.9)

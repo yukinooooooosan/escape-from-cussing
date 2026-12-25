@@ -53,11 +53,11 @@ func _init():
 			if restart not in seen:
 				frames[str(now)]=restart
 				seen.append(restart)
-		for mark in [520,2460,4860,5890,6910,7430,8820,9460,11166,12570,13220,13716,14200,15100,16244,17020,18110,19790,21250,22950,25650,27000,28550,29750,31200,31700,33120,35000,36850]:
+		for mark in [520,2460,2920,4860,5890,6910,7430,8460,8820,9460,11166,12570,13220,13716,14200,15100,16244,17020,18110,19790,21250,22950,23100,25650,27000,28550,29750,30100,31200,31700,33120,35000,36850]:
 			if r.x>=mark and not seen.has(mark):
 				frames[str(now)]="x%05d"%mark
 				seen.append(mark)
-		for pair in [[Run.Action.BYE,1.85],[Run.Action.STALL,2.2],[Run.Action.SEAT,1.4],[Run.Action.SEAT,4.4],[Run.Action.SEAT,6.4],[Run.Action.SEAT,14.3],[Run.Action.CHASE,6.28],[Run.Action.BATH,2.12],[Run.Action.BATH,4.46],[Run.Action.VANITY,1.01],[Run.Action.VANITY,3.41]]:
+		for pair in [[Run.Action.BYE,1.85],[Run.Action.STALL,2.2],[Run.Action.SEAT,1.4],[Run.Action.SEAT,4.4],[Run.Action.SEAT,6.4],[Run.Action.SEAT,7.9],[Run.Action.SEAT,14.3],[Run.Action.CHASE,6.28],[Run.Action.BATH,2.12],[Run.Action.BATH,4.46],[Run.Action.VANITY,1.01],[Run.Action.VANITY,3.41]]:
 			var marker:="%s_%d"%[Run.Action.keys()[pair[0]],roundi(pair[1]*100)]
 			if r.action==pair[0] and r.age>=pair[1] and marker not in seen:
 				frames[str(now)]=marker

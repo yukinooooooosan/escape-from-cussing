@@ -6,7 +6,7 @@ const GAIN := {
 	"cloth":-6,"creak":-7,"key":-6,"scrape":-6,"chain":-7,"bang":-10,
 	"close":-9,"bell":-11,"pulse":-14,"buzz":-5,"sting":-6,
 	"taxi":-12,"latch":-5,"chair":-9,"chair_up":-5,"pass":-10,
-	"knock":-9,"softstep":-7,"softstep2":-10,"exhale":-2
+	"knock":-9,"softstep":-7,"softstep2":-10,"exhale":-2,"nextdoor":-8
 }
 var samples := {}
 var loops := {}

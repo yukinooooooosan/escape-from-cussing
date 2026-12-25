@@ -1168,7 +1168,7 @@ func feel_face():
 	var raise:=Vector2(38.,31.)
 	var angle:=-.155-.38*swept
 	if at_cheek:
-		contact=Vector2(-16.+21.*swept,37.+9.*swept)
+		contact=Vector2(-16.+21.*swept,37.+9.*swept)+Vector2(20.,7.)*acting.lipstick
 		angle=-.29-.21*swept
 		raise=Vector2(24.,48.)
 	elif low>.001:

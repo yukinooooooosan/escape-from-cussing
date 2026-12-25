@@ -29,7 +29,7 @@ func render():
 	game.set_physics_process(false)
 	game.sound.muted=true
 	var r:=game.run
-	r.begin(6600.)
+	r.begin(7930.)
 	for i in 432:
 		game._physics_process(1./60.)
 		if (movie and i%2==0) or (not movie and i in [18,86,168,201,275,346]):

@@ -23,6 +23,7 @@ var gust:=0.
 var collar:=0.
 var straighten:=0.
 var cheek:=0.
+var lipstick:=0.
 var tuck:=0.
 var robe_tuck:=0.
 var lip:=0.
@@ -66,6 +67,7 @@ func evaluate(r:Run):
 	collar=0.
 	straighten=0.
 	cheek=0.
+	lipstick=0.
 	tuck=0.
 	robe_tuck=0.
 	lip=0.
@@ -274,6 +276,7 @@ func salon(r:Run):
 		cheek=envelope(r.age,2.49,2.98,3.48,4.04)
 		tuck=smoothstep(3.09,3.84,r.age)
 		eyes=-envelope(r.age,2.64,2.9,3.28,3.76)
+		lipstick=cheek if r.thoughts.watched_pair else 0.
 		lean=-.071*cheek
 		chin=.070*cheek-.163*envelope(r.age,3.11,3.61,3.67,4.08)
 		blink=envelope(r.age,3.49,3.59,3.71,3.81)

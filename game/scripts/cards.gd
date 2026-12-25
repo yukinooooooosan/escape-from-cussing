@@ -120,11 +120,13 @@ func prompt(label:String,x:float,y:float,amount:float):
 func captions():
 	var guide:=Text.guide(run)
 	var text:=Text.line(run)
+	var pair:=run.mode==Run.Mode.WALK and run.thoughts.question!="" and guide=="" and not waiting
+	if pair:alternatives()
 	if text!="":
-		var y:=82 if guide!="" or run.speech in ["echo","bye","wave","follower","stall","breath","gone","stand","water"] else 675
+		var y:=82 if pair or guide!="" or run.speech in ["hello","what","oh","together","nearby","stopped","go","echo","bye","wave","follower","stall","breath","gone","stand","water"] else 675
 		var a:=smoothstep(0,.115,run.speech_time)*smoothstep(0,.21,run.speech_life-run.speech_time)
 		var x:=640.0
-		if run.speech in ["bye","hello","what","oh","echo"]: x=420.0
+		if run.speech in ["bye","hello","what","oh","echo","textme"]: x=420.0
 		if run.speech=="breath":x=385.0
 		splash(Vector2(x,y-12),Vector2(1340,152),Color(.024,.009,.016,a*.92))
 		line(text,x,y,35,Color(PAPER,a),text.begins_with("「"))
@@ -144,3 +146,47 @@ func ending():
 	line("〜Escape from Cruising〜",640,421,39,Color(.438,.187,.209,b),false,false)
 	if t>5.2:
 		line("はじめに戻る",640,664,24,Color(.40,.32,.31,.82*smoothstep(5.2,6.54,t)),false,false)
+
+# Both phrases share one continuous gesture. Neither is a hit target.
+func alternatives():
+	var mind:=run.thoughts
+	var id:=mind.question
+	var words:Array=Text.CHOICES[id]
+	var age:=mind.since
+	var film:=id=="film"
+	var doubt:=id=="doubt"
+	var opacity:=smoothstep(.0,.23,age)
+	var attention:=smoothstep(.025,.94,run.motion.look)
+	var leave:=.0
+	match id:
+		"street","repeat","missed":leave=smoothstep(1.07,4.83,run.hawk_age)
+		"pair":leave=smoothstep(mind.PAIR_START,mind.PAIR_END,run.x)
+		"platform":leave=smoothstep(mind.PLATFORM,23540.,run.x)
+		"film":
+			attention=.29
+			opacity*=1.-smoothstep(8.94,9.20,run.age)
+		"doubt":
+			opacity*=1.-smoothstep(1.22,2.28,age)
+			attention*=.42
+	if mind.answer!=0:
+		opacity*=smoothstep(.0,.39,mind.fade)
+		attention=float(mind.answer>0)
+		leave=1.-attention
+	var footnote:=film or id in ["street","repeat","missed"]
+	var y:=656. if footnote else 680.
+	for i in 2:
+		var x:=344.+592.*i
+		var bias:=attention-leave*(1.-attention)
+		var score:=bias*(1.-2.*i)
+		var a:=opacity*clampf(.83+.69*score,.09,1.)
+		var col:=PAPER.lerp(ROSE,maxf(0,score)*.56)
+		var size:=34 if words[i].length()<=13 else 31
+		var shift:=0.
+		if doubt:
+			shift=sin(age*11.+i*PI)*age*3.
+			a*=.85+.14*cos(age*16.+i*PI)
+		splash(Vector2(x,y-10),Vector2(817,132),Color(.013,.006,.013,a*.88))
+		line(words[i],x+shift,y-4*score,size,Color(col,a))
+		if footnote:
+			var tip:=("押したまま" if i==0 else "指を離す") if film else ("長押し" if i==0 else "そのまま歩く")
+			line(tip,x,699,24,Color(ROSE,a*.93),true)
