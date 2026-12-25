@@ -10,7 +10,7 @@ const MARKS:=[52,300,580,820,1180,1460,1650,1740,1990,2160,2460,2670,2950,3310,3
 const MOMENTS:={
 	"STOOL":[.57,1.43,1.94],"BYE":[.32,1.29,1.47,1.89,2.61,3.34],
 	"STALL":[.19,.54,.82,1.24,1.84,2.50,2.67,2.716,2.73,2.75,2.82,3.13,3.57,3.95,4.42,4.89,5.24],
-	"SEAT":[.21,.58,.98,1.39,2.91,3.14,3.41,3.62,3.83,4.59,5.04,5.34,5.72,5.92,7.54,9.38,10.95,12.72,14.19,15.92,16.62,17.11,17.5],
+	"SEAT":[.21,.58,.98,1.39,2.27,2.91,3.14,3.41,3.62,3.83,4.59,5.04,5.34,5.72,5.92,7.54,9.38,10.95,12.72,14.19,15.92,16.62,17.11,17.5],
 	"BATH":[.22,.72,1.12,2.6,3.47,4.21,4.43,4.98,5.42,6.04,6.61],
 	"VANITY":[.32,1.34,1.81,2.11,2.49,2.8,3.31,3.96],
 	"BOARD":[.35,1.09,1.48,1.51,2.1,2.51,2.94],
@@ -31,7 +31,14 @@ func _initialize():call_deferred("test")
 func snap(label:String):
 	if marks.has(label):return
 	marks[label]=true
-	if args.has("--selected") and label not in ["title","x00052","x00580","BYE_0032","BYE_0189","hawk_0160","x03860","x04020","x05280","x05920","x06610","bench_0047","x08460","x08820","x09240","x09570","x22680","x23200","x23580","x24080","x28510","gaze_0110","x11641","STALL_0184","STALL_0273","STALL_0395","x13144","x14200","SEAT_0459","SEAT_1419","x18120","BATH_0260","BATH_0443","x19633","VANITY_0134","VANITY_0331","x21740","glass_0065","x22928","x25730","x26010","x26730","x29930","x31891","CHASE_0618","CHASE_0858","CHASE_1125","CHASE_1506","CHASE_1854","LIGHT_0250","lost_room"]:return
+	if args.has("--selected") and label not in [
+		"title","x00052","x00580","BYE_0032","BYE_0189","hawk_0160","x03860","x04020","x05280","x05920",
+		"x06610","x07440","x07610","bench_0047","bench_0119","x08460","x08820","x09240","x09570","x09830","gaze_0162",
+		"x11641","x12942","STALL_0184","STALL_0273","STALL_0395","x13144","x14200","standing","SEAT_0227","SEAT_0459","SEAT_0938","SEAT_1419",
+		"x18120","vacant","BATH_0260","BATH_0421","BATH_0443","x19633","VANITY_0134","VANITY_0331",
+		"x21740","glass_0065","glass_0106","mirror_help","x22680","x23200","x23580","x24080",
+		"x25730","x26010","x26730","x28510","x29930","x30760","x31891","CHASE_0618","CHASE_0858","CHASE_1125",
+		"CHASE_1506","CHASE_1854","LIGHT_0250","lost_room","lost_hands"]:return
 	if args.has("--acting") and not (label.begins_with("hit_") or label.begins_with("SEAT") or label.begins_with("BATH") or label in ["x11290","x11641","x15228","standing","x15660","x15920","x19230","x19633","x19980","x20341","VANITY_0032","x12942","x13144"]):return
 	if args.has("--wardrobe") and not ("STALL" in label or "VANITY" in label or "BATH" in label or label in ["x05830","x05920","x06020"]):return
 	prefix=label
@@ -77,6 +84,7 @@ func test():
 	var next:=0
 	for step in 19500:
 		var hold:=Controls.hold(r,16.49)
+		if r.waiting() and r.age<2.45:hold=false
 		if r.action==Run.Action.STALL: hold=r.age<4.29
 		if r.action==Run.Action.BATH: hold=r.age<5.09
 		tick(hold)
@@ -86,7 +94,7 @@ func test():
 		var name:String=Run.Action.keys()[r.action]
 		if MOMENTS.has(name):await series(name,r.age,MOMENTS[name])
 		if r.mirror.contact>=0 and not r.mirror.passed:await series("glass",r.mirror.contact,[.12,.65])
-		if r.waiting():await snap("standing" if r.x==Run.SEAT else "vacant")
+		if r.waiting() and r.age>=2.35:await snap("standing" if r.x==Run.SEAT else "vacant")
 		if r.hawk_age>=0 and r.hawk_age<3.6:await series("hawk",r.hawk_age,[.22,1.6,2.9])
 		if r.beat("bench").t>=0 and not r.beat("bench").spent:await series("bench",r.beat("bench").t,[.01,.14,.29,.47,.61,.81,1.19,1.42,1.74,2.17])
 		if r.beat("gaze").t>=0 and not r.beat("gaze").spent:await series("gaze",r.beat("gaze").t,[.13,.64,1.10,1.62,2.02,2.52])
@@ -115,6 +123,13 @@ func test():
 					await snap("retry_"+reason)
 					break
 			if r.retries!=1:printerr("missing ",reason);quit(1);return
+		# The screen-only Web run leaves the mirror alone on its first lap.
+		press(false)
+		r.begin(21590)
+		for i in 1360:
+			tick(r.mirror.stopped>2.6 or r.mirror.contact>=0)
+			if r.mirror.stopped>2.4:await snap("mirror_help")
+			if r.mirror.contact>=1.06:await snap("glass_0106");break
 	tab.close()
 	print("Gallery ",frames," frames")
 	game.sound.shutdown()

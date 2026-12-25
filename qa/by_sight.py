@@ -21,6 +21,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPT = np.s_[159:173, 95:225]
+FOOTSTEPS = np.s_[12:24, 95:225]
 BED = np.s_[72:150, 215:249]
 ENDING = np.s_[67:110, 50:270]
 WHITE = np.s_[0:56, 0:300]
@@ -64,12 +65,23 @@ def swarm(image):
                1.5 - image[:32, 161:238].mean())
 
 
+def miss(image):
+    # The fallen phone lights up on the pavement. Its horizontal position
+    # depends on how soon the player stopped. If we missed the brief flash,
+    # the delayed instruction to let go is also a valid visible cue.
+    path = image[146:152, 145:201]
+    glint = (path[:, 4:-4] - (path[:, :-8] + path[:, 8:]) * .5).max()
+    left = image[20:140, :86].mean() - image[20:140, 234:].mean()
+    return min(left - 1, max(glint - 47, image[PROMPT].std() - 24))
+
+
 def check(args, url):
     templates = {}
-    for name in ('title', 'BYE_0032', 'BYE_0189', 'x07610', 'bench_0001', 'bench_0081',
+    for name in ('title', 'BYE_0032', 'BYE_0189', 'x07440', 'x07610', 'bench_0119',
                  'x09830', 'gaze_0162', 'x12942', 'STALL_0395', 'standing',
-                 'SEAT_1095', 'vacant', 'BATH_0260', 'BATH_0421', 'BATH_0443',
-                 'VANITY_0331', 'x25730', 'x31891', 'CHASE_0618', 'lost_hands', 'LIGHT_0250'):
+                 'SEAT_0938', 'vacant', 'BATH_0260', 'BATH_0421', 'BATH_0443',
+                 'VANITY_0331', 'mirror_help', 'glass_0106', 'x25730', 'x31891',
+                 'CHASE_0618', 'lost_hands', 'LIGHT_0250'):
         with Image.open(args.gallery / (name + '.jpg')) as im:
             templates[name] = luminance(im)
     # Negative controls include black, the other park scenes, the opening, all the
@@ -138,25 +150,24 @@ def check(args, url):
         react(True)
         cue('wave', 'BYE_0189', 12, 70)
         react(False)
-        cue('bench', 'x07610', 150, 400)
-        # Detect the crouch before the lunge, with or without the guide.
-        # Match the man's posture and position between the two references.
-        wait('rising', lambda a:
-             diff(a, templates['x07610']) - diff(a, templates['bench_0001']), 16, 0)
+        wait('bench', lambda a:
+             match(a, templates['x07610'], np.s_[158:174, 124:196]) - .69, 175, 280)
         react(True)
-        cue('miss', 'bench_0081', 12, 70)
+        wait('miss', miss, 18, 70)
         react(False)
-        cue('footsteps', 'x09830', 76)
+        wait('footsteps', lambda a: match(a, templates['x09830'], FOOTSTEPS) - .69, 76)
         react(True)
         cue('averted', 'gaze_0162', 14, 70)
         react(False)
         cue('stall', 'x12942', 62, 120)
         react(True)
-        cue('past', 'STALL_0395', 25, 85)
+        # Both the visitor's retreat and the light under the door are visible.
+        wait('past', lambda a: min(9 - diff(a, templates['STALL_0395'],
+             np.s_[41:158, 116:246]), a[139:148, 170:211].mean() - 47), 25, 85)
         react(False)
         cue('empty-seat', 'standing', 48)
         react(True)
-        cue('neighbor', 'SEAT_1095', 40, 180)
+        cue('neighbor', 'SEAT_0938', 40, 180)
         react(False)
         cue('bath', 'vacant', 70)
         react(True)
@@ -164,6 +175,10 @@ def check(args, url):
         wait('vacant', lambda a: 6 - diff(a, templates['BATH_0443'], BED), 30, 70)
         react(False)
         cue('mirror', 'VANITY_0331', 55)
+        cue('second-fitting', 'mirror_help', 75)
+        react(True)
+        cue('other-side', 'glass_0106', 18, 70)
+        react(False)
         cue('last-train', 'x25730', 90)
         wait('black', lambda a: 3 - diff(a, templates['x31891']), 95)
         wait('hands', swarm, 32, 130)
