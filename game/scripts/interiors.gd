@@ -78,29 +78,87 @@ func toilet():
 			draw_rect(Rect2(pos-Vector2(32,18),Vector2(64,36)),Color("21423a"))
 			draw_rect(Rect2(pos-Vector2(29,15),Vector2(58,30)),Color("a0bfab"),false)
 			draw_string(FACE,pos+Vector2(-30,8),"空室",HORIZONTAL_ALIGNMENT_CENTER,60,22,Color("e4e9c2"))
+	if run.action==Run.Action.STALL:
+		threshold_light()
+		waiting_feet()
+
+func threshold_light():
+	# A single silhouette crosses the light from the occupied stall.
+	# The thin yellow strip comes back when the latch can be opened.
+	var dark:=run.progress_in(.89,.63)*(1-smoothstep(Run.STALL_SAFE-.05,Run.STALL_SAFE+.25,run.age))
+	var close:=run.progress_in(.28,.57)*(1-smoothstep(.28,.98,run.release_progress()))
+	var p:=Vector2(Run.STALL+18,568)
+	glow(p,Vector2(228,71),Color(.69,.89,.73,.41*close))
+	glow(p,Vector2(288,119),Color(.0,.019,.02,.68*dark*close))
+	var safe:=run.progress_in(Run.STALL_SAFE-.01,.25)*close
+	if safe>0:
+		glow(p,Vector2(257,75),Color(1,.81,.51,.42*safe))
+		for k in 8:
+			var line:=p+Vector2(sin(231*k+2*t)*8,21+k*9)
+			glow(line,Vector2(129+28*sin(k*7.38+t),7),Color(.92,.79,.52,safe*(.20-.018*k)))
+	# The washstand mirror sees him leave a beat after he is gone.
+	if run.age>4.15:
+		var face:=Vector2(12538,292)
+		var a:float=stage.window(run.age,4.45,5.3,6.31,6.86)
+		var tint:=Color(.48,.65,.56,.78*a)
+		var shirt:Texture2D=stage.stranger.shirt
+		draw_texture_rect_region(shirt,Rect2(face+Vector2(-36,23),Vector2(72,39)),Rect2(Vector2.ZERO,shirt.get_size()*Vector2(1,.30)),tint)
+		sprite(stage.stranger.mask,face,Vector2(63,84),Vector2(.5,.5),.08,tint)
+
+func waiting_feet():
 	for j in 2:
-		if run.action==Run.Action.STALL:
-			var feet:=Vector2(12736+j*552,565)
-			var ink:=Color(.16,.17,.18,.91*run.progress_in(2.3+j*.72,.33))
-			var shoe:Texture2D=stage.stranger.boot
-			for k in 2:
-				sprite(shoe,feet+Vector2(k*29,6),Vector2(37,16),Vector2(.16,1),.053,ink)
+		var weight:=run.progress_in(2.24+j*.88,.39)
+		var step:=run.progress_in(4.40+j*.73,.54)
+		var p:=Vector2(12804+j*551,581)
+		var boot:Texture2D=stage.stranger.boot
+		var rise:=smoothstep(.05,.22,run.release_progress())
+		var toward:=(1-2*j)*(36*step+6*rise)
+		# One person in each side stall steps into the light, then
+		# both pairs of shoes turn inwards, toward the centre stall.
+		for k in 2:
+			var move:=run.progress_in(4.14+j*.72+k*.44,.39)
+			var foot:=p+Vector2(-18+36*k+toward,-10+6*weight-5*sin(PI*move)+4*k)
+			var across:=1-2*j
+			var turn:=(1-2*move)*-across
+			var alpha:float=weight*(.74+.26*step)
+			ellipse(foot,Vector2(29,3),Color(.018,.008,.009,alpha))
+			var pants:Texture2D=stage.stranger.pants
+			var cuff:=Vector2(foot.x-7*turn-13,549)
+			var source:=Rect2(Vector2(0,.65)*pants.get_size(),Vector2(1,.35)*pants.get_size())
+			draw_texture_rect_region(pants,Rect2(cuff,Vector2(26,foot.y-556)),source,Color(.48,.53,.46,alpha))
+			draw_set_transform(foot,-.14*sin(move*PI)*across,Vector2(signf(turn),1))
+			var w:=26+20*absf(turn)
+			draw_texture_rect(boot,Rect2(-w*.50,-18,w,19),false,Color(.69,.75,.70,alpha))
+			draw_set_transform(Vector2.ZERO)
 
 func draw_panel(target:Node2D,u:float):
 	var rect:=DOOR
 	rect.size.x*=1.0-u*.958
 	rect.position.x=DOOR.end.x-rect.size.x
-	var rattle:=.0
-	if run.action==Run.Action.STALL and run.release_progress()<0:
-		rattle=2.85*sin(44*run.age)*exp(-pow((run.age-1.93)/.186,2))
+	var rattle:float=run.slots.holds[Run.Action.STALL].rattle(run)
 	rect.position.x+=rattle
 	var tint:=Color.WHITE.lerp(Color("57605e"),u)
 	target.draw_texture_rect_region(stage.plates[10],rect,DOOR_SRC,tint)
 	target.draw_line(rect.position,Vector2(rect.position.x,rect.end.y),Color("778073"),3)
 	target.draw_line(Vector2(rect.position.x,rect.end.y),rect.end,Color("493d33"),3)
 	if run.action==Run.Action.STALL:
-		target.draw_rect(Rect2(rect.position+Vector2(4,166),Vector2(11,7)),Color("bd5d43"))
-		target.draw_line(rect.position+Vector2(17,188),rect.position+Vector2(30,188+rattle*2),Color(.64,.61,.49,.76),3.6,true)
+		if u>.71:return
+		var clear:=run.progress_in(Run.STALL_SAFE-.01,.12)
+		var knob:=rect.position+Vector2(22*(1-u),176)
+		var turn:=run.progress_in(1.46,.37)*(1-clear)
+		var hot:=Color("a24032").lerp(Color("ffdfa1"),clear)
+		target.draw_rect(Rect2(knob-Vector2(20,10),Vector2(13,8)),hot)
+		target.draw_texture_rect(props.glow,Rect2(knob-Vector2(83,63),Vector2(145,102)),false,Color(hot,(.36+.33*clear)*(1-u)))
+		target.draw_set_transform(knob,turn*.85+rattle*.081,Vector2(1-u,1))
+		target.draw_circle(Vector2.ZERO,11,Color("202724"))
+		target.draw_circle(Vector2.ZERO,9,Color("595c53"))
+		target.draw_circle(Vector2(-2,-2),6,Color("66685d"))
+		target.draw_arc(Vector2.ZERO,10,.53,2.73,21,Color("1e2826"),2.1,true)
+		target.draw_arc(Vector2.ZERO,9,-2.1,.42,22,Color("cdc7a7"),1.83,true)
+		target.draw_line(Vector2(-3,0),Vector2(19,0),Color("1b2922"),7.5,true)
+		target.draw_line(Vector2(-3,-1),Vector2(18,-1),Color("928e7c"),3.9,true)
+		target.draw_line(Vector2(-1,-2),Vector2(16,-2),Color("dfd6ae"),1.1,true)
+		target.draw_set_transform(Vector2.ZERO)
 
 func theater():
 	if stage.on_screen(14224,792):

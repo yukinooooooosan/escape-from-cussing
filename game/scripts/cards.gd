@@ -84,6 +84,7 @@ func captions():
 		var a:=smoothstep(0,.115,run.speech_time)*smoothstep(0,.21,run.speech_life-run.speech_time)
 		var x:=640.0
 		if run.speech in ["bye","hello","what","oh","echo"]: x=420.0
+		if run.speech=="breath":x=385.0
 		splash(Vector2(x,y-12),Vector2(1340,152),Color(.024,.009,.016,a*.92))
 		line(text,x,y,35,Color(PAPER,a),text.begins_with("「"))
 	if guide!="":

@@ -191,8 +191,9 @@ func render_state():
 	if live:
 		stage.refresh()
 		lens.set_shader_parameter("sight",run.motion.sight)
-		lens.set_shader_parameter("pivot",(stage.actor.position.x-stage.cx)/1280)
-		lens.set_shader_parameter("eyes",Vector2((stage.actor.position.x-stage.cx)/1280,.41+run.motion.crouch*.095))
+		var pivot:=stage.actor.global_position.x/1280.0
+		lens.set_shader_parameter("pivot",pivot)
+		lens.set_shader_parameter("eyes",Vector2(pivot,.41+run.motion.crouch*.095))
 		lens.set_shader_parameter("tick",run.clock)
 		lens.set_shader_parameter("threat",1.0 if run.mode==Run.Mode.HIT else 0.0)
 		lens.set_shader_parameter("veil",.64 if run.mode==Run.Mode.LOST else 0.0)

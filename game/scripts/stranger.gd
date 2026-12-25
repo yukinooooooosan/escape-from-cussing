@@ -16,6 +16,8 @@ var stride := 1.0
 var time := 0.0
 var reaching := 0.0
 var mask_feet:=0.0
+var handle:=Vector2.ZERO
+var grasp:=0.0
 
 # The man on the bridge shares the hero's foot anchors. His longer
 # limbs, weight shift and the upper-body recoil keep his own proportions.
@@ -71,11 +73,41 @@ func _draw() -> void:
 		sprite(boot,ankle,Vector2(width,24),Vector2(.24,.267 if path else .31),pitch,color)
 		strip(pants,pts,PackedColorArray([color]))
 	var swing := 0.30*cos(phase+0.3)*stride
-	sprite(arm,collar+Vector2(14,17),Vector2(51,183),Vector2(0.69,0.13),swing-recoil*0.4-reaching,Color("878387"))
+	sprite(arm,collar+Vector2(14,17),Vector2(51,183),Vector2(0.69,0.13),swing-recoil*0.4-reaching+.71*grasp,Color("878387"))
 	sprite(shirt,pelvis,Vector2(81,154),Vector2(.5,.919),lean)
-	sprite(arm,collar+Vector2(-17,24),Vector2(56,195),Vector2(.72,.105),-swing-.08+yawn-recoil*1.02-reaching*1.36)
+	var shoulder:=collar+Vector2(-17,24)
+	var angle:=-swing-.08+yawn-recoil*1.02-reaching*1.36
+	if grasp>.0001:turn_knob(shoulder,angle+grasp*.81)
+	else:sprite(arm,shoulder,Vector2(56,195),Vector2(.72,.105),angle)
 	if stare<.52:
 		var avert:=recoil*(1.0-stare)
 		sprite(face,neck+Vector2(-4,6)*avert,Vector2(86,100),Vector2(.31,.77),yawn+avert*.36)
 	else:
 		sprite(mask,neck+Vector2(-4,4),Vector2(73,111),Vector2(.49,.79),yawn-0.24*recoil)
+
+func turn_knob(shoulder:Vector2,angle:float):
+	# The hanging arm in the painting already has a bent elbow.
+	# Unbend it along its centreline, then solve for the new elbow
+	# with fingers on the handle, retaining the original sleeve.
+	const LINE:=[.67,.67,.66,.60,.54,.43,.39,.31,.22,.21,.25,.28,.32,.38,.45,.52,.58,.61,.69,.73,.76,.78,.76]
+	var wrist:=handle-Vector2(18,6)
+	var d:=wrist-shoulder
+	var distance:=maxf(d.length(),1)
+	var upper:=75.0
+	var fore:=79.0
+	var hinge:=acos(clampf((upper*upper+distance*distance-fore*fore)/(2*upper*distance),-1,1))
+	var elbow:=shoulder+Vector2.from_angle(d.angle()+hinge)*upper
+	var points:=PackedVector2Array()
+	for j in 23:
+		var v:=j/22.0
+		var a:=shoulder.lerp(elbow,(v-.105)/.303)
+		var b:=elbow.lerp(wrist,(v-.408)/.359)
+		var c:=wrist.lerp(handle+Vector2(5,13),(v-.767)/.233)
+		var axis:=(elbow-shoulder).normalized().lerp((wrist-elbow).normalized(),smoothstep(.32,.51,v))
+		axis=axis.lerp(Vector2(.9,.43),smoothstep(.7,.88,v))
+		var pivot:=a.lerp(b,smoothstep(.32,.51,v)).lerp(c,smoothstep(.7,.86,v))
+		for i in 2:
+			var rest:=shoulder+Vector2((i-.72)*56,(v-.105)*195).rotated(angle)
+			var bent:Vector2=pivot+axis.normalized().orthogonal()*(i-LINE[j])*56
+			points.append(rest.lerp(bent,grasp))
+	strip(arm,points,PackedColorArray([Color.WHITE]))

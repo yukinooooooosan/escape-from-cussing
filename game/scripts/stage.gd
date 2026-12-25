@@ -104,7 +104,15 @@ func refresh() -> void:
 		var strength:=exp(-run.mode_time*6.3)
 		cx+=sin(run.mode_time*95.0)*11.0*strength
 		cy+=cos(run.mode_time*64.0)*8.0*strength
+	scale=Vector2.ONE
 	position=Vector2(-cx,-cy)
+	if run.action==Run.Action.STALL:
+		# Push in on the bottom edge while his hand tests the lock.
+		# A fixed pivot leaves the strip of visible shoes in the frame.
+		var inset:=smoothstep(.68,3.12,run.age)*(1-smoothstep(.0,1.19,run.release_progress()))
+		var pivot:=Vector2(Run.STALL-cx,540)
+		scale*=1+.275*inset
+		position=position*scale+pivot*(Vector2.ONE-scale)
 	var tile:=floori((cx-ORIGIN)/1280)
 	# Keep one preceding and one upcoming plate. No GPU cost proportional
 	# to the number of locations, even after a restart from the last train.
@@ -206,18 +214,26 @@ func population():
 		var mask:=window(u,2.29,2.62,2.94,3.29)
 		runner.position=Vector2(x-33+mask*6,651)
 		var leap:=run.lunge()
+		# After he crosses her door he has to turn back to catch her.
+		# Don't slide a full figure through the player to stage the hit.
+		var behind:=stall and u>=Run.SWITCH_SHOES+.06 and leap>0
+		var side:=-1 if behind else 1
 		if leap>0:
-			var victim:=actor.position.x
-			# As she emerges the visitor plants his forward foot and
-			# blocks her path even if she had nearly let him pass.
-			runner.position.x=lerpf(runner.position.x,victim+195,leap)
-		runner.scale=Vector2(-1.28,1.21)
+			runner.position.x=lerpf(runner.position.x,actor.position.x+side*197,leap)
+		var turned:=behind and leap>.24
+		runner.scale=Vector2(1.28 if turned else -1.28,1.21)
 		runner.phase=(x-Run.STALL)/47.0+1.56
 		runner.stride=(1-.91*looking)*(1-.86*leap)
-		runner.stare=looking*(1-leap)
+		runner.stare=maxf(looking*(1-leap),window(leap,0,.19,.32,.53) if behind else .0)
 		runner.time=now
-		runner.reaching=lerpf(.85*looking,1.10,leap)
+		runner.reaching=lerpf(.85*looking,.774,leap)
 		runner.mask_feet=mask*(1-leap)
+		runner.grasp=window(u,.73,1.48,2.01,2.42)*(1-leap)
+		var handle:Vector2=run.slots.holds[Run.Action.STALL].lock_pos(run)
+		if leap>.34:
+			runner.grasp=smoothstep(.34,.89,leap)
+			handle=actor.position+actor.shoulder*actor.scale+Vector2(22*side,15)
+		runner.handle=(handle-runner.position)/runner.scale
 		runner.modulate=Color(.91,.91,.98,smoothstep(12445,12675,vx))
 		runner.queue_redraw()
 
