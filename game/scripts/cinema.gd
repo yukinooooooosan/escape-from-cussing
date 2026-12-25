@@ -189,16 +189,20 @@ func sleeve(a:Vector2,b:Vector2,w:float,c:Color):
 
 func hero():
 	var shiver:=sin(age*3.)*2.+7.*exp(-pow((t-6.12)/.19,2))
-	var head:=Vector2(640-12.*sin(lift*PI),442+shiver-159*lift)
-	var lean:=sin(PI*lift)
+	# Push on the armrests first. A renewed hold reverses this gesture
+	# without turning the audience or starting the key's flight.
+	var brace:=r.half_rise()*(1.-lift)
+	var height:=lift+.32*brace
+	var head:=Vector2(640-12.*sin(height*PI),442+shiver-159*height)
+	var lean:=sin(PI*height)
 	var neck:=head+Vector2(0,64-15*lean)
 	var tone:=.51+.71*crowd
 	rows.sprite(JACKET,neck,Vector2(222,338+19*lean),Vector2(.5,.09),-.018*lean,Color(tone,tone,tone*1.18))
 	var reach:=smoothstep(.08,.69,out)*(1.-smoothstep(.97,1.45,out)) if r.memory.has_key else 0.
 	for i in [-1.,1.]:
 		var shoulder:=neck+Vector2(i*87,32)
-		var elbow:=shoulder+Vector2(i*32,114)
-		var hand:=Vector2(640+i*134,665-92*lift)
+		var elbow:=shoulder+Vector2(i*(32+13*brace),114+21*brace)
+		var hand:=Vector2(640+i*134,665-92*lift-10*brace)
 		if i>0.:
 			elbow=elbow.lerp(shoulder+Vector2(91,36),reach)
 			hand=hand.lerp(head+Vector2(172,11+17*smoothstep(.79,.95,out)),reach)
@@ -211,7 +215,7 @@ func hero():
 			rows.sprite(parts.curl if close<.5 else parts.clutch,hand,Vector2(53,76-22*close),Vector2(.51,.93),-.26,Color(.98,.85,.71))
 		else:
 			rows.sprite(parts.clutch,hand,Vector2(42,47),Vector2(.5,.86),i*.23,Color(.58,.49,.44))
-	var angle:=.014*sin(age*2.1)-.074*exp(-pow((t-7.2)/.56,2))+.13*reach
+	var angle:=.014*sin(age*2.1)-.074*exp(-pow((t-7.2)/.56,2))+.13*reach-.063*brace
 	rows.sprite(parts.away3,head,Vector2(155,177-6*lean),Vector2(.5,.5),angle,Color(tone,tone*.91,tone*.85))
 
 func golden_key():

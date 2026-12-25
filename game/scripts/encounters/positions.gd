@@ -7,6 +7,7 @@ const SWITCH_SHOES:=2.73
 const STALL_SAFE:=3.84
 const SEAT:=15516.0
 const DOOR_FILM:=10.5
+const RESEAT:=.5
 const KEY_FRAME:=13.5
 const KEY_CATCH:=.81
 const LIMIT:=17.6

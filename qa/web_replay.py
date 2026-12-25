@@ -91,6 +91,7 @@ def verify_ending(path,quick=False):
 
 def replay(a,server):
     argv=['godot','--headless','--path',str(ROOT/'game'),'--script',str(ROOT/'qa/trace.gd'),'--','--fps',str(a.fps)]
+    if a.reseat: argv+=['--reseat']
     if a.quick: argv+=['--quick']
     if a.failures: argv+=['--failures']
     if a.poses:
@@ -175,6 +176,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--build',type=Path,default=ROOT/'build/web')
     ap.add_argument('--out',type=Path,default=ROOT/'outputs/replay-web')
+    ap.add_argument('--reseat',action='store_true',help='Release twice for 400 ms in the cinema before taking the key.')
     ap.add_argument('--quick',action='store_true')
     ap.add_argument('--failures',action='store_true',help='Fail once for each reason, tap to retry, then escape.')
     ap.add_argument('--mobile',action='store_true')

@@ -140,6 +140,11 @@ var coach_time:=-1.0
 var active_salon:=false
 var bath_time:=0.0
 var leaving_bath:=-1.0
+# The screening keeps running during a reversible rise. Only a confirmed
+# departure writes the release frame into the memory of this night.
+var seat_release:=-1.
+var seat_gap:=0.
+var seat_lift:=0.
 var film_length:=-1.0
 var left_seat:=-1.0
 var mirror_depart:=-1.0
@@ -206,6 +211,9 @@ func begin(at:=0.0):
 	pulse=0
 	bath_time=0
 	leaving_bath=-1
+	seat_release=-1.
+	seat_gap=0.
+	seat_lift=0.
 	film_length=-1
 	left_seat=-1
 	mirror_depart=-1
@@ -416,7 +424,15 @@ func lunge()->float:
 
 func projection_time()->float:
 	if film_length>=0: return film_length
-	return age if action==Action.SEAT else -.1
+	if action!=Action.SEAT:return -.1
+	# Do not show a newly winnable key after a release on the door, or
+	# black out a valid last-frame catch. Re-press rejoins the live reel.
+	if seat_release>=0.:
+		return minf(age,(Marks.KEY_FRAME if seat_release<Marks.KEY_FRAME-.0000001 else LIMIT)-.00001)
+	return age
+
+func half_rise()->float:
+	return smoothstep(.025,Marks.RESEAT,seat_lift)
 
 func bed_clock()->float:
 	# The last movement of the sheets completes, even on a quick exit.
@@ -452,7 +468,7 @@ func seat_weight()->float:
 	if out_time>=0:
 		sat=smoothstep(.14,1.08,maxf(0,age-out_time))
 		sat*=1-smoothstep(.02,.24+.72*sat,out_time)
-	return sat
+	return sat*(1.-.10*half_rise())
 
 func seat_slide()->float:
 	if action!=Action.SEAT:return 0.0

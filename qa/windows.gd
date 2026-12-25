@@ -115,6 +115,8 @@ func cinema():
 		check(r.audience_stare()==0,"no stare while seated or on capture")
 		if frames<122:check(r.speech=="","early screening")
 		r.tick(DT,false)
+		check(not r.memory.has_key and r.left_seat<0,"no reward on a tentative lift")
+		for k in 30:r.tick(DT,false)
 		check(Text.line(r)=="" and Text.guide(r)=="","left no dialogue")
 		check(r.memory.has_key==(frames>=810 and holds),"film key frame %d"%frames)
 		for k in 130:r.tick(DT,false)
@@ -123,7 +125,7 @@ func cinema():
 			check(r.audience_stare()==1,"even a short visit draws every gaze")
 			for j in 75:r.tick(DT,true)
 			check(r.audience_stare()==1 and r.motion.sight>.95,"looking back cannot break the stare")
-			check(absf(r.projection_time()-frames*DT)<.0001,"seated audience remains")
+			check(absf(r.memory.watched-frames*DT)<.0001,"memory of the release frame")
 		else:
 			check(r.mode==Run.Mode.LOST and r.cause=="row","unable to leave")
 			r.retry()
@@ -141,6 +143,45 @@ func cinema():
 	r.begin(Run.SEAT-92)
 	for j in 90:r.tick(DT,j%2==0)
 	check(r.mode==Run.Mode.WALK and r.age>=0,"taps don't skip or trap the user")
+
+func reseat():
+	for hz:int in [30,60,120]:
+		var dt:=1./hz
+		var half:=roundi(hz*.5)
+		for gap in [1,half-1,half,half+1]:
+			var r:=Run.new()
+			r.begin(Run.SEAT)
+			for i in 4*hz:r.tick(dt,true)
+			for i in gap:r.tick(dt,false)
+			check((r.left_seat<0)==(gap<=half),"grace at %d Hz for %d frames"%[hz,gap])
+			if gap<=half:
+				check(r.audience_stare()==0 and r.memory.watched==0 and r.out_time<0,"reversible lift")
+				if gap==half:check(r.half_rise()>.99,"fully braced")
+			for i in hz:r.tick(dt,true)
+			if gap>half:
+				check(r.left_seat>0 and r.audience_stare()==1,"too late to undo exit")
+			else:
+				check(r.half_rise()==0 and r.seat_weight()==1 and r.left_seat<0,"settle")
+				check(absf(r.projection_time()-5.-gap*dt)<.0001,"no rewind")
+	# Repeated interruptions must not save an earlier reading or win a key.
+	var r:=Run.new()
+	r.begin(Run.SEAT)
+	for i in 930:
+		r.tick(DT,not ((i>=420 and i<447) or (i>=852 and i<882)))
+	check(not r.memory.has_key and r.memory.watched==0 and r.seat_weight()==1,"key stays on the screen")
+	var catches:=0
+	for i in 170:
+		r.tick(DT,false)
+		for cue in r.cue_queue:
+			if cue[0]=="key":catches+=1
+	check(catches==1 and r.memory.has_key and absf(r.memory.watched-15.5)<.00001,"last release wins once")
+	r.begin(Run.SEAT)
+	for i in 1060:r.tick(DT,i<1050)
+	r.tick(DT,true)
+	check(r.cause=="row" and not r.memory.has_key,"re-press after the blackout")
+	for i in 120:r.tick(DT,false)
+	r.retry()
+	check(r.half_rise()==0 and r.seat_gap==0 and r.seat_release<0,"clear pending exit on retry")
 
 func mirrors():
 	var r:=Run.new()
@@ -311,6 +352,7 @@ func _init():
 	park_entrance()
 	stall()
 	cinema()
+	reseat()
 	mirrors()
 	assistance()
 	footsteps()

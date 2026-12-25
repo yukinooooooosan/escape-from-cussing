@@ -11,24 +11,36 @@ func approach(r,old:float):
 func advance(r,dt:float,use:bool):
 	if r.out_time<0:
 		if not use:
-			r.depart()
-			r.film_length=r.age-dt
-			r.memory.watched=r.film_length
-			r.left_seat=0
-			# Judge the image before release, never the later catch animation.
-			r.memory.has_key=key_visible(r.film_length)
-			if r.film_length>.39: r.cue("chair_up",r.x,-1)
-		elif r.age>=LIMIT-.0000001: r.lose("row")
-		elif r.age>=2.04 and r.once("camera"): r.say("movie",2.36)
+			if r.seat_release<0.:r.seat_release=r.age-dt
+			# A tap can interrupt the side-view sit before the cut to the film.
+			if r.seat_release<.91:r.age-=dt
+			r.seat_lift=minf(RESEAT,r.seat_lift+dt)
+			if r.seat_gap>=RESEAT-.0000001:
+				r.film_length=r.projection_time()
+				r.memory.watched=r.seat_release
+				r.memory.has_key=key_visible(r.seat_release)
+				r.depart()
+				r.left_seat=0.
+				if r.film_length>.39:r.cue("chair_up",r.x,-1)
+				return
+			r.seat_gap+=dt
+		else:
+			r.seat_release=-1.
+			r.seat_gap=0.
+			r.seat_lift=move_toward(r.seat_lift,0.,dt*1.45)
+			if r.age>=LIMIT-.0000001:
+				r.lose("row")
+				return
+		if r.age>=2.04 and r.once("camera"): r.say("movie",2.36)
 		elif r.age>=5.52 and r.once("close"): r.say("strange",1.72)
 		elif r.age>=9.21 and r.once("notice"): r.say("eyes",1.27)
-		if use and r.age>=.35 and r.once("seat"): r.cue("chair",r.x,-2)
-		if use and r.age>=1.96 and r.once("doorbell"): r.cue("bell",SEAT-245,-6)
-		if use and r.age>=4.27 and r.once("whisper"): r.cue("cloth",SEAT+378,-4)
-		if use and r.age>=10.59 and r.once("slip"): r.cue("scrape",SEAT-480,-1)
-		if use and r.age>=10.98 and r.once("flare"): r.cue("latch",SEAT+70,-6)
+		if r.age>=.35 and r.once("seat"): r.cue("chair",r.x,-2)
+		if r.age>=1.96 and r.once("doorbell"): r.cue("bell",SEAT-245,-6)
+		if r.age>=4.27 and r.once("whisper"): r.cue("cloth",SEAT+378,-4)
+		if r.age>=10.59 and r.once("slip"): r.cue("scrape",SEAT-480,-1)
+		if r.age>=10.98 and r.once("flare"): r.cue("latch",SEAT+70,-6)
 		for i in [3.65,5.3,6.3,8.05,9.22,10.5,12.2,13.5,15.0,16.7]:
-			if use and r.age>=i and r.once("seat_"+str(i)): r.cue("chair_up" if i<5 or i>15 else "chair",r.x+375*cos(i*3),-1.5)
+			if r.age>=i and r.once("seat_"+str(i)): r.cue("chair_up" if i<5 or i>15 else "chair",r.x+375*cos(i*3),-1.5)
 	elif r.memory.has_key:
 		if r.out_time>=KEY_CATCH and r.once("catch_key"):r.cue("key",r.x+80,1)
 		if r.out_time>=1.68:r.finish()

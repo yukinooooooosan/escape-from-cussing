@@ -7,6 +7,7 @@ const Controls=preload("controls.gd")
 func _init():
 	var args:=OS.get_cmdline_user_args()
 	var watch:=.01 if args.has("--quick") else 15.96
+	var reseat:=args.has("--reseat")
 	var rate:=10
 	if args.has("--fps"): rate=int(args[args.find("--fps")+1])
 	assert(60%rate==0 and rate>=10)
@@ -34,6 +35,8 @@ func _init():
 				r.retry()
 		else:
 			down=Controls.hold(r,watch,.334,expected,watch>1)
+			if reseat and r.action==Run.Action.SEAT and ((r.age>=6.7 and r.age<7.1) or (r.age>=14.1 and r.age<14.5)):
+				down=false
 		if int(down)!=previous and n>0:
 			edges.append([now,down,label])
 		previous=int(down)
