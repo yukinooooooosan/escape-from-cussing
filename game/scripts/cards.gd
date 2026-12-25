@@ -7,6 +7,8 @@ const FONT=preload("res://ui/mincho.otf")
 const DISPLAY=preload("res://ui/inscription.otf")
 const Plates=preload("res://scripts/plates.gd")
 const GLOW=preload("res://art/props/glow.png")
+const PUMP=preload("res://art/actor/pump.png")
+const PALM=preload("res://art/actor/wave.png")
 const PAPER=Color("f6e8d6")
 const ROSE=Color("ed9e84")
 const FULL=Rect2(0,0,1280,720)
@@ -45,6 +47,7 @@ func title():
 	var hum:=.24+.037*sin(4.11*t)+.1*pow(maxf(0,cos(t*2.27)),58)
 	splash(Vector2(574,154),Vector2(436,166),Color(1,.31,.54,hum))
 	splash(Vector2(719,348),Vector2(122,142),Color(1,.68,.29,.29+.052*sin(2.1*t)))
+	if run.returned:threshold(t)
 	# Rain on the last lit storefront. Its reflection trembles in the road.
 	for i in 64:
 		var p:=Vector2(fposmod(i*161.14-t*53,1280),fposmod(i*89.76+t*(467+i%9*19),775)-27)
@@ -54,6 +57,36 @@ func title():
 	splash(Vector2(640,671),Vector2(1480,304),Color(.028,.014,.024,.96))
 	prompt("押してはじめる",640,602,1)
 	line("登場人物は全員成人です",640,668,21,Color("d3b8a2"))
+
+func threshold(t:float):
+	# Both heels were left in the dark. Someone has put them together
+	# on the mat. The hand, this time, is behind the frosted glass.
+	splash(Vector2(591,515),Vector2(270,121),Color(1,.65,.32,.35))
+	for i in 2:
+		var p:=Vector2(546+34*i,532+9*i)
+		splash(p+Vector2(22,0),Vector2(119,18),Color(.032,.014,.019,.93))
+		ellipse(p+Vector2(19,-1),Vector2(33,3),Color(.06,.027,.017,.77))
+		sprite(PUMP,p,Vector2(58,34),Vector2(.19,1),.034*i,Color("ad8065") if i==0 else Color("ffecd3"))
+		ellipse(p+Vector2(-1,-27),Vector2(6,2),Color("301a1e"))
+		draw_line(p+Vector2(-5,-31),p+Vector2(4,-25),Color(1,.72,.47,.81),1.32,true)
+	var reach:=smoothstep(.62,2.54,t)*(1-smoothstep(3.27,4.68,t))
+	if reach<=0:return
+	var greet:=sin(t*6.1)*smoothstep(1.61,2.17,t)
+	var wrist:=Vector2(597-3*greet,390-55*reach)
+	var ink:=Color(.080,.030,.033,reach*.33)
+	splash(wrist+Vector2(2,-10),Vector2(105,121),ink)
+	splash(Vector2(617,387),Vector2(96,224),ink)
+	# The hand comes to rest on the pane. The rest of the arm is
+	# further from the glass, gradually lost in the amber light.
+	for i in 9:
+		var s:=i/8.
+		var center:=wrist+Vector2(11*s,82*s)
+		splash(center,Vector2(33+45*s,54+20*s),Color(ink,.41*(1-s)*reach))
+	var tilt:=-.29+.18*greet
+	for i in range(-2,3):
+		var soft:=(2.45-1.89*reach)*i
+		var p:=wrist+Vector2(soft,1.7*sin(soft))
+		sprite(PALM,p,Vector2(36,63),Vector2(.23,.93),tilt,Color(ink,.24*reach))
 
 func line(text:String,x:float,baseline:float,height:int,color:Color,bold:=false,shadow:=true):
 	var font:Font=DISPLAY if bold else FONT

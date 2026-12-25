@@ -177,7 +177,10 @@ def check(args, url):
         cue('mirror', 'VANITY_0331', 55)
         cue('second-fitting', 'mirror_help', 75)
         react(True)
-        cue('other-side', 'glass_0106', 18, 70)
+        # Ignore the rack and the new patch of platform light. The
+        # moving double's line arrives after the two faces meet.
+        wait('other-side', lambda a:
+             match(a, templates['glass_0106'], np.s_[159:173, 123:197]) - .69, 18, 70)
         react(False)
         cue('last-train', 'x25730', 90)
         wait('black', lambda a: 3 - diff(a, templates['x31891']), 95)
@@ -188,7 +191,9 @@ def check(args, url):
         # Wait for the replay caption, replay and confirm the first instruction.
         wait('again', lambda a: a[159:170, 125:195].std() - 12, 24)
         page.touchscreen.tap(340, 184)
-        wait('returned', lambda a: 7 - diff(a, templates['title']))
+        # Same storefront, but the mat is no longer empty.
+        wait('returned', lambda a: min(7 - diff(a, templates['title']),
+             diff(a, templates['title'], np.s_[125:135, 132:157]) - 12))
         page.touchscreen.tap(340, 184)
         cue('second-friend', 'BYE_0032')
         browser.close()

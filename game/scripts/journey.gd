@@ -70,6 +70,7 @@ class Beat:
 
 var x:=0.0
 var mode:=Mode.TITLE
+var returned:=false
 var motion:=Motion.new()
 var clock:=0.0
 var alive_time:=0.0
@@ -129,11 +130,14 @@ var no_hairpiece:=false
 var no_bag:=false
 
 func title():
+	var after_light:=mode==Mode.LIGHT
 	begin()
 	mode=Mode.TITLE
+	returned=after_light
 	motion=Motion.new()
 
 func begin(at:=0.0):
+	returned=false
 	memory=Memory.new()
 	echo=slots.footfalls.new()
 	mirror=slots.mirror.new(at)
