@@ -23,6 +23,31 @@ func check(ok:bool,label:String):
 		errors+=1
 		if errors<=5:printerr("FAIL ",label)
 
+func rail():
+	var touched:=0
+	var stretch:=0.
+	var travel:=0.
+	var slip:=0.
+	for at in [8410.,8551.,8590.,8631.,8696.,9194.,9423.]:
+		r.begin(at)
+		var tip:=Vector2.INF
+		for n in 410:
+			r.tick(DT,(n>=17 and n<84 or n>=114 and n<126) and at!=8410.)
+			a.act(r)
+			if a.far.hand!="hang":continue
+			samples+=1
+			var base:=Vector2(r.x,T.FLOOR+a.gait.floor_world)
+			var point:=base+(a.swing_tip+Actor.LEADING_FINGER.rotated(a.far.lower+a.wrist_flex))*T.SIZE
+			if tip.is_finite():travel=maxf(travel,point.distance_to(tip))
+			tip=point
+			if a.acting.rail>.99999:
+				var target:=Vector2(r.x+61.,Actor.railing(r.x+61.)+6.)
+				slip=maxf(slip,target.distance_to(point))
+				touched+=1
+			stretch=maxf(stretch,maxf(a.far.origin.distance_to(a.far.elbow)/95.,a.far.elbow.distance_to(a.swing_tip)/106.))
+	check(touched>=300 and slip<.01 and stretch<1.09 and travel<17.,"fingertips on parapet")
+	print("rail touch ",touched," error ",slip," stretch ",stretch," tip px/tick ",travel)
+
 func seat(gap:int,press:int):
 	r.begin(Run.SEAT-gap)
 	var last:=[Vector2.INF,Vector2.INF]
@@ -202,6 +227,7 @@ func _init():
 			seat(i,n)
 	check(max_slip<.01 and max_jump<5.1,"seat transition")
 	print("seat support horizontal max ",snappedf(max_slip,.001)," hip max px/tick ",snappedf(max_jump,.001))
+	rail()
 	stall()
 	print("palms on armrest ",on_wood,", jamb ",on_jamb," max error ",wrist_slip," px, wrist speed ",wrist_speed)
 	check(on_wood>300 and on_jamb>45 and wrist_slip<.005 and wrist_speed<14.,"hand marks")

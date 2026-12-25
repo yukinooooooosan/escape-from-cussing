@@ -26,6 +26,8 @@ var lip:=0.
 var eyes:=0.
 var slow_air:=0.
 var arm_tone:=0.
+var rail:=0.
+var balance:=0.
 var shadow:=0.
 var tilt:=0.
 var carriage:=0.
@@ -64,6 +66,8 @@ func evaluate(r:Run):
 	eyes=0.
 	slow_air=0.
 	arm_tone=0.
+	rail=0.
+	balance=0.
 	shadow=0.
 	tilt=0.
 	carriage=0.
@@ -168,7 +172,19 @@ func park(r:Run):
 	# Look at the new shoes once, then lose the loose swing of the hand.
 	chin=(.14*door+.061*approach+.098*tread)*look
 	arm_tone=.22*approach+.31*tread
-	lean=.021*tread
+	# Only the lower, steeper part of the first rail is within reach.
+	# Shift toward it before touching. On the descent the hand opens
+	# out for balance as the leading loafer searches for the step.
+	var forward:=1.-smoothstep(.04,.66,r.motion.shoulder)
+	rail=envelope(r.x,8495.,8570.,8726.,8826.)*forward
+	var uphill:=envelope(r.x,8410.,8552.,8730.,8925.)*forward
+	var down:=envelope(r.x,9145.,9275.,9600.,9730.)*forward
+	var test:=.5+.5*cos(TAU*T.phase(r.x)-.31)
+	balance=down*(.75+.25*test)
+	lean=.021*tread+.089*uphill-.052*balance
+	shoulder_sag=.51*rail
+	chin+=.071*down+.05*uphill
+	eyes=-.24*uphill+.13*balance
 	if r.swing_age>=0.:
 		chin-=.10*envelope(r.swing_age,.06,.34,.62,1.13)*look
 	# Cover the hair at the low branch even on an interrupted step.

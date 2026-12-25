@@ -581,29 +581,59 @@ func draw_shirt() -> void:
 			col.append(Color(fabric,amount))
 		strip(tex,pts,col)
 
-func draw_hanging_arm() -> void:
+# Upper edge of the painted parapet, measured in stage coordinates.
+static func railing(x:float)->float:
+	if x<=8670.:return 501.-.53*(x-8526.)
+	if x<=8750.:return 424.68-.47*(x-8670.)
+	return 387.08-.29*(x-8750.)
+
+const LEADING_FINGER:=Vector2(12.,-1.8)
+var swing_tip:=Vector2.ZERO
+var wrist_flex:=0.
+
+func pose_hanging_arm():
 	var m := motion
 	var swing := gait.sway
-	var tex: Texture2D = parts[shirt+"_swing"]
 	var arm_top := far_shoulder + Vector2(-1.0+6.0*m.shoulder,-10)
 	var upper := -swing*0.225 + 0.081 - 0.28*m.crouch - 0.23*m.waist + 0.055*m.grip
 	upper=lerpf(upper,-.067-.084*gait.sway,acting.arm_tone)+.033*acting.carriage
 	upper-=rear*(.23+.092*sin(4*PI*gait.threshold))
 	upper-=.155*m.catch_breath+.109*m.settle
+	upper-=.23*acting.balance
 	var elbow := arm_top + Vector2(0,95).rotated(upper)
 	var lower := -0.145 - 0.19*cos(gait.cycle-0.38)*m.walk - 0.3*m.crouch + 0.025*m.shoulder + 0.08*m.glance + 0.017*m.breath
 	lower-=.26*acting.arm_tone+.06*acting.carriage
 	lower+=rear*(.17+.14*sin(4*PI*gait.threshold))
 	lower+=.34*m.catch_breath+.41*m.check_low-.172*m.settle
-	var tip := elbow + Vector2(0,106).rotated(lower)
+	lower-=acting.balance*(.54+.12*sin(gait.cycle*2.-.08))
+	wrist_flex=.42*m.catch_breath+.18*m.check_low-.08*m.settle+.29*acting.balance
+	swing_tip=elbow+Vector2(0,106).rotated(lower)
+	if acting.rail>0.:
+		var edge_x:=ground_x+61.
+		var local:=Vector2(edge_x-ground_x,railing(edge_x)+6.-T.FLOOR-gait.floor_world)/T.SIZE
+		var goal:=local-LEADING_FINGER.rotated(-.43)
+		var bend:=clampf(5.+.34*(201.-arm_top.distance_to(goal)),3.,21.)
+		elbow=elbow.lerp(arm_top.lerp(goal,.472)+Vector2(-bend,1.1),acting.rail)
+		swing_tip=swing_tip.lerp(goal,acting.rail)
+		upper=(elbow-arm_top).angle()-PI*.5
+		lower=(swing_tip-elbow).angle()-PI*.5
+		wrist_flex=lerpf(wrist_flex,-.43-lower,acting.rail)
+	far.origin=arm_top
+	far.elbow=elbow
+	far.upper=upper
+	far.lower=lower
+	far.wrist=elbow.lerp(swing_tip,.48)
+	far.hand="hang"
+
+func draw_hanging_arm() -> void:
+	var tex: Texture2D = parts[shirt+"_swing"]
 	var points := PackedVector2Array()
 	for j in 13:
 		var t := j/12.0
-		var mid := arm_top.lerp(elbow,t*2.0) if t<0.5 else elbow.lerp(tip,t*2-1)
+		var mid:=far.origin.lerp(far.elbow,t*2.) if t<.5 else far.elbow.lerp(swing_tip,t*2.-1.)
 		var wrist:=smoothstep(.72,1.,t)
-		var flex:=.42*m.catch_breath+.18*m.check_low-.08*m.settle
-		mid+=Vector2(-14.,-11.)*wrist*flex
-		var tangent := Vector2.RIGHT.rotated(lerpf(upper,lower,smoothstep(0.37,0.66,t))+wrist*flex)*21.0
+		mid+=Vector2(-14.,-11.)*wrist*wrist_flex*(1.-acting.rail)
+		var tangent:=Vector2.RIGHT.rotated(lerpf(far.upper,far.lower,smoothstep(.37,.66,t))+wrist*wrist_flex)*21.
 		points.append(mid-tangent)
 		points.append(mid+tangent)
 	strip(tex,points,PackedColorArray([fabric*far_tint]))
@@ -1095,8 +1125,7 @@ func fetch_angles()->Vector2:
 
 func pose_far_arm():
 	if sprint<.0001 and sit<.001 and reach<.0001 and modest<=0 and bathing<.001 and hands_free<.0001 and acting.fold_in<.001:
-		far.set_angles(far_shoulder,0,0)
-		far.hand="hang"
+		pose_hanging_arm()
 		return
 	var m:=motion
 	var pump:=-cos(gait.cycle-.46)*sprint
