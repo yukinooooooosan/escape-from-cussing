@@ -8,6 +8,7 @@ const WORDS := {
 	"hello":"「ねえ、お姉さん。ひとり？」",
 	"what":"「えっ！？　女装？」",
 	"oh":"「……あ、どうも」",
+	"watch":"目が、合った。",
 	"follower":"……足音が、ひとつ多い。",
 	"backs":"目を、そらした。",
 	"stall":"空いてるのは、真ん中だけ。",
@@ -43,7 +44,7 @@ static func guide(r:Run)->String:
 	match r.action:
 		Run.Action.BYE:
 			if r.wave_age<0:
-				return "画面を長押しして、振り向く"
+				return "長押しで立ち止まり、振り向く"
 			if r.out_time<0: return "離すと、また歩き出す"
 		Run.Action.FREE:
 			if r.mirror.waiting():return r.mirror.prompt(r)

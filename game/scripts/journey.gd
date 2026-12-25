@@ -76,6 +76,7 @@ var alive_time:=0.0
 var mode_time:=0.0
 var checkpoint:=0.0
 var retries:=0
+var lessons:Dictionary={}
 var cause:=""
 var action:=Action.FREE
 var age:=0.0
@@ -149,6 +150,7 @@ func begin(at:=0.0):
 	out_time=-1
 	cause=""
 	retries=0
+	lessons={}
 	misses=0
 	cue_queue.clear()
 	speech=""
@@ -204,6 +206,8 @@ func begin(at:=0.0):
 
 func retry():
 	var count:=retries
+	var earlier:=lessons
+	if not cause.is_empty():earlier[cause]=true
 	var old:=memory
 	var face:=saw_face and checkpoint>=21590
 	begin(checkpoint)
@@ -212,6 +216,7 @@ func retry():
 	memory.restore(old,checkpoint)
 	no_bag=memory.stolen
 	retries=count+1
+	lessons=earlier
 
 func beat(kind:String)->Beat:
 	for b in events:

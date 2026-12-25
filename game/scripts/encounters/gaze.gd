@@ -2,7 +2,7 @@ extends "res://scripts/encounters/positions.gd"
 const T=preload("res://scripts/terrain.gd")
 
 func prompt(r)->String:
-	if r.retries>0 and r.x>9780 and r.x<10580 and not r.beat("gaze").resolved:
+	if r.lessons.has("gaze") and r.x>9780 and r.x<10580 and not r.beat("gaze").resolved:
 		return "後ろの足音に、振り向く"
 	return ""
 

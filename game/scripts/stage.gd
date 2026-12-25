@@ -464,12 +464,14 @@ func reader(x:float,base:float,h:float,lit:=1.0,amount:=1.0):
 	# He has the same coat as the one on the bench, but the hands
 	# stay on the telephone. Only his screen lights up.
 	var p:=Vector2(x,base)
-	var light:=(.77+.11*sin(now*3.8)+.07*sin(now*10.3))*lit*amount
+	var light:=(.92+.07*sin(now*3.8)+.06*sin(now*10.3))*lit*amount
 	var scr:=p+Vector2(-h*.106,-h*.628)
 	glow(p,Vector2(h*.8,27),Color(.02,.01,.01,.9*amount))
 	sprite(people[7],p,Vector2(h*.649,h+1.3*sin(now*2.3)),Vector2(.5,1),0,Color(Color("c4bdbe").lerp(Color("5f5d62"),1-lit),amount))
-	glow(scr-Vector2(0,18),Vector2(91,122),Color(.42,.71,1,.49*light))
-	glow(scr,Vector2(37,13),Color(.76,.91,1,.81*light))
+	glow(scr-Vector2(0,21),Vector2(115,133),Color(.42,.71,1,.61*light))
+	glow(scr-Vector2(3,49),Vector2(49,45),Color(.54,.83,1,.48*light))
+	glow(scr,Vector2(48,18),Color(.76,.91,1,.88*light))
+	draw_line(scr-Vector2(9,1),scr+Vector2(13,2),Color(.72,.92,1,light),3.8,true)
 
 func dropped_phone(b:Run.Beat):
 	var t:=b.t
@@ -504,7 +506,7 @@ func reach(b: Run.Beat,tell:float) -> void:
 	if not b.warn:
 		reader(BENCH-25,592,254)
 		return
-	var anticipation := maxf(1.0-smoothstep(15,tell,until),smoothstep(-.22,.01,t))
+	var anticipation := maxf(1.0-smoothstep(51,tell,until),smoothstep(-.22,.01,t))
 	var caught:=run.lunge() if run.cause=="bench" else .0
 	var phase := 4 if anticipation<.49 else 1
 	var scale_y := .55 if phase==0 else (.49 if phase==4 else .56)
@@ -573,7 +575,9 @@ func reach(b: Run.Beat,tell:float) -> void:
 			var lever:=1.0-smoothstep(.32,.92,v)
 			if phase==0: q.y-=(21.0*anticipation+1.4*sin(now*2.8))*lever
 			if phase==4: q.y+=(18.0*(.79-anticipation)+sin(now*2.8))*lever
-			if phase==1: q.y+=11.0*(1-anticipation)*lever
+			if phase==1:
+				q.y+=(17.0*(1-anticipation)-14*anticipation)*lever
+				q.x-=12*anticipation*lever
 			if phase==5:
 				q.x-=(1-u)*13.0*smoothstep(.066,.22,t)*lever
 				q.y+=(1.0-u)*29*(1.0-smoothstep(.066,.22,t))*lever

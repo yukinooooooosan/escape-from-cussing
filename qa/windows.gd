@@ -152,6 +152,23 @@ func mirrors():
 			if tick<=29:check(r.shower_open()>.91,"door opens before threshold")
 			if tick>=51:check(r.shower_open()==0 and r.behind_glass(),"shower change hidden")
 
+func assistance():
+	for mark in [Run.SEAT,Run.BATH]:
+		var r:=Run.new()
+		r.begin(mark-3)
+		for i in 74:r.tick(DT,false)
+		check(r.waiting() and Text.line(r)!="" and Text.guide(r)=="","uninterrupted first impression")
+		for i in 64:r.tick(DT,false)
+		check(Text.line(r)=="" and Text.guide(r)!="","instructions after waiting")
+	var r:=Run.new()
+	r.begin(7310)
+	for i in 395:r.tick(DT,false)
+	r.retry()
+	for i in 92:r.tick(DT,false)
+	check(r.lessons.has("bench") and not r.lessons.has("gaze"),"only the failed encounter explains itself")
+	r.begin()
+	check(r.lessons.is_empty(),"clear hints with new run")
+
 func footsteps():
 	for watch in [0,84,264]:
 		var r:=Run.new()
@@ -220,6 +237,7 @@ func _init():
 	stall()
 	cinema()
 	mirrors()
+	assistance()
 	footsteps()
 	final_run()
 	print("timing checks=",tests," failures=",failures)

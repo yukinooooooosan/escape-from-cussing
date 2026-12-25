@@ -26,7 +26,10 @@ func waiting(r)->bool:
 
 func prompt(r)->String:
 	if r.action!=r.Action.FREE:return ""
-	return hint if waiting(r) else ""
+	# Give the seat and the running water their own beat before
+	# naming the control. On a retry there is no need to wait.
+	if not waiting(r):return ""
+	return hint if r.age>=duration+.26 or r.lessons.has("room" if action==r.Action.BATH else "row") else ""
 
 func approach(r,old:float):
 	if mandatory and r.cross_at(old,stop) and not r.triggered.has(action):
