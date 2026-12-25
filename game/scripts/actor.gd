@@ -337,10 +337,11 @@ func _draw() -> void:
 	draw_shirt()
 	if bag: draw_purse()
 	if shirt=="sailor" and rear<.285:draw_ribbon()
+	var across_face:=acting.brush+acting.cheek+acting.catch_hair>=.29 or falter>.047
 	if near.hand=="grip":draw_grip()
-	else:draw_arm(near,fabric,acting.brush+acting.cheek+acting.catch_hair<.29)
+	else:draw_arm(near,fabric,not across_face)
 	draw_head()
-	if acting.brush+acting.cheek+acting.catch_hair>=.29:draw_hand(near,fabric)
+	if across_face:draw_hand(near,fabric)
 	if show_bones:
 		for i in 2:
 			var leg: Gait.Leg = gait.legs[i]
@@ -1061,6 +1062,11 @@ func run_for_it():
 	a=lerpf(a,.976+.08*echo,falter)
 	b=lerpf(b,-3.46+.216*echo,falter)
 	near.set_angles(shoulder,a,b)
+	# The forearm comes towards the camera on its way past the collar.
+	# Keep the fingertips clear of the jaw, even on the return stroke.
+	if falter>.001:
+		var cross:=sin(PI*falter)
+		near.arc(near.elbow+Vector2(-5.,-4.),near.wrist+Vector2(1.,19.),cross*cross)
 	var arc:=sin(PI*hands_free)
 	near.arc(held_elbow,held_wrist,1.-hands_free)
 	near.arc(near.elbow+Vector2(-8.,7.)*arc,near.wrist+Vector2(7.,23.)*arc,1.)
