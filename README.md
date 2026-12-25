@@ -1,8 +1,8 @@
 # 女装ハッテン場からの脱出 〜Escape from Cruising〜
 
-**アニメーション改修版**　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
+**映画館と終幕の改修版**　`enhancement/cinema-key` のローカル版です。　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
 
-**[ブラウザで遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=2e43a60)**　スマホは横向きで、雨の店先をタップすると始まります。公開中のアニメーション改修版は `enhancement/character-animation` の 2e43a60 です。
+**[前の公開版をブラウザで遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=2e43a60)**　スマホは横向きで、雨の店先をタップすると始まります。公開中のアニメーション改修版は `enhancement/character-animation` の 2e43a60 です。
 
 > 「もう帰っちゃうの？」
 
@@ -17,7 +17,7 @@
 1. 雨の店先で一度押して離します。画面のタッチ、左クリック、スペース、Enter のうち一つを使います。
 2. 店で友人が呼び止めたら、**長押しして振り向き、手を振ったら離す**。主人公は自分で歩きます。
 3. 途中で押している間は立ち止まり、背後を見ます。視線に少し遅れて光が動きます。個室、座席、シャワーでは同じ長押しで中に入り、離すとその場を出ます。
-4. 捕まったらヒントを読んで、もう一度押して離します。少し前からやり直せます。白地に題名が出たらクリアです。
+4. 捕まったらヒントを読んで、もう一度押して離します。少し前からやり直せます。白地に題名が出たらクリアです。バーで目を覚ましたら、そのまま次の夜が始まります。
 
 ![横画面の WebGL 版から採取した振り向きと復帰の連続コマ](docs/screens/mobile.webp)
 
@@ -27,13 +27,13 @@
 |---|---|
 | ![バーの友人に手を振る](docs/animation/farewell.jpg) | ![空振りした腕](docs/animation/bench.jpg) |
 | 公園の奥の扉 | 映画館の客席 |
-| ![奥へ踏み替える](docs/animation/turn.jpg) | ![席を立って視線を浴びる](docs/animation/cinema.jpg) |
+| ![奥へ踏み替える](docs/animation/turn.jpg) | ![映写中の正面の客席](docs/animation/key.jpg) |
 
 ![ブラウザの実画面から抜粋した振り向きと手振りの連続コマ](docs/animation/turn-mobile.webp)
 
 ## 今回の版で遊ぶ
 
-まず `Hatten-web.zip` を使うのがおすすめです。PC では、ブラウザがローカルの HTML に対応していれば単体版 `Hatten-animation.html` も使えます。雨の店先で一度押して離すと始まります。
+まず `Hatten-web.zip` を使うのがおすすめです。PC では、ブラウザがローカルの HTML に対応していれば単体版 `Hatten-key.html` も使えます。雨の店先で一度押して離すと始まります。
 
 ### PC からスマホでも試す場合
 
@@ -52,13 +52,10 @@
 
 | ファイル | 用途 |
 |---|---|
-| Hatten-animation.html | データを内蔵した単体版。WebGL 2 と DecompressionStream に対応する PC ブラウザ向けです。直接開けない環境では上の ZIP を使ってください。 |
-| Hatten-linux.zip | Linux x86-64、OpenGL 3.3 以上。展開先で `chmod +x Hatten.x86_64` の後に `./Hatten.x86_64` を実行します。 |
-| Hatten-animation-source.zip | このソース、加工済み素材、テストと開発文書。Godot で開けます。 |
-| Hatten-angles.zip | 追加した原画9枚。切り出し直す場合のみに必要です。 |
-| Hatten-movement.mp4 | 4着の歩きと長押し・短押しを通常速度と半分の速度で確認する映像。物語の展開は含みません。 |
-| Hatten-animation-comparison.mp4 | 改修前後を同じ入力で並べた比較映像。冒頭は長押しと短押しの見本で、終盤の場面も含みます。 |
-| Cruising-playthrough.mp4 | ゲーム開始から結末まで、ゲーム内の音付き。 |
+| Hatten-key.html | データを内蔵した単体版。WebGL 2 と DecompressionStream に対応する PC ブラウザ向けです。直接開けない環境では上の ZIP を使ってください。 |
+| Hatten-key-source.zip | このソース、加工済み素材、テストと開発文書。Godot で開けます。 |
+| Hatten-reel-art.zip | 今回追加した原画4枚と切り出し用スクリプト。ゲームには加工後の素材が入っています。 |
+| Key-film.mp4 | Godot のプレイ映像の抜粋。映画館、終幕の両ルート、再開までを含みます。 |
 
 ## Godot で開く
 
@@ -88,7 +85,7 @@ python3 tools/package_build.py build outputs
 python3 qa/distribution.py outputs
 ```
 
-`tools/package_build.py` で書き出した単体版の名前は `Hatten.html` です。今回の配布用に `Hatten-animation.html` としています。
+`tools/package_build.py` で書き出した単体版の名前は `Hatten.html` です。今回の配布用に `Hatten-key.html` としています。
 
 ### テストと引き継ぎ
 
