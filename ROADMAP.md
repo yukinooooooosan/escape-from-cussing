@@ -2,7 +2,7 @@
 
 ## アニメーション改修版
 
-`enhancement/horror-direction` の 3481dde から、ローカルの `enhancement/character-animation` に分岐。次の節目に戻せる。
+`enhancement/horror-direction` の 3481dde から、`enhancement/character-animation` に分岐。次の節目に戻せる。
 
 | コミット | ここまでに入った内容 |
 |---|---|
@@ -13,6 +13,7 @@
 | 665e1b4 / 31209ca / 6fdf31c | 分身、鏡、車窓、手すり |
 | 3145220 / 6621e6f / b1ab2bc / a6ac260 | 裾、前景、タクシー、襟、走っているときの手 |
 | 37bb227 | 顔の変形処理の軽量化 |
+| 2e43a60 | アニメーション改修版を公開（gh-pages の 76a098b） |
 
 次はスマホ実機で暗部の視認性、短いタッチから戻る感触、客席と追跡中の描画間隔を観察する。初見の人がどこで判断を迷うかも記録する。
 

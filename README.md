@@ -2,7 +2,7 @@
 
 **アニメーション改修版**　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
 
-ローカルの `enhancement/character-animation` で、主人公と相手の動きを作り直しました。**今回の版は下のローカル起動手順か Godot で遊べます。** 以前の [GitHub Pages 公開版](https://yukinooooooosan.github.io/escape-from-cussing/?v=da337d7) は演出強化版 da337d7 です。
+**[ブラウザで遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=2e43a60)**　スマホは横向きで、雨の店先をタップすると始まります。公開中のアニメーション改修版は `enhancement/character-animation` の 2e43a60 です。
 
 > 「もう帰っちゃうの？」
 

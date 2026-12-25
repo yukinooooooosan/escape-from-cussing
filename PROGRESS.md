@@ -2,7 +2,7 @@
 
 ## アニメーション改修　enhancement/character-animation
 
-2026-12-25 UTC。演出強化版 3481dde から分岐したローカル作業。ゲーム本体は 37bb227。Pages は前の da337d7 のまま。変更箇所ごとの復元地点は [ROADMAP](ROADMAP.md) を参照。
+2026-12-25 UTC。[GitHub Pages で遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=2e43a60)。演出強化版 3481dde から分岐。ゲーム本体は 37bb227。資料を含む 2e43a60 を GitHub に push し、gh-pages の 76a098b で公開。公開先の HTML と index.pck が配信用ファイルに一致。公開 URL で Chromium 154（844×390 相当）の縦起動、横向き、長押し、複数指、解除、回転と別タブからの復帰を確認。スマホ実機は未確認。変更箇所ごとの復元地点は [ROADMAP](ROADMAP.md) を参照。
 
 [友人との別れ](docs/animation/farewell.jpg) ・ [空振り](docs/animation/bench.jpg) ・ [公園の戸口](docs/animation/turn.jpg) ・ [離席](docs/animation/cinema.jpg)
 
