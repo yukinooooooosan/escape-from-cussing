@@ -248,7 +248,19 @@ func lose(why:String):
 	cause=why
 	mode_time=0
 	speech=""
-	cue("sting",x,-2)
+	# The cause stays audible even when the light goes out.
+	match why:
+		"bench":cue("cloth",x+54,1)
+		"gaze":cue("exhale",x-79,-2)
+		"late":cue("heavy",x+236,1)
+		"early":cue("bang",STALL,-2)
+		"row":cue("latch",x+162,-3)
+		"room":cue("scrape",BATH+410,-3)
+		"glass":cue("knock",x-174,0)
+		"hands":cue("sting",x-180,-4)
+
+func aftershock()->float:
+	return mode_time if mode==Mode.HIT else (1.28 if mode==Mode.LOST else .0)
 
 func once(key:String)->bool:
 	if triggered.has(key): return false
@@ -393,6 +405,14 @@ func tick(dt:float,hold:bool):
 		motion.tick(dt,false,0,true,0,true)
 		return
 	if mode==Mode.HIT:
+		if mode_time>=.32 and once("impact"):
+			match cause:
+				"bench":cue("key",x+45,-5)
+				"late":cue("latch",STALL,-4)
+				"early":cue("cloth",x,-3)
+				"row":cue("chair",x-64,1)
+				"room":cue("close",x+142,-1)
+				"glass":cue("bell",x-137,-4)
 		if mode_time>=1.28:
 			mode=Mode.LOST
 			mode_time=0

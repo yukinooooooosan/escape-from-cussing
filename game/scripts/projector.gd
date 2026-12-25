@@ -19,6 +19,8 @@ func _ready():
 
 func show_film(run,stage):
 	reel.roll(run,stage,booth)
+	var jam:float=run.aftershock() if run.cause=="row" else .0
+	lens.set_shader_parameter("jam",smoothstep(.08,.57,jam))
 	lens.set_shader_parameter("tick",run.clock)
 	lens.set_shader_parameter("shutter",reel.shutter)
 	lens.set_shader_parameter("heat",smoothstep(14.7,17.72,run.projection_time()))

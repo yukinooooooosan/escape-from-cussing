@@ -199,6 +199,9 @@ func auditorium():
 		draw_line(Vector2(scratch,80),Vector2(scratch+3,359),Color(.98,.9,.78,.034+.08*pow(sin(i+t*24),8)),.74,true)
 	glow(center,Vector2(684,318),Color(.93,.96,1,.074+shutter*.22))
 	var rush:=run.lunge() if run.cause=="row" else 0.0
+	if rush>0:
+		glow(center,Vector2(940,528),Color(.027,.014,.039,rush*.57))
+		glow(Vector2(15548,552),Vector2(379,125),Color(.9,.06,.0,.29*rush))
 	var impending:=smoothstep(14.9,17.52,held)*(1-smoothstep(0,.46,run.left_seat))
 	var lean_in:=impending+.87*rush
 	# Front and rear rows have separate parallax and lighting. At first
@@ -430,6 +433,9 @@ func hotel():
 			weight=tail*(.89-.83*smoothstep(empty+.02,empty+1.66,hold)+.79*smoothstep(back-1.13,back,hold))
 	if freed:painting(smoothstep(2.15,3.21,run.leaving_bath))
 	sheets(weight)
+	if run.cause=="room":
+		warm*=1-run.lunge()
+		draw_rect(Rect2(19275,0,742,718),Color(.02,.02,.07,.53*run.lunge()))
 	if cool>.001:
 		glow(Vector2(19624,378),Vector2(901,833),Color(.069,.069,.179,.55*cool))
 		glow(Vector2(19627,84),Vector2(623,574),Color(.56,.71,1,.27*cool))

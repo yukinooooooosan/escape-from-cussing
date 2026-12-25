@@ -4,6 +4,7 @@ uniform float sight = 0.0;
 uniform float pivot = 0.38;
 uniform vec2 eyes = vec2(0.38,0.44);
 uniform float threat = 0.0;
+uniform float cold = 0.0;
 uniform float veil = 0.0;
 uniform float dawn = 0.0;
 uniform float tick = 0.0;
@@ -24,6 +25,7 @@ void fragment() {
 	tint*=1.-.55*border;
 	tint=mix(tint,vec3(.48,.145,.15),threat*border*.90);
 	tint=mix(tint,vec3(1.),dawn*.83);
+	tint*=mix(vec3(1.),vec3(.49,.67,.83),cold*(.35+.65*border));
 	// A restrained, temporally stepped stipple.
 	vec2 q=floor(uv*vec2(1280.,720.))+floor(tick*10.);
 	float film=fract(52.982*fract(dot(q,vec2(.06711056,.00583715))))-.5;

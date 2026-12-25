@@ -18,6 +18,7 @@ var reaching := 0.0
 var mask_feet:=0.0
 var handle:=Vector2.ZERO
 var grasp:=0.0
+var grip_in_front:=false
 
 # The man on the bridge shares the hero's foot anchors. His longer
 # limbs, weight shift and the upper-body recoil keep his own proportions.
@@ -77,15 +78,27 @@ func _draw() -> void:
 	sprite(shirt,pelvis,Vector2(81,154),Vector2(.5,.919),lean)
 	var shoulder:=collar+Vector2(-17,24)
 	var angle:=-swing-.08+yawn-recoil*1.02-reaching*1.36
-	if grasp>.0001:turn_knob(shoulder,angle+grasp*.81)
-	else:sprite(arm,shoulder,Vector2(56,195),Vector2(.72,.105),angle)
+	if not grip_in_front:
+		if grasp>.0001:reach_for(shoulder,angle+grasp*.81,self)
+		else:sprite(arm,shoulder,Vector2(56,195),Vector2(.72,.105),angle)
 	if stare<.52:
 		var avert:=recoil*(1.0-stare)
 		sprite(face,neck+Vector2(-4,6)*avert,Vector2(86,100),Vector2(.31,.77),yawn+avert*.36)
 	else:
 		sprite(mask,neck+Vector2(-4,4),Vector2(73,111),Vector2(.49,.79),yawn-0.24*recoil)
 
-func turn_knob(shoulder:Vector2,angle:float):
+# Draw the one hooked arm above the player, in the same frame. Its
+# shoulder is calculated from the same stride even on a skipped redraw.
+func hooked_arm(layer):
+	var lean:=.26+.027*sin(time*2.81)+.25*reaching
+	var root:=Vector2(-24+path.hip.x*T.SIZE,-237+(path.hip.y+260)*T.SIZE)
+	var shoulder:=root+Vector2(0,-126).rotated(lean)+Vector2(-17,24)
+	var angle:=-.30*cos(phase+.3)*stride-.08+.07*cos(phase)*stride+.03*sin(time*2.81)-1.36*reaching
+	layer.draw_set_transform(position)
+	reach_for(shoulder,angle,layer)
+	layer.draw_set_transform(Vector2.ZERO)
+
+func reach_for(shoulder:Vector2,angle:float,layer):
 	# The hanging arm in the painting already has a bent elbow.
 	# Unbend it along its centreline, then solve for the new elbow
 	# with fingers on the handle, retaining the original sleeve.
@@ -110,4 +123,4 @@ func turn_knob(shoulder:Vector2,angle:float):
 			var rest:=shoulder+Vector2((i-.72)*56,(v-.105)*195).rotated(angle)
 			var bent:Vector2=pivot+axis.normalized().orthogonal()*(i-LINE[j])*56
 			points.append(rest.lerp(bent,grasp))
-	strip(arm,points,PackedColorArray([Color.WHITE]))
+	layer.strip(arm,points,PackedColorArray([modulate if grip_in_front else Color.WHITE]))

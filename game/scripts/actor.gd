@@ -152,6 +152,17 @@ func act(r:Run)->void:
 		hands_free=1 if since<0 else smoothstep(.32,.98,since)
 		flinch=exp(-pow((since-.19)/.16,2))
 		look_down=-.134*smoothstep(.04,.32,since)*(1-smoothstep(.79,1.17,since))
+	if r.cause=="bench":
+		flinch=.91*r.lunge()
+		look_down=.23*flinch
+	elif r.cause=="gaze":
+		sidelong=.54*r.lunge()
+		flinch=.97*r.lunge()
+	elif r.cause=="row":
+		attention=lerpf(attention,.0,r.lunge())
+		sidelong=.48*r.lunge()
+		turn_back=sidelong
+		look_down=-.09*r.lunge()
 	if gait.perched:
 		bending=sin(sit*PI)*.66
 		turn_back=.43*(1-r.progress_in(.43,.65))

@@ -86,7 +86,10 @@ func tick(run,dt: float):
 		goals.platform*=m.door()
 		goals.hall*=1-.68*m.pressure()
 	if run.mode in [run.Mode.HIT,run.Mode.LOST]:
-		for name in goals: goals[name]*=.23
+		for name in goals:goals[name]*=.23
+		if run.cause=="row":goals.reel=0
+		if run.cause=="room":goals.runningwater=0
+		if run.cause=="glass":goals.platform=.17*run.lunge()
 	for name in loops:
 		var player:AudioStreamPlayer=loops[name]
 		var aim:float=goals[name]*gain

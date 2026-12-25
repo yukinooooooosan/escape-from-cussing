@@ -195,8 +195,11 @@ func render_state():
 		lens.set_shader_parameter("pivot",pivot)
 		lens.set_shader_parameter("eyes",Vector2(pivot,.41+run.motion.crouch*.095))
 		lens.set_shader_parameter("tick",run.clock)
-		lens.set_shader_parameter("threat",1.0 if run.mode==Run.Mode.HIT else 0.0)
-		lens.set_shader_parameter("veil",.64 if run.mode==Run.Mode.LOST else 0.0)
+		var physical:=run.cause in ["bench","late","early","hands"]
+		var pressure:=smoothstep(.0,.16,run.aftershock())*(1-smoothstep(.23,1.13,run.aftershock()))
+		lens.set_shader_parameter("threat",pressure if physical else .0)
+		lens.set_shader_parameter("cold",pressure if not physical else .0)
+		lens.set_shader_parameter("veil",.64*smoothstep(.92,1.28,run.aftershock()))
 		lens.set_shader_parameter("dawn",stage.ambient())
 	cards.waiting=suspended
 	cards.resume_hold=was_holding

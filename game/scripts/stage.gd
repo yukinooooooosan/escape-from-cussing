@@ -106,8 +106,8 @@ func refresh() -> void:
 	cy=-T.level(vx-135*smoothstep(T.DOWN-84,T.DOWN+260,vx))*T.RISE*.32
 	ride=window(vx,24620,25648,27241,28110)
 	cy+=ride*(1.7*sin(now*8.7)+.73*sin(now*14))
-	if run.mode==Run.Mode.HIT:
-		var strength:=exp(-run.mode_time*6.3)
+	if run.mode==Run.Mode.HIT and run.cause in ["bench","late","early","hands"]:
+		var strength:=exp(-run.mode_time*7.6)*(.56 if run.cause!="hands" else .91)
 		cx+=sin(run.mode_time*95.0)*11.0*strength
 		cy+=cos(run.mode_time*64.0)*8.0*strength
 	scale=Vector2.ONE
@@ -119,6 +119,13 @@ func refresh() -> void:
 		var pivot:=Vector2(Run.STALL-cx,540)
 		scale*=1+.275*inset
 		position=position*scale+pivot*(Vector2.ONE-scale)
+	if run.cause in ["bench","gaze","glass","row","room"]:
+		var p:=Vector2(vx-cx,356)
+		var amount:=.226 if run.cause in ["bench","gaze"] else .142
+		if run.cause=="glass":p.x-=118
+		if run.cause=="row":p.y=462
+		scale*=1+amount*smoothstep(0,.84,run.aftershock())
+		position=position*scale+p*(Vector2.ONE-scale)
 	var tile:=floori((cx-ORIGIN)/1280)
 	# Keep one preceding and one upcoming plate. No GPU cost proportional
 	# to the number of locations, even after a restart from the last train.
@@ -152,7 +159,13 @@ func refresh() -> void:
 	actor.modulate=actor.modulate.lerp(Color("d4e3fd"),cold*.46)
 	actor.modulate=actor.modulate.lerp(Color("fff2de"),dark*.6)
 	if shade>0: actor.modulate=actor.modulate.lerp(Color("091521"),shade)
-	actor.fallen=smoothstep(0,.32,run.mode_time) if run.mode==Run.Mode.HIT else float(run.mode==Run.Mode.LOST)
+	actor.fallen=smoothstep(0,.32,run.aftershock())
+	if run.cause=="row":actor.fallen*=.39
+	if run.cause=="bench":actor.fallen*=.28
+	if run.cause=="glass":
+		# The one in the glass keeps the colour and the clothes.
+		actor.fallen*=.48
+		actor.modulate.a*=1-.97*smoothstep(.36,1.13,run.aftershock())
 	actor.act(run)
 	shadow.follow(run,self)
 	population()
@@ -210,6 +223,9 @@ func population():
 		stranger.recoil=run.shade_recoil
 		stranger.reaching=smoothstep(1.25,3.02,run.beat("gaze").t)*(1-run.shade_recoil)*(1-.8*run.shade_front)
 		stranger.modulate=Color(1.38,1.38,1.27,run.shade_opacity)
+		stranger.grasp=smoothstep(.0,.28,run.aftershock()) if run.cause=="gaze" else .0
+		stranger.handle=(actor.position+actor.shoulder*actor.scale+Vector2(-2,10)-stranger.position)/stranger.scale
+		stranger.grip_in_front=run.cause=="gaze"
 		stranger.queue_redraw()
 	# The visitor walks across the foreground. Both trouser cuffs are in
 	# front of the gap when the journey clock changes shoes.
@@ -451,6 +467,7 @@ func reader(x:float,base:float,h:float,lit:=1.0,amount:=1.0):
 
 func dropped_phone(b:Run.Beat):
 	var t:=b.t
+	if run.cause=="bench":t=minf(1.16,t+run.aftershock())
 	if t<.04 or t>1.80:return
 	var fall:=smoothstep(.04,.87,t)
 	var up:=smoothstep(1.19,1.47,t)
@@ -482,6 +499,7 @@ func reach(b: Run.Beat,tell:float) -> void:
 		reader(BENCH-25,592,254)
 		return
 	var anticipation := maxf(1.0-smoothstep(15,tell,until),smoothstep(-.22,.01,t))
+	var caught:=run.lunge() if run.cause=="bench" else .0
 	var phase := 4 if anticipation<.49 else 1
 	var scale_y := .55 if phase==0 else (.49 if phase==4 else .56)
 	var placed := BENCH-118.0
@@ -558,6 +576,8 @@ func reach(b: Run.Beat,tell:float) -> void:
 				q.y+=(1-u)*23.0*(1.0-smoothstep(.22,.32,t))*lever
 			if phase==3:
 				q.y+=fall*146.0*(1.0-u)*lever
+				q.y-=caught*72*lever*pow(1-u,3)
+				q.x-=caught*29*lever*pow(1-u,2)
 				q.x+=fall*14*lever-32.0*smoothstep(.46,.93,v)*(1.0-u)
 			if phase==6:
 				var pickup:=smoothstep(1.19,1.47,t)*(1-smoothstep(.03,.28,u))

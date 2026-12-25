@@ -29,6 +29,7 @@ func refresh():
 
 func _draw():
 	if run==null:return
+	if run.cause=="gaze":stage.stranger.hooked_arm(self)
 	if x<Run.DARK: joins()
 	if x>22000 and x<22600:reflecting()
 	if x<5880: city()
