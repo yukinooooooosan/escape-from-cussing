@@ -56,14 +56,14 @@ HARNESS="""
           dst.getContext('2d').drawImage(c,(c.width-w)/2,(c.height-h)/2,w,h,0,0,640,360);
           window.recovered[target]=dst.toDataURL().split(',')[1];
         }
-        if (plan.poses && index >= 80 && index <= 118) {
+        if (plan.poses && index >= plan.shift+80 && index <= plan.shift+118) {
           // Copy a fixed crop before the browser releases the WebGL buffer.
           const c=document.getElementById('canvas');
           const dst=document.createElement('canvas');
           dst.width=174;
           dst.height=228;
           dst.getContext('2d').drawImage(c,328,117,174,228,0,0,174,228);
-          window.poses[index]=dst.toDataURL().split(',')[1];
+          window.poses[index-plan.shift]=dst.toDataURL().split(',')[1];
         }
         output.frame++;
         output.elapsed=t-t0;
@@ -95,8 +95,9 @@ def replay(a,server):
     if a.quick: argv+=['--quick']
     if a.failures: argv+=['--failures']
     if a.poses:
-        trace={'input': [[4,True,'title'],[9,False,'go'],[87,True,'stop'],[101,False,'release']],
-               'samples':{},'last':119,'poses':True}
+        shift=round(26.06*a.fps)
+        trace={'input': [[4,True,'title'],[9,False,'go'],[shift+87,True,'stop'],[shift+101,False,'release']],
+               'samples':{},'last':shift+119,'poses':True,'shift':shift}
     else:
         trace=json.loads(subprocess.check_output(argv,text=True).strip().splitlines()[-1])
     trace['touch']=a.mobile

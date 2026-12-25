@@ -56,11 +56,16 @@ func _init():
 			if restart not in seen:
 				frames[str(now)]=restart
 				seen.append(restart)
+		if r.phone.page!="" and r.phone.age>.57 and r.phone.page in ["read","reply","meeting","unread","home","unknown"]:
+			var chat:="chat_%s_%d"%[r.phone.page,r.phone.index]
+			if chat not in seen:
+				frames[str(now)]=chat
+				seen.append(chat)
 		for mark in [520,1680,1860,2070,2240,2460,2920,4860,5890,6910,7430,8460,8820,9460,11166,12570,13220,13716,14200,15100,16244,17020,18110,19790,21250,22950,23100,25650,27000,28550,29750,30100,31200,31700,33120,35000,36850]:
 			if r.x>=mark and not seen.has(mark):
 				frames[str(now)]="x%05d"%mark
 				seen.append(mark)
-		for pair in [[Run.Action.BYE,1.85],[Run.Action.BAR_EXIT,.55],[Run.Action.BAR_EXIT,1.51],[Run.Action.STALL,2.2],[Run.Action.SEAT,1.4],[Run.Action.SEAT,4.4],[Run.Action.SEAT,6.4],[Run.Action.SEAT,7.9],[Run.Action.SEAT,14.3],[Run.Action.CHASE,6.28],[Run.Action.BATH,2.12],[Run.Action.BATH,4.46],[Run.Action.VANITY,1.01],[Run.Action.VANITY,3.41]]:
+		for pair in [[Run.Action.BYE,1.85],[Run.Action.BAR_EXIT,.55],[Run.Action.BAR_EXIT,1.51],[Run.Action.STALL,2.2],[Run.Action.SEAT,1.4],[Run.Action.SEAT,4.4],[Run.Action.SEAT,6.4],[Run.Action.SEAT,7.9],[Run.Action.SEAT,14.3],[Run.Action.CHASE,6.28],[Run.Action.DINNER,6.26],[Run.Action.BATH,2.12],[Run.Action.BATH,4.46],[Run.Action.VANITY,1.01],[Run.Action.VANITY,3.41]]:
 			var marker:="%s_%d"%[Run.Action.keys()[pair[0]],roundi(pair[1]*100)]
 			if r.action==pair[0] and r.age>=pair[1] and marker not in seen:
 				frames[str(now)]=marker
@@ -75,7 +80,11 @@ func _init():
 		frames[str(now+rate*2)]="wake"
 		frames[str(now+rate*5)]="drink"
 		# Wait until the first interactive greeting is stable.
-		now+=rate*9
+		now+=rate*roundi(9+Run.Thoughts.REPRISE)
+	else:
+		frames[str(now+rate*5)]="messages"
+		frames[str(now+rate*7)]="tomorrow"
+		now+=rate*roundi(Run.EPILOGUE)
 	frames[str(now+rate*5)]="again" if quick else "LIGHT"
 	print(JSON.stringify({"fps":rate,"input":edges,"samples":frames,"last":now+rate*5}))
 	quit()

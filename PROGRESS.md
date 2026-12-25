@@ -1,5 +1,10 @@
 # 『女装ハッテン場からの脱出 〜Escape from Cruising〜』開発記録
 
+## 既読と二周目
+
+- 本体 73e2922。歩行速度、再加速、罠の猶予は維持。バーの会話、[食事の回想](docs/unread/dinner.webp)、扉の先に時間を配分した。鍵ありの検査経路は約5分。通知と字幕の内容は [DIALOGUE](DIALOGUE.md) に収録。
+- Godot 4.8 の qa/check.py と qa/subtitles.py が成功。両順の選択で鍵なしから二周目の鍵ありまで、8回の失敗と再開、座り直し、歩行と停止を確認。qa/inbox_shots.gd の連続画面、映画館からホテルの動画を確認。最後の手の向きと位置を修正。[二周目の駅](docs/unread/wave.webp)
+
 ## バーの一枚絵と背景のつなぎ目を公開
 
 - 開発ブランチ `enhancement/continuous-backdrops` の 135f4c0 を [GitHub Pages](https://yukinooooooosan.github.io/escape-from-cussing/?v=135f4c0) に反映。配信コミットは `gh-pages` の abc998a。main はそのまま。

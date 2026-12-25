@@ -101,8 +101,8 @@ func test():
 		if r.beat("bench").t>=0 and not r.beat("bench").spent:await series("bench",r.beat("bench").t,[.01,.14,.29,.47,.61,.81,1.19,1.42,1.74,2.17])
 		if r.beat("gaze").t>=0 and not r.beat("gaze").spent:await series("gaze",r.beat("gaze").t,[.13,.64,1.10,1.62,2.02,2.52])
 		if r.mode==Run.Mode.LIGHT:
-			await series("LIGHT",r.mode_time,[.04,.89,2.50,6.91])
-			if r.mode_time>=7:break
+			await series("LIGHT",r.mode_time,[.04,.89,2.50,5.82,7.66,11.5,15.91])
+			if r.mode_time>=Run.EPILOGUE+7:break
 		if r.mode in [Run.Mode.HIT,Run.Mode.LOST]:
 			printerr("Unexpected ",r.cause," after ",prefix," ",r.x)
 			quit(1)

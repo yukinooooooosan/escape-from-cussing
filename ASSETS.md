@@ -1,5 +1,10 @@
 # 素材台帳
 
+## 通知と食後のテーブル
+
+- game/art/back/izakaya.webp はこの版のために画像生成した日本の居酒屋の食卓。1672×941、Keep。inbox.gd で光とカメラを制御。[使用画面](docs/unread/dinner.webp)
+- 吹き出しと端末は図形描画。着信は既存の pulse を小さく再生。新規の外部音声、実在の連絡先、端末連携はない。mincho.otf と inscription.otf は tools/typeface.py で再構成。
+
 ## 繁華街から帰り道の境界
 
 新規画像は使用していない。pavement.gd で既存背景の舗装を切り出し、bridge.png の下端を地面に沿わせる。以前の橋に重ねていた tread.png は原本を残し、Web と Linux への出力を除外。客席は seat.png、トイレの角は partition.png、出入口の陰影は grad.png と glow.png を共用する。

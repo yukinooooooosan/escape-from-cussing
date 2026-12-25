@@ -25,7 +25,7 @@ def check():
     for title, hint in hints.values():
         assert '| ' + title + ' | ' + hint + ' |' in inventory, (title, hint)
     visible = []
-    for name in ('dialogue.gd', 'cards.gd', *sorted((SCRIPTS/'encounters').glob('*.gd'))):
+    for name in ('dialogue.gd', 'cards.gd', 'messages.gd', 'inbox.gd', *sorted((SCRIPTS/'encounters').glob('*.gd'))):
         src = (SCRIPTS / name).read_text(encoding='utf8')
         visible.extend(s for s in re.findall(r'"([^"\n]+)"', src) if not s.isascii())
     assert not set(v for v in visible if v not in inventory), [v for v in visible if v not in inventory]

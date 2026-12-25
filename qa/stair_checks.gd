@@ -60,7 +60,7 @@ func walk(rate:int,pause:float):
 		if r.hawk_age>=0:break
 	verify(cues.get("close")==1 and cues.get("bell")==1,"one door")
 	verify(steps.size()==8 and planted>0,"eight treads")
-	verify(lines==["makeup","waste","short","hello"],"missed cue "+str(lines))
+	verify(lines==["waste","wrong","short","hello"],"missed cue "+str(lines))
 	if pause>2900:print(rate," Hz, seconds to call ",r.clock," | ",cues)
 	a.free()
 	cases+=1

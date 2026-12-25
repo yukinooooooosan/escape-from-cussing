@@ -81,7 +81,7 @@ func _physics_process(_delta:float) -> bool:
 		Run.Mode.DREAM:
 			if r.mode_time>6.2:finish(0)
 		Run.Mode.LIGHT:
-			if r.mode_time>6.3:
+			if r.mode_time>Run.EPILOGUE+6.3:
 				print("Complete ",Run.Mode.keys()[r.mode]," ",presses-(1 if play_from==0 else 0)," presses, ",r.alive_time," s")
 				finish(0)
 	if action!=btn:

@@ -93,7 +93,7 @@ func stall():
 			var ok:bool=frames>=231
 			r.tick(DT,false)
 			check(r.mode==(Run.Mode.WALK if ok else Run.Mode.HIT),"stall %d"%frames)
-			check(Text.line(r)=="" and Text.guide(r)=="","stall speech cleared")
+			check(r.speech==("gone" if frames==232 else "") and Text.guide(r)=="","keep safe breath across release")
 			if ok:
 				for i in 110:r.tick(DT,false)
 				check(r.dress==Run.WEAR_OFFICE and r.handoff and r.x>Run.STALL_END,"leave in office clothes")

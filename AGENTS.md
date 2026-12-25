@@ -1,6 +1,6 @@
 # 制作を再開する人へ
 
-現在の作業ブランチは `enhancement/continuous-backdrops`（enhancement/sumire-panorama の 691a75c から分岐）。路面は pavement.gd、バーの一枚絵は sumire.gd。背景の[新旧比較](docs/PASSAGES.md)は qa/joins.gd、遮蔽物の検査は qa/occlusion.gd で再現。階段の検査は qa/stair_checks.gd、画面は docs/stairs/。Pages はすみれの一枚絵と背景のつなぎ目を含む 135f4c0（gh-pages の abc998a）。再着席の検査は qa/windows.gd と qa/input.gd、連続画面は qa/reseat_shots.gd。選択肢は thoughts.gd、文言は dialogue.gd、表示は cards.gd。周回確認は qa/choices.gd と qa/choice_shots.gd、画像は docs/choices/。速度と再加速の検査は qa/windows.gd。前版の実画面は docs/late/。B案の顔の形はそのまま使う。横顔・斜め顔のマスクは tools/tokyo.py。アニメーションの進捗は PROGRESS.md 冒頭、実画面は docs/animation/。前版は [東京版](docs/TOKYO.md)、ギミックは [役割別の登録](docs/ENCOUNTERS.md) を先に確認。前版のログと区別する。
+現在の作業ブランチは `enhancement/unread`（enhancement/continuous-backdrops の 2bbed97 から分岐）。路面は pavement.gd、バーの一枚絵は sumire.gd。背景の[新旧比較](docs/PASSAGES.md)は qa/joins.gd、遮蔽物の検査は qa/occlusion.gd で再現。階段の検査は qa/stair_checks.gd、画面は docs/stairs/。今回のゲーム本体は 73e2922。通知の内容と時計は messages.gd、描画と食事の回想は inbox.gd。qa/inbox_shots.gd で二夜分の画面を採取。再着席の検査は qa/windows.gd と qa/input.gd、連続画面は qa/reseat_shots.gd。選択肢は thoughts.gd、文言は dialogue.gd、表示は cards.gd。周回確認は qa/choices.gd と qa/choice_shots.gd、画像は docs/choices/。速度と再加速の検査は qa/windows.gd。前版の実画面は docs/late/。B案の顔の形はそのまま使う。横顔・斜め顔のマスクは tools/tokyo.py。アニメーションの進捗は PROGRESS.md 冒頭、実画面は docs/animation/。前版は [東京版](docs/TOKYO.md)、ギミックは [役割別の登録](docs/ENCOUNTERS.md) を先に確認。前版のログと区別する。
 
 1. [README](README.md)、[PROGRESS](PROGRESS.md)、[KNOWN_ISSUES](KNOWN_ISSUES.md) を読んでから、[検証結果](docs/VERIFICATION.md)、[DESIGN](DESIGN.md)、[DIALOGUE](DIALOGUE.md)、[ASSETS](ASSETS.md)、[検証手順](docs/TESTS.md) を確認する。
 2. `git status --short --branch` で手元の変更を確認する。進捗と残る制約を更新し、復元可能な節目をコミットする。過去の版の確認には別の作業ツリーを使う。
@@ -12,5 +12,5 @@
 7. `python3 qa/check.py --import-project` が新規環境での基本検査。描画を変えた場合は `qa/gallery.gd`、`qa/movie.gd` と Web 書き出しで評価する。静止画の比較基準は `docs/screens`。意図しない差を消すために比較基準を先に更新しない。
 8. 台詞を変えたら DIALOGUE.md と書体のサブセットを更新し、`python3 qa/subtitles.py` で照合する。背景は `Keep` と `art/back/*.webp` のエクスポートフィルターを両方維持する。画や音の再加工は作業用コピーで行う。
 9. 公開版の保存先は `yukinooooooosan/escape-from-cussing`。東京版のソースは revision/tokyo、公開用の Web 出力は gh-pages にある。配布 ZIP から再開する場合は別の作業用コピーで続ける。明示的な追加指示があるまでローカルのみ。push、Pages変更、外部公開、有料契約、破壊的更新はしない。build/、outputs/、未加工の資料や音源継続用データをコミットしない。
-10. 最新の順路は **女装バー → 繁華街 → 夜桜の公園 → 公衆トイレ → 成人映画館 → ラブホテル → 女装サロン → 郊外の駅 → 終電 → 帰り道 → 暗闇と光**。サロンには白いローブで入り、鏡台で冒頭の私服に戻る。最初の「またね」と最後の呼びかけが対応する。映画館で鍵を受け取ると白地のタイトルへ。鍵がなければ手に捕まり、友人の声で目覚める。Mode.DREAM から開幕の Mode.WALK へ自動で戻る。
+10. 最新の順路は **女装バー → 繁華街 → 夜桜の公園 → 公衆トイレ → 成人映画館 → 食事の回想 → ラブホテル → 女装サロン → 郊外の駅 → 終電 → 帰り道 → 暗闇と光**。サロンには白いローブで入り、鏡台で冒頭の私服に戻る。最初の「またね」と最後の呼びかけが対応する。映画館で鍵を受け取ると朝の通知を経て白地のタイトルへ。鍵がなければ手に捕まり、友人の声で目覚める。Mode.DREAM から開幕の Mode.WALK へ自動で戻る。
 11. 追試は `docs/revision/` の記録と比較。旧版の実画面と検査は `docs/legacy/` に保管している。Web の照合で使う `docs/screens/bye.webp` と `light.webp` を自動で更新しない。

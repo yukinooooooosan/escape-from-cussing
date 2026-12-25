@@ -20,26 +20,39 @@ func _init():
 			var park:bool=turn and r.x>8460 and r.x<8715 and not r.thoughts.watched_pair
 			r.tick(1./60.,park or Controls.hold(r,15.8 if loop else 7.94,.35,"",turn))
 			var n:=int(r.thoughts.again)
+			if r.phone.page!="":
+				var msg:=r.phone
+				var page:Array=Run.Phone.PAGES[msg.page]
+				log[n]["msg_"+page[2+msg.index*2]]=true
+			if r.action==Run.Action.BATH and r.absent():check(r.speech=="" and r.phone.page=="","silence at vacancy")
+			if r.action==Run.Action.SEAT:check(r.phone.page=="","no phone over the film")
 			if r.speech!="":log[n][r.speech]=true
 			if r.thoughts.question!="":log[n][r.thoughts.question]=true
 			if r.action==Run.Action.SEAT and r.age>=Run.Marks.DOOR_FILM:
 				check(r.thoughts.question=="" and r.speech=="","silent door and key")
 			if r.action==Run.Action.CHASE:check(r.thoughts.question=="","last call")
-			if r.mode==Run.Mode.LIGHT:break
+			if r.mode==Run.Mode.LIGHT and r.mode_time>=Run.EPILOGUE:break
 		check(r.mode==Run.Mode.LIGHT and r.memory.has_key,"second night with key")
 		check(r.thoughts.last_pair==yes and r.thoughts.last_answer==yes and abs(r.thoughts.last_exit-7.94)<.02,"last night")
 		for n in 2:
 			var turned:bool=yes!=(n==1)
-			var expected:=["textme","pair","platform","film","doubt","echo","wait_guest","dent","lied","sorry"]
-			expected.append_array(["makeup","street","message","age"] if n==0 else ["dream","sent","fresh","repeat" if yes else "missed","seen","after"])
-			var shown:=["sister","what","wish","kiss","lipstick","stopped","aboard"]
-			var hidden:=["voice","oh","nearby","rubber","laugh","go","search"]
+			var expected:=["textme","pair","film","doubt","echo","lied","sorry","msg_out","msg_excuse",
+				"msg_see","msg_thank","msg_home","msg_week","msg_still","msg_wait","msg_eat","wave"]
+			if n==0:
+				expected.append_array(["makeup","street","age","wait_guest","platform","treat","sometimes","msg_mirror","lose_face","invite"])
+				check("msg_meet" not in log[n],"no late reply on a dream")
+			else:
+				expected.append_array(["dream","sent","fresh","repeat" if yes else "missed","seen","after","other","soon","again_platform","msg_busy","msg_awake","msg_meet"])
+				check("msg_mirror" not in log[n],"second mirror answers with a wave")
+			var shown:=["sister","what","wish" if n==0 else "staring","still","over","stopped" if n==0 else "polite","aboard"]
+			var hidden:=["voice","oh","nearby","rubber","laugh","bring","go","search"]
 			expected.append_array(shown if turned else hidden)
 			for id in expected:check(id in log[n],"missing "+id+" night "+str(n))
 			for id in (hidden if turned else shown):check(id not in log[n],"wrong branch "+id)
 		r.checkpoint=Run.ABOARD
 		r.retry()
 		check(r.thoughts.again and r.thoughts.watched_pair!=yes and r.gaze_side!=yes and r.memory.answered!=yes,"retry on train")
+		check(r.phone.page=="","no late reply after retry")
 		r.checkpoint=7300
 		r.retry()
 		check(r.thoughts.last_pair==yes and not r.thoughts.watched_pair and not r.gaze_side and r.thoughts.question=="","retry before pair")
