@@ -1,5 +1,11 @@
 # 『女装ハッテン場からの脱出 〜Escape from Cruising〜』開発記録
 
+## 公園の二人　enhancement/park-duet
+
+公開版の記録 5d68439 から分岐したローカル作業。最初のベンチを過ぎた桜の右に、抱き合う成人の二人を配置。幹の左では腰と手元が隠れたため、位置と描画順を調整した。背景の演技に当たり判定や台詞はない。ゲーム内の時計で4.8秒の動きを繰り返し、主人公が止まっても二人は動く。
+
+`TEST_OUT=/tmp/duet godot --path game --script "$PWD/qa/duet.gd" -- --movie` で、表示可能な環境に公園と単体の透過連番を出力できる。通常の静止画確認は `--movie` を外す。`qa/windows.gd` のタイミング検査587件を通過。Web版は Chromium の844×390タッチ再生でタイトルから二人の前を通り過ぎるまで確認。実機と全編は今回未確認。
+
 ## 映画館と終幕　enhancement/cinema-key
 
 アニメーション改修版 a19567d から分岐。ec51344 で正面上映と鍵、12fdc8c で追跡と扉、92a54e6 で鍵なしの捕獲とバーでの目覚めを実装。ソース ade7dd2 を GitHub に push し、gh-pages の 1c23b30 で[今回の版を公開](https://yukinooooooosan.github.io/escape-from-cussing/?v=ade7dd2)。[Pages のビルド](https://github.com/yukinooooooosan/escape-from-cussing/actions/runs/51760908043)が成功。通常 URL と版番号付き URL の HTML、版番号付き PCK が配信元のファイルと一致。公開 URL で Chromium 154（844×390 相当）の起動、長押し、複数指の離し、画面回転とタブ切り替え後の一時停止・再開を確認。

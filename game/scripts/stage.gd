@@ -6,6 +6,7 @@ const Run=preload("res://scripts/journey.gd")
 const A=preload("res://scripts/actor.gd")
 const S=preload("res://scripts/stranger.gd")
 const BENCH:=Run.BENCH
+const Duet=preload("res://scripts/park_duet.gd")
 const Plates=preload("res://scripts/plates.gd")
 const WALLS:=[
 	"bar","foyer","alley","crossing","konbini",
@@ -398,6 +399,7 @@ func park():
 	for x in [7200,8480,9760,11040]:
 		if on_screen(x):
 			sprite(props.trunk,Vector2(x-20,580),Vector2(360,681),Vector2(.44,1),.045,Color("77767b"))
+	if on_screen(Duet.X,104.):Duet.park(self,now)
 	if on_screen(6000):
 		glow(Vector2(6000,321),Vector2(391,438),Color(.65,.85,1,.13*power))
 		glow(Vector2(6000,619),Vector2(367,137),Color(.6,.79,1,.13*power))
