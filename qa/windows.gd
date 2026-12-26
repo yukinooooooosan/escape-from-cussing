@@ -30,11 +30,12 @@ func timed(kind:String,offset:float,hold:float)->bool:
 
 func bath():
 	for cycle in [0,1,5]:
-		for tick in [1,156,260,261,262,430,431,432,467]:
+		for tick in [1,156,388,389,390,558,559,560,595]:
 			var r:=Run.new()
 			r.begin(Run.BATH)
-			for i in tick+cycle*468:r.tick(DT,true)
-			var ok:bool=tick>=261 and tick<=430
+			for i in tick+cycle*596:r.tick(DT,true)
+			var phase:=fposmod((tick+cycle*596)*DT,9.93)
+			var ok:bool=phase>=6.48 and phase<9.31
 			check(r.bed_empty()==ok and r.absent()==ok,"bed %d,%d before release"%[cycle,tick])
 			r.tick(DT,false)
 			check(r.mode==(Run.Mode.WALK if ok else Run.Mode.HIT),"bath %d,%d"%[cycle,tick])
@@ -93,7 +94,7 @@ func stall():
 			var ok:bool=frames>=231
 			r.tick(DT,false)
 			check(r.mode==(Run.Mode.WALK if ok else Run.Mode.HIT),"stall %d"%frames)
-			check(r.speech==("gone" if frames==232 else "") and Text.guide(r)=="","keep safe breath across release")
+			check(r.speech=="" and Text.guide(r)=="","quiet release")
 			if ok:
 				for i in 110:r.tick(DT,false)
 				check(r.dress==Run.WEAR_OFFICE and r.handoff and r.x>Run.STALL_END,"leave in office clothes")
@@ -114,7 +115,7 @@ func cinema():
 		check((r.mode==Run.Mode.WALK)==holds,"cinema timer %d"%frames)
 		check(r.audience_stare()==0,"no stare while seated or on capture")
 		if frames<122:
-			check(r.speech==("stand" if frames<=74 else ""),"seat cue then silence before the film")
+			check(r.speech=="" and Text.guide(r)=="指を離して席を立つ","seat cue then silence before the film")
 		r.tick(DT,false)
 		check(not r.memory.has_key and r.left_seat<0,"no reward on a tentative lift")
 		for k in 30:r.tick(DT,false)
@@ -258,9 +259,9 @@ func assistance():
 		for i in 140:
 			r.tick(DT,false)
 			if r.waiting():break
-		check(r.waiting() and r.speech==("stand" if mark==Run.SEAT else "water"),"arrival cue")
+		check(r.waiting() and r.speech==("" if mark==Run.SEAT else "water"),"arrival cue")
 		for i in 73:r.tick(DT,false)
-		check(Text.guide(r)=="" and r.speech==("stand" if mark==Run.SEAT else ""),"no repeated arrival cue")
+		check(Text.guide(r)=="" and r.speech=="","no repeated arrival cue")
 		for i in 64:r.tick(DT,false)
 		check(Text.line(r)=="" and Text.guide(r)!="","instructions after waiting")
 	var r:=Run.new()
@@ -285,12 +286,12 @@ func footsteps():
 			if r.no_bag and took<0:took=tick-84
 			if r.action==A.CHASE:break
 		check(clicks>2 and r.mode==Run.Mode.WALK and r.action==A.CHASE,"audible echo and clear path")
-		check(r.no_bag==(watch==264) and r.memory.stolen==r.no_bag,"only sustained gaze loses bag")
-		if watch==264:check(took>136 and took<197,"time to let go before contact")
+		check(not r.no_bag and r.memory.stolen==r.no_bag,"bag stays on her shoulder")
+		check(took<0,"no visible pursuer")
 		for tick in 160:r.tick(DT,tick>55)
 		check(r.cause=="hands","last turn")
 		r.retry()
-		check(r.x==31660 and r.no_bag==(watch==264),"last checkpoint keeps bag choice")
+		check(r.x==31660 and not r.no_bag,"last checkpoint keeps bag choice")
 		r.begin()
 		check(not r.no_bag and not r.memory.stolen and not r.echo.present(),"no leakage into next run")
 

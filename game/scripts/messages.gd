@@ -1,13 +1,12 @@
 extends RefCounted
 ## Only incoming messages become bubbles. Reopening the phone shows
 ## a quiet read receipt even when the last reply is hours old.
-const RECEIPTS:={"read":"既読　19:08","check":"既読　19:08","online":"オンライン　　既読　19:08"}
-const STAMPS:={"old":"三週間前","thank":"未読"}
+const RECEIPTS:={"read":"既読　19:08","check":"既読　19:08"}
+const STAMPS:={"thank":"未読"}
 const TEXT:={
-	"invite":"今日も出てますか？",
+	"invite":"今日、会えたりします？",
 	"old":"またご飯、行きませんか？",
 	"work":"いえいえ、／お忙しいのにすみません",
-	"now":"今から会えませんか？",
 	"clothes":"今日、どんな格好ですか？",
 	"suit":"前に着てた紺のスーツ、／似合ってましたよね",
 	"cinema":"いつもの映画館にいます",
@@ -15,7 +14,6 @@ const TEXT:={
 	"see":"見えてますよ",
 	"front":"もう少し前です",
 	"there":"そこです",
-	"leaving":"もう出ちゃうんですか？",
 	"dinner":"いつものとこで、ご飯どうですか？",
 	"yesterday":"この前はありがとうございました",
 	"offend":"何か気に障ることしましたか？",
@@ -23,31 +21,40 @@ const TEXT:={
 	"week":"よかった！　また来週ね",
 	"still":"まだ、いますか？",
 	"busy":"最近、会えなくて寂しいです",
-	"meet":"また会いたいです"
+	"meet":"また会いたいです",
+	"uniform":"セーラー服、可愛かったよね",
+	"office":"紺のスーツも似合ってたよ",
+	"now_wear":"やっぱり今の格好が一番好きかな",
+	"call_out":"あのとき、声かければよかった？",
+	"saw_me":"私のこと、見たよね？",
+	"met":"目、合ったね",
+	"knew":"気づいてるよね",
+	"cute":"今日も可愛いね",
+	"where_now":"今どこですか？"
 }
 # Lifetime in seconds. Then bubble IDs, separated by arrival offsets.
 const PAGES:={
 	"read":[6.1],
 	"check":[2.55],
-	"online":[2.22],
 	"invite":[3.26,"invite"],
 	"reply":[3.16,"old"],
 	"work":[2.54,"work"],
-	"date":[2.85,"now"],
 	"wear":[3.1,"clothes"],
 	"suit":[3.62,"suit"],
 	"where":[3.1,"cinema"],
 	"eta":[2.61,"eta"],
 	"meeting":[2.12,"see"],
 	"chair":[2.77,"front",1.51,"there"],
-	"exit":[2.53,"leaving"],
 	"dinner":[2.83,"dinner"],
 	"yesterday":[2.61,"yesterday"],
 	"sorry":[2.65,"offend"],
 	"unread":[2.65,"thank"],
 	"week":[2.86,"week"],
-	"unknown":[2.94,"still"],
-	"late":[5.6,"busy",2.65,"meet"]
+	"outfits":[5.72,"uniform",1.68,"office",3.33,"now_wear"],
+	"remember":[3.35,"call_out",1.46,"saw_me"],
+	"met":[2.1,"met"],
+	"knew":[2.1,"knew"],
+	"crowd":[4.48,"cute",.94,"meet",1.91,"where_now",2.93,"still"]
 }
 var page:=""
 var elapsed:=0.
@@ -69,7 +76,7 @@ func tick(r,dt:float):
 	if next<data.size() and elapsed>=data[next]:
 		index+=1
 		age=0.
-	if age==0. and not history and page not in RECEIPTS:
+	if age==0. and (page!="outfits" or index==0) and not history and page not in RECEIPTS:
 		r.cue("pulse",r.x,-11.)
 	elapsed+=dt
 	age+=dt

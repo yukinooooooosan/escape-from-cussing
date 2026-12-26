@@ -403,12 +403,21 @@ func draw_leg(i: int) -> void:
 		var across: float = radii[j]*smoothstep(-0.18,0.11,t)
 		points.append(mid+side*(offset-across))
 		points.append(mid+side*(offset+across))
-		if dress==1 and j<=11: tones=Color("dfc0ad") if i==0 else Color("9d877e")
-		if dress==1 and j>11: tones=Color("888699") if i==0 else Color("625f75")
-		if dress==3: tones=Color("dcb9a5") if i==0 else Color("b39287")
+		if dress in [1,3]: tones=Color("dcb9a5") if i==0 else Color("b39287")
 		colors.append(tones*Color("a09398"))
 		colors.append(tones*(1.0+edge_light*0.20))
-	strip(parts.calf if dress==3 else parts.silk,points,colors)
+	strip(parts.calf if dress in [1,3] else parts.silk,points,colors)
+	if dress==1:
+		var sock:=points.slice(22)
+		var navy:=Color("353546") if i==0 else Color("262331")
+		var shade:=PackedColorArray()
+		for j in sock.size():
+			var rim:=1.09 if j<4 else 1.038
+			sock[j]=sock[j^1].lerp(sock[j],rim)
+			shade.append(navy*(.76 if j%2==0 else 1.4))
+		strip(parts.calf,sock,shade)
+		draw_line(sock[0],sock[1],navy.darkened(.37),4.,true)
+		draw_line(sock[0]+v*4.,sock[1]+v*4.,navy.lightened(.064),1.6,true)
 	draw_polyline(edge(points,1,2),Color(0.73,0.45,0.32,0.10+edge_light*0.26),0.98,true)
 	var shoe: String=["pump","shoe","pump","slipper"][dress]
 	var shoe_h:float=[40.0,31.0,40.0,26.0][dress]
@@ -542,7 +551,7 @@ func draw_skirt() -> void:
 	var in_front := maxf(knee_r.x,knee_l.x)
 	var push := maxf(in_front-33.0,0)*0.84 + 9.0*m.crouch
 	push*=1.-gait.hips_away
-	var size_y := float([184,188,183,219][dress]) - 39.0*m.crouch - 0.13*push
+	var size_y := float([184,139,183,219][dress]) - 39.0*m.crouch - 0.13*push
 	var wave := sin(2.0*gait.cycle+0.8)
 	var close_cut:=dress==2 or dress==3
 	var gait_load:=m.walk*(1.-sit)*(1.-sprint)*(1.-rear)
@@ -550,7 +559,7 @@ func draw_skirt() -> void:
 	for j in 13:
 		var t := j/12.0
 		var bend := t*t*(2-t)
-		var width := lerpf(168.0+(21.0 if pleats else 0.0)+12.0*m.waist,135.0+0.53*span+7.0*m.waist+0.39*push,bend)
+		var width := lerpf(168.0+(11.0 if pleats else 0.0)+12.0*m.waist,135.0+0.53*span+7.0*m.waist+0.39*push,bend)
 		if dress>=2:
 			width=lerpf((88.0 if dress==2 else 107.0)+25*m.waist, (89.0 if dress==2 else 112.0)+span*.5+push*.38,bend)+13.0*sin(t*PI)
 		if gait.hips_away>0.:

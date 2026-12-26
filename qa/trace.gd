@@ -56,7 +56,7 @@ func _init():
 			if restart not in seen:
 				frames[str(now)]=restart
 				seen.append(restart)
-		if r.phone.page!="" and r.phone.age>.57 and r.phone.page in ["read","reply","meeting","unread","week","unknown"]:
+		if r.phone.page!="" and r.phone.age>.57 and r.phone.page in ["read","reply","meeting","unread","week","outfits","crowd"]:
 			var chat:="chat_%s_%d"%[r.phone.page,r.phone.index]
 			if chat not in seen:
 				frames[str(now)]=chat
@@ -65,7 +65,7 @@ func _init():
 			if r.x>=mark and not seen.has(mark):
 				frames[str(now)]="x%05d"%mark
 				seen.append(mark)
-		for pair in [[Run.Action.BYE,1.85],[Run.Action.BAR_EXIT,.55],[Run.Action.BAR_EXIT,1.51],[Run.Action.STALL,2.2],[Run.Action.SEAT,1.4],[Run.Action.SEAT,4.4],[Run.Action.SEAT,6.4],[Run.Action.SEAT,7.9],[Run.Action.SEAT,14.3],[Run.Action.CHASE,6.28],[Run.Action.DINNER,6.26],[Run.Action.BATH,2.12],[Run.Action.BATH,4.46],[Run.Action.VANITY,1.01],[Run.Action.VANITY,3.41]]:
+		for pair in [[Run.Action.BYE,1.85],[Run.Action.BAR_EXIT,.55],[Run.Action.BAR_EXIT,1.51],[Run.Action.STALL,2.2],[Run.Action.SEAT,1.4],[Run.Action.SEAT,4.4],[Run.Action.SEAT,6.4],[Run.Action.SEAT,7.9],[Run.Action.SEAT,14.3],[Run.Action.CHASE,6.28],[Run.Action.DINNER,6.26],[Run.Action.BATH,2.12],[Run.Action.BATH,6.67],[Run.Action.VANITY,1.01],[Run.Action.VANITY,3.41]]:
 			var marker:="%s_%d"%[Run.Action.keys()[pair[0]],roundi(pair[1]*100)]
 			if r.action==pair[0] and r.age>=pair[1] and marker not in seen:
 				frames[str(now)]=marker

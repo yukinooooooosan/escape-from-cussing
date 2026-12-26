@@ -372,7 +372,6 @@ func finale():
 		# reach all the way to the shoulder, then lower one by one.
 		var lost:=run.lunge()
 		var hesitation:=run.motion.look*(1-lost)
-		var hush:=run.reprise()*(1-lost)*(1-hesitation*.6)
 		if run.mode==Run.Mode.LOST:lost=1
 		for i in 27:
 			var z:=fposmod(i*.618+.337,1)
@@ -400,10 +399,6 @@ func finale():
 			# Even the longest fingers stop short of her clothes on a
 			# successful run. Only turning back can close this gap.
 			var reach:=minf(x-127,cx-244+before*(close+244))
-			# Leave an opening the size of the bar stool, then close
-			# ranks again. A half-turn draws the fingertips towards her.
-			var opening:=hush*(1-smoothstep(256,386,absf(line_y-398)))
-			reach=lerpf(reach,cx-126+184*z,opening)
 			reach+=hesitation*(92+49*surge)
 			var end_x:=reach+lost*(341+232*z)-drop*(643+192*z)
 			var tip:=Vector2(end_x,line_y+251*drop+47*slack)
@@ -412,7 +407,7 @@ func finale():
 			var w:=411+minf(291,maxf(0,end_x-cx-232))+81*z
 			var orbit:=smoothstep(3.36,5.69,age)
 			var hook:=Vector2(cx+64+fposmod(i*90.7,419)+72*surge+90*hesitation,409.+fposmod(i*117.4,272)-54*surge)
-			hook.x-=opening*314.+drop*583.
+			hook.x-=drop*583.
 			hook.y+=drop*273.+lost*(-162.)
 			hook.x+=lost*(294.+136*z)
 			tip=tip.lerp(hook,orbit)

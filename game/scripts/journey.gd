@@ -14,6 +14,8 @@ const Action=Slots.Action
 var slots:Slots
 const Memory=preload("res://scripts/encounters/memory.gd")
 const Thoughts=preload("res://scripts/thoughts.gd")
+const Lobby=preload("res://scripts/encounters/lobby.gd")
+var lobby:=Lobby.new()
 const Phone=preload("res://scripts/messages.gd")
 var phone:=Phone.new()
 var thoughts:=Thoughts.new()
@@ -170,6 +172,7 @@ func title():
 func begin(at:=0.0):
 	returned=false
 	phone=Phone.new()
+	lobby=Lobby.new(at)
 	thoughts=Thoughts.new()
 	memory=Memory.new()
 	echo=slots.footfalls.new()
@@ -298,6 +301,7 @@ func footing()->float:
 	return T.footing(x)
 
 func speed()->float:
+	if lobby.active(x) and x<Lobby.PANEL:return 80.
 	if x>=T.LANDING and x<T.BOTTOM+130:
 		var descent:=smoothstep(T.FIRST-95,T.FIRST,x)*(1.-smoothstep(T.BOTTOM,T.BOTTOM+130,x))
 		return lerpf(193.2,94.,descent)
@@ -355,13 +359,13 @@ func start_action(kind:Action,first_tick:=0.0):
 	entry_x=x
 	age=first_tick
 	out_time=-1
-	if not ((kind==Action.SEAT and speech=="stand") or (kind==Action.BATH and speech=="water")):speech=""
+	if not (kind==Action.BATH and speech=="water"):speech=""
 	triggered[kind]=true
 	if kind in [Action.SEAT,Action.BATH,Action.STALL,Action.CHASE]:phone.page=""
 
 func depart():
 	out_time=0
-	if speech!="gone":speech=""
+	speech=""
 
 func finish():
 	action=Action.FREE
@@ -542,8 +546,6 @@ func tick(dt:float,hold:bool):
 	if mode not in [Mode.WALK,Mode.DREAM,Mode.LIGHT]:return
 	phone.tick(self,dt)
 	if mode==Mode.LIGHT:
-		if mode_time>=.42 and once("late_reply"):phone.show("late")
-		if mode_time>=7.25 and once("tomorrow"):cue("cloth",x,-8)
 		return
 	if speech!="":
 		speech_time+=dt
@@ -580,12 +582,17 @@ func tick(dt:float,hold:bool):
 	pulse=move_toward(pulse,0,dt)
 	var use:=hold and not require_up
 	var pushed:=edge and not require_up
-	if action==Action.FREE and pushed: slots.try_enter(self,dt)
+	if action==Action.FREE:
+		if lobby.active(x):lobby.tick(self,dt,use)
+		if pushed:slots.try_enter(self,dt)
+		if x>=31810 and x<CHASE and use and motion.look>=.77:
+			lose("hands")
+			return
 	if action==Action.CHASE: chase(dt,use,pushed)
 	else:
-		var still:=action!=Action.FREE or waiting() or mirror.waiting()
+		var still:=action!=Action.FREE or waiting() or mirror.waiting() or lobby.locked()
 		var turn:=use and (action==Action.FREE or action==Action.BYE)
-		if waiting(): turn=false
+		if waiting() or lobby.locked(): turn=false
 		if action==Action.BYE and out_time>=0: turn=wave_age<.79
 		dress=costume()
 		var duck:=smoothstep(11161,11327,x)*(1-smoothstep(11418,11574,x))
@@ -673,6 +680,7 @@ func cross_at(a:float,b:float)->bool:
 
 func arrival(old:float):
 	thoughts.walk(self,old)
+	if lobby.active(x):lobby.arrive(self,old)
 	if x>21280 and x<22600:mirror.step(self,old)
 	for slot in slots.holds.values(): slot.approach(self,old)
 	# Automatic beats and stop points are clamped to exact world coordinates.
@@ -695,7 +703,7 @@ func arrival(old:float):
 	elif cross_at(old,VANITY):
 		x=VANITY
 		start_action(Action.VANITY)
-		say("bag",1.67)
+		say("bag",2.47)
 	elif cross_at(old,21120):cue("key",20923,-8)
 	elif cross_at(old,22482) and mirror.passed:
 		cue("bell",22560,-6)
@@ -718,7 +726,7 @@ func arrival(old:float):
 	elif cross_at(old,CHASE):
 		x=CHASE
 		start_action(Action.CHASE)
-		blocked_final=pressed
+		blocked_final=pressed and not triggered.has("tempted")
 		cue("cloth",x-320,-4)
 
 func steps_inside(dt:float):
@@ -763,7 +771,7 @@ func special(dt:float,use:bool):
 			if age>=1.49 and once("tube"):cue("buzz",x+ENTRY_PATH.x,-5)
 			if age>=ENTRY_CUT and x==ENTRY_X:
 				x=BASINS
-				if not thoughts.again:say("wide",1.61)
+				say("wide",1.85)
 				last_step=floori(T.phase(footing()))
 			if age>=2.31:finish()
 		Action.STOOL:
@@ -811,27 +819,18 @@ func special(dt:float,use:bool):
 				cue("scrape",x+165,-4)
 			if age>=3.02: finish()
 
-func reprise()->float:
-	return smoothstep(7.4,8.17,age)*(1-smoothstep(9.58,10.41,age))
-
 func chase(dt:float,use:bool,edge:bool):
 	# A touch can be taken back until she actually sees the hands.
 	# On a phone even a press and release between frames arrives as one tick.
 	if not use:blocked_final=false
-	if age<.72 and edge:blocked_final=true
-	chased=use and not blocked_final and age>=.72 and age<LAST_HAND-.0000001
+	if age<.72 and edge and not triggered.has("tempted"):blocked_final=true
+	chased=use and not blocked_final and (age>=.72 or triggered.has("tempted")) and age<LAST_HAND-.0000001
 	motion.tick(dt,chased,T.phase(x)*PI,heels(),0,age>17.81,true)
 	if chased and motion.look>=.77:
 		lose("hands")
 		return
-	if age>=1.16 and once("sister_call"):say("sister_call",1.46)
-	if age>=3.21 and once("meet_call"):say("meet_call",1.57)
-	if age>=5.41 and once("pretty_call"):say("pretty_call",1.68)
-	if age>=7.44 and once("chime"):cue("bell",x-390,-4)
-	if age>=7.9 and once("again"):say("echo",2.39)
-	if age>=10.08 and once("return"):cue("close",x-340,-4)
 	if age>=12.2 and once("lungs"):cue("exhale",x,-3)
-	if age<13 and pulse<=0 and reprise()<.25:
+	if age<13 and pulse<=0:
 		cue("pulse",x-260,-5)
 		pulse=.65
 	var sprint:=running()

@@ -22,9 +22,9 @@ func test():
 			var triggered:=false
 			var released:=false
 			var name:="bath" if bath else "stall"
-			for n in 473:
+			for n in 660:
 				if r.x>=at:triggered=true
-				if r.age>(4.81 if bath else 4.08):released=true
+				if r.age>(Run.Marks.BED_EMPTY+.46 if bath else 4.08):released=true
 				tick(triggered and not released)
 				var frame:=roundi(r.age*60)
 				if triggered and r.action==Run.Action.FREE:

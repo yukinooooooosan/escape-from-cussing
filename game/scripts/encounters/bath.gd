@@ -18,10 +18,9 @@ func advance(r,dt:float,use:bool):
 			var was:bool=r.absent()
 			r.bath_time+=dt
 			var u:float=r.shower_cycle()
-			if r.bath_time>=.49 and r.once("bed"):
-				if not r.thoughts.watched_pair:r.say("bring",1.95)
-				elif not r.thoughts.again:r.say("trouble",1.65)
-			if r.bath_time>=2.15 and r.once("wait_guest"):r.say("soon" if r.thoughts.again else "wait_guest",2.08)
+			if r.bath_time>=.58 and r.once("bed"):r.say("paid",1.91)
+			if r.bath_time>=2.58 and r.once("but"):r.say("trouble",1.44)
+			if r.bath_time>=4.13 and r.once("wait_guest"):r.say("wait_guest",2.17)
 			if old<1.07 and u>=1.07:
 				if r.bath_time>BED_REPEAT:r.cue("knock",BATH+48,-6)
 				else:r.cue("cloth",BATH+618,-4)

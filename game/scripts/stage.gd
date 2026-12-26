@@ -10,6 +10,7 @@ const Sumire=preload("res://scripts/sumire.gd")
 var sumire:=Sumire.new()
 const Hall=preload("res://scripts/stairwell.gd")
 var hall:Hall
+const Visitors=preload("res://scripts/visitors.gd")
 const Duet=preload("res://scripts/park_duet.gd")
 const Plates=preload("res://scripts/plates.gd")
 const WALLS:=[
@@ -24,7 +25,6 @@ const SIGN_FONT=preload("res://ui/inscription.otf")
 var run:Run
 var actor:=A.new()
 var bench_actor:=preload("res://scripts/bench_actor.gd").new()
-var shadow:=preload("res://scripts/other_self.gd").new()
 var carriage:=preload("res://scripts/carriage.gd").new()
 var glass:=preload("res://scripts/looking_glass.gd").new()
 var rooms:=preload("res://scripts/rooms.gd").new()
@@ -76,7 +76,6 @@ func _ready() -> void:
 	add_child(glass)
 	add_child(special)
 	add_child(stranger)
-	add_child(shadow)
 	add_child(backing)
 	backing.draw.connect(masking.behind.bind(backing))
 	add_child(actor)
@@ -257,7 +256,6 @@ func refresh() -> void:
 		actor.fallen*=.48
 		actor.modulate.a*=1-.97*smoothstep(.36,1.13,run.aftershock())
 	actor.act(run)
-	shadow.follow(run,self)
 	population()
 	carriage.show_passengers(run,self)
 	rooms.refresh()
@@ -380,6 +378,7 @@ func _draw() -> void:
 	if plates.has(3) and on_screen(4000,930):Pavement.street(self)
 	if vx>5090 and vx<12000:Pavement.park(self)
 	if vx>27800:Pavement.home(self)
+	if vx>=17440 and vx<18870 and (run.action!=Run.Action.DINNER or run.age>1.):Visitors.lobby(self,run)
 	if hall!=null:
 		if cy<0:
 			# Reflect the top strip into the headroom above the street.
@@ -461,7 +460,7 @@ func park():
 		if on_screen(x):
 			sprite(props.trunk,Vector2(x-20,580),Vector2(360,681),Vector2(.44,1),.045,Color("77767b"))
 	if vx>7750 and on_screen(Duet.X,104.):
-		Duet.park(self,now,smoothstep(7750.,7980.,vx),run.thoughts.last_pair or (run.thoughts.again and run.thoughts.watched_pair))
+		Duet.park(self,now,smoothstep(7750.,7980.,vx),run.thoughts.again,run.thoughts.glance)
 	if on_screen(6000):
 		glow(Vector2(6000,321),Vector2(391,438),Color(.65,.85,1,.13*power))
 		glow(Vector2(6000,619),Vector2(367,137),Color(.6,.79,1,.13*power))
@@ -469,7 +468,7 @@ func park():
 		# The first visitor sits closer to the map, beyond the path.
 		glow(Vector2(6754,554),Vector2(347,24),Color(.02,.026,.04,.85))
 		sprite(props.bench,Vector2(6754,555),Vector2(269,181),Vector2(.5,1),0,Color("9698ac"))
-		reader(6734,565,225)
+		Visitors.watcher(self,vx,now)
 	if on_screen(11954):
 		var t:=fposmod(now*.74,1.0)
 		var y:=441+19*t*t

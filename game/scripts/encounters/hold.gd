@@ -37,7 +37,6 @@ func approach(r,old:float):
 		r.age=0
 		if not line.is_empty() and line!="water":
 			r.say(line,duration)
-			if line=="stand":r.once("seat_line")
 
 func entered(_r):pass
 func missed(_r):pass

@@ -18,7 +18,7 @@ func _init():
 			var loop:=r.thoughts.again
 			var turn:bool=yes!=loop
 			var park:bool=turn and r.x>8460 and r.x<8715 and not r.thoughts.watched_pair
-			r.tick(1./60.,park or Controls.hold(r,15.8 if loop else 7.94,.35,"",turn))
+			r.tick(1./60.,park or (turn and r.thoughts.question=="doubt" and r.thoughts.answer==0) or Controls.hold(r,15.8 if loop else 7.94,.35,"",turn))
 			var n:=int(r.thoughts.again)
 			if r.phone.page!="":
 				var msg:=r.phone
@@ -37,16 +37,16 @@ func _init():
 		check(r.thoughts.last_pair==yes and r.thoughts.last_answer==yes and abs(r.thoughts.last_exit-7.94)<.02,"last night")
 		for n in 2:
 			var turned:bool=yes!=(n==1)
-			var expected:=["textme","pair","film","doubt","echo","lied","sorry","receipt_check","msg_old","msg_work",
+			var expected:=["textme","pair","movie","doubt","echo","lied","who","msg_uniform","msg_office","msg_now_wear","msg_saw_me","msg_meet","cheap","ready","paid","wait_guest","receipt_check","msg_old","msg_work",
 				"msg_see","msg_thank","msg_week","msg_still","msg_cinema","msg_dinner","wave"]
 			if n==0:
 				expected.append_array(["makeup","street","age","wait_guest","platform","treat","sometimes","msg_yesterday","lose_face","invite"])
-				check("msg_meet" not in log[n],"no late reply on a dream")
+				check("msg_busy" not in log[n],"no late reply on a dream")
 			else:
-				expected.append_array(["dream","sent","fresh","repeat" if yes else "missed","seen","after","other","soon","again_platform","msg_busy","msg_meet"])
+				expected.append_array(["dream","sent","fresh","repeat" if yes else "missed","seen","after","again_platform","already"])
 				check("msg_yesterday" not in log[n],"second mirror answers with a wave")
-			var shown:=["sister","what","wish" if n==0 else "staring","still","over","stopped" if n==0 else "polite","aboard"]
-			var hidden:=["voice","oh","nearby","rubber","laugh","bring","go","search"]
+			var shown:=["what","wish" if n==0 else "staring","msg_met"]
+			var hidden:=["oh","nearby","go","msg_knew"]
 			expected.append_array(shown if turned else hidden)
 			for id in expected:check(id in log[n],"missing "+id+" night "+str(n))
 			for id in (hidden if turned else shown):check(id not in log[n],"wrong branch "+id)

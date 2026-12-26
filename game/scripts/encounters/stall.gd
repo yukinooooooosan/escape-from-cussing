@@ -15,7 +15,6 @@ func prompt(r)->String:
 
 func approach(r,old:float):
 	if r.cross_at(old,start-411): r.cue("heavy",STALL)
-	elif r.cross_at(old,start-224): r.say("middle" if r.thoughts.again else "stall",2.65)
 
 func entered(r):
 	r.cue("creak",STALL)
@@ -31,7 +30,6 @@ func advance(r,dt:float,use:bool):
 	if r.age>=.85 and r.once("click"): r.cue("key",STALL)
 	if r.age>=1.73 and r.once("handle"):
 		r.cue("latch",STALL+34)
-		r.say("breath",1.64)
 	if r.age>=SWITCH_SHOES: r.handoff=true
 	if r.age>=STALL_SAFE and r.once("safe"):
 		r.cue("heavy",STALL-278,-4)
@@ -39,10 +37,7 @@ func advance(r,dt:float,use:bool):
 	if r.out_time<0:
 		if r.age>=2.39 and r.once("shadow"):r.cue("heavy",STALL+74,-3)
 		if r.age>=3.26 and r.once("shadow2"):r.cue("heavy",STALL-93,-2)
-		if r.age>=3.86 and r.once("quiet"):r.say("gone",1.61)
 		if r.age>=5.98 and r.once("other"):r.cue("softstep",STALL+284,-7)
-	elif r.out_time>=.08 and r.age-r.out_time<5.47 and not r.triggered.has("quiet") and r.once("release_breath"):
-		r.say("gone",5.47-(r.age-r.out_time))
 	if r.out_time>=1.28:
 		r.x=STALL+32
 		r.last_step=floori(T.phase(r.x))

@@ -10,10 +10,9 @@ const SENT=Color("502932")
 const PAPER=Color("f5e8d5")
 const BRASS=Color("e5bda1")
 var dark:=StyleBoxFlat.new()
-var case_back:=StyleBoxFlat.new()
 
 func _init():
-	for panel in [dark,case_back]:
+	for panel in [dark]:
 		panel.set_corner_radius_all(17)
 		panel.set_border_width_all(1)
 		panel.corner_detail=7
@@ -45,32 +44,32 @@ func incoming(v,rect:Rect2,opacity:float):
 func draw(v,r):
 	var m=r.phone
 	var data:Array=Mail.PAGES[m.page]
-	var last:bool=m.page=="late"
 	var a:=smoothstep(0.,.22,m.elapsed)*smoothstep(0.,.32,data[0]-m.elapsed)
-	if last:a*=1.-smoothstep(5.40,5.94,r.mode_time)
-	elif r.thoughts.again and m.page=="unknown":
-		a*=1.-smoothstep(1.45,2.03,m.elapsed)
+	if m.page=="reply":a*=.82
 	if a<=.001:return
 	# A receipt is a glance at the phone, never a message or a ping.
 	if m.page in Mail.RECEIPTS:
 		label(v,Mail.RECEIPTS[m.page],Vector2(71,86),a,BRASS,28)
 		return
 	var start:=Vector2(69,52)
+	if m.page=="outfits":start=Vector2(606,55)
 	if m.page=="reply":start.y=129
-	if last:start=Vector2(391,143)
 	var y:=start.y
 	for n in m.index+1:
 		var id:String=data[1+n*2]
 		var body:String=Mail.TEXT[id]
 		var reveal:=smoothstep(0.,.29,m.age) if n==m.index else 1.
 		var opacity:=a*reveal
-		if n<m.index and not last:opacity*=lerpf(1.,.84,smoothstep(.0,.38,m.age))
+		if n<m.index:opacity*=lerpf(1.,.84,smoothstep(.0,.38,m.age))
 		var lines:=body.split("／")
 		var sz:=33
 		var width:=0.
 		for line in lines:width=maxf(width,FONT.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x)
 		width+=44.
 		var height:=23.+42*lines.size()
+		if m.page=="crowd":
+			start=[Vector2(96,134),Vector2(795,237),Vector2(106,441),Vector2(857,527)][n]
+			y=start.y
 		var x:=start.x-38.*(1.-reveal)
 		var rect:=Rect2(roundf(x),roundf(y),width,height)
 		incoming(v,rect,opacity)
@@ -80,31 +79,14 @@ func draw(v,r):
 			label(v,Mail.STAMPS[id],Vector2(rect.end.x+14,rect.end.y-8),opacity,BRASS)
 		y+=height+12.
 
-func handset(v,center:Vector2,s:float,fold:float,a:float):
-	var side:=absf(cos(fold*PI))
-	var face:=fold<.5
-	v.splash(center+Vector2(7,12),Vector2(284,175)*s,Color(.06,.023,.027,a*.6))
-	v.draw_set_transform(center,-.23,Vector2(1.,.16+.84*side)*s)
-	box(v,case_back,Rect2(-92,-50,184,100),Color("24181b"),a)
-	if face:
-		v.draw_rect(Rect2(-81,-41,162,82),Color(.35,.31,.33,.88*a))
-		for i in 3:
-			v.draw_rect(Rect2(-69+(i%2)*54,-30+22*i,64-i*4,12),Color(.96,.77,.69,.43*a))
-	else:
-		for i in 2:
-			var p:=Vector2(-72+i*19,-31)
-			v.draw_circle(p,8,Color(.46,.36,.32,a))
-			v.draw_circle(p,6,Color(.066,.05,.076,a))
-			v.draw_circle(p+Vector2(1,-2),1.6,Color(.74,.7,.65,a))
-	v.draw_set_transform(Vector2.ZERO)
-
 func dawn(v,r):
 	var t:float=r.mode_time
 	v.draw_rect(v.FULL,Color(.998,.987,.974))
 	var a:=smoothstep(.15,.89,t)*(1.-smoothstep(12.,12.6,t))
-	v.splash(Vector2(647,530),Vector2(1010,480),Color(.62,.38,.33,.22*a))
-	handset(v,Vector2(642,533-14*sin(PI*smoothstep(7.02,7.52,t))),1.08,smoothstep(7.02,7.52,t),a)
-	if r.phone.page!="":draw(v,r)
+	for i in 2:
+		var since:=t-.42-i*2.65
+		var opacity:=smoothstep(.0,.4,since)*(1.-smoothstep(2.15,2.65,since))
+		v.line(Mail.TEXT.busy if i==0 else Mail.TEXT.meet,640,336,41,Color(SENT,a*opacity),false,false)
 	var reply:=smoothstep(5.94,6.25,t)*(1.-smoothstep(7.55,7.91,t))
 	v.line(v.Text.WORDS.tomorrow,640,336,42,Color(SENT,a*reply),false,false)
 	v.line(v.Text.WORDS.soonish,640,336,42,Color(SENT,a*smoothstep(9.67,10.09,t)),false,false)

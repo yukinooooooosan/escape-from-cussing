@@ -68,7 +68,10 @@ func refresh():
 	twin.modest=.0
 	twin.pose()
 	twin.scale=Vector2(-1,1)*(.621+.096*near+.386*forward+.04*rush)
-	twin.position=Vector2(71-16*near+6*sin(t*1.82)*step-25*weight-24.*twin.glass_fold,418+138*weight+15*step)
+	var warp:=watch*(1.-returned)*(.035+.024*sin(t*2.13)+.054*tap)
+	twin.scale.x*=1.-warp
+	twin.skew=warp*.68*sin(1.48*t)
+	twin.position=Vector2(71-16*near+305.*sin(twin.skew)*twin.scale.y+6*sin(t*1.82)*step-25*weight-24.*twin.glass_fold,418+138*weight+15*step)
 	# Continue the reaching sleeve in front of the frame, from the
 	# actual elbow joint. The two halves share the same step and breath.
 	elbow=glass.position+twin.transform*twin.near.elbow

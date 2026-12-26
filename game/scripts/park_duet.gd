@@ -4,8 +4,6 @@ const Sheet=preload("res://art/park_duet.png")
 const Art=preload("res://scripts/mesh_art.gd")
 const PERIOD:=4.8
 const X:=8308.
-const Mask=preload("res://art/people/shade_mask.png")
-const Bob=preload("res://art/actor/short3.png")
 const SOLES:=1524.
 const HANDS:=[Rect2(730,850,267,203),Rect2(730,1064,249,191),Rect2(730,1283,230,173)]
 const PALM:=[Vector2(45,108),Vector2(45,105),Vector2(45,99)]
@@ -13,17 +11,16 @@ const PALM:=[Vector2(45,108),Vector2(45,105),Vector2(45,99)]
 static func envelope(t:float,begin:float,close:float,rest:float,end:float)->float:
 	return smoothstep(begin,close,t)*(1.-smoothstep(rest,end,t))
 
-static func park(v:Art,clock:float,alpha:float,returned:bool):
+static func park(v:Art,clock:float,alpha:float,returned:bool,glance:float):
 	var feet:=Vector2(X,577.)
 	v.ellipse(feet+Vector2(0.,-1.),Vector2(67,7),Color(.018,.018,.023,.59*alpha))
 	v.ellipse(feet+Vector2(6.,-3.),Vector2(54,4.5),Color(.009,.01,.018,.74*alpha))
-	if returned:
-		# On the next walk their bodies are still. Only the faces have turned.
-		paint(v,feet,313.,.34,Color(.62,.65,.79,alpha))
-		var rise:=1.13*sin(clock*2.)
-		v.sprite(Mask,feet+Vector2(-7,-282+rise),Vector2(46,61),Vector2(.5,.5),-.09,Color(1,1,1,alpha))
-		v.sprite(Bob,feet+Vector2(27,-268-rise),Vector2(45,55),Vector2(.5,.5),.14,Color(.73,.66,.72,alpha))
-	else:paint(v,feet,313.,clock,Color(.86,.88,.98,alpha))
+	paint(v,feet,313.,clock,Color(.86,.88,.98,alpha))
+	var turn:=1. if returned else smoothstep(.25,.63,glance)*(1.-smoothstep(3.65,4.22,glance))
+	if turn>.001:
+		var phase:=TAU*clock/PERIOD
+		var head:=feet+Vector2(-15+3.2*sin(phase-.56),-283.-2.1*sin(phase*2.-.53))
+		v.sprite(preload("res://art/people/glance.png"),head,Vector2(49+turn*4,61),Vector2(.5,.5),.24-.32*turn,Color(.83,.82,.89,alpha*turn))
 
 static func paint(v:Art,feet:Vector2,height:float,clock:float,tint:=Color.WHITE):
 	var t:=fposmod(clock,PERIOD)

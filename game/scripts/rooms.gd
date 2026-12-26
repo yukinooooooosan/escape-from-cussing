@@ -32,7 +32,6 @@ func _draw():
 	if run==null:return
 	if run.action==Run.Action.CHASE:
 		preload("res://scripts/flight_view.gd").corridor(self,run,stage.cx)
-		last_seat()
 		# The released strap and hair pass behind her open fingers.
 		drops.draw(self,run,paper)
 	if vx>=Run.DARK:return
@@ -125,27 +124,6 @@ func companion(x:float,answer:float,calling:float,amount:=1.0):
 	Companion.draw(self,people,paper,Vector2(x,594),332.,now,calling,answer,amount)
 	glow(Vector2(x+54,624),Vector2(153,26),Color(.044,.018,.018,.95*amount))
 	sprite(props.stool,Vector2(x+54,620),Vector2(115,198),Vector2(.5,1),0,Color(1,1,1,amount))
-
-func last_seat():
-	var amount:=run.reprise()*(1-run.lunge())
-	if amount<.001:return
-	# Exactly where we left her. The table only survives as two glints.
-	var x:float=stage.cx+224-21*(run.age-8.5)
-	var ground:=Vector2(x+61,605)
-	glow(Vector2(x,333),Vector2(518,598),Color(.96,.44,.14,.23*amount))
-	glow(ground,Vector2(492,51),Color(.9,.32,.1,.46*amount))
-	for i in 2:glow(Vector2(x+59,372+i*5),Vector2(450,5),Color(1,.57,.32,amount*(.66-.42*i)))
-	companion(x,run.age-8.11,run.age-7.42,amount)
-	if run.memory.stolen:
-		var p:=Vector2(x+61,457)
-		ellipse(p+Vector2(-3,18),Vector2(33,4),Color(.06,.022,.013,.68*amount))
-		var strap:=PackedVector2Array()
-		for j in 25:
-			var d:=j/24.*PI
-			strap.append(p+Vector2(22*cos(d),-4-52*sin(d)))
-		draw_polyline(strap,Color(.12,.04,.02,amount),3.8,true)
-		draw_polyline(strap,Color(.94,.67,.37,amount),1.1,true)
-		sprite(paper.bag,p,Vector2(55,39),Vector2(.5,.5),-.012,Color(1,.84,.74,amount))
 
 func street():
 	for n in [[2507,226],[2898,359],[3263,233],[3633,209],[4036,267],[4485,344],[4832,224],[5196,229],[5650,251]]:
@@ -536,9 +514,11 @@ func rail():
 		var opacity:=1-smoothstep(30586,31376,vx)
 		glow(Vector2(30991,52),Vector2(330,417),Color(1,.66,.28,.35*opacity))
 		glow(Vector2(30991,599),Vector2(530,181),Color(1,.75,.38,.17*opacity))
-		if vx>30570:
-			var person:=Color(.52,.45,.48,stage.window(vx,30570,30693,30799,30946)*(1-run.motion.sight))
-			sprite(people.red,Vector2(31128,577),Vector2(89,260),Vector2(.5,1),.01,person)
+		if vx>29900:
+			var dark:=smoothstep(29900,30360,vx)*(.21+.65*run.motion.sight)
+			draw_set_transform(Vector2(vx-850,0))
+			draw_texture_rect(props.grad,Rect2(0,0,890,720),false,Color(.008,.004,.016,dark))
+			draw_set_transform(Vector2.ZERO)
 
 func train_passing():
 	var center:float=run.express_edge()+357

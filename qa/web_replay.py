@@ -95,7 +95,7 @@ def replay(a,server):
     if a.quick: argv+=['--quick']
     if a.failures: argv+=['--failures']
     if a.poses:
-        shift=round(26.06*a.fps)
+        shift=round(14.35*a.fps)
         trace={'input': [[4,True,'title'],[9,False,'go'],[shift+87,True,'stop'],[shift+101,False,'release']],
                'samples':{},'last':shift+119,'poses':True,'shift':shift}
     else:

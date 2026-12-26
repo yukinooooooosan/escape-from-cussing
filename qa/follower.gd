@@ -34,7 +34,7 @@ func test(start:float,delay:float,expected:bool) -> void:
 		var stare:=gaze_start>=0 and (tick-gaze_start)*DT<delay
 		r.tick(DT,stare)
 		if r.mode!=Run.Mode.WALK:break
-		if r.speech=="backs": cause+=1
+		if r.speech=="follower" and not b.resolved: cause+=1
 		if r.shade_opacity<=.001:
 			if b.spent:break
 			continue

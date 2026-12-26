@@ -33,8 +33,8 @@ func crossing(stall:bool,start:float,delay:=0):
 	var out:=false
 	var footfalls:=Vector2i.ZERO
 	r.begin(start)
-	for n in 480+delay:
-		if r.age>(4.02 if stall else 4.61) and n>=delay:out=true
+	for n in 610+delay:
+		if r.age>(4.02 if stall else Run.Marks.BED_EMPTY+.26) and n>=delay:out=true
 		r.tick(DT,n>=delay and not out)
 		a.act(r)
 		if n<delay:continue

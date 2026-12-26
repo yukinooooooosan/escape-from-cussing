@@ -35,6 +35,7 @@ func _draw():
 			if run.alive_time<.45:
 				draw_rect(FULL,Color(.015,.008,.011,1-smoothstep(0,.45,run.alive_time)))
 			if run.action==Run.Action.DINNER:inbox.table(self,run)
+			if run.lobby.fade()>0.:draw_rect(FULL,Color(.034,.011,.021,run.lobby.fade()))
 			if run.phone.page!="":inbox.draw(self,run)
 			captions()
 		Run.Mode.DREAM:
@@ -126,21 +127,16 @@ func captions():
 	var pair:=run.mode==Run.Mode.WALK and run.thoughts.question!="" and guide=="" and not waiting
 	if pair:alternatives()
 	if text!="":
-		var y:=82 if pair or guide!="" or run.speech in ["hello","what","oh","together","nearby","stopped","go","echo","bye","wave","follower","stall","breath","gone","stand","water"] else 675
+		var y:=82 if pair or guide!="" or run.speech in ["hello","what","oh","together","nearby","go","echo","bye","wave","follower","water"] else 675
 		var a:=smoothstep(0,.115,run.speech_time)*smoothstep(0,.21,run.speech_life-run.speech_time)
 		var x:=640.0
 		if run.speech in ["hello","what","oh","echo","textme"]: x=420.0
-		if run.speech=="breath":x=385.0
 		if run.in_bar() and run.mode==Run.Mode.WALK and run.speech not in ["today","cute","always","wave","textme"]:
 			y=667
 			x=497. if run.speech in Run.Thoughts.FRIEND else 768.
 		if run.in_bar() and run.speech in ["today","cute","always","wave","textme"]:y=82
-		if run.speech in ["sister_call","meet_call","pretty_call"]:
-			x=432.
-			y=97
-			a*=.78
 		splash(Vector2(x,y-12),Vector2(1340,152),Color(.024,.009,.016,a*.92))
-		var hue:=Color("f1c3aa") if run.speech in Run.Thoughts.FRIEND or run.speech in ["glad","long_time","always_say","echo","dream","drink"] else PAPER
+		var hue:=Color("f1c3aa") if run.speech in Run.Thoughts.FRIEND or run.speech in ["outfit","cheap","lost_item","vacant","seen_here","hurry","glad","long_time","always_say","echo","dream","drink"] else PAPER
 		line(text,x,y,35,Color(hue,a),text.begins_with("「"))
 	if guide!="":
 		splash(Vector2(640,666),Vector2(1440,150),Color(.018,.008,.016,.94))

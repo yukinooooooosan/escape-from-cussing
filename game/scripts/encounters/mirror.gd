@@ -37,7 +37,6 @@ func step(r,old:float):
 	if r.cross_at(old,GLASS_X+119):
 		knock=0
 		r.cue("knock",GLASS_X,-2)
-		if not r.thoughts.again:r.say("call",2.11)
 	if laps>0 and r.cross_at(old,WAIT):
 		r.x=WAIT
 		stopped=0
@@ -48,7 +47,6 @@ func step(r,old:float):
 		knock=-1
 		greeting=-1
 		r.cue("key",r.x+60,-4)
-		r.say("loop",2.16)
 
 func advance(r,dt:float,use:bool):
 	if retreat>=0:
@@ -62,22 +60,20 @@ func advance(r,dt:float,use:bool):
 			held+=dt
 			if held>=.18 and contact<0:
 				contact=0
+				r.say("closer",2.24)
 				stopped=-1
-				r.speech=""
 				r.cue("bell",SEAM,-3)
 		else:held=0
 		if contact>=0:
 			if not use:
 				retreat=0
 				passed=true
-				r.speech=""
 				r.cue("cloth",GLASS_X,-2)
 				return
 			contact+=dt
 			if contact>=.84 and not appeared:
 				appeared=true
 				r.cue("heel",GLASS_X,1)
-				r.say("closer",1.79)
 			if contact>=2.05 and r.once("tap_glass"):r.cue("knock",GLASS_X+81,0)
 			if contact>=GRACE:r.lose("glass")
 

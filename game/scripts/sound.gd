@@ -80,7 +80,6 @@ func tick(run,dt: float):
 	if run.left_seat>=0:
 		projector*=1-.92*run.audience_stare()*(1-smoothstep(.97,2.18,run.left_seat))
 	if run.action==run.Action.CHASE:
-		goals_pub=.41*run.reprise()
 		if not run.memory.has_key:goals_pub+=.48*smoothstep(21.46,22.2,run.age)
 	# Hear the tiled room while the shoes are still visible outside.
 	var room_x:=x
@@ -124,8 +123,6 @@ func tick(run,dt: float):
 			if cue[0]=="loafer": rate=.77 if run.dress!=run.WEAR_ROBE else 1.05
 			db-=smoothstep(29870,31400,x)*(1-smoothstep(32250,32550,x))*14.0
 			rate*=1+.021*sin(run.clock*11.2)
-		if run.action==run.Action.CHASE and cue[0] in ["heel","softstep"]:
-			db-=run.reprise()*14.
 		play(cue[0],cue[1]-x,db,rate)
 
 func pause(quiet: bool):

@@ -12,9 +12,9 @@ const KEY_FRAME:=13.5
 const KEY_CATCH:=.81
 const LIMIT:=17.6
 const BATH:=19072.0
-const BED_EMPTY:=4.35
-const BED_RETURN:=7.18
-const BED_REPEAT:=7.80
+const BED_EMPTY:=6.48
+const BED_RETURN:=9.31
+const BED_REPEAT:=9.93
 const BENCH:=8032.0
 const FIRST_FOOTSTEP:=9630.0
 

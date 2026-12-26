@@ -26,7 +26,7 @@ func _init():
 			if r.x>=Run.SEAT:break
 		check(r.x>=Run.SEAT,"reached seat")
 		for i in 100:r.tick(DT,false)
-	check(b.waiting() and b.speech=="stand","mandatory seat")
+	check(b.waiting() and b.speech=="","mandatory seat")
 	check(a.x>Run.SEAT and a.speech=="" and Text.guide(a)=="","pass through")
 	a.retry()
 	while a.x<Run.SEAT-120:a.tick(DT,false)
