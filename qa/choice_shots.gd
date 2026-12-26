@@ -15,6 +15,7 @@ func test():
 		if r.mode==Run.Mode.DREAM:
 			if r.mode_time>=1.2:await snap("dream")
 			continue
+		if r.loss.wake:continue
 		if r.mode!=Run.Mode.WALK:break
 		var night:="b" if again else "a"
 		if r.thoughts.question!="" and r.thoughts.since>.56:await snap(night+r.thoughts.question)

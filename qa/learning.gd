@@ -1,6 +1,6 @@
 extends SceneTree
-## Recovery in one uninterrupted attempt, including time spent reading each
-## hint. This scripted timing is not a measurement of human play.
+## Recovery in one uninterrupted attempt, including time waiting on each
+## retry screen. This scripted timing is not a measurement of human play.
 const Run=preload("res://scripts/journey.gd")
 const Controls=preload("controls.gd")
 const DT:=1./60

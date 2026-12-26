@@ -1,5 +1,18 @@
 # 改訂版の検証手順
 
+## V12　ゲームオーバーと目覚め
+
+リポジトリのルートから Godot 4.8 で実行。入力検査は本編と別のメモリ上の既読を使う。後半2行は描画可能な環境が必要。動画は各場面の直前まで通常の入力を早送りする。
+
+```sh
+godot --headless --path game --script "$PWD/qa/after_input.gd"
+godot --headless --path game --script "$PWD/qa/learning.gd"
+TEST_OUT=/tmp/after godot --path game --audio-driver Dummy --script "$PWD/qa/after_shots.gd"
+godot --path game --audio-driver Dummy --fixed-fps 20 --write-movie /tmp/after.avi --script "$PWD/qa/after_reel.gd" -- bench gaze late early row room glass hands wake
+```
+
+画面採取は末尾に `-- --only room` を付ければホテルに絞れる。動画でウィッグを落とした後の失敗も見る場合は `hands` と `wake` の間に `short` を追加。Web は既存の `python3 qa/web_replay.py --build build/web --out outputs/after --mobile --failures` で8回のリトライを経て光まで通す。
+
 ## V11　振り向く理由と声の位置
 
 qa/check.py に qa/glances.gd を含めた。最長間隔は通常の鍵ルートで、押していない間を解放から次の押下まで数え、最後は追跡開始で区切る。操作指示待ちの放置記録とは区別する。既存の比較用画像は保持。失敗時は目覚めの顔と現行のすみれを別々に確認する。

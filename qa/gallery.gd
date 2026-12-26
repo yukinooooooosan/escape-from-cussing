@@ -129,7 +129,7 @@ func test():
 		if r.mode==Run.Mode.LIGHT:
 			await series("LIGHT",r.mode_time,[.04,.89,2.50,5.82,7.66,11.5,15.91])
 			if r.mode_time>=Run.EPILOGUE+7:break
-		if r.mode in [Run.Mode.HIT,Run.Mode.LOST]:
+		if r.showing_loss() or r.mode==Run.Mode.LOST:
 			printerr("Unexpected ",r.cause," after ",prefix," ",r.x)
 			quit(1)
 			return
@@ -142,7 +142,7 @@ func test():
 			var reason:String=sample[0]
 			for frame in 2250:
 				tick(Controls.hold(r,1.0,.23,reason))
-				if r.mode==Run.Mode.HIT and r.mode_time>.42:await snap("hit_"+reason)
+				if r.showing_loss() and r.mode_time>.42:await snap("hit_"+reason)
 				if r.mode==Run.Mode.LOST and r.mode_time>.56:
 					await snap("lost_"+reason)
 					press(true)
