@@ -12,6 +12,7 @@ var cinema:=preload("res://scripts/cinema.gd").new()
 var shade:=ColorRect.new()
 var lens:=ShaderMaterial.new()
 var cards:=Cards.new()
+var aftermath:=preload("res://scripts/after/direction.gd").new()
 var street:=preload("rain_title.gd").new()
 var down:=false
 var held:={}
@@ -31,6 +32,7 @@ func _ready():
 	if OS.has_feature("pc"):
 		get_tree().auto_accept_quit=false
 	run.title()
+	if not scene_file_path.is_empty():run.loss.load_history()
 	stage.run=run
 	add_child(stage)
 	lens.shader=preload("res://scripts/vision.gdshader")
@@ -43,6 +45,7 @@ func _ready():
 	cards.run=run
 	cards.stage=stage
 	add_child(street)
+	add_child(aftermath)
 	add_child(cards)
 	# A stretch-mode viewport stays 1280 x 720 when CSS rotates. Observe
 	# the very same media query as the HTML curtain instead of its pixels.
@@ -81,7 +84,7 @@ func clear_buttons():
 	confirm=-1
 
 func in_story()->bool:
-	return run.mode in [Run.Mode.WALK,Run.Mode.HIT,Run.Mode.DREAM] or (run.mode==Run.Mode.LIGHT and run.mode_time<Run.EPILOGUE)
+	return run.mode in [Run.Mode.WALK,Run.Mode.HIT,Run.Mode.DREAM,Run.Mode.HANDS_CUTIN] or (run.mode==Run.Mode.LIGHT and run.mode_time<Run.EPILOGUE)
 
 func enter_portrait():
 	if in_story():
@@ -162,15 +165,16 @@ func _input(event:InputEvent) -> void:
 	if not prev and down:
 		if sound.muted and page!=null and not page.hidden: sound.pause(false)
 		if run.mode==Run.Mode.WALK: tap=true
-		if run.mode in [Run.Mode.TITLE,Run.Mode.LOST] or (run.mode==Run.Mode.LIGHT and run.mode_time>Run.RETURN_TITLE):
+		if (run.showing_loss() and run.loss.can_skip()) or run.mode in [Run.Mode.TITLE,Run.Mode.LOST] or (run.mode==Run.Mode.LIGHT and run.mode_time>Run.RETURN_TITLE):
 			confirm=run.mode
 	if prev and not down:
-		if confirm==run.mode:
+		if confirm==run.mode and (not run.showing_loss() or run.loss.can_skip()):
 			sound.flush()
 			match run.mode:
 				Run.Mode.TITLE:
 					run.begin()
 					sound.play("cloth",0,-6)
+				Run.Mode.HIT,Run.Mode.HANDS_CUTIN:run.skip_loss()
 				Run.Mode.LOST: run.retry()
 				Run.Mode.LIGHT: run.title()
 		confirm=-1
@@ -199,7 +203,8 @@ func render_state():
 	street.visible=not live
 	if street.visible:street.update_lights(run.clock)
 	window_scene.refresh(run,stage,live)
-	stage.visible=live and not window_scene.visible and run.action!=Run.Action.STOOL
+	var covered:=aftermath.covers_world(run)
+	stage.visible=live and not covered and not window_scene.visible and run.action!=Run.Action.STOOL
 	shade.visible=stage.visible
 	if stage.visible:
 		stage.refresh()
@@ -214,7 +219,16 @@ func render_state():
 		lens.set_shader_parameter("cold",pressure if not physical else .0)
 		lens.set_shader_parameter("veil",maxf(run.entry_dim(),.64*smoothstep(.92,1.28,run.aftershock())))
 		lens.set_shader_parameter("dawn",stage.ambient())
-	cinema.refresh(run,stage)
+		if run.loss.at_bridge():
+			lens.set_shader_parameter("dawn",.48)
+			lens.set_shader_parameter("sight",.32)
+			lens.set_shader_parameter("pivot",.405)
+			lens.set_shader_parameter("eyes",Vector2(.51,.29))
+			lens.set_shader_parameter("cold",.0)
+			lens.set_shader_parameter("veil",.0)
+	if covered:cinema.hide()
+	else:cinema.refresh(run,stage)
+	aftermath.refresh(run,stage,down and confirm==run.mode)
 	cards.waiting=suspended
 	cards.resume_hold=was_holding
 	cards.hand=down and confirm==run.mode

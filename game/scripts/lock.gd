@@ -4,31 +4,9 @@ const Flight=preload("res://scripts/flight_view.gd")
 const FULL=Rect2(0,0,1280,720)
 const HOLE=Vector2(50./260.,289./480.)
 const KNOB=Vector2(49./260.,222./480.)
-# Closing in from behind, the first fingers pin her wrist to the wood.
-# Position each sleeve from its fingertips, keeping its cuff off camera.
-func grasp(v,t:float,wrist:Vector2):
-	var pull:=smoothstep(20.09,20.46,t)
-	for i in 12:
-		var side:=1. if i%2==0 else -1.
-		var delay:=i*.049
-		var reach:=smoothstep(19.63+delay,20.07+delay,t)
-		if reach<=0.:continue
-		var target:=wrist+Vector2(47*side,77.) if i<2 else Vector2(640.+side*(52.+114.*sin(3.4*i)),340.+308.*cos(7.67*i))
-		var angle:=(-.51+.87*sin(i*4.2))*(1.-.45*pull)
-		var p:=target+Vector2(-side*965.,150.+.18*i*72.)*(1.-reach)
-		var c:=.73-.025*i
-		var w:=1020.+i*21.
-		v.draw_set_transform(p,angle*side,Vector2(side,1))
-		v.draw_texture_rect(v.stage.people["hand"+str(i%6)],Rect2(-w,-135.,w,268.+i*7.),false,Color(c,c*.88,c*.79))
-		v.draw_set_transform(Vector2.ZERO)
-	v.draw_rect(FULL,Color(0.,0.,0.,smoothstep(20.31,20.43,t)))
-
 func shot(v,t:float):
 	if t<17.84:return
 	var escape:bool=v.run.memory.has_key
-	if not escape and t>=20.43:
-		v.draw_rect(FULL,Color.BLACK)
-		return
 	var fade:=smoothstep(17.84,18.07,t)
 	if t<18.07:
 		v.draw_rect(FULL,Color(0,0,0,fade))
@@ -83,7 +61,6 @@ func shot(v,t:float):
 		var arm:=Vector2(425,846)-wrist
 		v.sprite(v.stage.actor.parts.blouse_cuff,wrist,Vector2(210,arm.length()+83.),Vector2(.5,.96),arm.angle()+PI*.5,Color("bea28b"))
 		v.sprite(v.stage.actor.parts.clutch,wrist,Vector2(124,167),Vector2(.43,.94),-.22-.44*rattle+.26*twist,Color("edcfae"))
-		if not escape:grasp(v,t,wrist)
 	v.draw_rect(FULL,Color(0,0,0,1.-smoothstep(18.07,18.28,t)))
 	if escape:
 		v.splash(Vector2(450,341),Vector2(1734,1410),Color(1.,.94,.79,open*.91))

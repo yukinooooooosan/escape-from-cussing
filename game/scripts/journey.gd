@@ -7,7 +7,8 @@ const Motion=preload("res://scripts/motion.gd")
 # Observe the last attached pose on this physics tick, even on frames
 # that will never be drawn. The actor is not needed to run the game.
 signal shedding(item:StringName,source:RefCounted)
-enum Mode {TITLE, WALK, HIT, LOST, LIGHT, DREAM}
+enum Mode {TITLE, WALK, HIT, LOST, LIGHT, DREAM, HANDS_CUTIN}
+var loss:=preload("res://scripts/after/sequence.gd").new()
 const Marks=preload("res://scripts/encounters/positions.gd")
 const Slots=preload("res://scripts/encounters/lineup.gd")
 const Action=Slots.Action
@@ -177,6 +178,7 @@ func title():
 	motion=Motion.new()
 
 func begin(at:=0.0):
+	loss.clear()
 	returned=false
 	counter_fade=0.
 	phone=Phone.new()
@@ -359,9 +361,10 @@ func say(id:String,seconds:=2.6):
 	speech_time=0.0
 	speech_life=seconds
 
-func lose(why:String):
+func lose(why:String,back_to_bar:=false):
 	if mode!=Mode.WALK: return
-	mode=Mode.HIT
+	mode=Mode.HANDS_CUTIN if why=="hands" else Mode.HIT
+	loss.start(why,no_hairpiece,back_to_bar)
 	cause=why
 	mode_time=0
 	speech=""
@@ -375,10 +378,31 @@ func lose(why:String):
 		"row":cue("latch",x+162,-8)
 		"room":cue("scrape",BATH+410,-3)
 		"glass":cue("knock",x-174,0)
-		"hands":cue("sting",x-180,-4)
+
+func showing_loss()->bool:
+	return mode in [Mode.HIT,Mode.HANDS_CUTIN]
+
+func skip_loss():
+	if showing_loss() and loss.can_skip():
+		loss.time=loss.finish
+		finish_loss(false)
+
+func finish_loss(hold:bool):
+	loss.remember()
+	if loss.wake:
+		var next:=Thoughts.new()
+		next.next_night(self)
+		begin()
+		thoughts=next
+		mode=Mode.DREAM
+		pressed=hold
+		require_up=hold
+	else:
+		mode=Mode.LOST
+		mode_time=0.
 
 func aftershock()->float:
-	return mode_time if mode==Mode.HIT else (1.28 if mode==Mode.LOST else .0)
+	return minf(1.28,mode_time) if mode==Mode.HIT else (1.28 if mode==Mode.LOST else .0)
 
 func once(key:String)->bool:
 	if triggered.has(key): return false
@@ -556,7 +580,11 @@ func tick(dt:float,hold:bool):
 	if mode==Mode.TITLE:
 		motion.tick(dt,false,0,true,0,true)
 		return
-	if mode==Mode.HIT:
+	if mode==Mode.LOST:
+		loss.time+=dt
+		return
+	if showing_loss():
+		loss.tick(self,dt)
 		if mode_time>=.32 and once("impact"):
 			match cause:
 				"bench":cue("key",x+45,-5)
@@ -570,9 +598,7 @@ func tick(dt:float,hold:bool):
 			if mode_time>=.57 and once("row_left"):cue("heavy",x-303,0)
 			if mode_time>=.71 and once("row_close"):cue("cloth",x+42,0)
 			if mode_time>=.84 and once("row_air"):cue("exhale",x,-3)
-		if mode_time>=1.28:
-			mode=Mode.LOST
-			mode_time=0
+		if loss.time+.000001>=loss.finish:finish_loss(hold)
 		return
 	if mode not in [Mode.WALK,Mode.DREAM,Mode.LIGHT]:return
 	phone.tick(self,dt)
@@ -923,23 +949,14 @@ func chase(dt:float,use:bool,edge:bool):
 		if age>=19.31 and once("pound"):cue("knock",x+58,0)
 		if age>=19.63 and once("pound2"):cue("knock",x+54,-1)
 		if age>=19.73 and once("rush"):cue("heavy",x-330,-1)
-		if age>=20.08 and once("snared"):cue("cloth",x-64,1)
-		if age>=20.33 and once("cut"):cue("bang",x,-4)
+		if age>=20.08:
+			lose("hands",true)
+			return
 	if memory.has_key and age>=19.95 and once("open_door"):cue("creak",x+96,-4)
 	if age>=END_TIME:
-		if memory.has_key:
-			mode=Mode.LIGHT
-			mode_time=0
-			speech=""
-		else:
-			var next:=Thoughts.new()
-			next.next_night(self)
-			begin()
-			thoughts=next
-			mode=Mode.DREAM
-			speech=""
-			pressed=use
-			require_up=use
+		mode=Mode.LIGHT
+		mode_time=0
+		speech=""
 
 func slip_shoe(which:int):
 	# Use this tick's toe path even if a browser skipped the moment of

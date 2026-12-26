@@ -23,6 +23,8 @@ const WALLS:=[
 const ORIGIN:=-480.0
 const SIGN_FONT=preload("res://ui/inscription.otf")
 var run:Run
+var stone_bridge:=preload("res://scripts/after/bridge.gd").new()
+var drowned:=preload("res://scripts/after/pond.gd").new()
 var actor:=A.new()
 var bench_actor:=preload("res://scripts/bench_actor.gd").new()
 var glass:=preload("res://scripts/looking_glass.gd").new()
@@ -52,7 +54,7 @@ var cold:=0.0
 
 func _ready() -> void:
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	for n in ["bench","seat","trunk","trunk_front","branch","bough","leaves","curtain","glow","pool","grad","grain","mist","filmpark","film_a","film_b","taxi0","taxi1","stool","filmnight","filmtaxi","filmrow","bridge","strap","sconce","hotel_door","cloaks","lintel","partition","girder","pole","bank","door","key","frock"]:
+	for n in ["bench","seat","trunk","trunk_front","branch","bough","leaves","curtain","glow","pool","grad","grain","mist","filmpark","film_a","film_b","taxi0","taxi1","stool","filmnight","filmtaxi","filmrow","strap","sconce","hotel_door","cloaks","lintel","partition","girder","pole","bank","door","key","frock"]:
 		props[n]=load("res://art/props/"+n+".png")
 	for i in 12: people[i]=load("res://art/people/reach%d.png"%i)
 	for name in ["friend0","friend1","friend2","red","hawk0","hawk1","hawk2","hawk3","hawk4","hawk5","hawk6","crowd0","crowd1","crowd2","crowd3","crowd4","rise0","rise1","rise2","rise3","rise4","rise5","rise6","rise7","guest0","guest1","guest2","guest3","guest4","guest5","guest6","hand0","hand1","hand2","hand3","hand4","hand5","rear0","rear1","rear2","rear3","rear4","cross_face","cross_mask","cross_shirt","cross_arm","cross_leg","cross_boot"]:
@@ -67,6 +69,8 @@ func _ready() -> void:
 	parallel.arm=people.cross_arm
 	parallel.pants=people.cross_leg
 	parallel.boot=people.cross_boot
+	stone_bridge.s=self
+	add_child(stone_bridge)
 	add_child(parallel)
 	add_child(commuter)
 	add_child(rooms)
@@ -79,6 +83,11 @@ func _ready() -> void:
 	add_child(masking)
 	if run:run.shedding.connect(rooms.drops.capture)
 	add_child(runner)
+	# Fingers and scarf hang over the rail. The whole torso and every
+	# walking character pass behind the same uninterrupted railing.
+	add_child(drowned.torso)
+	add_child(stone_bridge.front)
+	add_child(drowned)
 	add_child(foreground)
 	foreground.draw.connect(front)
 
@@ -201,6 +210,14 @@ func refresh() -> void:
 		if run.cause=="row":p.y=462
 		scale*=1+amount*smoothstep(0,.84,run.aftershock())
 		position=position*scale+p*(Vector2.ONE-scale)
+	var return_to_pond:=run.loss.at_bridge()
+	foreground.position.y=98. if return_to_pond else 0.
+	if return_to_pond:
+		cx=drowned.SUNK-640.
+		cy=59.
+		scale=Vector2.ONE
+		position=Vector2(-cx,-cy)
+		vx=drowned.SUNK+233.
 	var tile:=floori((cx-ORIGIN)/1280)
 	# Keep one preceding and one upcoming plate. No GPU cost proportional
 	# to the number of locations, even after a restart from the last train.
@@ -275,6 +292,12 @@ func refresh() -> void:
 	actor.act(run)
 	actor.visible=not Visitors.at_board(run.lobby.choice)
 	population()
+	stone_bridge.refresh(return_to_pond)
+	drowned.refresh(run.loss)
+	for layer in [backing,masking,rooms,special]:layer.visible=not return_to_pond
+	if return_to_pond:
+		actor.hide()
+		stranger.hide()
 	rooms.refresh()
 	glass.refresh()
 	special.refresh()
@@ -535,8 +558,7 @@ func park():
 		for i in 7:
 			var y:=346+i*10.0
 			draw_texture_rect_region(people.hawk2,Rect2(px-9+sin(i*2+now*2.17)*3,y,18,-9),Rect2(0,i*64,138,64),Color(.08,.1,.11,.77*other))
-	if on_screen(9114,951):bridge()
-	if run.shade_opacity>0:
+	if run.shade_opacity>0 and not run.loss.at_bridge():
 		var other:=Vector2(run.shade_x,T.FLOOR+T.height(run.shade_x))
 		# A second pool of light moves down the treads. The wet
 		# silhouette is readable in the periphery even with sound off.
@@ -577,21 +599,6 @@ func park():
 		if x>5550 and x<12400:
 			draw_texture_rect(props.mist,Rect2(x,439+23*sin(now*.39),640,181),false,Color(.66,.78,.79,.075))
 
-
-func bridge():
-	# The contact points at x = 8554, 8606, ... sit on the eight
-	# individually aligned treads of the painted arched bridge.
-	glow(Vector2(9126,652),Vector2(1632,156),Color(.01,.03,.045,.97),"pool")
-	for i in 15:
-		var ripple:=sin(i*4.99+now*1.61)
-		glow(Vector2(9140+53*ripple,560+i*9),Vector2(147+77*cos(i+now),4),Color(.76,.64,.44,.26+.18*ripple))
-	for foot in [8432,9815]:
-		glow(Vector2(foot,619),Vector2(202,36),Color(.01,.02,.034,.98),"pool")
-		glow(Vector2(foot,646),Vector2(335,122),Color(.009,.018,.026,.71))
-	Pavement.bridge(self)
-	for p in [Vector2(8432,494),Vector2(9022,276),Vector2(9228,276),Vector2(9815,493)]:
-		glow(p,Vector2(263,273),Color(.76,.89,1,.26+.024*cos(7.4*now+p.x)))
-		glow(p,Vector2(64,53),Color(.81,.92,1,.35))
 
 func streetlight(x:float, y:float, intensity:float) -> void:
 	var p := Vector2(x,y)

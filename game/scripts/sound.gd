@@ -2,6 +2,7 @@ extends Node
 ## Sound foley and a short synthesized selector beep. Keep independent bus-free players so
 ## Web Audio sampling and the native mixer have the same cues.
 const GAIN := {
+	"pond":-7,"silver":-9,"wax":-7,
 	"ice":-9,"heel":-9,"heel2":-9,"loafer":-12,"loafer2":-12,"heavy":-10,"heavy2":-10,
 	"cloth":-6,"creak":-7,"key":-6,"scrape":-6,"chain":-7,"bang":-10,
 	"panel":-9,"close":-9,"bell":-11,"pulse":-14,"buzz":-5,"sting":-6,
@@ -101,13 +102,20 @@ func tick(run,dt: float):
 		var m=run.mirror
 		goals.platform*=m.door()
 		goals.hall*=1-.68*m.pressure()
-	if run.mode in [run.Mode.HIT,run.Mode.LOST]:
+	if run.showing_loss() or run.mode==run.Mode.LOST:
+		var seq=run.loss
+		if seq.kind=="hands":
+			if seq.time>=seq.DOOR and seq.time-dt<seq.DOOR:flush()
+			for name in goals:goals[name]=0.
+		elif seq.time>=1.:
+			if seq.kind=="room":goals.runningwater=1.-.86*smoothstep(3.2,3.59,seq.time)
+			if seq.kind=="glass":goals.platform=0.
 		for name in goals:goals[name]*=.23
 		if run.cause=="row":
-			goals.reel=0
-			loops.reel.volume_db=-75
-		if run.cause=="room":goals.runningwater=0
-		if run.cause=="glass":goals.platform=.17*run.lunge()
+			goals.reel=.09*band(seq.time,1.03,1.63,3.52,4.67)
+			if seq.time<1.:loops.reel.volume_db=-75
+		if run.cause=="room" and seq.time<1.:goals.runningwater=0
+		if run.cause=="glass" and seq.time<1.:goals.platform=.17*run.lunge()
 	for name in loops:
 		var player:AudioStreamPlayer=loops[name]
 		var aim:float=goals[name]*gain
@@ -123,7 +131,7 @@ func tick(run,dt: float):
 			if cue[0]=="loafer": rate=.77 if run.dress!=run.WEAR_ROBE else 1.05
 			db-=smoothstep(29870,31400,x)*(1-smoothstep(32250,32550,x))*14.0
 			rate*=1+.021*sin(run.clock*11.2)
-		play(cue[0],cue[1]-x,db,rate)
+		play(cue[0],cue[1]-x,db,cue[3] if cue.size()>3 else rate)
 
 func pause(quiet: bool):
 	for p in players: p.stream_paused=quiet

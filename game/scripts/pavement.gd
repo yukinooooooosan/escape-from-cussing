@@ -103,25 +103,3 @@ static func home(s):
 		s.draw_line(q,q+Vector2(16,0),Color("645958"),1.5)
 	s.glow(Vector2(EXIT,596),Vector2(412,195),Color(.027,.036,.055,.61))
 	s.glow(Vector2(EXIT+132,623),Vector2(317,115),Color(.81,.47,.25,.16))
-
-# Sink the masonry into the path beneath the first tread. Keep the
-# handrail and all eight tread tops at their painted contact positions.
-static func bridge(s):
-	var span:Texture2D=s.props.bridge
-	s.draw_texture_rect_region(span,Rect2(8345,134,1562,483),Rect2(0,0,1562,483),Color("b0bdd2"))
-	s.draw_texture_rect_region(span,Rect2(8645,617,962,120),Rect2(300,483,962,120),Color("b0bdd2"))
-	for side in 2:
-		var points:=PackedVector2Array()
-		var colors:=PackedColorArray()
-		var offset:=1262*side
-		for j in 11:
-			var depth:=j*12.
-			for i in 21:
-				var d:=15.*i
-				var inward:=d if side==0 else 300.-d
-				var edge:=184.-.79*depth+4*sin(depth*.33+side)
-				var a:=smoothstep(edge-27.,edge+13.,inward)
-				a=maxf(a,1.-smoothstep(0.,12.,depth))
-				points.append(Vector2(8345.+offset+d,617.+depth))
-				colors.append(Color(Color("b0bdd2"),a))
-		s.strip(span,points,colors,21,Rect2(offset,483,300,120))

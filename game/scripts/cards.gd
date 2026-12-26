@@ -53,12 +53,6 @@ func _draw():
 			var blink:=1.-smoothstep(.0,.88,t)+.54*exp(-pow((t-.99)/.105,2))
 			draw_rect(FULL,Color(.013,.005,.009,blink))
 			captions()
-		Run.Mode.LOST:
-			var words:Array=Text.HINTS[run.cause]
-			var a:=smoothstep(-.2,.3,t)
-			line(words[0],640,285,51,Color(PAPER,a),true)
-			line(words[1],640,392,32,Color(PAPER,a))
-			prompt("もう一度",640,544,a)
 		Run.Mode.LIGHT: ending()
 	if waiting:
 		draw_rect(FULL,Color(.024,.014,.02,.78))
