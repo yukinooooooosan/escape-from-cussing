@@ -1,9 +1,15 @@
 # 改訂版の検証手順
 
+## V14　乗り場と YELLOW CAB
+
+- `qa/glances.gd` で返信から長押しを続ける通過、受付の最初・中央・最後のタップ、スマホ、音の順序、鍵と周回の保持を確認する。`qa/after_input.gd` はスキップとリトライ、`qa/learning.gd` は9種類の連続失敗後に光まで進む。
+- `TEST_OUT=/tmp/cab-shots godot --path game --audio-driver Dummy --script "$PWD/qa/after_shots.gd" -- --only cab` で乗車前から題字後までを採取。通過側は V13 の手順で stop4840、stop5010、x28270、x29170 を確認する。
+- `godot --path game --fixed-fps 30 --write-movie /tmp/cab.avi --script "$PWD/qa/after_reel.gd" -- cab` で乗車と走行を録画。Web 全失敗の再生手順は V12 と共通で、現在は9回リトライする。
+
 ## V13　宿業台
 
 - Godot 4.8 で godot --headless --path game --script "$PWD/qa/glances.gd"。時計の短押しと長押し、二夜の独白、押しっぱなしで送信されないこと、返信待ちと圏外での通知開封を確認。qa/windows.gd は車内からの長押し持ち越し、qa/run.gd は結末と再挑戦、qa/dream.gd は二夜分を確認。
-- 描画環境で TEST_OUT=/tmp/night1 godot --path game --audio-driver Dummy --script "$PWD/qa/train_shots.gd" -- --jpg --sustain を実行。次は出力先を /tmp/night2、引数を --jpg --again --tap に切り替える。watch_0084、friend_0685、stop5080、x29910、x30145 を見比べる。
+- 描画環境で TEST_OUT=/tmp/night1 godot --path game --audio-driver Dummy --script "$PWD/qa/train_shots.gd" -- --jpg --sustain を実行。次は出力先を /tmp/night2、引数を --jpg --again --tap に切り替える。watch_0084、friend_0685、stop5010、x29910、x30145 を見比べる。
 
 ## V12　ゲームオーバーと目覚め
 

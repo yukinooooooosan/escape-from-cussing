@@ -1,5 +1,9 @@
 # 制作を再開する人へ
 
+## V14　宿業台のタクシー
+
+ローカルの `enhancement/yellow-cab` で V13 の f7d5668 から分岐。本編は caf19e2。公開版は R06 のまま。Google Drive の同期は終了済み。乗り場の位置とタップの判定は encounters/terminus.gd、見た目は after/yellow_cab.gd と cab.gdshader、演出の時間は after/sequence.gd。追試は [検証手順](docs/TESTS.md) を参照。
+
 ## V13　終電と宿業台
 
 **今後の記録はリポジトリ内で管理する。** Google Drive への資料保存やスプレッドシートの同期は V13 で終了。以下の旧版にある管理表の更新手順や次回比較の記述は履歴として扱う。ユーザーが再開を明示した場合に限り、別途作業する。

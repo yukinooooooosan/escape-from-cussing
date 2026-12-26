@@ -1,5 +1,13 @@
 # 『女装ハッテン場からの脱出 〜Escape from Cruising〜』開発記録
 
+## V14　YELLOW CAB
+
+`enhancement/yellow-cab` の caf19e2 で、[不動産店前の乗車](docs/terminus/rank.jpg)と[暗闇を走る車](docs/terminus/yellow-cab.jpg)を追加。屋根灯と標識の重なり、ドアと脚の前後、配車へ切り替える際の手の上下を連続描画で修正した。
+
+Godot 4.8 で乗車の受付開始・中央・終了、長押しの持ち越し、乗車後のリトライから両結末、二周目を確認。9種類の失敗を順に経て光に到達した。1280×720、30fps の16.4秒の録画で消音から筆音まで約1秒。リトライ表示後の35フレームでは車輪の外に画素差なし。
+
+Web 版を書き出し、Chromium 154 の844×390で基本操作を確認。別のテスト用コピーでは、配車直前まで自動入力で進めた後、タップで乗車、リトライ、通過、圏外の通知を実画面で確認した。実機試遊と公開は未実施。
+
 ## V13　終電と宿業台
 
 ローカルの enhancement/night-terminus で R06 の記録 9ec5384 から分岐。本編は ade501d。寝落ち、到着、[宿業台](docs/terminus/shukugodai.jpg)、時計の確認、[友人への返信](docs/terminus/friend.jpg)、タクシー乗り場、[圏外の着信](docs/terminus/offline.jpg)をつないだ。長い受信文のはみ出しは、実際の書体で幅を測って改行するように修正した。
