@@ -18,7 +18,7 @@ def build(root,out,links,version,trace=None):
     d,m,j=map(read,['dialogue','messages','journey'])
     dinner_name=ast.literal_eval(re.search(r'const DINNER_NAME\s*:=\s*("[^"]+")',m)[1])
     w,questions,hints=[literal(d,k) for k in ('WORDS','CHOICES','HINTS')]
-    msg,stamps,receipts,pages=[literal(m,k) for k in ('TEXT','STAMPS','RECEIPTS','PAGES')]
+    msg,stamps,pages=[literal(m,k) for k in ('TEXT','STAMPS','PAGES')]
     if not all(isinstance(v,str) for v in msg.values()):raise ValueError('受信専用の形式と一致しません。messages.gd の仕様を確認してください。')
     out.mkdir(parents=True,exist_ok=True)
     if trace is None:
@@ -108,16 +108,16 @@ def build(root,out,links,version,trace=None):
     for group,name in re.findall(r'([\"a-z_,]+):return "([^"]+)"',inbox[inbox.index('func thread'):inbox.index('func notice')]):
         for page in ast.literal_eval('['+group+']'):sources[page]=name
     for page,seq in pages.items():
-        for p in range(1,max(2,len(seq)),2):
-            k=seq[p] if len(seq)>1 else page
+        for p in range(1,len(seq),2):
+            k=seq[p]
             i=place(1,k)
-            location='07 駅・08 終電・12 目覚め' if k=='check' else stage(i)
+            location=stage(i)
             when,a,b=clock(1,k)
-            event='状態表示' if k in receipts else '履歴' if k=='old' else '受信'
-            body=receipts[k] if k in receipts else msg[k].replace('／','\n')
+            event='履歴' if k=='old' else '受信'
+            body=msg[k].replace('／','\n')
             note='・'.join(filter(None,[sources.get(page,''),stamps.get(k,'')]))
             mail.append([k,location,event,body,note,page,a,b,0 if p==1 else seq[p-1],seq[0],''])
-    assert len(mail)==len(receipts)+len(msg)-1
+    assert len(mail)==len(msg)-1
     for i,k in enumerate(('busy','meet')):
         mail.append([k if not i else 'meet_light',stage(11),'白地の文字',msg[k],'鍵あり','dawn','光＋0.42秒','光＋0.42秒',2.65*i,5.3,''])
     add('メッセージ','通知ID 場面 区分 画面の文面 補足 グループ 初回 二周目 追加時刻秒 全体秒 制作メモ',[122,216,106,358,113,126,95,95,118,104,232],sorted(mail,key=lambda r:r[6]),1)
@@ -149,7 +149,7 @@ def build(root,out,links,version,trace=None):
     assert set(hints)==set(ids[1:])
     ids.extend(['open_read','bar_door','red_coat','cover','room_panel','reverse_clock','first_notice'])
     rules.extend([
-        (0,'「返事は？」','タップでスマホを見る','初回のみ。タップすると「既読」と表示される','ROSE'),
+        (0,'「返事は？」','タップでスマホを見る','初回のみ。タップすると主人公がスマホを見る','ROSE'),
         (0,'扉に手を伸ばす','タップで扉を開ける','取っ手の音から階段へ。押したままでも振り向かない','ROSE'),
         (1,'タクシーと同じ赤い服','後ろを長押しで見る','前にいた一人が消え、背後の一人が残る','繁華街'),
         (5,'食卓の画面が光る','タップで画面を消す','ためらうと独白が変わる','映画館出口'),
