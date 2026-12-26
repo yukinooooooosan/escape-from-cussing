@@ -1,5 +1,9 @@
 # 『女装ハッテン場からの脱出 〜Escape from Cruising〜』開発記録
 
+## V05　タップで窓を見る
+
+[案内](docs/train/tip.webp)から一度押すと[群衆](docs/train/crowd.webp)が映る。本編 6761fb5。Godot 4.8 Compatibility で短押しと二周目の長押しを描画。windows 718件、choices、字幕と管理表6経路を確認。Chromium 640×296のタッチ再生で一度押して鍵ありエンドまで到達。管理表を再取得し残りの差分0件。
+
 ## V04　窓ガラスの終電
 
 本編は enhancement/last-train-window の 0857502。起点は映画館の出口を直した fd4bed3。車体の通過を挟んで、[つり革](docs/train/phone.webp)、[鍵がある夜](docs/train/uniform.webp)、[視線](docs/train/gaze.webp)、[帰り道](docs/train/laundry.webp)を確認。長押ししても到着時刻は変わらない。初回の鍵あり経路で、終電の最初の独白から次の場面まで14.8秒。通常の歩行速度と台詞は継続。

@@ -1,5 +1,9 @@
 # 素材台帳
 
+## V05　タップで窓を見る
+
+game/art/back/rail_crowd.webp は今回生成した終電の群衆と主人公の絵。window.gdshader で周囲から順に映し、暗がりを挟んで全景に切り替える。案内の文字は既存の両書体に収録。
+
 ## V04　終電と帰り道
 
 game/art/back/rail_frame.webp は前回生成した車窓の原画を窓枠に使用。rail_night はその夜景、rail_self と rail_gaze はつり革を握る主人公の視線差分。rail_guest は駅の cross_mask をもとにした男。いずれも画像生成で制作し、WebP で格納。鍵がある場合はゲーム内の成人主人公の公園衣装を再描画。shutters.webp は駐車場の隣の飲食店をコインランドリーに変更した背景。走行音は既存の inside.ogg を継続。
