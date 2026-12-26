@@ -1,5 +1,9 @@
 # 『女装ハッテン場からの脱出 〜Escape from Cruising〜』開発記録
 
+## [公開版 R02](https://yukinooooooosan.github.io/escape-from-cussing/?v=631dcc1)
+
+enhancement/hotel-b の f797305 を gh-pages の 631dcc1 で公開。配信先の HTML と index.pck は検証版と一致。公開 URL を Chromium の 844×390 で開き、縦横回転、長押し、別タブからの再開を確認。別途、公開版の起動引数に検証用の固定フレームレートを設定し、740×342 でタッチ入力を再生。映画館での再着席、207号室の点灯から消灯、浴室を出てサロンに入るところまで確認。スマートフォン実機は未確認。制作管理表の「はじめに」と「更新履歴」を更新し再照合済み。
+
 ## 開発版 V03　207号室
 
 enhancement/hotel-b の本編 53b1fba。V02 の 38b77ed を基準に[ロビー](docs/hotel/207.webp)と[客室](docs/hotel/robe.webp)を改修した。立ち止まってから2.74秒で指先、消灯の始まり、電子音を合わせる。3.74秒で移動を再開する。客室の水音は男が消える区間に合わせて弱める。

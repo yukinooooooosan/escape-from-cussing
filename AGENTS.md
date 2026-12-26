@@ -1,12 +1,12 @@
 # 制作を再開する人へ
 
-作業版は enhancement/hotel-b。V02 の 38b77ed から分岐。本編は 53b1fba。管理表の基準は V03。ロビーの進行と207号室の範囲は encounters/lobby.gd、二人の描画は visitors.gd、客室の姿勢は interiors.gd。qa/hotel_shots.gd で成功、--fail で客室の失敗を撮影。前回の V02 と現在の公開版の記録は以下。
+公開版 R02 は enhancement/hotel-b の f797305。配信は gh-pages の 631dcc1。V02 の 38b77ed から分岐。本編は 53b1fba。管理表の基準は R02。ロビーの進行と207号室の範囲は encounters/lobby.gd、二人の描画は visitors.gd、客室の姿勢は interiors.gd。qa/hotel_shots.gd で成功、--fail で客室の失敗を撮影。前回の V02 と現在の公開版の記録は以下。
 
 前作業版は enhancement/story-v02。起点は 52cbd8d。V02 の台詞と選択は DIALOGUE.md、ロビーの状態は encounters/lobby.gd、同行者と公園の座る男は visitors.gd。qa/story_shots.gd で二夜分を撮影できる。当時の管理表の基準は V02。以下の公開版とは別に扱う。
 
 ゲームの改修と並行して、[制作管理表の更新手順](tools/production/README.md)に従い、Google Drive の同じ管理表と版別資料を更新する。V01 の元稿は 88fc4a9 の別コピーで検証。公開版と区別し、手入力の制作メモ・改善リスト・過去の履歴を保持する。
 
-現在の公開版は `enhancement/story-v01`。受信のみの試作から分岐し、通し検証稿 V01 を採用。起点は 2698603。
+前回の公開版 R01 は `enhancement/story-v01`。受信のみの試作から分岐し、通し検証稿 V01 を採用。起点は 2698603。
 
 前版の作業ブランチは `enhancement/unread`（enhancement/continuous-backdrops の 2bbed97 から分岐）。路面は pavement.gd、バーの一枚絵は sumire.gd。背景の[新旧比較](docs/PASSAGES.md)は qa/joins.gd、遮蔽物の検査は qa/occlusion.gd で再現。階段の検査は qa/stair_checks.gd、画面は docs/stairs/。前版の本体は 73e2922、Pages は gh-pages の be026b8。通知の内容と時計は messages.gd、描画と食事の回想は inbox.gd。qa/inbox_shots.gd で二夜分の画面を採取。再着席の検査は qa/windows.gd と qa/input.gd、連続画面は qa/reseat_shots.gd。選択肢は thoughts.gd、文言は dialogue.gd、表示は cards.gd。周回確認は qa/choices.gd と qa/choice_shots.gd、画像は docs/choices/。速度と再加速の検査は qa/windows.gd。前版の実画面は docs/late/。B案の顔の形はそのまま使う。横顔・斜め顔のマスクは tools/tokyo.py。アニメーションの進捗は PROGRESS.md 冒頭、実画面は docs/animation/。前版は [東京版](docs/TOKYO.md)、ギミックは [役割別の登録](docs/ENCOUNTERS.md) を先に確認。前版のログと区別する。
 
