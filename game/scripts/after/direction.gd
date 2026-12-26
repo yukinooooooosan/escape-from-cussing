@@ -12,6 +12,7 @@ const Theater=preload("theater.gd")
 const Rooms=preload("rooms.gd")
 var tracking:=preload("yellow_cab.gd").new()
 var ink:=Sprite2D.new()
+var title_face:=FontVariation.new()
 var brush:=ShaderMaterial.new()
 var sill:=Sprite2D.new()
 var extinction:=ShaderMaterial.new()
@@ -36,6 +37,7 @@ func _ready():
 	tracking.show_behind_parent=true
 	add_child(sill)
 	brush.shader=preload("lip.gdshader")
+	title_face.base_font=FONT
 	ink.material=brush
 	ink.scale=Vector2.ONE*(502./1774.)
 	ink.texture=Plates.picture("lip","after",true)
@@ -52,6 +54,14 @@ func prepare():
 	hand_frame=null
 	last=-1
 	sill.texture=null
+	# Keep the hotel glass clear and leave the road below the taxi title.
+	# The last two characters are alone in the middle of the blackout.
+	title_face.spacing_glyph=22 if seq.kind=="hands" else 4
+	match seq.kind:
+		"room":ink.position=Vector2(1016.,375.)
+		"cab":ink.position=Vector2(292.,164.)
+		"hands":ink.position=Vector2(640.,280.)
+		_:ink.position=Vector2(264.,375.)
 	match seq.kind:
 		"bench":
 			for part in ["park","sheet0","sheet1"]:art[part]=Plates.picture(part,"after")
@@ -76,8 +86,6 @@ func refresh(run,world,pressed:bool):
 	sill.visible=false
 	if seq.kind=="hands":cutin()
 	ink.visible=not seq.wake and t>seq.ink
-	ink.position=Vector2(1016.,449.5) if seq.kind=="room" else Vector2(264.,449.5)
-	if seq.kind=="cab":ink.position=Vector2(292.,164.)
 	brush.set_shader_parameter("beat",t-seq.ink)
 	queue_redraw()
 
@@ -118,17 +126,13 @@ func _draw():
 	if seq.can_skip():
 		legend("スキップ  〉",Vector2(1052,665),28,.98 if down else .72)
 	if t>seq.ink:
-		var a:=smoothstep(seq.ink,seq.ink+.8,t)
-		if seq.kind=="cab":
-			var tag:=smoothstep(6.77,7.45,t)
-			var label:=Text.HINTS.cab[0]
-			for i in label.length():
-				legend(label[i],Vector2(152.+29.*i,318.),25,tag*.86)
-		else:glow(Vector2(ink.position.x-68.,520),Vector2(955,780),Color(0,0,0,.58*a))
-		if seq.kind=="hands":legend(Text.HINTS.hands[0],Vector2(592,491),36,a)
+		if seq.kind not in ["cab","hands"]:
+			var shade:=smoothstep(seq.ink,seq.ink+.8,t)
+			glow(ink.position+Vector2(0,86),Vector2(1024,816),Color(0,0,0,.63*shade))
+		subtitle(t-seq.ink)
 	if not waiting:return
 	var opacity:=smoothstep(seq.finish-.04,seq.finish+.32,t)
-	var start:=ink.position.x-264.
+	var start:=ink.position.x-172.
 	var x:=start+(6. if down else 0.)
 	var arrow:=PackedVector2Array([Vector2(66+x,612),Vector2(66+x,635),Vector2(87+x,623)])
 	draw_colored_polygon(arrow,Color(1.,.03,.36,opacity))
@@ -138,6 +142,18 @@ func _draw():
 		var words:String=Text.HINTS[seq.kind][1]
 		var left:=1220.-FONT.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,25).x
 		legend(words,Vector2(58. if seq.kind=="room" else left,676),25,a*.89)
+
+# Reveal the name with the underline. The same clock also reaches full
+# opacity immediately on a skip, without adding any time to retry.
+func subtitle(beat:float):
+	var a:=smoothstep(.91,1.43,beat)
+	if a<=0.:return
+	var words:String=Text.HINTS[seq.kind][0]
+	var last:=seq.kind=="hands"
+	var size:=48 if last else 34
+	var at:=ink.position+Vector2(-224.,196. if last else 165.)
+	draw_string_outline(title_face,at,words,HORIZONTAL_ALIGNMENT_CENTER,448,size,5,Color(.035,.015,.025,.82*a))
+	draw_string(title_face,at,words,HORIZONTAL_ALIGNMENT_CENTER,448,size,Color(1.,.93,.86,a))
 
 func legend(words:String,at:Vector2,size:int,a:float):
 	draw_string_outline(FONT,at,words,HORIZONTAL_ALIGNMENT_LEFT,-1,size,6,Color(0,0,0,.82*a))

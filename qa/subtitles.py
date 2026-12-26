@@ -22,6 +22,12 @@ def check():
         'In-game lines absent in DIALOGUE.md', Counter(spoken.values()) - entries,
         'Unused documented lines', entries - Counter(spoken.values()))
     assert spoken['bye'] == spoken['echo']
+    sequence = (SCRIPTS / 'after/sequence.gd').read_text(encoding='utf8')
+    ink = re.search(r'const INK\s*:=\s*\{([^}]+)\}', sequence)[1]
+    causes = set(re.findall(r'"([^"]+)"\s*:', ink))
+    assert causes == hints.keys(), ('Loss titles differ from ink cues', causes ^ hints.keys())
+    titles = [title.strip() for title, _ in hints.values()]
+    assert all(titles) and len(set(titles)) == len(titles), titles
     for title, hint in hints.values():
         assert '| ' + title + ' | ' + hint + ' |' in inventory, (title, hint)
     visible = []
