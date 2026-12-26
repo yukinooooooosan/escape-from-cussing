@@ -5,7 +5,6 @@ uniform sampler2D rail_self : source_color,filter_linear;
 uniform sampler2D rail_gaze : source_color,filter_linear;
 uniform sampler2D rail_guest : source_color,filter_linear;
 uniform sampler2D rail_frame : source_color,filter_linear;
-uniform sampler2D rail_crowd : source_color,filter_linear;
 uniform vec4 crowd; // accumulated looks, full portrait, underpass, extra seconds
 uniform vec4 run; // elapsed, integrated train distance, roll, brake impulse
 uniform vec4 lights; // underpass, level crossing, held gaze, raised eyes
@@ -65,9 +64,12 @@ void fragment(){
 	// Faces emerge from the unoccupied parts of the original pane.
 	// Keep the first faces dimmer than the final portrait.
 	vec2 pane=UV+vec2(.0016*tilt,.0008*vibration);
-	vec3 full=texture(rail_crowd,pane).rgb;
+	vec3 full=texture(TEXTURE,pane).rgb;
+	// The centre of this plate is dark. A white fallback sampler must
+	// never replace either the masked reflections or the entire pane.
+	float valid=1.-step(.95,texture(TEXTURE,vec2(.5)).g);
 	float group=0.;
-	if(crowd.x>0.){
+	if(crowd.x>0. && valid>0.){
 		group=spot(p-vec2(910.,270.),vec2(107.,111.))*smoothstep(0.,.24,crowd.x);
 		group+=spot(p-vec2(1072.,535.),vec2(281.,157.))*smoothstep(.22,.52,crowd.x);
 		group+=spot(p-vec2(764.,338.),vec2(105.,125.))*smoothstep(.34,.62,crowd.x);
@@ -99,8 +101,8 @@ void fragment(){
 	col+=vec3(.62,.56,.49)*(tubes+.094*spot(vec2(p.x-940.,line),vec2(284.,43.)));
 	col+=vec3(.24,.032,.013)*signal_red*(.48+spot(p-vec2(877.,223.),vec2(365.,470.)));
 	float shine=spot(p-vec2(streak,548.),vec2(150.,3.));
-	col=mix(col,full*1.09+vec3(.16,.11,.06)*shine,crowd.y);
-	col*=1.-.94*crowd.z;
+	col=mix(col,full*1.09+vec3(.16,.11,.06)*shine,crowd.y*valid);
+	col*=1.-.94*crowd.z*valid;
 	col+=vec3(.46,.57,.64)*station;
 	vec2 border=abs(UV-.5);
 	col*=1.-(.47-.38*crowd.y)*smoothstep(.34,.64,length(border));

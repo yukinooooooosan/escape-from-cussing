@@ -25,6 +25,7 @@ func _ready():
 	lens.shader=preload("res://scripts/window.gdshader")
 	glass.material=lens
 	glass.centered=false
+	glass.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(glass)
 	add_child(echo)
 	echo.dress=Run.WEAR_SAILOR
@@ -45,7 +46,8 @@ func refresh(r:Run,stage,live:bool):
 	# Decode one plate at a time on approach, release after alighting.
 	if not live or r.x<22400 or r.x>=Run.HOME:
 		if not textures.is_empty():
-			for key in textures:lens.set_shader_parameter("rail_"+key,null)
+			for key in textures:
+				if key!="crowd":lens.set_shader_parameter("rail_"+key,null)
 			textures.clear()
 			coach=null
 			glass.texture=null
@@ -53,11 +55,17 @@ func refresh(r:Run,stage,live:bool):
 	for key in LAYERS:
 		if textures.has(key):continue
 		textures[key]=Plates.picture("rail_"+key)
-		lens.set_shader_parameter("rail_"+key,textures[key])
+		if key!="crowd":lens.set_shader_parameter("rail_"+key,textures[key])
 		if not visible:break
 	if not visible:return
 	if not coach:coach=stage.coach if stage.coach else Plates.picture("coach")
-	glass.texture=textures.frame
+	# Use the sprite's own sampler for the crowd. The frame already has
+	# a dedicated sampler, so it need not occupy the main slot as well.
+	var has_crowd:=textures.crowd!=null
+	var plate:Texture2D=textures.crowd if has_crowd else textures.frame
+	if glass.texture!=plate:
+		glass.texture=plate
+		glass.scale=FULL.size/plate.get_size()
 	props=stage.props
 	state=r
 	t=r.window_time()
@@ -73,13 +81,14 @@ func refresh(r:Run,stage,live:bool):
 	var reveal:=.24*smoothstep(0.,.62,r.glance_age)+.76*smoothstep(.54,2.94,r.glance_age)
 	var audience:=minf(reveal,.24+.42*growth+.48*r.attention+.12*float(r.gaze_side))
 	var cut:=9.68-.22*r.attention
-	portrait=seen*interval(cut,cut+.46,12.05,12.64)
+	if not has_crowd:audience=0.
+	portrait=seen*interval(cut,cut+.46,12.05,12.64) if has_crowd else 0.
 	if extra>0.:
 		look=maxf(look,seen*(1.-smoothstep(12.,12.6,t)))
 		look*=1.-smoothstep(12.05,12.54,t)
 		audience*=1.-smoothstep(12.05,12.54,t)
 	var shadow:=0.
-	if extra>0.:
+	if extra>0. and has_crowd:
 		shadow=maxf(pulse(cut+.23,.158),pulse(12.35,.19))
 	lens.set_shader_parameter("crowd",Vector4(audience,portrait,shadow,extra))
 	var jolt:=pulse(7.81,.27)-.73*pulse(8.27,.3)
