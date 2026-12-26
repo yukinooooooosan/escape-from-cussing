@@ -15,6 +15,7 @@ const FULL=Rect2(0,0,1280,720)
 var inbox:=preload("res://scripts/inbox.gd").new()
 var farewell:=Plates.picture("sumire_bye")
 var waking:=Plates.picture("sumire_wake")
+const END_LOGO=preload("res://ui/ending.png")
 const TITLE_LOGO=preload("res://ui/title.png")
 const Street=preload("rain_title.gd")
 var lock:=preload("res://scripts/lock.gd").new()
@@ -174,10 +175,14 @@ func ending():
 	var a:=smoothstep(.38,1.91,t)
 	var b:=smoothstep(1.17,2.33,t)
 	draw_rect(FULL,Color(.998,.987,.974))
-	line("女装ハッテン場からの脱出",640,342,70,Color(.121,.084,.116,a),true,false)
-	line("〜Escape from Cruising〜",640,421,39,Color(.438,.187,.209,b),false,false)
-	if t>5.2:
-		line("はじめに戻る",640,664,24,Color(.40,.32,.31,.82*smoothstep(5.2,6.54,t)),false,false)
+	# The gap between the two lines lets the subtitle follow the main lettering.
+	var top:=Rect2(0,0,936,179)
+	var bottom:=Rect2(0,179,936,46)
+	var origin:=Vector2(172,248)
+	draw_texture_rect_region(END_LOGO,Rect2(origin,top.size),top,Color(1,1,1,a))
+	draw_texture_rect_region(END_LOGO,Rect2(origin+bottom.position,bottom.size),bottom,Color(1,1,1,b))
+	if run.mode_time>Run.RETURN_TITLE:
+		line("はじめに戻る",640,664,24,Color(.40,.32,.31,.82*smoothstep(0.,1.34,run.mode_time-Run.RETURN_TITLE)),false,false)
 
 # Both phrases share one continuous gesture. Neither is a hit target.
 func alternatives():

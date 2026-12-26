@@ -81,11 +81,11 @@ def verify_ending(path,quick=False):
             w,h=im.size
             return im.crop(((w-h*16/9)*.5,0,(w+h*16/9)*.5,h)).convert("L").resize((320,180))
     name='again' if quick else 'light'
-    expected=normalize(ROOT / ('docs/animation/again.webp' if quick else 'docs/screens/light.webp'))
+    expected=normalize(ROOT / ('docs/animation/again.webp' if quick else 'docs/rain/ending.webp'))
     actual=normalize(path)
     diff=ImageChops.difference(expected,actual)
     image_error=ImageStat.Stat(diff).mean[0]
-    text_error=ImageStat.Stat(diff.crop((76,154,244,178) if quick else (52,67,268,108))).mean[0]
+    text_error=ImageStat.Stat(diff.crop((76,154,244,178) if quick else (43,62,277,119))).mean[0]
     print("Ending",name,"image error %.2f, lettering error %.2f"%(image_error,text_error))
     assert image_error<8 and text_error<12,'Ending does not match the Godot capture'
 
