@@ -1,5 +1,9 @@
 # 『女装ハッテン場からの脱出 〜Escape from Cruising〜』開発記録
 
+## V08　白い光と黒い題字
+
+本編 b1c81fe。[黒文字の題字](docs/rain/ending.webp)と雨の街への復帰をGodotで確認。入力57件と choices が通過。
+
 ## V07　雨の繁華街
 
 [タイトル実画面](docs/rain/title.webp)。Godot 4.8 Compatibility で6秒間と開幕・帰還を描画。入力57件通過。Web出力をChromium 844×390、SwiftShaderでタッチ開始、長押し、復帰まで確認。初回のWebGL初期化失敗に対しブラウザ起動時に --ignore-gpu-blocklist を追加してQA通過。

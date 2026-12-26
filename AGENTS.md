@@ -1,5 +1,9 @@
 # 制作を再開する人へ
 
+## V08　白い光と黒い題字
+
+終幕は cards.gd の ending()。qa/ending_shots.gd で鍵あり経路を通って最後の10秒を TEST_OUT に収録。Web の新しい照合画像は docs/rain/ending.webp。
+
 ## V07　雨の繁華街
 
 V07 の本編は enhancement/rain-title の 1e3e464。背景は rain_title.gd と neon.gdshader、題字と案内は cards.gd。qa/title_shots.gd は TEST_OUT に通常、押下、開幕、クリア後を出力。-- --jpg --clip で6秒分を20fpsで保存。
