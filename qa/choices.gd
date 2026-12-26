@@ -23,7 +23,8 @@ func _init():
 			if r.phone.page!="":
 				var msg:=r.phone
 				var page:Array=Run.Phone.PAGES[msg.page]
-				log[n]["msg_"+page[2+msg.index*2]]=true
+				if msg.page in Run.Phone.RECEIPTS:log[n]["receipt_"+msg.page]=true
+				else:log[n]["msg_"+page[1+msg.index*2]]=true
 			if r.action==Run.Action.BATH and r.absent():check(r.speech=="" and r.phone.page=="","silence at vacancy")
 			if r.action==Run.Action.SEAT:check(r.phone.page=="","no phone over the film")
 			if r.speech!="":log[n][r.speech]=true
@@ -36,14 +37,14 @@ func _init():
 		check(r.thoughts.last_pair==yes and r.thoughts.last_answer==yes and abs(r.thoughts.last_exit-7.94)<.02,"last night")
 		for n in 2:
 			var turned:bool=yes!=(n==1)
-			var expected:=["textme","pair","film","doubt","echo","lied","sorry","msg_out","msg_excuse",
-				"msg_see","msg_thank","msg_home","msg_week","msg_still","msg_wait","msg_eat","wave"]
+			var expected:=["textme","pair","film","doubt","echo","lied","sorry","receipt_check","msg_old","msg_work",
+				"msg_see","msg_thank","msg_week","msg_still","msg_cinema","msg_dinner","wave"]
 			if n==0:
-				expected.append_array(["makeup","street","age","wait_guest","platform","treat","sometimes","msg_mirror","lose_face","invite"])
+				expected.append_array(["makeup","street","age","wait_guest","platform","treat","sometimes","msg_again","lose_face","invite"])
 				check("msg_meet" not in log[n],"no late reply on a dream")
 			else:
 				expected.append_array(["dream","sent","fresh","repeat" if yes else "missed","seen","after","other","soon","again_platform","msg_busy","msg_awake","msg_meet"])
-				check("msg_mirror" not in log[n],"second mirror answers with a wave")
+				check("msg_again" not in log[n],"second mirror answers with a wave")
 			var shown:=["sister","what","wish" if n==0 else "staring","still","over","stopped" if n==0 else "polite","aboard"]
 			var hidden:=["voice","oh","nearby","rubber","laugh","bring","go","search"]
 			expected.append_array(shown if turned else hidden)

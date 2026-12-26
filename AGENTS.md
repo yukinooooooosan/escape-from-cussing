@@ -1,6 +1,8 @@
 # 制作を再開する人へ
 
-現在の作業ブランチは `enhancement/unread`（enhancement/continuous-backdrops の 2bbed97 から分岐）。路面は pavement.gd、バーの一枚絵は sumire.gd。背景の[新旧比較](docs/PASSAGES.md)は qa/joins.gd、遮蔽物の検査は qa/occlusion.gd で再現。階段の検査は qa/stair_checks.gd、画面は docs/stairs/。本体は 73e2922、Pages は gh-pages の be026b8。通知の内容と時計は messages.gd、描画と食事の回想は inbox.gd。qa/inbox_shots.gd で二夜分の画面を採取。再着席の検査は qa/windows.gd と qa/input.gd、連続画面は qa/reseat_shots.gd。選択肢は thoughts.gd、文言は dialogue.gd、表示は cards.gd。周回確認は qa/choices.gd と qa/choice_shots.gd、画像は docs/choices/。速度と再加速の検査は qa/windows.gd。前版の実画面は docs/late/。B案の顔の形はそのまま使う。横顔・斜め顔のマスクは tools/tokyo.py。アニメーションの進捗は PROGRESS.md 冒頭、実画面は docs/animation/。前版は [東京版](docs/TOKYO.md)、ギミックは [役割別の登録](docs/ENCOUNTERS.md) を先に確認。前版のログと区別する。
+現在はローカルの `experiment/incoming-only` で受信だけの見え方を比較中。分岐元は a6f16b7。
+
+前版の作業ブランチは `enhancement/unread`（enhancement/continuous-backdrops の 2bbed97 から分岐）。路面は pavement.gd、バーの一枚絵は sumire.gd。背景の[新旧比較](docs/PASSAGES.md)は qa/joins.gd、遮蔽物の検査は qa/occlusion.gd で再現。階段の検査は qa/stair_checks.gd、画面は docs/stairs/。本体は 73e2922、Pages は gh-pages の be026b8。通知の内容と時計は messages.gd、描画と食事の回想は inbox.gd。qa/inbox_shots.gd で二夜分の画面を採取。再着席の検査は qa/windows.gd と qa/input.gd、連続画面は qa/reseat_shots.gd。選択肢は thoughts.gd、文言は dialogue.gd、表示は cards.gd。周回確認は qa/choices.gd と qa/choice_shots.gd、画像は docs/choices/。速度と再加速の検査は qa/windows.gd。前版の実画面は docs/late/。B案の顔の形はそのまま使う。横顔・斜め顔のマスクは tools/tokyo.py。アニメーションの進捗は PROGRESS.md 冒頭、実画面は docs/animation/。前版は [東京版](docs/TOKYO.md)、ギミックは [役割別の登録](docs/ENCOUNTERS.md) を先に確認。前版のログと区別する。
 
 1. [README](README.md)、[PROGRESS](PROGRESS.md)、[KNOWN_ISSUES](KNOWN_ISSUES.md) を読んでから、[検証結果](docs/VERIFICATION.md)、[DESIGN](DESIGN.md)、[DIALOGUE](DIALOGUE.md)、[ASSETS](ASSETS.md)、[検証手順](docs/TESTS.md) を確認する。
 2. `git status --short --branch` で手元の変更を確認する。進捗と残る制約を更新し、復元可能な節目をコミットする。過去の版の確認には別の作業ツリーを使う。

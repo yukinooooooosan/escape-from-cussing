@@ -1,5 +1,11 @@
 # 『女装ハッテン場からの脱出 〜Escape from Cruising〜』開発記録
 
+## 受信のみの試作
+
+名前と本人の送信を除き、差出人のわからない受信を左上に集めた。既読確認は時刻だけを表示。終電の独白と返信で帰宅報告を補う。歩行・分岐・周回条件に変更なし。
+
+qa/input.gd、qa/choices.gd、qa/subtitles.py が成功。qa/inbox_shots.gd で二夜を描画し、退店・繁華街・映画館は20 fpsの動画でも確認。単体HTMLをChromium 844×390で起動し、長押し、複数指、画面回転、タブ復帰を確認。Pagesには未反映。
+
 ## 既読と二周目
 
 - [公開版](https://yukinooooooosan.github.io/escape-from-cussing/?v=73e2922) は gh-pages の be026b8。配信 HTML と index.pck の全 37,629,352 バイトを手元の書き出しと照合。main は変更なし。

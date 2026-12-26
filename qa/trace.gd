@@ -56,7 +56,7 @@ func _init():
 			if restart not in seen:
 				frames[str(now)]=restart
 				seen.append(restart)
-		if r.phone.page!="" and r.phone.age>.57 and r.phone.page in ["read","reply","meeting","unread","home","unknown"]:
+		if r.phone.page!="" and r.phone.age>.57 and r.phone.page in ["read","reply","meeting","unread","week","unknown"]:
 			var chat:="chat_%s_%d"%[r.phone.page,r.phone.index]
 			if chat not in seen:
 				frames[str(now)]=chat

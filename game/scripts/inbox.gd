@@ -10,11 +10,10 @@ const SENT=Color("502932")
 const PAPER=Color("f5e8d5")
 const BRASS=Color("e5bda1")
 var dark:=StyleBoxFlat.new()
-var rose:=StyleBoxFlat.new()
 var case_back:=StyleBoxFlat.new()
 
 func _init():
-	for panel in [dark,rose,case_back]:
+	for panel in [dark,case_back]:
 		panel.set_corner_radius_all(17)
 		panel.set_border_width_all(1)
 		panel.corner_detail=7
@@ -33,58 +32,53 @@ func label(v,text:String,p:Vector2,a:float,col:Color,sz:=25):
 	v.draw_string_outline(BOLD,p,text,HORIZONTAL_ALIGNMENT_LEFT,-1,sz,5,Color(.042,.024,.02,.96*a))
 	v.draw_string(BOLD,p,text,HORIZONTAL_ALIGNMENT_LEFT,-1,sz,Color(col,a))
 
+# The tail and the first few pixels of travel both lead back offscreen.
+# Use the same outline as the box so the tail survives downscaling.
+func incoming(v,rect:Rect2,opacity:float):
+	box(v,dark,rect,RECEIVED,opacity)
+	var edge:=rect.position+Vector2(0,18)
+	var tail:=PackedVector2Array([edge+Vector2(2,-4),edge+Vector2(-32,-10),
+		edge+Vector2(-15,9),edge+Vector2(2,20)])
+	v.draw_colored_polygon(tail,Color(RECEIVED,.98*opacity))
+	v.draw_polyline(tail,Color(BRASS,.68*opacity),1.8,true)
+
 func draw(v,r):
 	var m=r.phone
 	var data:Array=Mail.PAGES[m.page]
 	var last:bool=m.page=="late"
-	var a:=smoothstep(0.,.22,m.elapsed)*smoothstep(0.,.32,data[1]-m.elapsed)
-	var name:String=Mail.CONTACTS[data[0]]
-	if m.page=="online":name+="　オンライン"
-	var start:=Vector2(631,59)
-	if m.page=="chair":start.x=857.
-	if last:
-		start=Vector2(337,170)
-		a*=1.-smoothstep(6.12,6.52,r.mode_time)
+	var a:=smoothstep(0.,.22,m.elapsed)*smoothstep(0.,.32,data[0]-m.elapsed)
+	if last:a*=1.-smoothstep(6.12,6.52,r.mode_time)
 	elif r.thoughts.again and m.page=="unknown":
 		a*=1.-smoothstep(1.45,2.03,m.elapsed)
 	if a<=.001:return
-	var w:=584. if not last else 606.
-	var from_right:bool=Mail.TEXT[data[2]][1]
-	var align:=w-BOLD.get_string_size(name,HORIZONTAL_ALIGNMENT_LEFT,-1,26).x if from_right else 0.
-	if name!="":
-		var tag:=start+Vector2(align,0.)
-		if last:v.draw_string(BOLD,tag,name,HORIZONTAL_ALIGNMENT_LEFT,-1,26,Color(SENT,a))
-		else:label(v,name,tag,a,BRASS,26)
-	var y:=start.y+12
+	# A receipt is a glance at the phone, never a message or a ping.
+	if m.page in Mail.RECEIPTS:
+		label(v,Mail.RECEIPTS[m.page],Vector2(71,86),a,BRASS,28)
+		return
+	var start:=Vector2(69,52)
+	if m.page=="reply":start.y=129
+	if last:start=Vector2(391,143)
+	var y:=start.y
 	for n in m.index+1:
-		var id:String=data[2+n*2]
-		var item:Array=Mail.TEXT[id]
-		var sent:bool=item[1]
-		var body:String=item[0]
-		var status:String=item[2]
-		var reveal:=smoothstep(0.,.25,m.age) if n==m.index else 1.
+		var id:String=data[1+n*2]
+		var body:String=Mail.TEXT[id]
+		var reveal:=smoothstep(0.,.29,m.age) if n==m.index else 1.
 		var opacity:=a*reveal
 		if n<m.index and not last:opacity*=lerpf(1.,.84,smoothstep(.0,.38,m.age))
 		var lines:=body.split("／")
 		var sz:=33
 		var width:=0.
 		for line in lines:width=maxf(width,FONT.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x)
-		width+=40.
+		width+=44.
 		var height:=23.+42*lines.size()
-		var x:=start.x+(w-width if sent else 0.)
-		var rect:=Rect2(roundf(x),roundf(y+11.*(1.-reveal)),width,height)
-		var ink:=SENT if sent else RECEIVED
-		box(v,rose if sent else dark,rect,ink,opacity)
-		var sign:=1. if sent else -1.
-		var tip:=rect.position+Vector2(width if sent else 0.,17)
-		v.draw_colored_polygon(PackedVector2Array([tip+Vector2(-3*sign,-6),tip+Vector2(14*sign,-4),tip+Vector2(-3*sign,11)]),Color(ink,opacity*.94))
+		var x:=start.x-38.*(1.-reveal)
+		var rect:=Rect2(roundf(x),roundf(y),width,height)
+		incoming(v,rect,opacity)
 		for j in lines.size():
-			v.draw_string(FONT,rect.position+Vector2(20,44+42*j),lines[j],HORIZONTAL_ALIGNMENT_LEFT,-1,sz,Color(PAPER,opacity))
-		if status!="":
-			var s:=BOLD.get_string_size(status,HORIZONTAL_ALIGNMENT_LEFT,-1,25)
-			var at:=Vector2(x-s.x-14 if sent else minf(x+width+14,1238.-s.x),rect.end.y-8)
-			label(v,status,at,opacity,BRASS)
-		y+=height+11.
+			v.draw_string(FONT,rect.position+Vector2(22,44+42*j),lines[j],HORIZONTAL_ALIGNMENT_LEFT,-1,sz,Color(PAPER,opacity))
+		if id in Mail.STAMPS:
+			label(v,Mail.STAMPS[id],Vector2(rect.end.x+14,rect.end.y-8),opacity,BRASS)
+		y+=height+12.
 
 func handset(v,center:Vector2,s:float,fold:float,a:float):
 	var side:=absf(cos(fold*PI))
@@ -131,4 +125,4 @@ func table(v,r):
 		var panel:=PackedVector2Array([Vector2(495,432),Vector2(601,409),Vector2(738,565),Vector2(602,599)])
 		v.draw_colored_polygon(panel,Color(.42,.54,.7,.34*a*ping))
 	v.draw_set_transform(Vector2.ZERO)
-	if ping>0.:label(v,Mail.CONTACTS[0]+"　"+Mail.TEXT.out[2],Vector2(753,430),a*ping,BRASS,27)
+	if ping>0.:label(v,Mail.RECEIPTS.read,Vector2(753,430),a*ping,BRASS,27)

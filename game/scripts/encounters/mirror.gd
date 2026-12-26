@@ -62,7 +62,6 @@ func advance(r,dt:float,use:bool):
 			held+=dt
 			if held>=.18 and contact<0:
 				contact=0
-				if not r.thoughts.again:r.phone.show("mirror",true)
 				stopped=-1
 				r.speech=""
 				r.cue("bell",SEAM,-3)

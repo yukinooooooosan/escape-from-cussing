@@ -804,7 +804,6 @@ func special(dt:float,use:bool):
 				if age>=2.32 and once("beard"):say("line" if thoughts.again else "beard",1.87)
 			else:
 				if age>=.18 and once("lied"):
-					phone.show("home")
 					say("lied",2.25)
 			if age>=1.49 and once("doors_in" if boarding else "doors_out"):
 				x=ABOARD if boarding else HOME

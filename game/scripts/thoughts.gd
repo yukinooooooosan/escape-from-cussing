@@ -157,8 +157,8 @@ func walk(r,old:float):
 		if r.cross_at(old,13410):r.phone.show("eta")
 		if r.cross_at(old,13520):r.say("sister" if r.memory.answered else "voice",2.6)
 		if r.cross_at(old,14032):r.say("seen" if again else "easier",2.03)
-		if r.cross_at(old,14100):r.phone.show("meeting")
 		if r.cross_at(old,14456):r.say("after" if again else "age",2.41)
+		if r.cross_at(old,14538):r.phone.show("meeting")
 		if r.cross_at(old,14930):r.say("sure" if again else "come_here",1.94)
 		if r.cross_at(old,14948):r.phone.show("chair")
 	elif r.x<r.BATH:
