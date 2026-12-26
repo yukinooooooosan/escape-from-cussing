@@ -1,5 +1,17 @@
 # 改訂版の検証手順
 
+## V15　副題とリトライ
+
+`python3 qa/subtitles.py` で各原因に固有の副題があること、台本との一致、両書体の文字を検査する。描画環境では以下で[初回](after/subtitles.jpg)と既読を見比べる。
+
+```sh
+TEST_OUT=/tmp/titles godot --path game --audio-driver Dummy --script "$PWD/qa/after_shots.gd" -- --titles
+TEST_OUT=/tmp/titles-again godot --path game --audio-driver Dummy --script "$PWD/qa/after_shots.gd" -- --titles --repeat
+godot --headless --path game --script "$PWD/qa/after_input.gd"
+```
+
+`title_085`、`title_116`、`title_145` は筆の開始から0.85、1.16、1.45秒の画面。`retry` は既読時のみヒントの出現を待つ。`wake_bar` で題字が残っていないことも確認する。
+
 ## V14　乗り場と YELLOW CAB
 
 - `qa/glances.gd` で返信から長押しを続ける通過、受付の最初・中央・最後のタップ、スマホ、音の順序、鍵と周回の保持を確認する。`qa/after_input.gd` はスキップとリトライ、`qa/learning.gd` は9種類の連続失敗後に光まで進む。

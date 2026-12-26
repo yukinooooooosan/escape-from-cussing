@@ -1,5 +1,9 @@
 # 素材台帳
 
+## V15　失敗時の文字
+
+副題には `game/ui/mincho.otf` を使う。新しい字を収録するため `python3 tools/typeface.py` で `inscription.otf` と合わせて再生成した。筆文字と音は既存素材。[一覧](docs/after/subtitles.jpg)は Godot の初回リトライ画面を3列に並べたもの。
+
 ## V14　YELLOW CAB
 
 画像生成で用意した黒いタクシー `game/art/after/cab.webp` と雨の住宅街 `suburb.webp` は各2172×724、Keep で収録。車体の原寸座標に窓、ドア、ホイールの中心を合わせている。黄色はシェーダーで塗り、横顔とブラウスは主人公の既存素材を使う。走行音 `game/audio/tread.wav` は帯域別のノイズと路面の継ぎ目を合成した効果音。ドアと筆音は既存素材。

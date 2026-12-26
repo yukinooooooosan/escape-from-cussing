@@ -1,5 +1,11 @@
 # 『女装ハッテン場からの脱出 〜Escape from Cruising〜』開発記録
 
+## V15　ゲームオーバーの副題
+
+[9場面の実画面](docs/after/subtitles.jpg)。本編 85ae123。Godot 4.8 で初回と既読の各41枚を採取し、映画館、タクシー、追跡は20 fpsの動画で筆の動きと文字の濃さを確認した。髪型が変わった後の追跡でも同じ副題が出る。鍵なしの目覚めは友人の台詞に直結する。
+
+`qa/subtitles.py`、`qa/after_input.gd` の197項目、`qa/check.py` が通過。9回の再挑戦を経た脱出と、目覚めてから2周目での脱出を確認。背景の検査は 890e6b6 で宿業台などの5枚を加え、57枚すべて一致。通常のWeb版を書き出し、別の検証用コピーを Chromium の844×390相当で起動して全9種類のスキップ直後を確認した。
+
 ## V14　YELLOW CAB
 
 `enhancement/yellow-cab` の caf19e2 で、[不動産店前の乗車](docs/terminus/rank.jpg)と[暗闇を走る車](docs/terminus/yellow-cab.jpg)を追加。屋根灯と標識の重なり、ドアと脚の前後、配車へ切り替える際の手の上下を連続描画で修正した。

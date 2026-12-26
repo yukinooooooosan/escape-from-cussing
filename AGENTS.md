@@ -1,5 +1,9 @@
 # 制作を再開する人へ
 
+## V15　ゲームオーバーの副題
+
+`enhancement/game-over-subtitles` は 735f2d4 から分岐。本編は 85ae123。全9種類の副題と再挑戦ヒントは `game/scripts/dialogue.gd` の HINTS、表示は `after/direction.gd`。変更時は[台本](DIALOGUE.md)と書体を更新し、[初回と既読の画面](docs/TESTS.md)を確認する。
+
 ## V14　宿業台のタクシー
 
 ローカルの `enhancement/yellow-cab` で V13 の f7d5668 から分岐。本編は caf19e2。公開版は R06 のまま。Google Drive の同期は終了済み。乗り場の位置とタップの判定は encounters/terminus.gd、見た目は after/yellow_cab.gd と cab.gdshader、演出の時間は after/sequence.gd。追試は [検証手順](docs/TESTS.md) を参照。
