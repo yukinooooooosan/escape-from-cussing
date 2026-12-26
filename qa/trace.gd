@@ -36,6 +36,7 @@ func _init():
 		else:
 			down=Controls.hold(r,watch,.334,expected,watch>1)
 			if args.has("--look") and r.action==Run.Action.RIDE and r.age>=1.4 and r.glance_age<0.:down=true
+			if args.has("--sustain") and r.action==Run.Action.RIDE and r.age>=.65:down=true
 			if reseat and r.action==Run.Action.SEAT and ((r.age>=6.7 and r.age<7.1) or (r.age>=14.1 and r.age<14.5)):
 				down=false
 		if int(down)!=previous and n>0:

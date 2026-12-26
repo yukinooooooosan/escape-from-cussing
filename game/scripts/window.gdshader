@@ -54,7 +54,7 @@ void fragment(){
 	vec4 stranger=texture(rail_guest,g);
 	float arm=(1.-smoothstep(.29,.37,g.x))*(1.-smoothstep(.38,.69,g.y));
 	float hand=occupant*arm*(.28+.72*(1.-smoothstep(.26,.48,g.y))+.47*tunnel);
-	float alpha=max(hand*.80,passenger.y);
+	float alpha=min(1.,max(hand*.80,passenger.y));
 	alpha*=1.-smoothstep(.57,1.,g.y);
 	col=mix(col,stranger.rgb*vec3(.78,.85,.91),stranger.a*alpha*(.87+.13*focus));
 	// Free ring at the same anchor as the grip.
@@ -63,7 +63,7 @@ void fragment(){
 	float leather=(1.-smoothstep(.018,.029,abs(g.x-.239)))*(1.-smoothstep(.10,.122,g.y));
 	col=mix(col,vec3(.48,.43,.37),.53*max(ring,leather)*(1.-occupant));
 	// Faces emerge from the unoccupied parts of the original pane.
-	// The near row stays in shadow until the carriage passes a pillar.
+	// Keep the first faces dimmer than the final portrait.
 	vec2 pane=UV+vec2(.0016*tilt,.0008*vibration);
 	vec3 full=texture(rail_crowd,pane).rgb;
 	float group=0.;
@@ -73,7 +73,8 @@ void fragment(){
 		group+=spot(p-vec2(764.,338.),vec2(105.,125.))*smoothstep(.34,.62,crowd.x);
 		group+=spot(p-vec2(95.,188.),vec2(120.,191.))*smoothstep(.51,.79,crowd.x);
 		group+=spot(p-vec2(1049.,264.),vec2(183.,124.))*smoothstep(.58,.82,crowd.x);
-		col=mix(col,full*1.23,min(.94,group*1.19));
+		float exposure=mix(.85,1.04,smoothstep(.24,.90,crowd.x));
+		col=mix(col,full*exposure,min(.94,group*1.19));
 	}
 	// Grip remains attached to the suspension point. The face and
 	// phone share the body's swing; fingers stay wrapped around the ring.

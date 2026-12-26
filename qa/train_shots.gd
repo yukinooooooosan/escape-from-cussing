@@ -13,6 +13,7 @@ func test():
 	var turn:=not args.has("--ignore")
 	for i in 60*52:
 		var look:=args.has("--hold") and r.action==Run.Action.RIDE and r.age>2.59 and r.age<4.03
+		if args.has("--sustain"):look=r.action==Run.Action.RIDE and r.age>=.65
 		if r.action==Run.Action.RIDE and args.has("--tap") and r.age>=1.4 and r.glance_age<0.:look=true
 		tick(look or Controls.hold(r,15.8,.35,"",turn))
 		if r.x<24565:continue

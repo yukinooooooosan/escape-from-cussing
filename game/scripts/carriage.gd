@@ -68,7 +68,10 @@ func refresh(r:Run,stage,live:bool):
 	# Passenger groups remain after release. A long glance brings the
 	# front row closer sooner. The tunnel hides the change of pose.
 	var growth:=smoothstep(.35,5.7,r.glance_age)
-	var audience:=seen*minf(1.,.24+.42*growth+.48*r.attention+.12*float(r.gaze_side))
+	# Cap the reveal independently of the input bonus and platform choice.
+	# Even a sustained first press should reveal the back row on its own.
+	var reveal:=.24*smoothstep(0.,.62,r.glance_age)+.76*smoothstep(.54,2.94,r.glance_age)
+	var audience:=minf(reveal,.24+.42*growth+.48*r.attention+.12*float(r.gaze_side))
 	var cut:=9.68-.22*r.attention
 	portrait=seen*interval(cut,cut+.46,12.05,12.64)
 	if extra>0.:
