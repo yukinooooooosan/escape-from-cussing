@@ -51,9 +51,9 @@ window.addEventListener("pagehide", rememberInterruption, true);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) rememberInterruption();
 });
-const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":44920864,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":51234172,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 // Refresh the download on returning phones while retaining the Godot path.
-const gamePack = "index.pck?v=4a0bfd97b1c9";
+const gamePack = "index.pck?v=7a3c69c60e66";
 config.fileSizes[gamePack] = config.fileSizes["index.pck"];
 const engine = new Engine(config);
 const preload = engine.preloadFile.bind(engine);
