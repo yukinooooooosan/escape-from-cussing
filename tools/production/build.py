@@ -196,6 +196,10 @@ def build(root,out,links,version,trace=None):
                 raise ValueError('資料のURLを確認してください '+row[0])
             table['urls'][row[0]]=[index,row[index]]
             row[index]=labels[row[0]] if tab=='はじめに' else row[1]+'の画面' if tab=='ステージ構成' else version+' の資料'
+    if edition.get('pages'):
+        if not re.fullmatch(r'https://yukinooooooosan\.github\.io/escape-from-cussing/\?v=[0-9a-f]+(?:-[0-9a-f]+)?',edition['pages']):
+            raise ValueError('公開版のURLを確認してください')
+        results['はじめに']['urls']['現在の版']=[2,edition['pages']]
     data={'version':version,'tables':results,'links':links,'source':hashlib.sha256(''.join(read(s) for s in ('dialogue','thoughts','messages','journey','inbox')).encode()).hexdigest()}
     (out/'managed.json').write_text(json.dumps(data,ensure_ascii=False,indent=1)+'\n')
     print({k:len(v['rows']) for k,v in results.items()})

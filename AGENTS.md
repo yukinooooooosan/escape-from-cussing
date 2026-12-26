@@ -2,7 +2,7 @@
 
 ## V11　振り向く理由と声の位置
 
-開発ブランチ `enhancement/looks-and-voices`。起点は公開版 R03 の aeb587a、Pages は bbd910b。V11 の本編は 2a13bcd。公開版とは区別する。Google Drive の資料と同じ制作管理表の次回比較は V11 が基準。手入力のメモは維持する。
+公開版 R04 は `enhancement/looks-and-voices` の 618d5ac（V11 の本編は 2a13bcd）、配信は `gh-pages` の f1a17e3。起点は R03 の aeb587a。Google Drive の制作管理表は次回、R04-kit.zip の R04/managed.json と比較する。手入力のメモは維持する。
 
 視線の受付、操作待ち、怪異の時間は game/scripts/encounters/glances.gd。台詞待ちは thoughts.gd、ロビーのうなずきは encounters/lobby.gd。表示は dialogue.gd の speaker()、cards.gd の voice_center() と inbox.gd の thread()。操作を増やすときは qa/controls.gd の標準経路と tools/production/trace.gd.in の寄り道も確認する。qa/glances.gd で表示条件と間隔を測り、qa/glance_shots.gd で画面を確認する。詳細は [検証手順](docs/TESTS.md) と [台本](DIALOGUE.md)。
 

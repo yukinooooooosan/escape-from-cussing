@@ -1,6 +1,6 @@
 # 女装ハッテン場からの脱出 〜Escape from Cruising〜
 
-**開発版 V11**　友人に返事を聞かれたら、自分の手で既読を確かめます。見覚えのある服や音が気になったら、画面を長押し。誰かの言葉には話者を、着信には封筒を添えました。
+**[GitHub Pages で V11 を遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=f1a17e3-09bc2e47586d)**　スマートフォンは横画面で。友人に返事を聞かれたら、画面をタップして既読を確かめます。見覚えのある服や音が気になったら、画面を長押し。誰かの言葉には話者を、着信には封筒を添えました。
 
 | 返事を待たれる | 立ち止まって振り返る |
 |---|---|
@@ -16,7 +16,7 @@
 
 **振り向く選択と二周目**　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
 
-**[GitHub Pages の公開版 R03](https://yukinooooooosan.github.io/escape-from-cussing/?v=bbd910b)**　公開中のコードは aeb587a、配信は gh-pages の bbd910b。V11 はこのブランチで [Godot から起動](#godot-で開く) できます。
+**公開記録 R04**　V11 のソースは `enhancement/looks-and-voices` の 618d5ac、配信データは `gh-pages` の f1a17e3 です。
 
 > 「もう帰っちゃうの？」
 
@@ -57,7 +57,7 @@
 
 ### PC からスマホでも試す場合
 
-開発版は [ローカルで書き出す](#ローカルで書き出す) 手順で Web 版を用意し、PC で `python3 tools/play_web.py --dir build/web --phone` を実行します。Python 3.9 以降と WebGL 2 対応ブラウザを使います。
+手元で試す場合は [ローカルで書き出す](#ローカルで書き出す) 手順で Web 版を用意し、PC で `python3 tools/play_web.py --dir build/web --phone` を実行します。Python 3.9 以降と WebGL 2 対応ブラウザを使います。
 
 旧配布物の **Hatten-web.zip** で遊ぶ場合は、PC で丸ごと展開します。下表のコマンドは展開した `Hatten-web` フォルダーで実行します。終了は起動した端末で Ctrl+C。
 
