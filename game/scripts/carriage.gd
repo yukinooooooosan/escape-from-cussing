@@ -5,7 +5,7 @@ const Run=preload("res://scripts/journey.gd")
 const Plates=preload("res://scripts/plates.gd")
 const Actor=preload("res://scripts/actor.gd")
 const FULL=Rect2(0,0,1280,720)
-const LAYERS:=["night","self","gaze","guest","frame"]
+const LAYERS:=["night","self","gaze","guest","frame","crowd"]
 var glass:=Sprite2D.new()
 var lens:=ShaderMaterial.new()
 var echo:=Actor.new()
@@ -19,6 +19,7 @@ var roll:=0.
 var tunnel:=0.
 var signal_light:=0.
 var brake:=0.
+var portrait:=0.
 
 func _ready():
 	lens.shader=preload("res://scripts/window.gdshader")
@@ -60,22 +61,40 @@ func refresh(r:Run,stage,live:bool):
 	props=stage.props
 	state=r
 	t=r.window_time()
+	var extra:=r.ride_end()-Run.RIDE_LENGTH
+	var late:=t-extra
 	var look:=r.motion.sight
+	var seen:=smoothstep(0.,.23,r.glance_age)
+	# Passenger groups remain after release. A long glance brings the
+	# front row closer sooner. The tunnel hides the change of pose.
+	var growth:=smoothstep(.35,5.7,r.glance_age)
+	var audience:=seen*minf(1.,.24+.42*growth+.48*r.attention+.12*float(r.gaze_side))
+	var cut:=9.68-.22*r.attention
+	portrait=seen*interval(cut,cut+.46,12.05,12.64)
+	if extra>0.:
+		look=maxf(look,seen*(1.-smoothstep(12.,12.6,t)))
+		look*=1.-smoothstep(12.05,12.54,t)
+		audience*=1.-smoothstep(12.05,12.54,t)
+	var shadow:=0.
+	if extra>0.:
+		shadow=maxf(pulse(cut+.23,.158),pulse(12.35,.19))
+	lens.set_shader_parameter("crowd",Vector4(audience,portrait,shadow,extra))
 	var jolt:=pulse(7.81,.27)-.73*pulse(8.27,.3)
-	brake=pulse(9.91,.46)-.32*pulse(10.56,.24)
+	brake=pulse(9.91+extra,.46)-.32*pulse(10.56+extra,.24)
 	roll=.44*sin(2.57*t)+.19*sin(4.01*t+.7)+.99*jolt-1.3*brake
-	tunnel=interval(5.86,6.65,8.46,8.98)
+	tunnel=interval(5.86,6.65,8.46+extra,8.98+extra)
 	signal_light=pulse(3.43,.17)
 	var glimpse:=interval(3.14,3.31,3.71,3.97)
-	var last:=interval(9.28,9.71,10.48,10.74)
+	var last:=interval(9.28,9.71,10.48,10.74) if extra==0. else 0.
 	var face:=(interval(7.26,7.86,8.24,8.72)*.49+.79*last) if r.gaze_side else 0.
 	var hand:=maxf(glimpse,maxf(tunnel,last))
+	if extra>0.:face=0.
 	if r.thoughts.again:
 		face=maxf(face,.47*(1.-smoothstep(2.68,3.26,t)))
 		hand=maxf(hand,.83*(1.-smoothstep(2.68,3.44,t)))
-	var eye:=maxf(look,interval(8.89,9.04,10.53,10.69))
-	var coast:=maxf(0.,t-9.41)
-	var track:=minf(t,10.76)-.37*pow(minf(coast,1.35),2.)
+	var eye:=maxf(look,interval(8.89,9.04,10.53,10.69)) if extra==0. else look
+	var coast:=maxf(0.,late-9.41)
+	var track:=minf(t,10.76+extra)-.37*pow(minf(coast,1.35),2.)
 	lens.set_shader_parameter("run",Vector4(t,track,roll,brake))
 	lens.set_shader_parameter("lights",Vector4(tunnel,signal_light,look,eye))
 	lens.set_shader_parameter("passenger",Vector2(hand,face))
@@ -96,7 +115,7 @@ func interval(a:float,b:float,c:float,d:float)->float:
 func reflections():
 	# Only the free straps follow the car. The occupied ring on the
 	# right gradually stops moving, hanging completely still at the jolt.
-	for i in 3:
+	for i in (0 if portrait>.55 else 3):
 		var angle:=.066*sin((t-.18)*2.57+i*.09)+.029*sin(t*4.01)+.076*roll
 		var anchor:=Vector2([121,666,1223][i],-24)
 		front.draw_set_transform(anchor,angle)

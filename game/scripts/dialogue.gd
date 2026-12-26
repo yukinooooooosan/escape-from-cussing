@@ -170,6 +170,8 @@ const HINTS := {
 static func guide(r:Run)->String:
 	if r.mode!=Run.Mode.WALK: return ""
 	match r.action:
+		Run.Action.RIDE:
+			if r.glance_age<0. and r.age>=.33 and r.age<6.31:return "タップで窓を見る"
 		Run.Action.SEAT:
 			if r.age<1.95 and r.out_time<0 and r.seat_release<0:return "指を離して席を立つ"
 		Run.Action.BYE:

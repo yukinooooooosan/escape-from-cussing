@@ -218,10 +218,21 @@ func mirrors():
 				if cue[0] in ["heel","loafer","heel_tail"]:heard_steps=true
 		check(not heard_steps and r.motion.walk==0. and r.motion.sight>.9,"look into window without walking")
 		check(r.x>Run.ABOARD+350 and r.gaze_side==saw,"train keeps moving through a hold")
-		for tick in 595:r.tick(DT,true)
+		for tick in 735:r.tick(DT,true)
 		check(r.action==A.FREE and r.x>=Run.HOME and r.require_up,"train arrives with finger held")
 		for tick in 40:r.tick(DT,false)
 		check(r.x>Run.HOME+70 and not r.require_up,"walk after arrival")
+	for taps in [0,1,120]:
+		r.begin(Run.ABOARD)
+		for frame in 60:r.tick(DT,false)
+		check(Text.guide(r)=="タップで窓を見る","invitation to look")
+		for frame in 140:r.tick(DT,frame<taps)
+		check((r.glance_age>2.)==(taps>0) and (r.attention>.9)==(taps>1),"latch short tap, accumulate hold")
+		check((Text.guide(r)=="")== (taps>0),"prompt disappears after the first tap")
+		for frame in 320:r.tick(DT,false)
+		check((r.action==A.RIDE)==(taps>0),"silent beat only after a glance")
+		for frame in 355:r.tick(DT,false)
+		check(r.x>Run.HOME and not r.on_train(),"returns to street")
 	# Missing the glass costs one pass, never a life. The fallback waits
 	# indefinitely, including after an incomplete turn.
 	r.begin(21590)

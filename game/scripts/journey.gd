@@ -139,6 +139,10 @@ var bough_age:=-1.
 var shade_front:=0.0
 var shade_recoil:=0.0
 var gaze_side:=false
+var glance_age:=-1.
+var attention:=0.
+const CROWD_EXTRA:=2.35
+const CROWD_START:=7.71
 var pulse:=0.0
 var taxi_age:=-1.0
 var train_time:=-1.0
@@ -213,6 +217,8 @@ func begin(at:=0.0):
 	shade_front=0
 	shade_recoil=0
 	gaze_side=false
+	glance_age=-1.
+	attention=0.
 	pulse=0
 	bath_time=0
 	leaving_bath=-1
@@ -301,10 +307,13 @@ func on_train()->bool:
 	return x>=ABOARD and x<=ALIGHT
 
 # Screen time includes both edges of the passing carriage.
+func ride_end()->float:
+	return RIDE_LENGTH+(CROWD_EXTRA if glance_age>=0. else 0.)
+
 func window_time()->float:
 	if action==Action.BOARD:return age-DOOR_CUT
 	var lead:=3.02-DOOR_CUT
-	return lead+age+(RIDE_LENGTH if action==Action.ARRIVE else 0.)
+	return lead+age+(ride_end() if action==Action.ARRIVE else 0.)
 
 func in_bar()->bool:
 	return x<T.LANDING
@@ -602,6 +611,13 @@ func tick(dt:float,hold:bool):
 	if action==Action.CHASE: chase(dt,use,pushed)
 	else:
 		var still:=action!=Action.FREE or waiting() or mirror.waiting() or lobby.locked()
+		if action==Action.RIDE:
+			# A one-tick tap is enough. The first glance buys a silent beat
+			# after the unread message. Further input cannot extend it.
+			if use and (glance_age>=0. or age<=CROWD_START):
+				if glance_age<0.:glance_age=0.
+				attention=minf(1.,attention+dt*.48+(.19 if pushed else 0.))
+			if glance_age>=0.:glance_age+=dt
 		var turn:=use and action in [Action.FREE,Action.BYE,Action.RIDE]
 		if waiting() or lobby.locked(): turn=false
 		if action==Action.BYE and out_time>=0: turn=wave_age<.79
@@ -805,9 +821,12 @@ func special(dt:float,use:bool):
 			# Distance is the timetable for subtitles and rail ambience.
 			# Holding watches the window, never stops the train.
 			var before:=x
-			x=lerpf(ABOARD,ALIGHT,minf(1.,age/RIDE_LENGTH))
+			var stamp:=age
+			if age>CROWD_START:
+				stamp=lerpf(CROWD_START,RIDE_LENGTH,inverse_lerp(CROWD_START,ride_end(),age))
+			x=lerpf(ABOARD,ALIGHT,minf(1.,stamp/RIDE_LENGTH))
 			thoughts.walk(self,before)
-			if age>=RIDE_LENGTH:
+			if age>=ride_end():
 				start_action(Action.ARRIVE)
 				cue("bell",x+130,-5)
 		Action.BOARD,Action.ARRIVE:

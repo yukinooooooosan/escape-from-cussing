@@ -5,6 +5,8 @@ uniform sampler2D rail_self : source_color,filter_linear;
 uniform sampler2D rail_gaze : source_color,filter_linear;
 uniform sampler2D rail_guest : source_color,filter_linear;
 uniform sampler2D rail_frame : source_color,filter_linear;
+uniform sampler2D rail_crowd : source_color,filter_linear;
+uniform vec4 crowd; // accumulated looks, full portrait, underpass, extra seconds
 uniform vec4 run; // elapsed, integrated train distance, roll, brake impulse
 uniform vec4 lights; // underpass, level crossing, held gaze, raised eyes
 uniform vec2 passenger; // hand, face
@@ -25,7 +27,7 @@ void fragment(){
 	float tilt=run.z;
 	float track=run.y;
 	float vibration=1.5*sin(11.7*t)+.62*sin(17.1*t);
-	float station=smoothstep(10.15,10.9,t);
+	float station=smoothstep(10.15,10.9,t-crowd.w);
 	// Distant blocks and nearby poles move at different speeds. The
 	// glass and its top gasket remain stationary relative to the viewer.
 	vec2 city=vec2((p.x+track*202.)/1496.,(p.y+30.+tilt*8.+vibration)/789.);
@@ -60,6 +62,19 @@ void fragment(){
 	float ring=1.-smoothstep(6.,10.,abs(radius-49.));
 	float leather=(1.-smoothstep(.018,.029,abs(g.x-.239)))*(1.-smoothstep(.10,.122,g.y));
 	col=mix(col,vec3(.48,.43,.37),.53*max(ring,leather)*(1.-occupant));
+	// Faces emerge from the unoccupied parts of the original pane.
+	// The near row stays in shadow until the carriage passes a pillar.
+	vec2 pane=UV+vec2(.0016*tilt,.0008*vibration);
+	vec3 full=texture(rail_crowd,pane).rgb;
+	float group=0.;
+	if(crowd.x>0.){
+		group=spot(p-vec2(910.,270.),vec2(107.,111.))*smoothstep(0.,.24,crowd.x);
+		group+=spot(p-vec2(1072.,535.),vec2(281.,157.))*smoothstep(.22,.52,crowd.x);
+		group+=spot(p-vec2(764.,338.),vec2(105.,125.))*smoothstep(.34,.62,crowd.x);
+		group+=spot(p-vec2(95.,188.),vec2(120.,191.))*smoothstep(.51,.79,crowd.x);
+		group+=spot(p-vec2(1049.,264.),vec2(183.,124.))*smoothstep(.58,.82,crowd.x);
+		col=mix(col,full*1.23,min(.94,group*1.19));
+	}
 	// Grip remains attached to the suspension point. The face and
 	// phone share the body's swing; fingers stay wrapped around the ring.
 	vec2 q=p-vec2(242.,0.);
@@ -82,9 +97,12 @@ void fragment(){
 	float tubes=spot(vec2(p.x-945.,line),vec2(176.,6.5))+spot(vec2(p.x-118.,line+24.),vec2(94.,6.));
 	col+=vec3(.62,.56,.49)*(tubes+.094*spot(vec2(p.x-940.,line),vec2(284.,43.)));
 	col+=vec3(.24,.032,.013)*signal_red*(.48+spot(p-vec2(877.,223.),vec2(365.,470.)));
+	float shine=spot(p-vec2(streak,548.),vec2(150.,3.));
+	col=mix(col,full*1.09+vec3(.16,.11,.06)*shine,crowd.y);
+	col*=1.-.94*crowd.z;
 	col+=vec3(.46,.57,.64)*station;
 	vec2 border=abs(UV-.5);
-	col*=1.-.47*smoothstep(.34,.64,length(border));
+	col*=1.-(.47-.38*crowd.y)*smoothstep(.34,.64,length(border));
 	col+=(noise(floor(p))-.5)*.031+(noise(vec2(floor(p.x),1.))-.5)*.009;
 	float edge=max(abs(p.x-640.)-618.,abs(p.y-360.)-338.);
 	float rounded=length(max(abs(p-vec2(640.,360.))-vec2(584.,304.),vec2(0.)))-34.;

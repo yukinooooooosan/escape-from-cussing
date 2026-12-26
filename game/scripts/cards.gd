@@ -123,6 +123,11 @@ func prompt(label:String,x:float,y:float,amount:float):
 
 func captions():
 	var guide:=Text.guide(run)
+	if run.action==Run.Action.RIDE and guide!="":
+		var a:=smoothstep(.33,.68,run.age)*(1.-smoothstep(5.86,6.31,run.age))
+		splash(Vector2(972,465),Vector2(594,136),Color(.012,.02,.034,.90*a))
+		prompt(guide,972,477,a)
+		guide=""
 	var text:=Text.line(run)
 	var pair:=run.mode==Run.Mode.WALK and run.thoughts.question!="" and guide=="" and not waiting
 	if pair:alternatives()
