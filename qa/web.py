@@ -203,7 +203,7 @@ def check(a, url):
             wait_scene('tab-resumed',lambda im: diff(tab,im)>4)
         if a.retry:
             # The first missed lunge now comes after the bar door and
-            # the duplicate red coat. Their waits have no time limit.
+            # the woman in the red dress. Their waits have no time limit.
             for name in ['door','street']:
                 ref=expected(name)
                 wait_scene(name,lambda im: diff(im,ref)<9,timeout=115)

@@ -18,7 +18,7 @@ static func hold(r:Run,watch:=8.8,delay:=.35,omit:="",divert:=true)->bool:
 			if r.lobby.choice>=.63+delay and r.lobby.choice<Run.Lobby.LEAVE and not r.lobby.consent:return true
 			var sights:=r.glances
 			if not sights.unlatched and r.x>=Run.Glances.HANDLE+106.*delay:return true
-			if sights.coat<0. and r.x>=Run.Glances.STREET_OPEN+delay*115.:return true
+			if sights.dress_glance<0. and r.x>=Run.Glances.STREET_OPEN+delay*115.:return true
 			if sights.clock<0. and r.x>=Run.Glances.CLOCK_OPEN+delay*92.:return true
 			if sights.envelope>=delay and sights.opened<0.:return true
 			if divert and r.hawk_age>=.73 and r.hawk_age<1.98: return true

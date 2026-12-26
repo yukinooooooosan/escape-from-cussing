@@ -104,7 +104,7 @@ func test():
 					hold=eye.waiting>=1.21
 					if eye.waiting>1.09:await snap("wait_receive" if eye.stop=="mail" else "wait_"+eye.stop)
 				elif ((not eye.unlatched and r.x>=eye.HANDLE)
-						or (eye.coat<0 and r.x>=eye.STREET_OPEN)
+						or (eye.dress_glance<0 and r.x>=eye.STREET_OPEN)
 						or (eye.clock<0 and r.x>=eye.CLOCK_OPEN)
 						or (eye.envelope>=0 and eye.opened<0)):
 					hold=false

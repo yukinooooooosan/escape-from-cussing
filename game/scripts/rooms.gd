@@ -128,6 +128,8 @@ func companion(x:float,answer:float,calling:float,amount:=1.0):
 	glow(Vector2(x+54,624),Vector2(153,26),Color(.044,.018,.018,.95*amount))
 	sprite(props.stool,Vector2(x+54,620),Vector2(115,198),Vector2(.5,1),0,Color(1,1,1,amount))
 
+const PHARMACY_COAT:=5030.
+
 func street():
 	for n in [[2507,226],[2898,359],[3263,233],[3633,209],[4036,267],[4485,344],[4832,224],[5196,229],[5650,251]]:
 		var x:float=n[0]
@@ -140,32 +142,25 @@ func street():
 			var wave:=sin(i*4.15+now*2.52+x)
 			glow(Vector2(x+wave*13,571+23*i),Vector2(140+52*wave,6+2*i),light)
 	if stage.on_screen(2760,428): invitation()
-	for n in [[3819,241],[Run.Glances.COAT,287],[5315,258]]:
+	for n in [[3819,241],[Run.Glances.DRESS,287],[PHARMACY_COAT,278],[5315,258]]:
 		var x:float=n[0]
-		if not stage.on_screen(x): continue
+		if not stage.on_screen(x):continue
 		var h:float=n[1]
-		var woman:=x==Run.Glances.COAT
-		var c:=Color("827a86") if x<4730 else Color("4f525a")
-		if x==3819: c=Color("494961")
-		if woman:
-			# Both women breathe at exactly the same time, even their
-			# reflections. Only the one behind her survives a look.
-			var strength:=smoothstep(3930.,4510.,vx)
-			var gone:=smoothstep(.08,.82,run.glances.coat)
-			c=Color("c69894").lerp(Color("ffe5ce"),gone)
-			glow(Vector2(x,376),Vector2(197,362),Color(.98,.24,.25,strength*(.23+.25*gone)))
+		var c:=Color("494961") if x==3819 else Color("4f525a")
+		var person:Texture2D=people.hawk2
+		if x==Run.Glances.DRESS:
+			person=people.dress
+			var focus:=smoothstep(.08,.82,run.glances.dress_glance)
+			c=Color("d8b8ac").lerp(Color("ffe5ce"),focus)
+			glow(Vector2(x,376),Vector2(197,362),Color(.98,.24,.25,.18+.15*focus))
 			red_reflection(x,1.)
-			if strength>0. and gone<1.:
-				var twin:=Run.Glances.TWIN
-				var alpha:=strength*(1.-gone)
-				var height:=h+1.46*sin(now*2.13+x)
-				red_reflection(twin,alpha)
-				glow(Vector2(twin,557),Vector2(129,19),Color(.04,.01,.02,.84*alpha))
-				glow(Vector2(twin,405),Vector2(236,366),Color(.89,.17,.23,.24*alpha))
-				sprite(people.red,Vector2(twin,555),Vector2(.33*h,height),Vector2(.5,1),.01*sin(now+x),Color(c,alpha))
+		elif x==PHARMACY_COAT:
+			person=people.red
+			c=Color("b6adbb")
+			red_reflection(x,.48)
 		glow(Vector2(x,555),Vector2(135,14),Color(.03,.018,.034,.94))
-		sprite(people.red if woman else people.hawk2,Vector2(x,555),Vector2(.33*h,h+1.46*sin(now*2.13+x)),Vector2(.5,1),.01*sin(now+x),c)
-		if woman:
+		sprite(person,Vector2(x,555),Vector2(.33*h,h+1.46*sin(now*2.13+x)),Vector2(.5,1),.01*sin(now+x),c)
+		if x==Run.Glances.DRESS:
 			sprite(people.hawk2,Vector2(x+79,560),Vector2(93,302),Vector2(.5,1),-.045,Color("716b7b"))
 	if stage.on_screen(4075,1100):
 		var x:=3850+fposmod(now*493,2890)-1450

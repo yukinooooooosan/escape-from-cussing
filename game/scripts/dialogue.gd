@@ -2,8 +2,8 @@ extends RefCounted
 ## The story clock owns each line. No timers or input handlers survive retry.
 const Run = preload("res://scripts/journey.gd")
 const WORDS := {
-	"red":"今、乗ってったよね。",
-	"red_again":"今度は、降りるとこも見せてよ。",
+	"red":"……お店の子かな。",
+	"red_again":"ああいう服、私も着てみたい。",
 	"recognise":"……前に会ったっけ。",
 	"avert":"目、そらすんだ。",
 	"wet":"……そこ、濡れるよ。",

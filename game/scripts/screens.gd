@@ -248,11 +248,6 @@ func city():
 			var car:=Vector2(run.taxi_x(),733+1.6*sin(14*age))
 			light(car-Vector2(538,138),Vector2(643,264),Color(1,.77,.39,.40))
 			sprite(props.taxi0,car,Vector2(1000,350),Vector2(.5,1))
-			# The same coat is at the entrance and in the back seat.
-			# Keep the head between the two window pillars, under the rain.
-			var at:=car+Vector2(136,-294)
-			draw_texture_rect_region(people.red,Rect2(at.x-41,at.y,82,91),Rect2(0,0,154,171),Color(1.1,.92,.71,.84))
-			light(at+Vector2(24,39),Vector2(147,130),Color(1,.59,.22,.18))
 			for k in 7:
 				var drop:=Vector2(106+k*12,34+fposmod(25*k+age*19,74))
 				draw_line(car+drop-Vector2(0,318),car+drop-Vector2(1,307),Color(.96,.82,.64,.19),.97,true)
