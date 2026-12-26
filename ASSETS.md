@@ -1,5 +1,11 @@
 # 素材台帳
 
+## V03　ホテルの同行者
+
+B案のロビーと客室を参照し、成人男性の私服・白いローブと主人公の紺のスーツを画像生成。二枚のシートを透過処理し、関節の重なりを残して分割。game/art/people/escort_* は歩行、立ち止まり、背面、首、袖、腕時計のある左手。panel_* は主人公の横向き、背面、髪とバッグ。guest0〜6 は着座から立ち上がりと掴み。額にも guest1 を使用。ロビーの背景は既存の hotelhall.webp。game/audio/panel.wav は合成した短い電子音と接点ノイズ。外部録音なし。
+
+[ロビー](docs/hotel/207.webp) ／ [客室](docs/hotel/robe.webp)
+
 ## V02　公園とホテルの人物
 
 新規生成した成人男性のシートから背景色を抜き、人物ごとに切り分けた。game/art/people の watcher と watch_left は座る男、glance は桜の下で視線を寄こす男。escort_top、escort_front、escort_back、escort_stop はロビーの上体、両脚、立ち止まる姿。脚は歩行距離で変形する。背景・主人公の顔は従来のものを使用。衣装の丈と靴下は actor.gd で調整。

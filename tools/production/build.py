@@ -146,6 +146,7 @@ def build(root,out,links,version,trace=None):
             rel=f.relative_to(game)
             assets.append([str(rel),groups.get(str(rel.parent),'人物・演出'),f.name,f.suffix[1:].upper(),f.stat().st_size,hashlib.sha256(f.read_bytes()).hexdigest()[:16],''])
     add('素材管理','素材ID・game内のパス 種類 ファイル 形式 バイト数 内容識別子 制作メモ',[346,140,245,99,120,190,266],assets,1)
+    clip=edition.get('clip')
     add('はじめに','項目 内容 補足・リンク',[192,505,430],[
         ['現在の版',version+'　'+edition['name'],edition['status']],
         ['台本の読み方','「台詞・独白」で場面や周回を絞り込めます。話者名は制作時の目印です。','受信文・既読・未読は「メッセージ」に収録'],
@@ -160,11 +161,12 @@ def build(root,out,links,version,trace=None):
         ['受信時刻','追加時刻は同じグループの表示開始からの秒数。全体秒は設定上限。','途中で転換した場合は短くなります。扉の先では端末も吹き出しも表示しません。'],
         ['判断の記録','制作メモ、改善リスト、更新履歴は手入力を保持します。並べ替えは必ず行全体で行ってください。','IDを変えずにメモを追記できます。'],
         ['更新方法','ゲーム改修時にGodotで再計測し、IDで差分を照合して同じ表へ反映。常時同期はありません。',links['tools']],
+        *([['場面の動画',clip['note'],clip['url']]] if clip else []),
         ['出典',edition['source'],'本文は dialogue.gd、受信は messages.gd、判定は encounters/ を参照。']
     ],3)
     add('改善リスト','課題ID 優先度 状態 確認したいこと 次の作業 判断・メモ',[108,118,140,302,425,324],[row+[''] for row in ISSUES],5)
     add('更新履歴','版 区分 対象 変更内容 確認結果 保存先',[122,151,260,384,345,290],[[version,*edition['history'],links['snapshot']]],5)
-    labels={'台本の全文':'全文を読む','画面付き台本':'比較用HTMLを開く','終幕の動画':'終幕の動画を見る',
+    labels={'場面の動画':'場面の動画を見る','台本の全文':'全文を読む','画面付き台本':'比較用HTMLを開く','終幕の動画':'終幕の動画を見る',
             '場面別の画像':'実画面の一覧を開く','本稿の保存先':version+' の資料を開く','更新方法':'更新用ツールと引き継ぎ'}
     for tab,index in [('はじめに',2),('ステージ構成',9),('更新履歴',5)]:
         table=results[tab]

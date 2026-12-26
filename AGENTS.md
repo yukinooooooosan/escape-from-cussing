@@ -1,6 +1,8 @@
 # 制作を再開する人へ
 
-作業版は enhancement/story-v02。起点は 52cbd8d。V02 の台詞と選択は DIALOGUE.md、ロビーの状態は encounters/lobby.gd、同行者と公園の座る男は visitors.gd。qa/story_shots.gd で二夜分を撮影できる。管理表の基準は V02。以下の公開版とは別に扱う。
+作業版は enhancement/hotel-b。V02 の 38b77ed から分岐。本編は 53b1fba。管理表の基準は V03。ロビーの進行と207号室の範囲は encounters/lobby.gd、二人の描画は visitors.gd、客室の姿勢は interiors.gd。qa/hotel_shots.gd で成功、--fail で客室の失敗を撮影。前回の V02 と現在の公開版の記録は以下。
+
+前作業版は enhancement/story-v02。起点は 52cbd8d。V02 の台詞と選択は DIALOGUE.md、ロビーの状態は encounters/lobby.gd、同行者と公園の座る男は visitors.gd。qa/story_shots.gd で二夜分を撮影できる。当時の管理表の基準は V02。以下の公開版とは別に扱う。
 
 ゲームの改修と並行して、[制作管理表の更新手順](tools/production/README.md)に従い、Google Drive の同じ管理表と版別資料を更新する。V01 の元稿は 88fc4a9 の別コピーで検証。公開版と区別し、手入力の制作メモ・改善リスト・過去の履歴を保持する。
 
