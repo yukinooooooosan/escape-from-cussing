@@ -163,6 +163,7 @@ func draw_panel(target:Node2D,u:float):
 		target.draw_set_transform(Vector2.ZERO)
 
 func theater():
+	if stage.in_lobby_shot():return
 	if stage.on_screen(14224,792):
 		glow(Vector2(14245,251),Vector2(243,272),Color(.97,.48,.21,.17*stage.power))
 		glow(Vector2(14793,126),Vector2(149,98),Color(.28,.93,.46,.21*stage.power))
@@ -516,6 +517,7 @@ func guest(time:float):
 	strip(tex,pts,PackedColorArray([Color("ddbbaf")]),15)
 
 func hotel():
+	if not stage.in_lobby_shot():return
 	for n in [[17509,245],[17931,231],[18070,349],[18232,117]]:
 		var x:float=n[0]
 		if stage.on_screen(x):

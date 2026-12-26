@@ -51,7 +51,7 @@ func _draw():
 
 # Let both rooms light the floor as the door opens between them.
 func passages():
-	for edge in [17440,18720,20000,21280,Run.Mirror.SEAM]:
+	for edge in [18720,20000,21280,Run.Mirror.SEAM]:
 		if not stage.on_screen(edge,365):continue
 		if edge==21280 and run.mirror.laps>0:continue
 		var light:=run.mirror.door() if edge==Run.Mirror.SEAM else 1.

@@ -105,6 +105,20 @@ func ambient()->float:
 		return (.38+run.mirror.pressure()*.28)*glow_back
 	return maxf(.28*window(vx,-610,-320,1720,2080),maxf(.73*window(vx,12130,12700,13170,13600),maxf(.77*window(vx,14850,15280,15740,16220),maxf(.91*window(vx,18300,18980,19570,20050),smoothstep(30650,32250,vx)*.86))))
 
+# The dinner insert is opaque at the cut, including on the shorter second night.
+# Derive the shot from the run so a retry or a turn cannot reveal the other set.
+func in_lobby_shot()->bool:
+	return vx>=Run.Lobby.START and (run.action!=Run.Action.DINNER or run.age>=1.)
+
+func dinner_camera(track:float)->float:
+	# Ease out of tracking at the exit and pick it back up inside the lobby.
+	var lobby:=in_lobby_shot()
+	var limit:=Run.Lobby.START - (265. if lobby else 1015.)
+	var direction:=1. if lobby else -1.
+	var offset:=(track-limit)*direction
+	if offset>=220.:return track
+	return limit+direction*pow(maxf(0.,offset+220.),2.)/880.
+
 func refresh() -> void:
 	now=run.clock
 	vx=run.x
@@ -129,6 +143,8 @@ func refresh() -> void:
 	for shot in Run.Marks.SHOTS:
 		var bounds:Vector4=shot[0]
 		cx=lerpf(cx,shot[1],window(vx,bounds.x,bounds.y,bounds.z,bounds.w))
+	if vx>Run.SEAT and vx<Run.Lobby.LIFT:
+		cx=dinner_camera(cx)
 	if vx>=12000 and vx<=12840:
 		cx=lerpf(12052,12320,smoothstep(Run.BASINS,12840,vx))
 	# Let the camera descend a little later than the leading foot. On a
@@ -377,13 +393,15 @@ func _draw() -> void:
 		return
 	for i in range(2,WALLS.size()):
 		if i in plates:
+			if (i==14 and not in_lobby_shot()) or (i==13 and in_lobby_shot()):continue
 			var px:=ORIGIN+1280*i
 			if on_screen(px+640,680):
 				plate(plates[i],px,i)
 	if plates.has(3) and on_screen(4000,930):Pavement.street(self)
 	if vx>5090 and vx<12000:Pavement.park(self)
 	if vx>27800:Pavement.home(self)
-	if vx>=17440 and vx<18870 and (run.action!=Run.Action.DINNER or run.age>1.):Visitors.lobby(self,run)
+	if on_screen(Run.Lobby.START,110):dinner_walls()
+	if in_lobby_shot() and vx<Run.Lobby.ROOM:Visitors.lobby(self,run)
 	if hall!=null:
 		if cy<0:
 			# Reflect the top strip into the headroom above the street.
@@ -395,6 +413,28 @@ func _draw() -> void:
 	if parallel.visible and vx>22100 and vx<24000:
 		var light:=parallel.modulate.a
 		glow(parallel.position-Vector2(0,131),Vector2(288,333),Color(.65,.81,.91,.39*light))
+
+# Each shot sees its own end wall. Keep both wall extensions behind the actor.
+func dinner_walls():
+	var x:=Run.Lobby.START
+	if in_lobby_shot():
+		# Continue the reception counter in shadow up to the entrance lamp.
+		draw_set_transform(Vector2(x+30,0),0.,Vector2(-1.,1.))
+		var shadow:=Color("b4a6b0")
+		var fade:=Color(shadow,0.)
+		var join:=PackedVector2Array([Vector2(-72,-5),Vector2(0,-5),Vector2(-72,725),Vector2(0,725)])
+		strip(plates[14],join,PackedColorArray([fade,shadow,fade,shadow]),2,Rect2(0,0,48,720))
+		draw_texture_rect_region(plates[14],Rect2(0,-5,316,730),Rect2(48,0,292,720),shadow)
+		draw_set_transform(Vector2.ZERO)
+		draw_texture_rect(props.grad,Rect2(x-280,-5,310,730),false,Color(.04,.015,.027,.88))
+	else:
+		# A second identical fire door on the opposite side of the auditorium.
+		var edge:=PackedVector2Array([Vector2(x-68,-5),Vector2(x-12,-5),Vector2(x-68,725),Vector2(x-12,725)])
+		var clear:=Color(1,1,1,0)
+		strip(plates[13],edge,PackedColorArray([clear,Color.WHITE,clear,Color.WHITE]),2,Rect2(0,0,54,720))
+		draw_texture_rect_region(plates[13],Rect2(x-12,-5,294,730),Rect2(54,0,286,720))
+		draw_texture_rect_region(plates[12],Rect2(x+28,130,78,39),Rect2(48,234,59,30))
+		glow(Vector2(x+67,149),Vector2(215,143),Color(.25,.89,.55,.19*power))
 
 func plate(tex:Texture2D,px:float,index:int) -> void:
 	# Rigid rooms have exactly the same feathered seam. Keep it in

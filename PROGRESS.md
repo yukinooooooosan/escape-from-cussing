@@ -1,4 +1,7 @@
 # 『女装ハッテン場からの脱出 〜Escape from Cruising〜』開発記録
+## ローカル試作　映画館から食卓を経てロビーへ
+
+fix/cinema-dinner-cut で映画館の出口にカメラを留め、食卓が画面を覆う間に背景と構図を切り替える。台詞、速度、進行は据え置き。Godot 4.8 で初回と二周目を部屋選びまで描画し、出口での振り向きも確認。qa/joins.gd に食卓の前後を追加。Web・実機は未確認。公開版は R02 のまま。
 
 ## [公開版 R02](https://yukinooooooosan.github.io/escape-from-cussing/?v=631dcc1)
 

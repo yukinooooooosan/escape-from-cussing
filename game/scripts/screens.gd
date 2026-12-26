@@ -135,7 +135,8 @@ func joins(layer):
 	var stop:=reveal()
 	# All architectural joins have different widths and profiles. With
 	# perspective the near edge arrives earlier, without stretching a plate.
-	for seam in [800,3360,4640,12320,13600,14880,16160,17440,18720,20000,21280,22560,23840,25120,26400,27680,28960]:
+	for seam in [800,3360,4640,12320,13600,14880,16160,Run.Lobby.START,18720,20000,21280,22560,23840,25120,26400,27680,28960]:
+		if seam==Run.Lobby.START and not stage.in_lobby_shot():continue
 		if not stage.on_screen(seam,179):continue
 		var parallax:=.035
 		var pos:=Vector2(seam+parallax*(seam-x),357)
@@ -173,7 +174,8 @@ func joins(layer):
 			if x<Run.HOME and seam==27680 and stage.plates.has(21):
 				layer.draw_texture_rect_region(stage.plates[21],Rect2(seam-15,-5,458,730),Rect2(799,0,481,720),Color("dad4ce"))
 			layer.sprite(props.girder,pos,Vector2(101 if seam==23840 else 76,789),Vector2(.5,.5),0,Color(Color("948386"),alpha))
-		elif seam==17440:
+		elif seam==Run.Lobby.START:
+			pos.x-=158.
 			layer.sprite(props.sconce,pos,Vector2(151,777),Vector2(.5,.5),0,Color(Color("ae8277"),alpha))
 			if not under:light(pos-Vector2(0,240),Vector2(320,317),Color(1,.32,.062,.21*stage.power))
 		elif seam in [18720,20000]:
