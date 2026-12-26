@@ -1,5 +1,9 @@
 # 素材台帳
 
+## V10　終電の白い窓の修正
+
+rail_crowd.webp（1536×864）は車窓Sprite2Dの主画像として1280×720に合わせる。rail_frame.webpは窓枠用。素材追加なし。window.gdshaderは群衆の絵の中央が暗いことを利用して白一色の代替画像を判別する。画像変更時はqa/train_reflections.gdで確認する。
+
 ## V09　終電の窓に浮かぶ人影
 
 素材の追加なし。window.gdshader で rail_crowd の増加中の色倍率を固定1.23から0.85〜1.04へ変更。最終カットは1.09のまま。rail_guest の手の合成率は1以下に制限。

@@ -1,5 +1,9 @@
 # 制作を再開する人へ
 
+## V10　終電の白い窓の修正
+
+白い窓の追試は画面描画を有効にして godot --path game --audio-driver Dummy --script "$PWD/qa/train_reflections.gd"。TEST_OUT に出力先を指定すると6枚保存。通常の長押しはV09を参照。
+
 ## V09　終電の窓に浮かぶ人影
 
 終電の長押しは qa/train_shots.gd の --sustain。乗車後0.65秒から降車に入るまで押す。--jpg --clip を併用すると20fpsで記録。qa/trace.gd でも --sustain でWeb再生用の入力列を生成できる。
