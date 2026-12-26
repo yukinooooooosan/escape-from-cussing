@@ -1,5 +1,9 @@
 # 制作を再開する人へ
 
+## V09　終電の窓に浮かぶ人影
+
+終電の長押しは qa/train_shots.gd の --sustain。乗車後0.65秒から降車に入るまで押す。--jpg --clip を併用すると20fpsで記録。qa/trace.gd でも --sustain でWeb再生用の入力列を生成できる。
+
 ## V08　白い光と黒い題字
 
 終幕は cards.gd の ending()。qa/ending_shots.gd で鍵あり経路を通って最後の10秒を TEST_OUT に収録。Web の新しい照合画像は docs/rain/ending.webp。

@@ -8,6 +8,7 @@ func _init():
 	var args:=OS.get_cmdline_user_args()
 	var watch:=.01 if args.has("--quick") else 15.96
 	var reseat:=args.has("--reseat")
+	var sustain:=args.has("--sustain")
 	var rate:=10
 	if args.has("--fps"): rate=int(args[args.find("--fps")+1])
 	assert(60%rate==0 and rate>=10)
@@ -36,13 +37,16 @@ func _init():
 		else:
 			down=Controls.hold(r,watch,.334,expected,watch>1)
 			if args.has("--look") and r.action==Run.Action.RIDE and r.age>=1.4 and r.glance_age<0.:down=true
-			if args.has("--sustain") and r.action==Run.Action.RIDE and r.age>=.65:down=true
+			if sustain and r.action==Run.Action.RIDE and r.age>=.65:down=true
 			if reseat and r.action==Run.Action.SEAT and ((r.age>=6.7 and r.age<7.1) or (r.age>=14.1 and r.age<14.5)):
 				down=false
 		if int(down)!=previous and n>0:
 			edges.append([now,down,label])
 		previous=int(down)
 		for i in int(60/rate): r.tick(1./60,down)
+		if sustain and r.action==Run.Action.RIDE and r.glance_age>=.5 and "first_faces" not in seen:
+			frames[str(now)]="first_faces"
+			seen.append("first_faces")
 		if r.mode in [Run.Mode.LIGHT,Run.Mode.DREAM]:break
 		if r.mode!=Run.Mode.WALK:
 			if r.cause!=expected or expected=="":

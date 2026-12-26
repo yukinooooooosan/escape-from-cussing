@@ -94,6 +94,7 @@ def replay(a,server):
     if a.reseat: argv+=['--reseat']
     if a.quick: argv+=['--quick']
     if a.failures: argv+=['--failures']
+    if a.sustain: argv+=['--sustain']
     if a.poses:
         shift=round(14.35*a.fps)
         trace={'input': [[4,True,'title'],[9,False,'go'],[shift+87,True,'stop'],[shift+101,False,'release']],
@@ -179,6 +180,7 @@ def main():
     ap.add_argument('--out',type=Path,default=ROOT/'outputs/replay-web')
     ap.add_argument('--reseat',action='store_true',help='Release twice for 400 ms in the cinema before taking the key.')
     ap.add_argument('--quick',action='store_true')
+    ap.add_argument('--sustain',action='store_true',help='Hold the train window from the prompt until arrival.')
     ap.add_argument('--failures',action='store_true',help='Fail once for each reason, tap to retry, then escape.')
     ap.add_argument('--mobile',action='store_true')
     ap.add_argument('--fps',type=int,default=10)
@@ -189,7 +191,7 @@ def main():
     ap.add_argument('--timeout',type=int,default=1600)
     a=ap.parse_args()
     if a.poses:
-        if a.stop or a.quick or a.failures: ap.error('--poses uses a short dedicated replay')
+        if a.stop or a.quick or a.failures or a.sustain: ap.error('--poses uses a short dedicated replay')
         a.mobile=True
         a.fps=15
     if a.mobile and a.engine=='firefox': ap.error('Firefox does not emulate mobile viewports')

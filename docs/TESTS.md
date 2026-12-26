@@ -123,6 +123,7 @@ python3 qa/compare_web.py outputs/expanded/Hatten-web/web build/web
 ```sh
 python3 qa/web_replay.py --build "$web" --poses --out outputs/poses
 python3 qa/web_replay.py --build "$web" --mobile --out outputs/long
+python3 qa/web_replay.py --build "$web" --mobile --sustain --out outputs/train-web
 python3 qa/web_replay.py --build "$web" --quick --out outputs/quick
 python3 qa/web_replay.py --build "$web" --mobile --failures --out outputs/failures
 python3 qa/recovery.py outputs/failures --gallery outputs/gallery
@@ -133,6 +134,12 @@ python3 qa/web_replay.py --build "$web" --engine firefox --headed --out outputs/
 この試験だけは HTML の起動引数に `--fixed-fps` を足す。WASM と PCK は配布したものを使用する。入力を事前に `qa/trace.gd` で組み、ブラウザでタッチまたはスペースを送る。10 fps 相当では描画1回に対して60Hz の物理処理6回。振り向きだけは15 fps 相当で39枚。通常経路は白地の題字を照合。`--quick` は鍵なしのため、目覚めの二つの字幕を撮影し、再び操作できる別れの場面を `docs/animation/again.webp` と照合。失敗8種のときはヒントと再開直後の16枚を独立に撮影した Godot 画像のグループと照合する。トイレの直進と早出だけは同じ場所に戻る。
 
 WebKit では保持した描画バッファの再転送で問題があったため、`game/ui/web.html` が Apple 系の vendor で保持なしの WebGL 2 を先に確保する。試験では `preserveDrawingBuffer` の値を確認する。配布テンプレートの更新時には通常起動、入力、画像の読み戻しと終了を再確認する。
+
+終電の窓を早くから長押しする場合は `--sustain` を付け、Webでは first_faces と x27000 を確認。最初の一秒をコマ送りで比較するには次を実行する。20fpsの記録で0079は押す直前、0083は約0.2秒後、0096は踏切の赤い光が射す直前。短押しは `--sustain` を `--tap` に差し替える。
+
+```sh
+TEST_OUT="$PWD/outputs/train" godot --path game --audio-driver Dummy --script "$PWD/qa/train_shots.gd" -- --jpg --clip --sustain
+```
 
 ## 6　実画面集と企画書
 
