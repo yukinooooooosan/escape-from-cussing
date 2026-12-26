@@ -130,7 +130,7 @@ def build(root,out,links,version,trace=None):
     for k,labels in questions.items():
         i,cond,yes,no=CHOICES[k]
         q.append([k,stage(i),cond,*labels,yes,no,''])
-    q+=[['key',stage(11),'扉まで逃げる','鍵あり','鍵なし','白地に二通の文面と独白、題字へ','手に捕まり、すみれで目を覚ます',''],['chase',stage(10),'画面に選択肢を出さない','振り向く','走り続ける','手に捕まる。暗闇から再開','扉で鍵の有無を判定','']]
+    q+=[['key',stage(11),'扉まで逃げる','鍵あり','鍵なし','白地に二通の文面と独白、題字へ','自分から振り向く。短髪のカットインを経てすみれで目を覚ます',''],['chase',stage(10),'画面に選択肢を出さない','振り向く','走り続ける','手に捕まる。髪型は振り向いた時点で決まり、暗闇から再開','扉で鍵の有無を判定','']]
     add('分岐管理','分岐ID 場面 発生条件 左・条件A 右・条件B Aの結果 Bの結果 制作メモ',[158,185,236,226,220,310,310,234],q,1)
     params=dict(re.findall(r'const (\w+):=([0-9.]+)',read('encounters/positions')+'\n'+read('encounters/mirror')))
     def param(k):return '%g'%float(params[k])
@@ -156,9 +156,21 @@ def build(root,out,links,version,trace=None):
         (7,'背後の時計が鳴る','長押しで振り返る','針が十一時まで戻る。二夜目は独白が変わる','ホーム'),
         (9,'新着メッセージ','タップで通知を開く','初めの一通を開くと次々に服装を言い当てられる','到着駅')
     ])
-    add('ギミック','判定ID 場面 合図 操作 時間・反応 失敗見出し 再挑戦ヒント 再開地点 制作メモ',[114,184,189,214,345,241,357,169,223],[[k,stage(i),cue,control,detail,*hints.get(k,['なし','なし']),point,''] for k,(i,cue,control,detail,point) in zip(ids,rules)],1)
+    outcomes={
+        'bench':'無人のベンチ。桜の裏から上着、スカートの順に落ちる。',
+        'gaze':'暗転で橋に戻る。欄干の男と赤いスカーフ。水面に泡。',
+        'late':'洗面台の鏡を横切る影。閉まった個室から衣類が出る。',
+        'early':'扉が勢いよく閉じる。靴が残り、内側からノックが二度響く。',
+        'row':'逆光の観客が席を囲み、頭が背もたれの下へ沈む。',
+        'room':'曇りガラスの奥で男が腰をつかむ。二人の影の動きがずれる。',
+        'glass':'鏡の前で二人の自分がキスする。',
+        'hands':'手で目を覆った瞬間に音が消える。扉の光だけが残る。'}
+    def headline(k):
+        if k not in outcomes:return 'なし'
+        return 'Game Over　'+(hints[k][0] if k=='hands' else outcomes[k])
+    add('ギミック','判定ID 場面 合図 操作 時間・反応 失敗見出し 再挑戦ヒント 再開地点 制作メモ',[114,184,189,214,345,241,357,169,223],[[k,stage(i),cue,control,detail,headline(k),hints[k][1] if k in hints else 'なし',point,''] for k,(i,cue,control,detail,point) in zip(ids,rules)],1)
     assets=[]
-    groups={'art/back':'背景','art/actor':'主人公','art/props':'小物','art/people':'登場人物','art/reel':'映写','art/late':'夜の演出','audio':'効果音','ui':'画面・書体'}
+    groups={'art/back':'背景','art/actor':'主人公','art/props':'小物','art/people':'登場人物','art/reel':'映写','art/late':'夜の演出','art/after':'ゲームオーバー','audio':'効果音','ui':'画面・書体'}
     for parent in ['art','audio','ui']:
         for f in sorted((game/parent).rglob('*')):
             if f.suffix not in ('.png','.webp','.otf','.wav','.ogg','.svg','.ttf'):continue
@@ -169,7 +181,7 @@ def build(root,out,links,version,trace=None):
     add('はじめに','項目 内容 補足・リンク',[192,505,430],[
         ['現在の版',version+'　'+edition['name'],edition['status']],
         ['台本の読み方','「台詞・独白」で場面や周回を絞り込めます。発話は話者のそばに、独白は地の文で表示します。','受信文と送り手の区別は「メッセージ」を参照'],
-        ['内容',f'台詞・独白 {len(talk)}件　文面 {len(msg)}種　選択表示 {len(questions)}件','扉の判定と最後の追跡は選択肢が出ない分岐です。'],
+        ['内容',f'台詞・独白 {len(talk)}件　文面 {len(msg)}種　選択表示 {len(questions)}件','失敗は8種類。既読の演出はタップでスキップ。再挑戦のヒントは既読時に3秒待つと現れます。'],
         ['台本の全文',edition['book'],links['source']],
         ['画面付き台本','ダウンロードしてブラウザで開くと、場面ごとの画面と初回・二周目の台詞を確認できます。',links['html']],
         ['終幕の動画',edition['video'],links['video']],

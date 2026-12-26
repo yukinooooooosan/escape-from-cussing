@@ -1,0 +1,62 @@
+extends "gallery.gd"
+## Reach each failure by playing from its checkpoint. No direct camera or
+## outcome overrides. --clip records 30 fps and --only selects one incident.
+const CASES:={"bench":7300.,"gaze":8610.,"late":Run.BASINS,"early":Run.BASINS,"row":15000.,
+	"room":18560.,"glass":21590.,"hands":31660.,"short":31660.,"wake":31660.}
+var video:=false
+var frame:=0
+var output_frame:=0
+var result:=0
+
+func photo(label:String):
+	game.render_state()
+	await RenderingServer.frame_post_draw
+	if root.get_texture().get_image().save_jpg(output+"/"+label+".jpg",.95)!=OK:result=1
+	else:output_frame+=1
+
+func test():
+	root.add_child(game)
+	game.set_physics_process(false)
+	game.set_process(false)
+	game.sound.muted=true
+	video=args.has("--clip")
+	DirAccess.make_dir_recursive_absolute(output)
+	for id:String in CASES:
+		if args.has("--only") and id!=args[args.find("--only")+1]:continue
+		r.begin(CASES[id])
+		r.loss.seen.clear()
+		frame=-1
+		var chase:=id in ["short","hands","wake"]
+		var entered:=false
+		var end:=false
+		for step in 3200:
+			var active:=Controls.hold(r,8.8,.35,id)
+			if id=="short":active=r.action==Run.Action.CHASE and r.age>=11.56 and r.mode==Run.Mode.WALK
+			if not video and id=="gaze" and r.x>9080. and r.x<9081.4 and r.mode==Run.Mode.WALK:await photo("walk")
+			r.tick(DT,active)
+			if r.mode==Run.Mode.DREAM:
+				if id!="wake":break
+				if r.mode_time>1.62:
+					if not video:await photo("wake_bar")
+					end=true
+					break
+			if r.showing_loss() and not entered:
+				print(id," ",r.cause," ",r.loss.shot_key," ",r.x," first frame=",output_frame)
+				entered=true
+				if r.loss.shot_key!=("bob" if id=="hands" else id):break
+			if not entered:continue
+			frame+=1
+			if video and frame%2==0:
+				await photo("%05d"%output_frame)
+			if not video:
+				var marks:=[5,43,106,137,154,180,211,247,288] if not chase else [1,57,117,162,191,217,358,430,473,563]
+				if frame in marks:await photo(id+"_%03d"%frame)
+			if r.mode==Run.Mode.LOST and r.mode_time>.81:
+				if not video:await photo(id+"_retry")
+				end=true
+				break
+		if not end:
+			printerr("failed to reach ",id,": ",r.x," ",r.cause)
+			result=1
+	print("captured ",output_frame," frames")
+	quit(result)

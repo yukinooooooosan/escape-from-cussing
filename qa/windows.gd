@@ -101,7 +101,7 @@ func stall():
 			else:check(r.cause=="early","correct early hint")
 	var r:=Run.new()
 	r.begin(Run.STALL_OPEN-100)
-	for i in 220:r.tick(DT,false)
+	for i in 490:r.tick(DT,false)
 	check(r.cause=="late" and r.mode==Run.Mode.LOST,"walked past stall")
 	r.retry()
 	check(not r.handoff and r.dress==Run.WEAR_SAILOR and r.speech=="","retry before change")
@@ -129,6 +129,7 @@ func cinema():
 			check(r.audience_stare()==1 and r.motion.sight>.95,"looking back cannot break the stare")
 			check(absf(r.memory.watched-frames*DT)<.0001,"memory of the release frame")
 		else:
+			for i in 310:r.tick(DT,false)
 			check(r.mode==Run.Mode.LOST and r.cause=="row","unable to leave")
 			r.retry()
 			check(r.left_seat<0 and r.audience_stare()==0,"no eyes carried into retry")
@@ -248,7 +249,7 @@ func mirrors():
 	r.begin(21590)
 	r.memory.watched=14
 	r.saw_face=true
-	for tick in 600:r.tick(DT,r.x>=22235)
+	for tick in 960:r.tick(DT,r.x>=22235)
 	check(r.mode==Run.Mode.LOST and r.cause=="glass","held too long")
 	r.retry()
 	check(r.x==21590 and r.saw_face and r.memory.watched==14 and r.mirror.contact<0,"retry retains earlier choices")
@@ -321,11 +322,11 @@ func final_run():
 		r.begin(Run.CHASE-1)
 		r.tick(DT,false)
 		check(r.action==A.CHASE,"reached chase")
-		for k in 1500:
+		for k in 1800:
 			r.tick(DT,tick>=0 and k>=tick and k<tick+44)
-			if r.mode!=Run.Mode.WALK:break
+			if r.mode!=Run.Mode.WALK and not r.loss.wake:break
 		var danger:bool=tick>=43 and tick<884
-		check(r.mode==(Run.Mode.HIT if danger else Run.Mode.DREAM),"turn at chase frame %d"%tick)
+		check(r.mode==(Run.Mode.HANDS_CUTIN if danger else Run.Mode.DREAM),"turn at chase frame %d"%tick)
 		if danger:check(r.cause=="hands","correct final hint")
 		else:check(r.shoe_count==2 and not r.no_hairpiece and r.x==0,"items restored after waking")
 	for stamp in [92,187,337,411,502,608,825]:
@@ -333,14 +334,14 @@ func final_run():
 			var a:=Run.new()
 			a.begin(Run.CHASE-1)
 			a.tick(DT,false)
-			for k in 1440:
+			for k in 1800:
 				a.tick(DT,k>=stamp and k<stamp+duration)
-				if a.mode!=Run.Mode.WALK:break
+				if a.mode!=Run.Mode.WALK and not a.loss.wake:break
 			check(a.mode==Run.Mode.DREAM and a.fallen_shoes.is_empty() and not a.no_hairpiece and not a.no_bag,"take back a partial turn %d for %d"%[stamp,duration])
 	var r:=Run.new()
 	r.begin(Run.CHASE-1)
 	r.tick(DT,false)
-	for k in 1420:r.tick(DT,true)
+	for k in 1787:r.tick(DT,true)
 	check(r.mode==Run.Mode.DREAM and not r.chased,"held through the onset")
 	r.begin(Run.DARK+85)
 	var p:=r.x

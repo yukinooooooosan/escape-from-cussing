@@ -18,7 +18,7 @@ func test():
 			await series("light",r.mode_time,[1.51,4.,6.8,10.82,14.])
 			if r.mode_time>14.3:break
 		if r.mode==Run.Mode.DREAM and r.mode_time>1.82:await snap("dream")
-		if r.mode not in [Run.Mode.WALK,Run.Mode.DREAM,Run.Mode.LIGHT]:break
+		if r.mode not in [Run.Mode.WALK,Run.Mode.DREAM,Run.Mode.LIGHT,Run.Mode.HANDS_CUTIN]:break
 		for x in [620,2900,6480,6830,6970,8420,12497,17480,17550,17650,17720,18124,18445,22100,23200,26500,31580]:
 			if r.x>=x:await snap(str(x))
 		if r.phone.page!="" and r.phone.age>.62:await snap(r.phone.page+str(r.phone.index))

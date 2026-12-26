@@ -15,6 +15,7 @@ func _init():
 	var verdict:=1
 	for i in 60*620:
 		r.tick(1./60.,Controls.hold(r,15.8 if woke else 4.8,.35,"",not woke))
+		if r.mode==Run.Mode.HANDS_CUTIN and r.loss.wake:continue
 		if r.mode==Run.Mode.DREAM:
 			if not woke:
 				if not memories or r.checkpoint!=0 or r.shoe_count!=2 or r.no_hairpiece or r.no_bag or r.memory.watched!=0. or not r.memory.goodbye.poses.is_empty() or r.memory.answered or r.retries!=0:break

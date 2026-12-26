@@ -25,7 +25,7 @@ func _init():
 	var edges:=[[rate,true,"title"],[start,false,"start"]]
 	var frames:={}
 	var seen:=[]
-	for n in (420 if accidents else 320)*rate:
+	for n in (530 if accidents else 320)*rate:
 		now=start+n
 		var expected:String=accidents[r.retries] if r.retries<accidents.size() else ""
 		var label:String=Run.Action.keys()[r.action]
@@ -54,6 +54,7 @@ func _init():
 			frames[str(now)]="first_faces"
 			seen.append("first_faces")
 		if r.mode in [Run.Mode.LIGHT,Run.Mode.DREAM]:break
+		if r.mode==Run.Mode.HANDS_CUTIN and r.loss.wake:continue
 		if r.mode!=Run.Mode.WALK:
 			if r.cause!=expected or expected=="":
 				printerr("planner failed ",r.cause," expected ",expected)

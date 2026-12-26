@@ -23,7 +23,7 @@ func play(omit:String,watch:float,rate:int,delay:float,divert:bool,recover:=fals
 	var steps:=0
 	var total:=0.0
 	for i in range(rate*365):
-		var at_door:=r.action==Run.Action.CHASE and r.age>21.
+		var at_door:=r.action==Run.Action.CHASE and (r.age>21. or r.loss.wake)
 		if at_door and r.age<21.+dt+.000001 and r.age-dt<=21.:
 			require(r.shoe_count==0 and r.no_bag and r.no_hairpiece,"lost items before lock")
 			if omit=="":require(r.hawk_response==(1 if divert else 2),"optional bystander before wake")
