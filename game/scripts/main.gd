@@ -12,6 +12,7 @@ var cinema:=preload("res://scripts/cinema.gd").new()
 var shade:=ColorRect.new()
 var lens:=ShaderMaterial.new()
 var cards:=Cards.new()
+var street:=preload("rain_title.gd").new()
 var down:=false
 var held:={}
 var confirm:=-1
@@ -41,6 +42,7 @@ func _ready():
 	add_child(cinema)
 	cards.run=run
 	cards.stage=stage
+	add_child(street)
 	add_child(cards)
 	# A stretch-mode viewport stays 1280 x 720 when CSS rotates. Observe
 	# the very same media query as the HTML curtain instead of its pixels.
@@ -194,6 +196,8 @@ func _process(_dt:float):
 
 func render_state():
 	var live:=run.mode!=Run.Mode.TITLE
+	street.visible=not live
+	if street.visible:street.update_lights(run.clock)
 	window_scene.refresh(run,stage,live)
 	stage.visible=live and not window_scene.visible and run.action!=Run.Action.STOOL
 	shade.visible=stage.visible

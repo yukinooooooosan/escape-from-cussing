@@ -15,7 +15,8 @@ const FULL=Rect2(0,0,1280,720)
 var inbox:=preload("res://scripts/inbox.gd").new()
 var farewell:=Plates.picture("sumire_bye")
 var waking:=Plates.picture("sumire_wake")
-var title_art:=Plates.picture("front")
+const TITLE_LOGO=preload("res://ui/title.png")
+const Street=preload("rain_title.gd")
 var lock:=preload("res://scripts/lock.gd").new()
 var stage
 var run:Run
@@ -74,27 +75,22 @@ func counter():
 
 func title():
 	var t:=run.clock
-	draw_texture_rect(title_art,FULL,false)
-	var hum:=.24+.037*sin(4.11*t)+.1*pow(maxf(0,cos(t*2.27)),58)
-	splash(Vector2(574,154),Vector2(436,166),Color(1,.31,.54,hum))
-	splash(Vector2(719,348),Vector2(122,142),Color(1,.68,.29,.29+.052*sin(2.1*t)))
 	if run.returned:threshold(t)
-	# Rain on the last lit storefront. Its reflection trembles in the road.
-	for i in 64:
-		var p:=Vector2(fposmod(i*161.14-t*53,1280),fposmod(i*89.76+t*(467+i%9*19),775)-27)
-		draw_line(p,p+Vector2(-2,13+(i%11)),Color(.9,.91,1,.051+(i%5)*.015),.6,true)
-	for i in 16:
-		splash(Vector2(574+sin(i*4.05+t*.85)*35,602+i*8),Vector2(200+56*sin(i+5*t),5),Color(.96,.22,.14,.14))
-	splash(Vector2(640,671),Vector2(1480,304),Color(.028,.014,.024,.96))
-	prompt("押してはじめる",640,602,1)
-	line("登場人物は全員成人です",640,668,21,Color("d3b8a2"))
+	Street.rain(self,t)
+	splash(Vector2(589,337),Vector2(531,251),Color(.032,.009,.055,.63))
+	var at:=Vector2(40,265)
+	for off in [Vector2(-2,2),Vector2(2,2),Vector2(0,4)]:
+		draw_texture(TITLE_LOGO,at+off,Color(.02,.007,.03,.33))
+	draw_texture(TITLE_LOGO,at)
+	splash(Vector2(389,550),Vector2(678,259),Color(.036,.014,.051,.89))
+	prompt("押してはじめる",389,546,1)
+	line("登場人物は全員成人です",389,606,21,Color("d3b8a2"))
 
 func threshold(t:float):
 	# Both heels were left in the dark. Someone has put them together
-	# on the mat. The hand, this time, is behind the frosted glass.
-	splash(Vector2(591,515),Vector2(270,121),Color(1,.65,.32,.35))
+	# on the wet pavement. The hand, this time, is behind the frosted glass.
 	for i in 2:
-		var p:=Vector2(546+34*i,532+9*i)
+		var p:=Vector2(558+34*i,599+9*i)
 		splash(p+Vector2(22,0),Vector2(119,18),Color(.032,.014,.019,.93))
 		ellipse(p+Vector2(19,-1),Vector2(33,3),Color(.06,.027,.017,.77))
 		sprite(PUMP,p,Vector2(58,34),Vector2(.19,1),.034*i,Color("ad8065") if i==0 else Color("ffecd3"))
@@ -103,10 +99,10 @@ func threshold(t:float):
 	var reach:=smoothstep(.62,2.54,t)*(1-smoothstep(3.27,4.68,t))
 	if reach<=0:return
 	var greet:=sin(t*6.1)*smoothstep(1.61,2.17,t)
-	var wrist:=Vector2(597-3*greet,390-55*reach)
+	var wrist:=Vector2(488-2*greet,320-28*reach)
 	var ink:=Color(.080,.030,.033,reach*.33)
-	splash(wrist+Vector2(2,-10),Vector2(105,121),ink)
-	splash(Vector2(617,387),Vector2(96,224),ink)
+	splash(wrist+Vector2(2,-10),Vector2(61,83),ink)
+	splash(Vector2(492,306),Vector2(48,84),ink)
 	# The hand comes to rest on the pane. The rest of the arm is
 	# further from the glass, gradually lost in the amber light.
 	for i in 9:
@@ -117,7 +113,7 @@ func threshold(t:float):
 	for i in range(-2,3):
 		var soft:=(2.45-1.89*reach)*i
 		var p:=wrist+Vector2(soft,1.7*sin(soft))
-		sprite(PALM,p,Vector2(36,63),Vector2(.23,.93),tilt,Color(ink,.24*reach))
+		sprite(PALM,p,Vector2(24,40),Vector2(.23,.93),tilt,Color(ink,.24*reach))
 
 func line(text:String,x:float,baseline:float,height:int,color:Color,bold:=false,shadow:=true):
 	var font:Font=DISPLAY if bold else FONT
