@@ -1,5 +1,7 @@
 # 制作を再開する人へ
 
+開発版 V04 は enhancement/last-train-window。本編 0857502。電車の進行は journey.gd の RIDE、車窓は carriage.gd と window.gdshader、ランドリーは rooms.gd。qa/train_shots.gd は --ignore（駅で通過）、--again、--early（鍵なし）、--hold、--clip に対応。制作管理表の次の比較基準は V04。公開版は以下の R02。
+
 公開版 R02 は enhancement/hotel-b の f797305。配信は gh-pages の 631dcc1。V02 の 38b77ed から分岐。本編は 53b1fba。管理表の基準は R02。ロビーの進行と207号室の範囲は encounters/lobby.gd、二人の描画は visitors.gd、客室の姿勢は interiors.gd。qa/hotel_shots.gd で成功、--fail で客室の失敗を撮影。前回の V02 と現在の公開版の記録は以下。
 
 前作業版は enhancement/story-v02。起点は 52cbd8d。V02 の台詞と選択は DIALOGUE.md、ロビーの状態は encounters/lobby.gd、同行者と公園の座る男は visitors.gd。qa/story_shots.gd で二夜分を撮影できる。当時の管理表の基準は V02。以下の公開版とは別に扱う。

@@ -1,6 +1,8 @@
 # 制作管理表の更新
 
-R02 は V03 を GitHub Pages に公開した版。資料は V03 と共通。次の差分はこの作業環境の .private/production/R02/managed.json を基準に照合する。
+V04 は終電・ランドリーの開発版。本編は 0857502。台詞の内容は継続。次の差分は .private/production/V04/managed.json と比較する。V04 の資料には出口、車窓、ランドリーの画像と無音の確認映像を保存。
+
+R02 は V03 を GitHub Pages に公開した版。資料は V03 と共通。次の差分は V04 の管理データを基準に照合する。
 
 V03 は V02 の台本と計測時刻を継承。edition.json の edition.clip に場面動画の note と url を設定。ホテルの新画面は shots の6件目。初回の登録後は管理表「はじめに」の末尾に動画へのリンクがある。更新キットはローカルの /workspace/hotelB/V03-kit.zip に保存。Drive の更新キットは V02 まで。
 

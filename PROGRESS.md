@@ -1,4 +1,10 @@
 # 『女装ハッテン場からの脱出 〜Escape from Cruising〜』開発記録
+
+## V04　窓ガラスの終電
+
+本編は enhancement/last-train-window の 0857502。起点は映画館の出口を直した fd4bed3。車体の通過を挟んで、[つり革](docs/train/phone.webp)、[鍵がある夜](docs/train/uniform.webp)、[視線](docs/train/gaze.webp)、[帰り道](docs/train/laundry.webp)を確認。長押ししても到着時刻は変わらない。初回の鍵あり経路で、終電の最初の独白から次の場面まで14.8秒。通常の歩行速度と台詞は継続。
+
+Godot 4.8 Compatibility で初回と二周目の分岐を描画。映像は qa/train_shots.gd -- --jpg --clip で20fps相当、508枚を採取。windows の判定703件、choices、story_v02、管理表の6経路が通過。Web は Chromium の 700×324、タッチ入力と固定10fpsの再生でタイトルから鍵ありの題字まで確認。実機フレームレートは未測定。管理表のV04を再取得し、更新予定の残りは0件。Pages は R02 のまま。
 ## ローカル試作　映画館から食卓を経てロビーへ
 
 fix/cinema-dinner-cut で映画館の出口にカメラを留め、食卓が画面を覆う間に背景と構図を切り替える。台詞、速度、進行は据え置き。Godot 4.8 で初回と二周目を部屋選びまで描画し、出口での振り向きも確認。qa/joins.gd に食卓の前後を追加。Web・実機は未確認。公開版は R02 のまま。
