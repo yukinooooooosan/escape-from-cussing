@@ -1,10 +1,12 @@
 # 女装ハッテン場からの脱出 〜Escape from Cruising〜
 
-## V16　統合版（未公開）
+## V16.0　公開版
+
+**[GitHub Pages で遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=c80e2ef-7a3c69c60e66)**　スマートフォンは横向きで。 [遊び方](#遊び方)
 
 [看板、赤いドレス、終電から宿業台までの実画面（ネタバレあり）](docs/integration/v16.jpg)
 
-第二曙ビルのスナック「ROSE」から、弁天沼公園と新宿タイヨー劇場を経て、ホテル白鳥苑、女装サロン「すみれの部屋」へ。看板の[撮影手順](docs/TESTS.md)と[素材一覧](ASSETS.md)を参照。以下の公開版の画像には旧名が残っています。
+第二曙ビルのスナック「ROSE」から、弁天沼公園と新宿タイヨー劇場を経て、ホテル白鳥苑、女装サロン「すみれの部屋」へ。看板の[撮影手順](docs/TESTS.md)と[素材一覧](ASSETS.md)を参照。過去の開発記録の画像には旧名が残っています。
 
 全9種類のゲームオーバーで、筆文字の下に場面ごとの副題が浮かびます。[ゲーム画面の一覧（ネタバレあり）](docs/after/subtitles.jpg)
 
@@ -12,13 +14,11 @@
 
 駅前の[タクシー乗り場](docs/terminus/rank.jpg)に寄り道を追加しました。タップで乗車、そのまま歩けば通過します。[乗車後の画面（ネタバレあり）](docs/terminus/yellow-cab.jpg)
 
-## R06　公開版
+## R06 までの変更点
 
 橋を含む8種類のゲームオーバーに、それぞれ短い場面が続きます。見たことのある場面ではタップでスキップし、もう一度タップでリトライできます。扉に鍵が届かなかった夜は、そのままバーで目覚めます。[実際の画面一覧（結末を含みます）](docs/after/scenes.webp)
 
-手元では Godot 4.8 で `game/project.godot` を開き、F5 で開始。
-
-**[GitHub Pages で R06 を遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=b85f07a-4a0bfd97b1c9)**　スマートフォンは横画面で。友人に返事を聞かれたら、画面をタップして既読を確かめます。見覚えのある服や音が気になったら、画面を長押し。誰かの言葉には話者を、着信には封筒を添えました。
+友人に返事を聞かれたら、画面をタップして既読を確かめます。見覚えのある服や音が気になったら、画面を長押し。誰かの言葉には話者を、着信には封筒を添えました。
 
 | 返事を待たれる | 立ち止まって振り返る |
 |---|---|
@@ -42,7 +42,7 @@
 
 いつもの店で手を振って、終電に乗って、家まで歩く。それだけのはずだった。止まっても続く足音、空いているのに埋まっていく隣の席。何度、振り向くことになるだろう。
 
-横画面で遊ぶ日本語のワンボタン心理ホラー。**公開版は約5分**。登場人物は全員成人です。成人映画のポスターや親密な場面、暗い場面、局所的な明滅、急な物音や接近、短い揺れを含みます。最初は音量を控えめにしてください。
+横画面で遊ぶ日本語のワンボタン心理ホラー。**1プレイの目安は約5分45秒**。登場人物は全員成人です。成人映画のポスターや親密な場面、暗い場面、局所的な明滅、急な物音や接近、短い揺れを含みます。最初は音量を控えめにしてください。
 
 ## 遊び方
 
@@ -143,4 +143,4 @@ python3 qa/check.py --import-project --log outputs/checks.txt
 | [PROGRESS](PROGRESS.md)・[ROADMAP](ROADMAP.md) | 開発経緯と復元地点、残る試験 |
 | [KNOWN_ISSUES](KNOWN_ISSUES.md) | 動作条件と制約 |
 
-東京版のソースは [revision/tokyo](https://github.com/yukinooooooosan/escape-from-cussing/tree/revision/tokyo)、Web 公開用のファイルは [gh-pages](https://github.com/yukinooooooosan/escape-from-cussing/tree/gh-pages) にあります。Godot と同梱ライブラリの表記は [GODOT.txt](licenses/GODOT.txt)、書体は [OFL.txt](licenses/OFL.txt)、QR コードの生成用ライブラリは [QR.txt](licenses/QR.txt) に収録しています。
+最新のソースは [main](https://github.com/yukinooooooosan/escape-from-cussing/tree/main)、公開版のソースは [v16.0](https://github.com/yukinooooooosan/escape-from-cussing/tree/v16.0)、Web 公開用のファイルは [gh-pages](https://github.com/yukinooooooosan/escape-from-cussing/tree/gh-pages) にあります。Godot と同梱ライブラリの表記は [GODOT.txt](licenses/GODOT.txt)、書体は [OFL.txt](licenses/OFL.txt)、QR コードの生成用ライブラリは [QR.txt](licenses/QR.txt) に収録しています。

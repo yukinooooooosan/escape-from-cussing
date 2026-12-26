@@ -1,5 +1,9 @@
 # 制作を再開する人へ
 
+## V16.0　公開と今後の開発
+
+新しい作業は最新の `main` からブランチを切り、動作確認後に履歴を保って `main` へ統合する。公開時は安定版にタグを付け、そのタグから書き出した Web 版を `gh-pages` に配信する。V16.0 のソースは `v16.0`（50d1d70）、配信は `gh-pages` の c80e2ef。
+
 ## V16　統合版
 
 `integration/v16` の本編は c7444c4。親は V15 の 891e07e と `fix/venue-names-v12.3` の 0f16935。車体の描画は `main.gd` の `refresh_coach()`、車窓と寝落ちは `carriage.gd`、ホームの光は `screens.gd` が担当する。[画面](docs/integration/v16.jpg)と[検証手順](docs/TESTS.md)を参照。
@@ -91,6 +95,6 @@ V01〜V13 の[旧管理表の記録](tools/production/README.md)。V01 の元稿
    - 動きの時計は `journey.gd` と `motion.gd` に置く。歩行姿勢や足元に前回の描画結果を使わない。仕草は `performance.gd`、腕と手首は `puppet_arm.gd`、落とし物と持ち手の位置は `wardrobe_flight.gd` で確認する。
 7. `python3 qa/check.py --import-project` が新規環境での基本検査。描画を変えた場合は `qa/gallery.gd`、`qa/movie.gd` と Web 書き出しで評価する。静止画の比較基準は `docs/screens`。意図しない差を消すために比較基準を先に更新しない。
 8. 台詞を変えたら DIALOGUE.md と書体のサブセットを更新し、`python3 qa/subtitles.py` で照合する。背景は `Keep` と `art/back/*.webp` のエクスポートフィルターを両方維持する。画や音の再加工は作業用コピーで行う。
-9. 公開版の保存先は `yukinooooooosan/escape-from-cussing`。東京版のソースは revision/tokyo、公開用の Web 出力は gh-pages にある。配布 ZIP から再開する場合は別の作業用コピーで続ける。明示的な追加指示があるまでローカルのみ。push、Pages変更、外部公開、有料契約、破壊的更新はしない。build/、outputs/、未加工の資料や音源継続用データをコミットしない。
+9. 公開版の保存先は `yukinooooooosan/escape-from-cussing`。現在のソースは main、公開用の Web 出力は gh-pages にある。配布 ZIP から再開する場合は別の作業用コピーで続ける。明示的な追加指示があるまでローカルのみ。push、Pages変更、外部公開、有料契約、破壊的更新はしない。build/、outputs/、未加工の資料や音源継続用データをコミットしない。
 10. 最新の順路は **女装バー → 繁華街 → 夜桜の公園 → 公衆トイレ → 成人映画館 → 食事の回想 → ラブホテル → 女装サロン → 郊外の駅 → 終電 → 宿業台 → 帰り道 → 暗闇と光**。サロンには白いローブで入り、鏡台で冒頭の私服に戻る。最初の「もう帰っちゃうの？」と最後の呼びかけが対応する。映画館で鍵を受け取ると白地の文面と独白を経て白地のタイトルへ。鍵がなければ手に捕まり、友人の声で目覚める。Mode.DREAM から開幕の Mode.WALK へ自動で戻る。
 11. 追試は `docs/revision/` の記録と比較。旧版の実画面と検査は `docs/legacy/` に保管している。Web の照合で使う `docs/screens/bye.webp` と `light.webp` を自動で更新しない。すみれの新しい一枚絵と今の字幕に合わせた qa/web.py の比較基準は docs/unread/bye.webp。

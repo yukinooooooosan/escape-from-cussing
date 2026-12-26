@@ -1,5 +1,11 @@
 # 『女装ハッテン場からの脱出 〜Escape from Cruising〜』開発記録
 
+## V16.0　GitHub Pages 公開
+
+`main` を cce5dd2 から `integration/v16` の 50d1d70 へ fast-forward で統合。タグ `v16.0` から Godot 4.8 で Web 版を書き出し、`gh-pages` の c80e2ef で[公開](https://yukinooooooosan.github.io/escape-from-cussing/?v=c80e2ef-7a3c69c60e66)。通常 URL と更新用 URL の両方で新しい HTML を確認し、配信中の9ファイルが手元の配信データと一致した。
+
+公開 URL を Chromium のスマートフォン相当の画面（844×390）で開き、タイトルからバーに進んで、タップ、長押し、複数指、画面回転、別タブからの復帰を確認。実機での確認は未実施。
+
 ## V16　看板改訂と宿業台を統合
 
 c7444c4 で両ブランチをマージ。車体の二重描画を避け、宿業台側に残った旧関数呼び出しを修正。単独の「既読」を宿業台でも非表示にした。再挑戦だけを撮影する際、ホテルの背景が読み込まれない検証用スクリプトも修正した。
