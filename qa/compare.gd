@@ -11,7 +11,8 @@ func test():
 	var native:=0
 	var dir:="res://art/back/"
 	var essential:=preload("res://scripts/stage.gd").WALLS.duplicate()
-	essential.append_array(["coach","front","stairwell","izakaya"])
+	essential.append_array(["coach","front","stairwell","izakaya","dial","last_stop"])
+	essential.append_array(preload("res://scripts/terminal_view.gd").WALLS)
 	for name in essential:
 		if not FileAccess.file_exists(dir+name+".webp"): printerr("Missing ",name);mismatches+=1
 	var files:=DirAccess.get_files_at(dir)
@@ -44,4 +45,4 @@ func test():
 			print(name," difference")
 		total+=1
 	print("plates=",total," different=",mismatches," read + upload + readback in ms ",work/1000," compared to ",native/1000)
-	quit(int(mismatches>0 or total!=52))
+	quit(int(mismatches>0 or total!=57))
