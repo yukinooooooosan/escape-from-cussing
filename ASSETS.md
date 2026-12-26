@@ -1,5 +1,9 @@
 # 素材台帳
 
+## V16　統合版の素材
+
+看板4枚と `dress.png` を取り込み、乗降用の `coach.gdshader` は宿業台への移行にも使う。看板と全9種類の副題を含む文字から明朝の二書体を再生成。[16枚の実画面](docs/integration/v16.jpg)は本編の描画から採取。
+
 ## V15　失敗時の文字
 
 副題には `game/ui/mincho.otf` を使う。新しい字を収録するため `python3 tools/typeface.py` で `inscription.otf` と合わせて再生成した。筆文字と音は既存素材。[一覧](docs/after/subtitles.jpg)は Godot の初回リトライ画面を3列に並べたもの。

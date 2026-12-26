@@ -1,5 +1,9 @@
 # 制作を再開する人へ
 
+## V16　統合版
+
+`integration/v16` の本編は c7444c4。親は V15 の 891e07e と `fix/venue-names-v12.3` の 0f16935。車体の描画は `main.gd` の `refresh_coach()`、車窓と寝落ちは `carriage.gd`、ホームの光は `screens.gd` が担当する。[画面](docs/integration/v16.jpg)と[検証手順](docs/TESTS.md)を参照。
+
 ## V15　ゲームオーバーの副題
 
 `enhancement/game-over-subtitles` は 735f2d4 から分岐。本編は 85ae123。全9種類の副題と再挑戦ヒントは `game/scripts/dialogue.gd` の HINTS、表示は `after/direction.gd`。変更時は[台本](DIALOGUE.md)と書体を更新し、[初回と既読の画面](docs/TESTS.md)を確認する。

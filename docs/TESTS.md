@@ -1,5 +1,14 @@
 # 改訂版の検証手順
 
+## V16　統合後の確認
+
+下記の看板と終電の撮影に加え、`qa/gallery.gd -- --selected --jpg` でタイトルから光までの画面と再挑戦を確認する。車体の切り替えは `qa/train_shots.gd` で BOARD と ARRIVE の各 0146、0154 を見比べる。宿業台の sent_0069 には友人の一通目だけ、sent_0166 には二通目も出る。単独の既読表示は出ない。
+
+```sh
+TEST_OUT=/tmp/v16-gallery godot --path game --audio-driver Dummy --script "$PWD/qa/gallery.gd" -- --selected --jpg
+godot --path game --fixed-fps 20 --write-movie /tmp/v16-train.avi --script "$PWD/qa/movie.gd" -- --section 24522 28280
+```
+
 ## V15　副題とリトライ
 
 `python3 qa/subtitles.py` で各原因に固有の副題があること、台本との一致、両書体の文字を検査する。描画環境では以下で[初回](after/subtitles.jpg)と既読を見比べる。
