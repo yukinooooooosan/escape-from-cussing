@@ -2,7 +2,9 @@ extends RefCounted
 ## Reuse the three rooms from the scrolling stage at their original scale.
 const FONT=preload("res://ui/inscription.otf")
 const GLASS=Rect2(31,98,246,450)
-const PEOPLE:=[Rect2(176,0,328,720),Rect2(681,41,298,677),Rect2(1193,45,292,672),Rect2(1684,39,306,676)]
+# Crown, contact at the waist, and the bottom of the shower frame are
+# separate mesh anchors. The man's elbows follow his shoulders partway.
+const PEOPLE:=[Rect2(0,32,571,940),Rect2(574,71,439,901),Rect2(1072,71,450,901)]
 const STALL=Rect2(663,180,186,367)
 
 static func stall(v,early:bool):
@@ -74,18 +76,52 @@ static func stall(v,early:bool):
 		v.glow(Vector2(x,30),Vector2(691,287),Color(.56,1.,.93,.23-.2*flicker))
 	v.glow(Vector2(762,647),Vector2(630,197),Color(.46,.89,.87,.1))
 
-static func shadow(v,index:int,p:Vector2,width:float,alpha:float,blur:float):
+static func shadow(v,index:int,top:Vector2,hip:Vector2,alpha:float,blur:float,press:float):
 	if alpha<=0.:return
-	var src:Rect2=PEOPLE[index]
-	var rect:=Rect2(p.x-width*.5,p.y,width,width*src.size.y/src.size.x)
-	# The lower contour is clipped by the existing metal frame.
-	var height:=minf(GLASS.end.y-rect.position.y,rect.size.y)
-	src.size.y*=height/rect.size.y
-	rect.size.y=height
-	for i in 11:
-		var d:=Vector2.from_angle(i*2.4)*sqrt(i/10.)*blur
-		var spot:=Rect2(rect.position+d,rect.size-Vector2(0,d.y))
-		v.draw_texture_rect_region(v.art.silhouettes,spot,src,Color(0.,0.,0.,alpha*.092))
+	var rear:=index==0
+	var width:=207. if rear else 168.
+	var waist:=.70 if rear else .581
+	for i in 9:
+		var d:=Vector2.from_angle(i*2.4)*sqrt(i/8.)*blur
+		var pts:=PackedVector2Array()
+		var light:=PackedColorArray()
+		for j in 19:
+			var f:=j/18.
+			var grip:=smoothstep(.38,waist,f)
+			var center:=lerpf(top.x,hip.x,grip)
+			var y:=lerpf(top.y,hip.y,f/waist) if f<waist else lerpf(hip.y,GLASS.end.y,(f-waist)/(1.-waist))
+			var offset:=1.-smoothstep(waist,1.,f)
+			for k in 9:
+				var u:=k/8.-.5
+				var x:=center+width*u
+				var value:=y
+				if not rear:
+					# Palms stay against the glass as the shoulders rise and fall.
+					var fixed:=press*smoothstep(.23,.38,absf(u))*(1.-smoothstep(.37,.54,f))
+					value=lerpf(y,223.+338.*f,fixed)
+				pts.append(Vector2(x,value)+d*offset*(1.-.35*grip))
+				light.append(Color(0.,.007,.018,alpha*.112))
+		v.strip(v.art.silhouettes,pts,light,9,PEOPLE[index])
+
+static func grasp(v,hip:Vector2,side:float,amount:float):
+	# The outer edge of each hand overlaps the corresponding wrist.
+	var palm:=hip+Vector2(side*(50.-8.*amount),1.)
+	# Offset, taper and soften the fingers in the same pane as the two bodies.
+	for i in 6:
+		var d:=Vector2.from_angle(i*2.4)*sqrt(i/5.)*1.65
+		v.draw_set_transform(palm+d,side*(.18+.045*side),Vector2(side,1.))
+		var shade:=Color(.0,.002,.007,.205*amount)
+		v.draw_line(Vector2(13,-10),Vector2.ZERO,shade,16.,true)
+		v.draw_circle(Vector2.ZERO,10.,shade)
+		v.draw_line(Vector2(2,-5),Vector2(-10,-14),shade,5.,true)
+		for j in 4:
+			var a:=Vector2(-5.,-7.+j*4.5)
+			var end:=a+Vector2(-14.-5.*sin(j*1.25),3.+j*.48)
+			var mid:=a.lerp(end,.56)+Vector2(0,1.4)
+			v.draw_line(a,mid,shade,4.9,true)
+			v.draw_line(mid,end,shade,3.7,true)
+			v.draw_circle(end,1.76,shade)
+	v.draw_set_transform(Vector2.ZERO)
 
 static func hotel(v):
 	var t:float=v.t
@@ -99,13 +135,19 @@ static func hotel(v):
 	v.draw_texture_rect_region(v.art.items,Rect2(918,590,164,76),Rect2(836,0,836,469),Color("cdb8a0"))
 	var press:=smoothstep(2.04,2.32,t)
 	var turn:=smoothstep(3.43,3.59,t)
-	var approach:=smoothstep(1.4,3.52,t)
+	var approach:=smoothstep(1.25,2.6,t)
+	var pulse:=(t-1.32)*TAU
+	var rear:=sin(pulse/1.34)
+	var front:=sin(pulse/1.56-.56)
+	var hip:=Vector2(151.+2.1*sin(t*1.45),419.+5.6*front+2.6*rear)
+	var back:=Vector2(166.+4.*cos(t*1.74),148.+8.5*rear+7.*approach)
+	var near:=Vector2(145.+2.7*sin(t*2.),221.+8.6*front+5.*press)
 	v.glow(Vector2(154,271),Vector2(433,558),Color(.62,.85,1.,.68))
-	shadow(v,0,Vector2(178.-23.*approach,163.+16.*approach+2.*sin(2.*t)),220.,.6+.34*approach,12.-4.*approach)
-	var p:=Vector2(154.,264.+3.*cos(1.7*t)+9.*press)
-	shadow(v,1,p,153.,1.-press,6.)
-	shadow(v,2,p,169.,press*(1.-turn),2.)
-	shadow(v,3,p,174.,turn,2.)
+	shadow(v,0,back,hip,.49+.29*approach,10.-4.*approach,press)
+	shadow(v,1,near,hip,1.04*(1.-turn),5.-3.6*press,press)
+	shadow(v,2,near,hip,1.04*turn,1.4,press)
+	v.glow(hip,Vector2(190,118),Color(.19,.31,.39,.26))
+	for side in [-1.,1.]:grasp(v,hip,side,approach)
 	v.draw_texture_rect_region(plate,GLASS,GLASS,Color(.86,1.,1.,.21))
 	for j in 68:
 		var top:=fposmod(j*74.+t*(23.+fposmod(j*93.,57.)),393.)
