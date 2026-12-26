@@ -119,6 +119,8 @@ func act(r:Run)->void:
 	cropped=r.no_hairpiece
 	bag=not r.no_bag and r.dress!=Run.WEAR_ROBE
 	gait.perched=r.action==Run.Action.STOOL
+	# Gather the trailing pump under her before changing to the rear view.
+	gait.panel_step=smoothstep(.01,.30,r.lobby.choice)*(1.-smoothstep(3.66,Run.Lobby.LEAVE+.18,r.lobby.choice))
 	wave=r.wave_age
 	if r.thoughts.again:
 		if r.mirror.contact>=0. and r.x<22600:wave=r.mirror.contact+maxf(0.,r.mirror.retreat)

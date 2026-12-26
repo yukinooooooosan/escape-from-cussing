@@ -61,6 +61,11 @@ func _init():
 			if chat not in seen:
 				frames[str(now)]=chat
 				seen.append(chat)
+		for beat in [1.27,2.12,2.86]:
+			var hotel:="panel_%d"%roundi(beat*100)
+			if r.lobby.choice>=beat and r.lobby.choice<Run.Lobby.LEAVE and hotel not in seen:
+				frames[str(now)]=hotel
+				seen.append(hotel)
 		for mark in [520,1680,1860,2070,2240,2460,2920,4860,5890,6910,7430,8460,8820,9460,11166,12570,13220,13716,14200,15100,16244,17020,18110,19790,21250,22950,23100,25650,27000,28550,29750,30100,31200,31700,33120,35000,36850]:
 			if r.x>=mark and not seen.has(mark):
 				frames[str(now)]="x%05d"%mark

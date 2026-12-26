@@ -4,6 +4,9 @@ extends RefCounted
 ## move across the door jamb, including the change of the man's clothes.
 const START:=17440.
 const PANEL:=17891.
+const TOUCH:=2.74
+const LEAVE:=3.74
+const ROOM_207:=Rect2(17882,308,79,67)
 const LIFT:=18508.
 const ROOM:=18870.
 const APPEAL:=["lost_item","vacant","seen_here","hurry"]
@@ -29,7 +32,7 @@ func active(x:float)->bool:
 	return x>=START and x<ROOM
 
 func locked()->bool:
-	return pause>0. or (choice>=0. and choice<3.74) or (lift>=0. and lift<5.86)
+	return pause>0. or (choice>=0. and choice<LEAVE) or (lift>=0. and lift<5.86)
 
 func arrive(r,old:float):
 	if r.cross_at(old,PANEL):
@@ -57,7 +60,7 @@ func tick(r,dt:float,use:bool):
 		if lead>=.05 and r.once("outfit"):r.say("outfit",2.62)
 		if lead>=2.8 and r.once("dining"):r.say("dining",2.92)
 	if choice>=2.48 and choice<4. and r.once("silence"):r.say("silence",1.33)
-	if choice>=3.14 and choice<4. and r.once("select"):r.cue("key",PANEL-53,-6)
+	if choice>=TOUCH and choice<LEAVE and r.once("select"):r.cue("panel",ROOM_207.get_center().x)
 	if lift>=1.24 and r.x==LIFT:
 		r.x=ROOM-1
 		r.last_step=floori(r.T.phase(r.x))
@@ -80,7 +83,7 @@ func tick(r,dt:float,use:bool):
 			r.say(line,maxf(1.42,remaining))
 			line=""
 		elif r.speech in APPEAL:r.speech=""
-	look=move_toward(look,float(hesitation>.41 or (choice>=0 and choice<3.78) or lift>=0),dt*4.1)
+	look=move_toward(look,float(hesitation>.41 or lift>=0),dt*4.1)
 	var goal:float=maxf(man,r.x+106.+59.*smoothstep(.0,.51,hesitation))
 	if choice<0:goal=minf(goal,PANEL+106.)
 	goal=minf(goal,LIFT+106.)

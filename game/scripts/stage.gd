@@ -162,6 +162,10 @@ func refresh() -> void:
 		scale*=1+.15*approach+.39*push
 		var door:=Vector2(Run.ENTRY_X+Run.ENTRY_PATH.x-cx,370)
 		position=position*scale+door*(Vector2.ONE-scale)-Vector2(69*push,0)
+	if run.lobby.choice>=0. and run.lobby.choice<run.Lobby.LEAVE:
+		var push:=window(run.lobby.choice,.02,1.86,2.94,run.Lobby.LEAVE)
+		scale*=1.+.24*push
+		position=position*scale+Vector2(run.Lobby.ROOM_207.get_center().x-cx,452)*(Vector2.ONE-scale)+Vector2(107,0)*push
 	if run.left_seat>=0 and run.left_seat<3.66:
 		# Hold on the line of faces while the seat springs up. Ease
 		# back to the tracking shot as she passes the first spectator.
@@ -256,6 +260,7 @@ func refresh() -> void:
 		actor.fallen*=.48
 		actor.modulate.a*=1-.97*smoothstep(.36,1.13,run.aftershock())
 	actor.act(run)
+	actor.visible=not Visitors.at_board(run.lobby.choice)
 	population()
 	carriage.show_passengers(run,self)
 	rooms.refresh()

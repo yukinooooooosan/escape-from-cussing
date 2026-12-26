@@ -23,11 +23,19 @@ func _init():
 	r.tick(DT,false)
 	verify(r.speech=="outfit" and r.lobby.pressure==0,"resume interrupted conversation")
 	var beats:=[]
+	var selections:=0
 	for i in 1800:
 		r.tick(DT,false)
+		for cue in r.cue_queue:
+			if cue[0]=="panel":
+				selections+=1
+				verify(r.lobby.choice>=Run.Lobby.TOUCH and r.lobby.choice<Run.Lobby.TOUCH+DT,"207 contact")
+				verify(r.speech=="silence" and r.lobby.locked(),"no answer before selection")
+		r.cue_queue.clear()
 		if r.speech!="" and r.speech not in beats:beats.append(r.speech)
 		if r.speech=="cheap":verify(r.x==Run.Lobby.PANEL,"both stop at the panel")
 		if r.waiting():break
+	verify(selections==1,"207 single beep")
 	verify(beats==["outfit","dining","cheap","silence","ready","promised","water"],"lobby sequence "+str(beats))
 	verify(r.waiting() and r.x==Run.BATH,"room entrance")
 	for turn in [true,false]:

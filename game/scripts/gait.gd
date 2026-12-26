@@ -37,6 +37,7 @@ var shoe_mix := 0.0
 var floor_world := 0.0
 var step_left := 0
 # Performance layers are set by Actor. Zero keeps the walking solver exact.
+var panel_step:=0.
 var sit:=0.0
 var run:=0.0
 var stagger:=0.0
@@ -87,6 +88,16 @@ func place(x: float, walk: float, heel: float, crouch: float, turn: float, breat
 	if free>0. and (walk<1. or turn>.0):
 		var swivel := turn*(1.-smoothstep(.0,.68,walk))*free
 		turn_feet(phase,swivel,heel,drive_off*free)
+	if panel_step>0.:
+		for i in 2:
+			var leg:=legs[i]
+			var u:=smoothstep(.0,.86,panel_step) if i==0 else smoothstep(.14,1.,panel_step)
+			var foot:=Vector2(-38.+i*21.,0.)
+			var move:=u*(foot-leg.foot_origin)-Vector2(0.,sin(PI*u)*(4.+i*11.))
+			leg.foot_origin+=move
+			leg.contact+=move
+			leg.ankle+=move
+			leg.foot_angle*=1.-u
 	if sit>0:
 		# The trailing shoe comes forward first. The other stays planted
 		# until that foot can carry the load, then crosses the last inch.

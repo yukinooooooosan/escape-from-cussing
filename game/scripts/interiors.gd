@@ -442,10 +442,10 @@ func lamp(x:float,amount:float):
 
 # His eyes lift before the robe pulls taut at the knees. While he is
 # gone the bed, not his opacity, carries the residue of the movement.
-const GUEST_EYES:=[Vector2(.186,.143),Vector2(.344,.083),Vector2(.433,.1),
-	Vector2(.279,.133),Vector2(.226,.121),Vector2(.31,.121),Vector2(.412,.107)]
-const GUEST_FEET:=[Vector2(.31,.676),Vector2(.151,.75),Vector2(.341,.918),
-	Vector2(.32,.56),Vector2(.29,.53),Vector2(.35,.749),Vector2(.279,.925)]
+const GUEST_EYES:=[Vector2(.176,.16),Vector2(.397,.117),Vector2(.417,.114),
+	Vector2(.197,.142),Vector2(.205,.135),Vector2(.335,.12),Vector2(.357,.128)]
+const GUEST_FEET:=[Vector2(.26,.564),Vector2(.23,.68),Vector2(.284,.95),
+	Vector2(.312,.569),Vector2(.29,.50),Vector2(.31,.83),Vector2(.238,.928)]
 func guest(time:float):
 	var shock:=run.aftershock() if run.cause=="room" else .0
 	var rise:=smoothstep(.022,.281,shock)

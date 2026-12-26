@@ -1,10 +1,10 @@
 extends Node
-## All clips are edits of Sound foley. Keep independent bus-free players so
+## Sound foley and a short synthesized selector beep. Keep independent bus-free players so
 ## Web Audio sampling and the native mixer have the same cues.
 const GAIN := {
 	"heel":-9,"heel2":-9,"loafer":-12,"loafer2":-12,"heavy":-10,"heavy2":-10,
 	"cloth":-6,"creak":-7,"key":-6,"scrape":-6,"chain":-7,"bang":-10,
-	"close":-9,"bell":-11,"pulse":-14,"buzz":-5,"sting":-6,
+	"panel":-9,"close":-9,"bell":-11,"pulse":-14,"buzz":-5,"sting":-6,
 	"taxi":-12,"latch":-5,"chair":-9,"chair_up":-5,"pass":-10,
 	"knock":-9,"softstep":-7,"softstep2":-10,"exhale":-2,"nextdoor":-8
 }
@@ -62,7 +62,7 @@ func tick(run,dt: float):
 	if run.action==run.Action.BATH:
 		bath=smoothstep(.17,1.35,run.bath_time)*(1-smoothstep(0,.76,run.out_time))
 		# When the room empties the water seems to recede behind a wall.
-		bath*=1.0-.78*band(run.bed_clock(),4.29,4.58,6.07,7.17)
+		bath*=1.0-.78*band(run.bed_clock(),run.Marks.BED_EMPTY-.09,run.Marks.BED_EMPTY+.20,run.Marks.BED_RETURN-1.1,run.Marks.BED_RETURN)
 	var goals_pub:=0.0
 	if run.action==run.Action.DINNER:
 		var dinner:=band(run.age,.0,.65,run.dinner_duration()-.91,run.dinner_duration())
