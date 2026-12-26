@@ -12,8 +12,6 @@ var echo:=Actor.new()
 var front:=Node2D.new()
 var textures:={}
 var props:Dictionary
-var coach:Texture2D
-var state:Run
 var t:=0.
 var roll:=0.
 var tunnel:=0.
@@ -49,7 +47,6 @@ func refresh(r:Run,stage,live:bool):
 			for key in textures:
 				if key!="crowd":lens.set_shader_parameter("rail_"+key,null)
 			textures.clear()
-			coach=null
 			glass.texture=null
 		return
 	for key in LAYERS:
@@ -58,7 +55,6 @@ func refresh(r:Run,stage,live:bool):
 		if key!="crowd":lens.set_shader_parameter("rail_"+key,textures[key])
 		if not visible:break
 	if not visible:return
-	if not coach:coach=stage.coach if stage.coach else Plates.picture("coach")
 	# Use the sprite's own sampler for the crowd. The frame already has
 	# a dedicated sampler, so it need not occupy the main slot as well.
 	var has_crowd:=textures.crowd!=null
@@ -67,7 +63,6 @@ func refresh(r:Run,stage,live:bool):
 		glass.texture=plate
 		glass.scale=FULL.size/plate.get_size()
 	props=stage.props
-	state=r
 	t=r.window_time()
 	var extra:=r.ride_end()-Run.RIDE_LENGTH
 	var late:=t-extra
@@ -133,6 +128,3 @@ func reflections():
 		front.draw_set_transform(anchor,angle)
 		front.draw_texture_rect(props.strap,Rect2(-42,0,84,179),false,Color(.71,.75,.78,.16+.035*tunnel if i<2 else .09*(1.-tunnel)))
 	front.draw_set_transform(Vector2.ZERO)
-	if state.action in [Run.Action.BOARD,Run.Action.ARRIVE]:
-		var mid:=Run.coach_center(state.age)
-		front.draw_texture_rect(coach,Rect2(mid-722,-45,1444,819),false)

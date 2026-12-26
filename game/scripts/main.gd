@@ -8,6 +8,8 @@ var run:=Run.new()
 var stage:=Stage.new()
 var sound:=preload("res://scripts/sound.gd").new()
 var window_scene:=preload("res://scripts/carriage.gd").new()
+var coach:=Sprite2D.new()
+var exposure:=ShaderMaterial.new()
 var cinema:=preload("res://scripts/cinema.gd").new()
 var shade:=ColorRect.new()
 var lens:=ShaderMaterial.new()
@@ -41,6 +43,10 @@ func _ready():
 	shade.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
 	add_child(window_scene)
+	exposure.shader=preload("res://scripts/coach.gdshader")
+	coach.material=exposure
+	coach.texture_repeat=CanvasItem.TEXTURE_REPEAT_DISABLED
+	add_child(coach)
 	add_child(cinema)
 	cards.run=run
 	cards.stage=stage
@@ -198,6 +204,20 @@ func _process(_dt:float):
 		pending_frame=false
 		render_state()
 
+# One foreground layer spans the platform and window cuts.
+func refresh_coach(live:bool):
+	if not live or run.action not in [Run.Action.BOARD,Run.Action.ARRIVE]:
+		if coach.texture:coach.texture=null
+		return
+	if not coach.texture:
+		coach.texture=stage.coach if stage.coach else Stage.Plates.picture("coach")
+		coach.scale=Vector2(1444,819)/coach.texture.get_size()
+	var age:=run.age
+	coach.position=Vector2(Run.coach_center(age),364.5)
+	# Fixed shutter interval keeps the blur independent of frame rate.
+	var distance:=absf(Run.coach_center(age+.04)-Run.coach_center(age-.04))
+	exposure.set_shader_parameter("travel",distance/1444.)
+
 func render_state():
 	var live:=run.mode!=Run.Mode.TITLE
 	street.visible=not live
@@ -226,6 +246,7 @@ func render_state():
 			lens.set_shader_parameter("eyes",Vector2(.51,.29))
 			lens.set_shader_parameter("cold",.0)
 			lens.set_shader_parameter("veil",.0)
+	refresh_coach(live and not covered)
 	if covered:cinema.hide()
 	else:cinema.refresh(run,stage)
 	aftermath.refresh(run,stage,down and confirm==run.mode)
