@@ -1,6 +1,6 @@
 # 制作管理表の更新
 
-V03 は V02 の台本と計測時刻を継承。edition.json の edition.clip に場面動画の note と url を設定。ホテルの新画面は shots の6件目。初回の登録後は管理表「はじめに」の末尾に動画へのリンクがある。前版からの差分は V03 の更新キットを参照。
+V03 は V02 の台本と計測時刻を継承。edition.json の edition.clip に場面動画の note と url を設定。ホテルの新画面は shots の6件目。初回の登録後は管理表「はじめに」の末尾に動画へのリンクがある。更新キットはローカルの /workspace/hotelB/V03-kit.zip に保存。Drive の更新キットは V02 まで。次回はこの作業環境の .private/production/V03/managed.json を基準に照合する。
 
 V02 は R01 からの開発版。採用しなかった行は制作メモに記録し、行を非表示にした。再採用時はフィルタ範囲と行の表示を確認する。V02 の現行文面は DIALOGUE.md、履歴と計測条件は PROGRESS.md を参照。
 
