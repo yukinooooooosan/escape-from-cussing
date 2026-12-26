@@ -17,6 +17,8 @@ const Memory=preload("res://scripts/encounters/memory.gd")
 const Thoughts=preload("res://scripts/thoughts.gd")
 const Lobby=preload("res://scripts/encounters/lobby.gd")
 const Glances=preload("res://scripts/encounters/glances.gd")
+const Terminus=preload("res://scripts/encounters/terminus.gd")
+var terminal:=Terminus.new()
 var glances:=Glances.new(0.)
 var lobby:=Lobby.new()
 const Phone=preload("res://scripts/messages.gd")
@@ -185,6 +187,7 @@ func begin(at:=0.0):
 	phone=Phone.new()
 	lobby=Lobby.new(at)
 	glances=Glances.new(at)
+	terminal=Terminus.new()
 	thoughts=Thoughts.new()
 	memory=Memory.new()
 	echo=slots.footfalls.new()
@@ -322,7 +325,7 @@ func ride_end()->float:
 func window_time()->float:
 	if action==Action.BOARD:return age-DOOR_CUT
 	var lead:=3.02-DOOR_CUT
-	return lead+age+(ride_end() if action==Action.ARRIVE else 0.)
+	return lead+age+(ride_end() if action in [Action.DOZE,Action.ARRIVE] else 0.)
 
 # The last line ends at age 3.18 (2.39 on the next night).
 func counter_cut()->float:
@@ -331,7 +334,11 @@ func counter_cut()->float:
 func in_bar()->bool:
 	return x<T.LANDING
 
+func in_terminal()->bool:
+	return action==Action.TERMINUS or (action==Action.ARRIVE and x>=HOME)
+
 func footing()->float:
+	if in_terminal():return HOME+terminal.d
 	return T.footing(x)
 
 func speed()->float:
@@ -662,6 +669,11 @@ func tick(dt:float,hold:bool):
 				attention=minf(1.,attention+dt*.48+(.19 if pushed else 0.))
 			if glance_age>=0.:glance_age+=dt
 		var turn:=use and action in [Action.FREE,Action.BYE,Action.RIDE]
+		if action==Action.TERMINUS:
+			still=terminal.locked()
+			turn=use and (terminal.friend<0. or terminal.sent>=.83)
+		if action==Action.FREE and x<BOARD and glances.clock>=0. and glances.clock<1.97:
+			still=true
 		if waiting() or lobby.locked(): turn=false
 		if action==Action.BYE and out_time>=0: turn=wave_age<.79
 		dress=costume()
@@ -672,6 +684,7 @@ func tick(dt:float,hold:bool):
 				var before:=x
 				x+=speed()*motion.walk_speed*dt
 				arrival(before)
+		elif action==Action.TERMINUS:terminal.walk(self,dt,use,pushed)
 		else: special(dt,use)
 	dress=costume()
 	var phase:=floori(T.phase(footing()))
@@ -684,7 +697,7 @@ func tick(dt:float,hold:bool):
 	if mode!=Mode.WALK:return
 	for save in SAVES:
 		if x<save: break
-		if action not in [Action.STALL,Action.BATH,Action.BOARD,Action.ARRIVE]: checkpoint=maxf(checkpoint,save)
+		if action not in [Action.STALL,Action.BATH,Action.BOARD,Action.ARRIVE,Action.TERMINUS]: checkpoint=maxf(checkpoint,save)
 	street(dt)
 	if x<4050:memory.record(self)
 	if x>5900 and x<12100: park(dt)
@@ -706,6 +719,7 @@ func tick(dt:float,hold:bool):
 	if mode==Mode.WALK:
 		thoughts.tick(self,dt,use)
 		glances.tick(self,dt,use,pushed)
+		if x>=HOME:terminal.update_screen(self,dt)
 	if x>=23400 and x<BOARD and train_time<0:
 		train_time=0
 		cue("pass",x+520,-4)
@@ -894,17 +908,15 @@ func special(dt:float,use:bool):
 			x=lerpf(ABOARD,ALIGHT,minf(1.,stamp/RIDE_LENGTH))
 			thoughts.walk(self,before)
 			if age>=ride_end():
-				start_action(Action.ARRIVE)
+				start_action(Action.DOZE)
 				if glance_age>=0.:thoughts.passenger_line(self)
-				cue("bell",x+130,-5)
+		Action.DOZE:terminal.sleep_in(self)
 		Action.BOARD,Action.ARRIVE:
 			var boarding:=action==Action.BOARD
 			if boarding:
 				if age>=.16 and speech=="" and once("train_line"):say("train",1.84)
 				if age>=2.36 and once("beard"):say("line" if thoughts.again else "beard",1.87)
-			else:
-				if age>=.18 and speech=="" and once("lied"):
-					say("lied",2.25)
+			elif age>=1.88 and once("leaving_train"):cue("pass",x-415,-7)
 			if age>=DOOR_CUT and once("doors_in" if boarding else "doors_out"):
 				x=ABOARD if boarding else HOME
 				last_step=floori(T.phase(footing()))
@@ -914,7 +926,9 @@ func special(dt:float,use:bool):
 					# Keep the line that began under the passing doors.
 					action=Action.RIDE
 					age=0.
-				else:finish()
+				else:
+					start_action(Action.TERMINUS)
+					require_up=pressed
 
 func chase(dt:float,use:bool,edge:bool):
 	# A touch can be taken back until she actually sees the hands.

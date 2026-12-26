@@ -14,7 +14,7 @@ func _init():
 		var r:=Run.new()
 		r.begin()
 		var log:=[{},{}]
-		for frame in 60*620:
+		for frame in 60*850:
 			var loop:=r.thoughts.again
 			var turn:bool=yes!=loop
 			var park:bool=turn and r.x>8460 and r.x<8715 and not r.thoughts.watched_pair
@@ -38,7 +38,7 @@ func _init():
 		for n in 2:
 			var turned:bool=yes!=(n==1)
 			var expected:=["textme","pair","movie","doubt","echo","lied","who","msg_uniform","msg_office","msg_now_wear","msg_saw_me","msg_meet","cheap","ready","paid","wait_guest","receipt_check","msg_old","msg_work",
-				"msg_see","msg_thank","msg_week","msg_still","msg_cinema","msg_dinner","wave"]
+				"msg_see","msg_thank","msg_home_safe","msg_week","msg_still","msg_cinema","msg_dinner","wave"]
 			if n==0:
 				expected.append_array(["makeup","street","age","wait_guest","platform","treat","sometimes","msg_yesterday","lose_face","invite"])
 				check("msg_busy" not in log[n],"no late reply on a dream")

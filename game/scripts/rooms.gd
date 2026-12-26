@@ -29,7 +29,7 @@ func glow(p:Vector2,wh:Vector2,c:Color,kind:="glow"):
 	draw_texture_rect(props[kind],Rect2(p-wh*.5,wh),false,c)
 
 func _draw():
-	if run==null:return
+	if run==null or run.in_terminal():return
 	if run.action==Run.Action.CHASE:
 		preload("res://scripts/flight_view.gd").corridor(self,run,stage.cx)
 		# The released strap and hair pass behind her open fingers.
@@ -475,40 +475,16 @@ func rail():
 			draw_texture_rect_region(plate,Rect2(Vector2(22540,-5)+piece.position*Vector2(1.03125,1.013889),piece.size*Vector2(1.03125,1.013889)),piece)
 	elif express!=null:train_passing()
 	if vx<29100:
-		for x in [22708,23171,23701,24031,24968,25446,26630,27494,27827,28772]:
+		for x in [22708,23171,23701,24031,24968,25446,26630,27494]:
 			if stage.on_screen(x):
 				glow(Vector2(x,94),Vector2(473,217),Color(.72,.87,1,.15*power))
 				glow(Vector2(x,624),Vector2(464,125),Color(.73,.88,1,.093))
-	# The second hand retreats a notch each second. At the other
-	# platform even the minute hand goes backwards.
-	for x in [24398,28180]:
-		if not stage.on_screen(x,56): continue
-		var p:=Vector2(x,196)
-		var rewind:=0.
-		if x==Run.Glances.CLOCK:
-			rewind=smoothstep(.02,.61,run.glances.clock)
-			var pulse:float=stage.window(vx,24140.,24419.,24620.,24830.)*(.69+.29*sin(now*5.1))
-			glow(p,Vector2(231,231),Color(1.,.75,.38,.4*pulse))
+	if stage.on_screen(Run.Glances.CLOCK,130):
+		var p:=Vector2(Run.Glances.CLOCK,196.)
+		var pulse:float=stage.window(vx,24140.,24419.,24620.,24830.)*(.69+.29*sin(now*5.1))
+		glow(p,Vector2(271,271),Color(1.,.75,.38,.4*pulse))
 		draw_line(p-Vector2(0,149),p,Color("353942"),7)
-		draw_circle(p,37,Color("252933"))
-		# Reverse the platform clock in whole-second ticks.
-		for r in range(33,0,-1):
-			var tint:=Color("878379").lerp(Color("f3ebd5"),1.0-r/33.0)
-			draw_circle(p,r,Color(tint,.49 if r>27 else 1.0))
-		for k in 12:
-			var dir:=Vector2.from_angle(k*PI/6)
-			draw_line(p+dir*(24.0 if k%3==0 else 26.5),p+dir*30,Color("805337"),1.52,true)
-		var late:bool=x>Run.HOME-300
-		var time:=floorf(now)+smoothstep(.85,.995,fposmod(now,1))
-		for k in 3:
-			var angle:float=[-.527,3.96-.16*time*float(late),4.51-TAU*time/60][k]
-			if k==1:angle*=1.-rewind
-			if k==2 and rewind>0.:
-				var stamp:=floorf(now-run.glances.clock)
-				angle=(1.-rewind)*fposmod(4.51-TAU*stamp/60.,TAU)-TAU*rewind
-			var needle:Vector2=Vector2.from_angle(angle-PI/2)*[18.0,26.0,32.0][k]
-			draw_line(p,p+needle,Color("91371d") if k==2 else Color("3c2a1d"),3.25-k*.93,true)
-		draw_circle(p,3.1,Color("3d281b"))
+		stage.terminal.face(self,p,59.,false,now,run.glances.clock)
 	if stage.on_screen(29365,265) and stage.plates.has(23):laundry()
 	# The last pole is a step further from the kerb. A player stopping
 	# beside it can always see the face and the hand, even mid-transfer.

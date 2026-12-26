@@ -22,7 +22,7 @@ func play(omit:String,watch:float,rate:int,delay:float,divert:bool,recover:=fals
 	var changes:=0
 	var steps:=0
 	var total:=0.0
-	for i in range(rate*365):
+	for i in range(rate*430):
 		var at_door:=r.action==Run.Action.CHASE and (r.age>21. or r.loss.wake)
 		if at_door and r.age<21.+dt+.000001 and r.age-dt<=21.:
 			require(r.shoe_count==0 and r.no_bag and r.no_hairpiece,"lost items before lock")
@@ -62,9 +62,9 @@ func play(omit:String,watch:float,rate:int,delay:float,divert:bool,recover:=fals
 		require(r.memory.has_key==(watch>=Run.Marks.KEY_FRAME),"ending by film choice")
 		print("Outcome ", "escape" if r.memory.has_key else "bar")
 	if omit=="":
-		require(total>180 and total<300,"pacing")
+		require(total>180 and total<390,"pacing")
 		require(steps==4,"dress count "+str(steps))
-		require(sequence==["STOOL","BYE","BAR_EXIT","ENTRY","STALL","SEAT","DINNER","BATH","VANITY","BOARD","RIDE","ARRIVE","CHASE"],"visits "+str(sequence))
+		require(sequence==["STOOL","BYE","BAR_EXIT","ENTRY","STALL","SEAT","DINNER","BATH","VANITY","BOARD","RIDE","DOZE","ARRIVE","TERMINUS","CHASE"],"visits "+str(sequence))
 	print("scenario=%s rate=%d film=%.2f response=%.2f t=%.2f presses=%d checkpoint=%d end=%s" % [omit,rate,watch,delay,total,changes,r.checkpoint,Run.Mode.keys()[r.mode]])
 
 func _init():

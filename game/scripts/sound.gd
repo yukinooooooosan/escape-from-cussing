@@ -98,6 +98,14 @@ func tick(run,dt: float):
 		"inside":.31*band(x,24420,25503,27165,27958)
 	}
 	if x>26400 and x<27600:goals.inside*=1-.67*band(x,26430,26656,27075,27385)
+	if run.action==run.Action.DOZE:
+		goals.inside=.19*(1.-smoothstep(.2,3.69,run.age))
+		goals.platform=.13*smoothstep(6.71,8.62,run.age)
+	if run.in_terminal():
+		var hall:=band(run.terminal.d,1400.,1850.,3490.,4130.)
+		goals.platform=.21*(1.-hall*.78)*(1.-smoothstep(3800.,5050.,run.terminal.d))
+		goals.hall=.14*hall
+		goals.park=.11*smoothstep(3870.,5080.,run.terminal.d)
 	if x>21200 and x<22700:
 		var m=run.mirror
 		goals.platform*=m.door()

@@ -10,8 +10,8 @@ const STREET_STOP:=COAT+307.
 const CLOCK:=24398.
 const CLOCK_OPEN:=CLOCK+9.
 const CLOCK_STOP:=24596.
-const MAIL_OPEN:=28695.
-const MAIL_STOP:=28876.
+const MAIL_OPEN:=29130.
+const MAIL_STOP:=29300.
 const LAUNDRY:=29355.
 const LAUNDRY_OPEN:=LAUNDRY+65.
 const LAUNDRY_END:=LAUNDRY+319.
@@ -64,6 +64,7 @@ func arrive(r,old:float):
 		halt(r,CLOCK_STOP,"clock")
 	if r.cross_at(old,MAIL_OPEN) and opened<0:
 		envelope=0.
+		r.cue("pulse",r.x,-7)
 	if r.cross_at(old,MAIL_STOP) and opened<0:
 		halt(r,MAIL_STOP,"mail")
 	if r.cross_at(old,LAUNDRY_OPEN):
@@ -140,7 +141,7 @@ func tick(r,dt:float,use:bool,pushed:bool):
 		clock=0.
 		stop=""
 		r.cue("key",CLOCK,-5)
-		r.say("eleven_again" if r.thoughts.again else "eleven_clock",1.65)
+		r.say("eleven_clock",1.86)
 	elif x>=LAUNDRY_OPEN and x<=LAUNDRY_END and reflection<0.:
 		reflection=0.
 		r.cue("knock",LAUNDRY,-5)

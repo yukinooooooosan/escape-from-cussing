@@ -17,7 +17,7 @@ func test():
 	var next:=0
 	var bar:=args.has("--bar")
 	var pause:=0
-	for n in 19000:
+	for n in 60*410:
 		var hold:=Controls.hold(r,15.94)
 		if r.x>=1070 and pause<70:
 			pause+=1

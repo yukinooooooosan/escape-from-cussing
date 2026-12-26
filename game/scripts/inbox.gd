@@ -55,8 +55,8 @@ func sender(v,p:Vector2,id:String,ink:Color,opacity:float,right:bool):
 
 func thread(page:String)->String:
 	match page:
-		"week":return "友人"
-		"outfits","remember","met","knew":return "未登録"
+		"home_safe","week":return "友人"
+		"outfits","remember","met","knew","crowd":return "未登録"
 		"wear","suit","where","eta","meeting","chair":return "映画館の人"
 		"reply":return "ご飯の人・履歴"
 		"invite","work","dinner","unread":return Mail.DINNER_NAME

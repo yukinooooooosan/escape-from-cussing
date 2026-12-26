@@ -249,11 +249,10 @@ func walk(r,old:float):
 			r.say("later" if again else "busy",2.16)
 		if r.cross_at(old,26700):r.phone.show("unread")
 	elif r.x>=r.HOME:
-		if r.cross_at(old,28155):r.phone.show("week")
-		if r.cross_at(old,28223):r.say("cute_today",2.48)
-		if r.cross_at(old,29620):react(r,"who",1.48,29980.)
-		if r.cross_at(old,29790):r.phone.show("remember",true)
-		if r.cross_at(old,30235):ask("doubt")
+		if r.cross_at(old,28645):r.say("cute_today",2.28)
+		if r.cross_at(old,29800):react(r,"who",1.48,29980.)
+		if r.cross_at(old,30030):r.phone.show("remember",true)
+		if r.cross_at(old,30324):ask("doubt")
 		if r.cross_at(old,30802):r.phone.show("crowd",true)
 		if r.cross_at(old,r.DARK):r.phone.page=""
 		if r.cross_at(old,31810):

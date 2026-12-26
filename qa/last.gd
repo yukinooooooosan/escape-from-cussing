@@ -10,7 +10,7 @@ func begin():
 	game.set_physics_process(false)
 	game.set_process(false)
 	r.begin()
-	for i in 60*333:
+	for i in 60*410:
 		if r.mode==Run.Mode.LIGHT:
 			ready=true
 			game.sound.flush()

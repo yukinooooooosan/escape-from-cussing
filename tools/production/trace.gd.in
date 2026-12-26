@@ -10,7 +10,7 @@ func _init():
 		var since=[0,0,0]
 		var x=[0.,0.,0.]
 		var stamp=[false,false,false]
-		for i in 60*665:
+		for i in 60*850:
 			var again:bool=r.thoughts.again
 			var turn:bool=(path%2==1)!=(again and path<4)
 			var key:bool=again or path in [2,3]

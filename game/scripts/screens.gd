@@ -39,6 +39,11 @@ func refresh():
 
 func _draw():
 	if run==null:return
+	if run.in_terminal():
+		stage.terminal.gates(self,stage)
+		if stage.on_screen(28960.,179.):joins(self)
+		carriages()
+		return
 	if run.cause=="gaze":stage.stranger.hooked_arm(self)
 	if x<Run.DARK: joins(self)
 	if x>22000 and x<22600:reflecting()
@@ -105,7 +110,7 @@ func reveal()->float:
 	return smoothstep(.013,.57,1.-run.motion.walk)
 
 func behind(layer):
-	if run==null or x>=Run.DARK:return
+	if run==null or x>=Run.DARK or run.in_terminal():return
 	if stage.on_screen(13600,571):
 		# The return walls recede *behind* the actor. Only the tiled nose
 		# crosses in front, so the exit no longer swallows a full stride.
@@ -136,6 +141,7 @@ func joins(layer):
 	# All architectural joins have different widths and profiles. With
 	# perspective the near edge arrives earlier, without stretching a plate.
 	for seam in [800,3360,4640,12320,13600,14880,16160,Run.Lobby.START,18720,20000,21280,22560,23840,25120,26400,27680,28960]:
+		if x>=Run.HOME and seam==27680:continue
 		if seam==Run.Lobby.START and not stage.in_lobby_shot():continue
 		if not stage.on_screen(seam,179):continue
 		var parallax:=.035

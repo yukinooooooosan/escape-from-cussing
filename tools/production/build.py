@@ -41,7 +41,7 @@ def build(root,out,links,version,trace=None):
         path,n,l,k,start,life,x=line.split('\t')
         i=int(path)
         routes[i,int(n)].append((float(start)-marks.get((i,'DREAM'),0)*int(n),int(l),k,float(life),int(x)))
-    starts={'leaving':0,'hello':1,'sailor':2,'wide':3,'seen':4,'age':4,'long_time':5,'belong':6,'back':6,'test':7,'found':7,'train':8,'cute_today':9,'echo':10,'dream':12}
+    starts={'leaving':0,'hello':1,'sailor':2,'wide':3,'seen':4,'age':4,'long_time':5,'belong':6,'back':6,'test':7,'found':7,'train':8,'where':9,'cute_today':9,'echo':10,'dream':12}
     lines=defaultdict(list)
     timing={}
     for (i,n),events in routes.items():
@@ -88,6 +88,7 @@ def build(root,out,links,version,trace=None):
         ids=ast.literal_eval(re.search(r'const '+group+r':=(\[.*?\])',d,re.S)[1])
         roles.update(dict.fromkeys(ids,role))
     roles['echo']='背後の声'
+    roles['announcement']='車内放送'
     for k,line in w.items():
         i=place(0,k)
         role=roles.get(k,'主人公' if line.startswith('「') else '独白')
@@ -116,7 +117,7 @@ def build(root,out,links,version,trace=None):
             event='状態表示' if k in receipts else '履歴' if k=='old' else '受信'
             body=receipts[k] if k in receipts else msg[k].replace('／','\n')
             note='・'.join(filter(None,[sources.get(page,''),stamps.get(k,'')]))
-            mail.append([k,location,event,body,note,page,a,b,0 if p==1 else seq[p-1],seq[0],''])
+            mail.append([k,location,event,body,note,page,a,b,0 if p==1 else seq[p-1],seq[0] or '返信待ち',''])
     assert len(mail)==len(receipts)+len(msg)-1
     for i,k in enumerate(('busy','meet')):
         mail.append([k if not i else 'meet_light',stage(11),'白地の文字',msg[k],'鍵あり','dawn','光＋0.42秒','光＋0.42秒',2.65*i,5.3,''])
@@ -147,15 +148,17 @@ def build(root,out,links,version,trace=None):
     (10,'暗闇で友人の声','振り向かず走る','靴とウィッグが脱げ、手が引く','暗闇')]
     ids=['bar','bench','gaze','late','early','row','room','glass','hands']
     assert set(hints)==set(ids[1:])
-    ids.extend(['open_read','bar_door','red_coat','cover','room_panel','reverse_clock','first_notice'])
+    ids.extend(['open_read','bar_door','red_coat','cover','room_panel','reverse_clock','first_notice','arrival_clock','safe_reply'])
     rules.extend([
         (0,'「返事は？」','タップでスマホを見る','初回のみ。タップすると「既読」と表示される','すみれ'),
         (0,'扉に手を伸ばす','タップで扉を開ける','取っ手の音から階段へ。押したままでも振り向かない','すみれ'),
         (1,'タクシーと同じ赤い服','後ろを長押しで見る','前にいた一人が消え、背後の一人が残る','繁華街'),
         (5,'食卓の画面が光る','タップで画面を消す','ためらうと独白が変わる','映画館出口'),
         (5,'一番安い部屋を提案される','タップでうなずく','2.3秒待たせるともう一言。男が207を押す','ロビー'),
-        (7,'背後の時計が鳴る','長押しで振り返る','針が十一時まで戻る。二夜目は独白が変わる','ホーム'),
-        (9,'新着メッセージ','タップで通知を開く','初めの一通を開くと次々に服装を言い当てられる','到着駅')
+        (7,'背後の時計が鳴る','長押しで振り返る','文字盤に寄る。十一時、秒針が戻る','ホーム'),
+        (9,'新着メッセージ','タップで通知を開く','圏外のまま服装を言い当てられる','帰り道'),
+        (9,'待合室の時計','長押しで振り返る','初回は午前1時17分、二周目は乗車前と同じ11時','宿業台'),
+        (9,'無事に帰れた？','タップで返信する','返事の内容は出さず、既読のあとに友人からの返信','宿業台')
     ])
     outcomes={
         'bench':'無人のベンチ。桜の裏から上着、スカートの順に落ちる。',
@@ -190,7 +193,7 @@ def build(root,out,links,version,trace=None):
         ['本稿の保存先','固定した資料と再検証用のデータを保存します。',links['snapshot']],
         ['開始時刻と尺','ステージは初回に振り向き、上映15.8秒で立つ鍵ありの経路。各場面の最初の台詞などを起点に計測。',edition['pace']],
         ['台詞の時刻','初回・二周目の各開始を0分として、6経路で最も早い出現を分秒で記載。表示秒は最短〜最長。','「—」は該当なし。白地の文字は設定値。採用を見送った行は非表示。'],
-        ['受信時刻','追加時刻は同じグループの表示開始からの秒数。全体秒は設定上限。','途中で転換した場合は短くなります。扉の先では端末も吹き出しも表示しません。'],
+        ['受信時刻','追加時刻は同じグループの表示開始からの秒数。全体秒は設定上限。友人への返信は時間制限なし。','途中で転換した場合は短くなります。扉の先では端末も吹き出しも表示しません。'],
         ['判断の記録','制作メモ、改善リスト、更新履歴は手入力を保持します。並べ替えは必ず行全体で行ってください。','IDを変えずにメモを追記できます。'],
         ['更新方法','ゲーム改修時にGodotで再計測し、IDで差分を照合して同じ表へ反映。常時同期はありません。',links['tools']],
         *([['場面の動画',clip['note'],clip['url']]] if clip else []),

@@ -94,5 +94,5 @@ func _physics_process(_delta:float) -> bool:
 		if action:
 			presses+=1
 			print("Press ",tick," ",Run.Action.keys()[r.action]," x ",snappedf(r.x,.1)," at ",snappedf(r.alive_time,.01))
-	if tick>21000: finish(2)
+	if tick>60*410: finish(2)
 	return false

@@ -106,14 +106,39 @@ func reactions():
 		var down:=false
 		var said:=[]
 		var prev:=""
-		for n in 60*16:
+		for n in 60*24:
 			var press:bool=t>=0. and not down and r.age>=t
 			r.tick(DT,press)
 			down=down or press
 			if r.speech!="" and prev!=r.speech:said.append(r.speech)
 			prev=r.speech
 			if r.action==Run.Action.RIDE and r.age>7.89 and r.speech!="":verify(false,"silent reflection")
-		verify(said.count("window")==int(t>=0) and said.count("lied")==1,"one train response at "+str(t)+" "+str(said))
+		verify(said.count("window")==int(t>=0) and "lied" not in said and said.count("announcement")==1 and said.count("nap")==1,"one train response at "+str(t)+" "+str(said))
+
+func terminus():
+	var r:=Run.new()
+	for again in [false,true]:
+		r.begin(Run.ABOARD)
+		r.thoughts.again=again
+		var speech:=walk(r,60*42)
+		verify("announcement" in speech and "nap" in speech and "overslept" in speech,"wake before arrival")
+		verify(r.terminal.d==r.terminal.STOP and r.phone.page=="" and Text.guide(r)!="","wait for a second look")
+		walk(r,1,true)
+		walk(r,60)
+		verify(r.terminal.watch<0.,"a tap does not read the clock")
+		var clock:=walk(r,60*4,true)
+		verify(clock==["eleven_again" if again else "late_clock"] and r.terminal.friend<0.,"clock for this night")
+		walk(r,60*3)
+		walk(r,60*12,true)
+		verify(r.phone.page=="home_safe" and r.terminal.sent<0. and Text.guide(r)!="","holding before the prompt never replies")
+		walk(r,2)
+		walk(r,1,true)
+		walk(r,84)
+		verify(r.phone.page=="week" and r.terminal.taxi<0.,"reply arrives before the signal fails")
+		var street:=walk(r,60*16)
+		verify("no_service" in street and r.glances.stop=="mail" and r.terminal.screen==1.,"a notification arrives out of coverage")
+		walk(r,1,true)
+		verify(r.phone.page=="outfits" and r.terminal.taxi>5.,"read messages without signal")
 
 func measured():
 	var r:=Run.new()
@@ -122,7 +147,7 @@ func measured():
 	var quiet:=0.
 	var longest:=0.
 	var seen:=[]
-	for i in 60*325:
+	for i in 60*400:
 		var down:=Pilot.hold(r,15.8,.35,"",false)
 		if down and not r.pressed:edges+=1
 		if r.action!=Run.Action.CHASE:
@@ -132,7 +157,7 @@ func measured():
 		if r.speech!="" and r.speech not in seen:seen.append(r.speech)
 		if r.mode!=Run.Mode.WALK:break
 	verify(r.mode==Run.Mode.LIGHT and r.memory.has_key,"minimal input reaches light")
-	verify(edges==14 and longest<25. and r.clock<300.,"input pacing")
+	verify(edges==16 and longest<42. and r.clock<390.,"input pacing")
 	for id in ["red","avert","eleven_clock","echo"]:verify(id in seen,"route includes "+id)
 	for id in ["recognise","wet","loafers","portrait","angle","fringe","red_home","heels","audience_key","window"]:
 		verify(id not in seen,"walking past "+id)
@@ -141,6 +166,7 @@ func measured():
 func _init():
 	waiting()
 	reactions()
+	terminus()
 	measured()
 	for id in Text.WORDS:
 		verify(Text.WORDS[id].begins_with("「")==(Text.speaker(id)!=""),"voice "+id)

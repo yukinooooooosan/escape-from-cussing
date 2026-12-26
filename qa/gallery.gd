@@ -84,7 +84,7 @@ func test():
 	await snap("down")
 	press(false)
 	var next:=0
-	for step in 21000:
+	for step in 60*410:
 		var hold:=Controls.hold(r,16.49)
 		# Leave enough time to read each prompt in the screen-only dictionary.
 		# Keep the normal cadence of the general-purpose gallery unchanged.

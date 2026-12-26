@@ -12,6 +12,7 @@ const PALM=preload("res://art/actor/wave.png")
 const PAPER=Color("f6e8d6")
 const ROSE=Color("ed9e84")
 const FULL=Rect2(0,0,1280,720)
+var handset:=preload("handset.gd").new()
 var inbox:=preload("res://scripts/inbox.gd").new()
 var farewell:=Plates.picture("sumire_bye")
 var waking:=Plates.picture("sumire_wake")
@@ -45,8 +46,10 @@ func _draw():
 				draw_rect(FULL,Color(.015,.008,.011,1-smoothstep(0,.45,run.alive_time)))
 			if run.action==Run.Action.DINNER:inbox.table(self,run)
 			if run.lobby.fade()>0.:draw_rect(FULL,Color(.034,.011,.021,run.lobby.fade()))
-			if run.phone.page!="":inbox.draw(self,run)
-			inbox.notice(self,run)
+			if run.x>=Run.HOME:
+				handset.draw(self,run)
+			elif run.phone.page!="":inbox.draw(self,run)
+			stage.terminal.insert(self,run)
 			captions()
 		Run.Mode.DREAM:
 			counter()
@@ -137,6 +140,7 @@ func prompt(label:String,x:float,y:float,amount:float):
 # the action shot, so the stills never inherit an old camera position.
 func voice_center(who:String)->Vector2:
 	var id:=run.speech
+	if id=="announcement":return Vector2(640,389)
 	if id=="echo":return Vector2(298,181)
 	if run.action==Run.Action.STOOL or run.mode==Run.Mode.DREAM:
 		return Vector2(312 if who=="友人" else 860,558 if id=="reply_yet" else 624)
@@ -203,13 +207,16 @@ func captions():
 				x=328.
 			if run.speech=="expecting":x=450.
 			if run.speech=="wet":x=888.
-			if run.speech in ["makeup","sent","cute_today"]:y=568.
+			if run.speech in ["makeup","sent"]:y=568.
+			if run.speech in ["awake","worry","lied","call_taxi","no_service","main_road","who","red_home"]:x=389.
+			if run.speech=="lied":y=104.
 			if y>630 and guide!="" and run.speech not in ["busy","answer"]:y=565.
 			splash(Vector2(x,y-15),Vector2(1360,156),Color(.016,.011,.019,.95*a))
 			line(text,x,y,36,Color(PAPER,a))
 	if guide!="":
-		splash(Vector2(640,666),Vector2(1440,150),Color(.018,.008,.016,.94))
-		prompt(guide,640,678,1)
+		var pos:=393. if run.terminal.screen>0. else 640.
+		splash(Vector2(pos,666),Vector2(1440,150),Color(.018,.008,.016,.94))
+		prompt(guide,pos,678,1)
 
 func light():
 	lock.shot(self,run.age)

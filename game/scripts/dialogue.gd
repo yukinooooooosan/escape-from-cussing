@@ -121,7 +121,17 @@ const WORDS := {
 	"busy":"開くと、返さなきゃだし。",
 	"persistent":"……また見てる。",
 	"later":"……まだ開けてない。",
-	"lied":"……もう、着いたことにしよ。",
+	"announcement":"「終点です。」",
+	"nap":"……寝てた？",
+	"where":"……どこ、ここ。",
+	"overslept":"やっば。寝過ごした。",
+	"late_clock":"……二時間も寝てた？",
+	"awake":"……まだ起きててくれたんだ。",
+	"worry":"心配させちゃうし。",
+	"lied":"……着いたってことにしとこ。",
+	"call_taxi":"タクシー、呼ぼ。",
+	"no_service":"……マジか。",
+	"main_road":"大通り、出よ。",
 	"echo":"「もう帰っちゃうの？」",
 	"tomorrow":"……明日返そ。",
 	"dream":"「あんた、うなされてたけど、夢でも見てたの？」",
@@ -193,6 +203,7 @@ const FRIEND:=Run.Thoughts.FRIEND
 const CALLER:=["hello","what","oh"]
 const DATE:=["long_time","glad","always_say","outfit","cheap","second_thought","lost_item","vacant","seen_here","hurry"]
 static func speaker(id:String)->String:
+	if id=="announcement":return "車内放送"
 	if id in FRIEND:return "友人"
 	if id in CALLER:return "通りの男"
 	if id in DATE:return Run.Phone.DINNER_NAME
@@ -208,6 +219,7 @@ static func guide(r:Run)->String:
 				return "タップでスマホを見る"
 		Run.Action.DINNER:
 			if not r.thoughts.hidden and r.age>=Run.Thoughts.LIT:return "タップで画面を消す"
+		Run.Action.TERMINUS:return r.terminal.prompt(r.pressed)
 		Run.Action.RIDE:
 			if r.glance_age<0. and r.age>=.33 and r.age<5.52:return "タップで窓を見る"
 		Run.Action.SEAT:

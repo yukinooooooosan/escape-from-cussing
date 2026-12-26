@@ -25,7 +25,7 @@ func _init():
 	var edges:=[[rate,true,"title"],[start,false,"start"]]
 	var frames:={}
 	var seen:=[]
-	for n in (530 if accidents else 320)*rate:
+	for n in (600 if accidents else 407)*rate:
 		now=start+n
 		var expected:String=accidents[r.retries] if r.retries<accidents.size() else ""
 		var label:String=Run.Action.keys()[r.action]
@@ -69,12 +69,12 @@ func _init():
 			if restart not in seen:
 				frames[str(now)]=restart
 				seen.append(restart)
-		if r.phone.page!="" and r.phone.age>.57 and r.phone.page in ["read","reply","meeting","unread","week","outfits","crowd"]:
+		if r.phone.page!="" and r.phone.age>.57 and r.phone.page in ["read","reply","meeting","unread","home_safe","week","outfits","crowd"]:
 			var chat:="chat_%s_%d"%[r.phone.page,r.phone.index]
 			if chat not in seen:
 				frames[str(now)]=chat
 				seen.append(chat)
-		if r.speech in ["reply_yet","red","avert","eleven_clock","window","echo","wet","fringe","red_home","heels"] and r.speech_time>=.54:
+		if r.speech in ["reply_yet","red","avert","eleven_clock","where","late_clock","nap","no_service","window","echo","wet","fringe","red_home","heels"] and r.speech_time>=.54:
 			var line:="line_"+r.speech
 			if line not in seen:
 				frames[str(now)]=line

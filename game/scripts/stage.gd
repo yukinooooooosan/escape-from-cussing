@@ -7,6 +7,7 @@ const S=preload("res://scripts/stranger.gd")
 const BENCH:=Run.BENCH
 const Pavement=preload("res://scripts/pavement.gd")
 const Sumire=preload("res://scripts/sumire.gd")
+var terminal:=preload("terminal_view.gd").new()
 var sumire:=Sumire.new()
 const Hall=preload("res://scripts/stairwell.gd")
 var hall:Hall
@@ -18,7 +19,7 @@ const WALLS:=[
 	"park_b","park_a","pond","park_d","park_c",
 	"wc","cinema_c","cinema_b","cinema_a",
 	"hotelhall","hotel","salon_a","salon_b",
-	"station","station_b","train","return","arrival","shutters","fence"
+	"station","station_b","train","return","rank","shutters","fence"
 ]
 const ORIGIN:=-480.0
 const SIGN_FONT=preload("res://ui/inscription.otf")
@@ -131,6 +132,7 @@ func refresh() -> void:
 	vx=run.x
 	focus=run.motion.sight
 	var center:=482.0+96*focus+111*smoothstep(31450,32250,vx)+84*run.running()
+	center-=73.*smoothstep(.0,1.,run.terminal.screen)
 	center+=112*window(vx,28,301,395,916)
 	if vx>2420 and vx<3680:
 		# The late reply still needs the man's face at the left edge.
@@ -234,6 +236,7 @@ func refresh() -> void:
 			# gestures. Never decode a full backdrop on a cut in the reel.
 			if i in [0,2] and run.slots.holds[Run.Action.SEAT].project:
 				film_walls[WALLS[i]]=plates[i]
+	terminal.prepare(run)
 	if vx>1300 and cx<Hall.EDGE+50:
 		if hall==null:hall=Hall.new()
 	elif hall!=null:hall=null
@@ -270,6 +273,9 @@ func refresh() -> void:
 	var warm:=0.0
 	for lamp in [-78,199,777,1201,1620,1825,2720,4014,5275,7994,8721,10931,11833,13100,14240,15665,16850,18120,19150,20630,22200,22900,24510,25770,27125,28320]:
 		warm=maxf(warm,maxf(0.0,1.0-absf(lamp-vx)/354.0)*power)
+	if run.in_terminal():
+		warm=.09+.36*window(run.terminal.d,1530,1810,3530,3800)
+		cold=.98-warm
 	actor.edge_light=warm+.48*dark
 	actor.modulate=Color("dad4d8").lerp(Color("fff4e5"),warm)
 	if run.in_bar():actor.modulate*=Color("ffede1")
@@ -410,7 +416,13 @@ func _draw() -> void:
 	if run.in_bar():
 		sumire.paint(self,plates[1])
 		return
+	if run.in_terminal():
+		terminal.paint(self)
+		if cx+1280>28940.:plate(plates[23],28960.,23)
+		return
+	if vx>=Run.HOME and plates.has(22):terminal.paint(self)
 	for i in range(2,WALLS.size()):
+		if vx>=Run.HOME and i<23:continue
 		if i in plates:
 			if (i==14 and not in_lobby_shot()) or (i==13 and in_lobby_shot()):continue
 			var px:=ORIGIN+1280*i
@@ -418,7 +430,6 @@ func _draw() -> void:
 				plate(plates[i],px,i)
 	if plates.has(3) and on_screen(4000,930):Pavement.street(self)
 	if vx>5090 and vx<12000:Pavement.park(self)
-	if vx>27800:Pavement.home(self)
 	if on_screen(Run.Lobby.START,110):dinner_walls()
 	if in_lobby_shot() and vx<Run.Lobby.ROOM:Visitors.lobby(self,run)
 	if hall!=null:

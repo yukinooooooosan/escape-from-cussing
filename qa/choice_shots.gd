@@ -8,7 +8,7 @@ func test():
 	game.set_process(false)
 	game.sound.muted=true
 	r.begin()
-	for i in 60*620:
+	for i in 60*850:
 		var again:=r.thoughts.again
 		var pair:=not again and r.x>8510 and r.x<8715 and not r.thoughts.watched_pair
 		tick(pair or Controls.hold(r,15.8 if again else 4.8,.35,"",not again))

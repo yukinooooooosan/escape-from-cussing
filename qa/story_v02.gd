@@ -47,7 +47,7 @@ func _init():
 			if r.phone.page!="" and r.phone.page not in mail:mail.append(r.phone.page)
 			if r.x>=Run.DARK:verify(r.phone.page=="","darkness must be clear")
 			if r.speech=="echo":break
-		verify(mail==["week","outfits","remember","met" if turn else "knew","crowd"],"return messages "+str(mail))
+		verify(mail==["outfits","remember","met" if turn else "knew","crowd"],"return messages "+str(mail))
 		verify(r.speech=="echo" and r.thoughts.question=="","no final choice prompt")
 		for i in 60:r.tick(DT,true)
 		verify(r.cause=="hands","turn during the voice")

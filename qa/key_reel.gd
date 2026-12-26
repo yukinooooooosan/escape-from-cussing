@@ -33,7 +33,7 @@ func next_shot():
 		3:
 			r.begin()
 			watch=5.
-	for i in 60*300:
+	for i in 60*410:
 		if r.mode!=Run.Mode.WALK:break
 		if (shot==0 and r.x>=15366) or (shot==1 and r.x>=Run.CHASE-97) or (shot==2 and r.action==Run.Action.SEAT and r.age>=16.3) or (shot==3 and r.action==Run.Action.CHASE and r.age>=16.18):
 			print("Shot ",shot," at ",r.x," key ",r.memory.has_key)

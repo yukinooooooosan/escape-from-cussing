@@ -26,7 +26,6 @@ void fragment(){
 	float tilt=run.z;
 	float track=run.y;
 	float vibration=1.5*sin(11.7*t)+.62*sin(17.1*t);
-	float station=smoothstep(10.15,10.9,t-crowd.w);
 	// Distant blocks and nearby poles move at different speeds. The
 	// glass and its top gasket remain stationary relative to the viewer.
 	vec2 city=vec2((p.x+track*202.)/1496.,(p.y+30.+tilt*8.+vibration)/789.);
@@ -103,7 +102,6 @@ void fragment(){
 	float shine=spot(p-vec2(streak,548.),vec2(150.,3.));
 	col=mix(col,full*1.09+vec3(.16,.11,.06)*shine,crowd.y*valid);
 	col*=1.-.94*crowd.z*valid;
-	col+=vec3(.46,.57,.64)*station;
 	vec2 border=abs(UV-.5);
 	col*=1.-(.47-.38*crowd.y)*smoothstep(.34,.64,length(border));
 	col+=(noise(floor(p))-.5)*.031+(noise(vec2(floor(p.x),1.))-.5)*.009;

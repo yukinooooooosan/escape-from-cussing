@@ -19,6 +19,7 @@ const TEXT:={
 	"yesterday":"初めて会った気がしませんでした",
 	"offend":"また会えませんか？",
 	"thank":"今日は会えて嬉しかったです",
+	"home_safe":"無事に帰れた？",
 	"week":"よかった！　また来週ね",
 	"still":"まだ、いますか？",
 	"busy":"最近、会えなくて寂しいです",
@@ -33,7 +34,7 @@ const TEXT:={
 	"cute":"今日も可愛いね",
 	"where_now":"今どこですか？"
 }
-# Lifetime in seconds. Then bubble IDs, separated by arrival offsets.
+# Lifetime in seconds (zero waits until the reply). Then bubble IDs, separated by arrival offsets.
 const PAGES:={
 	"read":[6.1],
 	"check":[2.55],
@@ -50,7 +51,8 @@ const PAGES:={
 	"yesterday":[2.76,"yesterday"],
 	"sorry":[2.65,"offend"],
 	"unread":[2.65,"thank"],
-	"week":[2.86,"week"],
+	"home_safe":[0.,"home_safe"],
+	"week":[3.38,"week"],
 	"outfits":[5.72,"uniform",1.68,"office",3.33,"now_wear"],
 	"remember":[3.35,"call_out",1.46,"saw_me"],
 	"met":[2.1,"met"],
@@ -81,4 +83,4 @@ func tick(r,dt:float):
 		r.cue("pulse",r.x,-11.)
 	elapsed+=dt
 	age+=dt
-	if elapsed>=data[0]:page=""
+	if data[0]>0. and elapsed>=data[0]:page=""

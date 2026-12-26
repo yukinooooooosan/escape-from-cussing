@@ -90,6 +90,7 @@ var sweat:=0.0
 var modest:=0.0
 var bathing:=0.0
 var bending:=0.0
+var reading:=0.
 var look_down:=0.0
 var hands_free:=0.0
 var vanishing:=0.0
@@ -138,7 +139,8 @@ func act(r:Run)->void:
 		fetch=smoothstep(1533,1673,r.x)*(1-smoothstep(1730,1845,r.x))*(1-smoothstep(0,.3,motion.shoulder))
 		handle_target=(r.knob()-Vector2(ground_x,T.FLOOR))/T.SIZE
 		reach=fetch
-	look_down=0
+	reading=smoothstep(.0,1.,r.terminal.screen)*(1.-motion.look)
+	look_down=.19*reading
 	sweat=0
 	bending=0
 	bathing=0
@@ -1041,6 +1043,13 @@ func draw_hand(arm:Arm,tint:Color):
 	var p:=arm.wrist
 	var a:=arm.angle
 	match arm.hand:
+		"cell":
+			draw_set_transform(p,a)
+			draw_rect(Rect2(1,-50,19,43),Color("14121a"))
+			draw_line(Vector2(1,-49),Vector2(1,-10),Color("97b2be"),2.,true)
+			draw_line(Vector2(4,-49),Vector2(18,-49),Color("806961"),1.6,true)
+			draw_set_transform(Vector2.ZERO)
+			sprite(parts.curl,p,Vector2(25,38),Vector2(.32,.9),a,tint)
 		"brush":sprite(parts.brush,p,Vector2(29,46),Vector2(.23,.91),a,tint)
 		"cheek":sprite(parts.cheek,p,Vector2(24,44),Vector2(.26,.92),a,tint)
 		"brace":sprite(parts.brace,p,Vector2(44,24),Vector2(.10,.21),a,tint)
@@ -1272,7 +1281,7 @@ func fetch_angles()->Vector2:
 	return Arm.aim(d)
 
 func pose_far_arm():
-	if sprint<.0001 and sit<.001 and reach<.0001 and modest<=0 and bathing<.001 and hands_free<.0001 and acting.fold_in<.001:
+	if reading<=.001 and sprint<.0001 and sit<.001 and reach<.0001 and modest<=0 and bathing<.001 and hands_free<.0001 and acting.fold_in<.001:
 		pose_hanging_arm()
 		return
 	var m:=motion
@@ -1290,6 +1299,9 @@ func pose_far_arm():
 	var shield:=bathing*(1.-acting.robe_tuck*.87)
 	a=lerpf(a,-1.62+.13*sin(m.clock*2.03),shield)
 	b=lerpf(b,-3.88+.19*cos(m.clock*2.03),shield)
+	if reading>0.:
+		a=lerpf(a,-.49+.022*sin(m.clock*2.),reading)
+		b=lerpf(b,-2.53+.033*sin(m.clock*2.7),reading)
 	far.set_angles(far_shoulder,a,b)
 	if acting.fold_in>0.:
 		var curve:=sin(PI*acting.fold_in)
@@ -1302,6 +1314,8 @@ func pose_far_arm():
 		far.pin(far_shoulder,target,lerpf(.85,.67,acting.brace))
 		far.arc(hub,far.wrist,1.-smoothstep(.02,.91,acting.brace))
 		far.pose("break_fall",lerp_angle(-.78,-.04,acting.brace))
+	elif reading>.17:
+		far.pose("cell",.24+(b+2.53)*.66)
 	elif fetch>.10:
 		far.pose("fetch",lerpf(b+PI*.5,0,fetch))
 	elif fall_mass>.19:

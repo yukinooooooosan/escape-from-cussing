@@ -7,7 +7,7 @@ func test():
 	game.set_process(false)
 	game.sound.muted=true
 	r.begin()
-	for i in 60*650:
+	for i in 60*850:
 		var night:=r.thoughts.again
 		var turn:=not night
 		var pair:=turn and r.x>8460 and r.x<8715 and not r.thoughts.watched_pair

@@ -9,7 +9,7 @@ func test():
 	game.sound.muted=true
 	r.begin()
 	var invert:=args.has("--inverse")
-	for step in 60*660:
+	for step in 60*850:
 		var again:=r.thoughts.again
 		var turn:=again==invert
 		var night:="b_" if again else "a_"

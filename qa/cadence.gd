@@ -17,7 +17,7 @@ func play(interval:int, offset:int, delay:int, whole:bool) -> Dictionary:
 	var queue:=[]
 	var seen:=-1
 	var change:=-1
-	var limit:=60*305 if whole else 60*12
+	var limit:=60*410 if whole else 60*12
 	for i in limit:
 		# Sample what the game has signalled since the last presentation.
 		if i%interval==offset:

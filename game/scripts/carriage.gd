@@ -12,6 +12,7 @@ var echo:=Actor.new()
 var front:=Node2D.new()
 var textures:={}
 var props:Dictionary
+var still:Texture2D
 var coach:Texture2D
 var state:Run
 var t:=0.
@@ -50,6 +51,7 @@ func refresh(r:Run,stage,live:bool):
 				if key!="crowd":lens.set_shader_parameter("rail_"+key,null)
 			textures.clear()
 			coach=null
+			still=null
 			glass.texture=null
 		return
 	for key in LAYERS:
@@ -58,6 +60,7 @@ func refresh(r:Run,stage,live:bool):
 		if key!="crowd":lens.set_shader_parameter("rail_"+key,textures[key])
 		if not visible:break
 	if not visible:return
+	if not still:still=Plates.picture("last_stop")
 	if not coach:coach=stage.coach if stage.coach else Plates.picture("coach")
 	# Use the sprite's own sampler for the crowd. The frame already has
 	# a dedicated sampler, so it need not occupy the main slot as well.
@@ -133,6 +136,23 @@ func reflections():
 		front.draw_set_transform(anchor,angle)
 		front.draw_texture_rect(props.strap,Rect2(-42,0,84,179),false,Color(.71,.75,.78,.16+.035*tunnel if i<2 else .09*(1.-tunnel)))
 	front.draw_set_transform(Vector2.ZERO)
+	if state.action in [Run.Action.DOZE,Run.Action.ARRIVE]:
+		sleep_cut(state.age+(Run.Terminus.WAKE_END if state.action==Run.Action.ARRIVE else 0.))
 	if state.action in [Run.Action.BOARD,Run.Action.ARRIVE]:
 		var mid:=Run.coach_center(state.age)
 		front.draw_texture_rect(coach,Rect2(mid-722,-45,1444,819),false)
+
+func sleep_cut(age:float):
+	if age<1.42:return
+	if age<2.02:
+		front.draw_rect(FULL,Color(0,0,0,smoothstep(1.42,2.02,age)))
+		return
+	var asleep:=age<6.63
+	var crop:=Rect2(4.,2. if asleep else 630.,1246.,620.)
+	var push:=smoothstep(2.,4.48,age) if asleep else 1.-smoothstep(6.65,8.86,age)
+	var height:=736.+38.*push
+	var width:=height*crop.size.aspect()
+	var drift:=3.*sin(age*3.45) if asleep else 8.*exp(-8.*(age-6.63))*sin(42.*age)
+	front.draw_texture_rect_region(still,Rect2(636.-width*.5+drift,360.-height*.5,width,height),crop)
+	var blink:=(1.-smoothstep(2.,2.45,age))+smoothstep(3.18,4.45,age) if asleep else 1.-smoothstep(6.63,6.79,age)
+	front.draw_rect(FULL,Color(0,0,0,blink))

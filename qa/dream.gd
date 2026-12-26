@@ -13,7 +13,7 @@ func _init():
 	var memories:=false
 	var second_key:=false
 	var verdict:=1
-	for i in 60*620:
+	for i in 60*850:
 		r.tick(1./60.,Controls.hold(r,15.8 if woke else 4.8,.35,"",not woke))
 		if r.mode==Run.Mode.HANDS_CUTIN and r.loss.wake:continue
 		if r.mode==Run.Mode.DREAM:
