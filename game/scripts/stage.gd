@@ -25,7 +25,6 @@ const SIGN_FONT=preload("res://ui/inscription.otf")
 var run:Run
 var actor:=A.new()
 var bench_actor:=preload("res://scripts/bench_actor.gd").new()
-var carriage:=preload("res://scripts/carriage.gd").new()
 var glass:=preload("res://scripts/looking_glass.gd").new()
 var rooms:=preload("res://scripts/rooms.gd").new()
 var special:=preload("res://scripts/interiors.gd").new()
@@ -48,7 +47,6 @@ var vx:=0.0
 var now:=0.0
 var focus:=0.0
 var power:=1.0
-var ride:=0.0
 var dark:=0.0
 var cold:=0.0
 
@@ -71,7 +69,6 @@ func _ready() -> void:
 	parallel.boot=people.cross_boot
 	add_child(parallel)
 	add_child(commuter)
-	add_child(carriage)
 	add_child(rooms)
 	add_child(glass)
 	add_child(special)
@@ -98,8 +95,9 @@ func ambient()->float:
 		return .12*window(vx,9500,9730,10560,11300)
 	if vx>2375 and vx<3540:
 		return .26*window(vx,2375,2710,3140,3540)
-	if vx>25400 and vx<27880:
-		return .35*window(vx,25400,25650,27200,27750)
+	# Both sides of the cut must show the same fully lit carriage.
+	if run.action in [Run.Action.BOARD,Run.Action.ARRIVE]:
+		return 1.21*window(run.age,.28,1.22,1.64,2.89)
 	if vx>21100 and vx<22600:
 		var glow_back:=window(vx,21420,21990,22389,22600)
 		return (.38+run.mirror.pressure()*.28)*glow_back
@@ -152,8 +150,6 @@ func refresh() -> void:
 	cy=-T.level(vx-135*smoothstep(T.DOWN-84,T.DOWN+260,vx))*T.RISE*.32
 	if not run.in_bar() and vx<T.BOTTOM+200.:
 		cy=-151.*(1.-smoothstep(T.FIRST-42.,T.BOTTOM+70.,vx))
-	ride=window(vx,24620,25648,27241,28110)
-	cy+=ride*(1.7*sin(now*8.7)+.73*sin(now*14))
 	if run.mode==Run.Mode.HIT and run.cause in ["bench","late","early","hands"]:
 		var strength:=exp(-run.mode_time*7.6)*(.56 if run.cause!="hands" else .91)
 		cx+=sin(run.mode_time*95.0)*11.0*strength
@@ -231,7 +227,6 @@ func refresh() -> void:
 	cold=window(vx,5870,6250,12300,12700)+window(vx,22250,22660,24000,24550)
 	actor.position=Vector2(vx,T.FLOOR-T.level(run.footing())*T.RISE)
 	actor.scale=Vector2.ONE*T.SIZE
-	actor.rotation=ride*(.011*sin(now*2.5+.55)+.004*sin(now*6.02))
 	if run.action==Run.Action.CHASE:
 		actor.position.y=A.Flight.foot(run.age).y
 		actor.scale*=A.Flight.zoom(run.age)
@@ -278,7 +273,6 @@ func refresh() -> void:
 	actor.act(run)
 	actor.visible=not Visitors.at_board(run.lobby.choice)
 	population()
-	carriage.show_passengers(run,self)
 	rooms.refresh()
 	glass.refresh()
 	special.refresh()

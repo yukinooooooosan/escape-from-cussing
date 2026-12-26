@@ -173,7 +173,6 @@ func walk(r,old:float):
 		if r.cross_at(old,24103):r.phone.show("check",true)
 		if r.cross_at(old,24383):r.say("forget",1.18)
 	elif r.x<r.ALIGHT:
-		if not r.gaze_side and r.cross_at(old,25698):r.cue("creak",25630,-4)
 		if r.cross_at(old,25886):
 			r.phone.show("check",true)
 			r.say("persistent" if again else "answer",2.0)

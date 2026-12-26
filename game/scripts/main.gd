@@ -7,6 +7,7 @@ const Cards=preload("res://scripts/cards.gd")
 var run:=Run.new()
 var stage:=Stage.new()
 var sound:=preload("res://scripts/sound.gd").new()
+var window_scene:=preload("res://scripts/carriage.gd").new()
 var cinema:=preload("res://scripts/cinema.gd").new()
 var shade:=ColorRect.new()
 var lens:=ShaderMaterial.new()
@@ -36,6 +37,7 @@ func _ready():
 	shade.size=Vector2(1280,720)
 	shade.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
+	add_child(window_scene)
 	add_child(cinema)
 	cards.run=run
 	cards.stage=stage
@@ -192,9 +194,10 @@ func _process(_dt:float):
 
 func render_state():
 	var live:=run.mode!=Run.Mode.TITLE
-	stage.visible=live
-	shade.visible=live
-	if live:
+	window_scene.refresh(run,stage,live)
+	stage.visible=live and not window_scene.visible
+	shade.visible=stage.visible
+	if stage.visible:
 		stage.refresh()
 		lens.set_shader_parameter("sight",run.motion.sight)
 		var pivot:=stage.actor.global_position.x/1280.0

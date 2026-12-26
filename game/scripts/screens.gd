@@ -358,14 +358,11 @@ func glass():
 
 func carriages():
 	if run.action not in [A.BOARD,A.ARRIVE]:return
-	var old:=run.age<1.49
-	var travel:=run.age
-	var dist:=1.0-smoothstep(.05,1.28,travel)
-	if not old:dist=-smoothstep(1.63,3.0,travel)
-	var mid:=cx+640+dist*1461
+	var mid:=cx+Run.coach_center(run.age)
 	draw_texture_rect(stage.coach,Rect2(mid-722,-45,1444,819),false)
-	light(Vector2(mid-624,188),Vector2(323,213),Color(1,.7,.31,.21))
-	light(Vector2(mid+606,183),Vector2(305,206),Color(.98,.73,.38,.18))
+	var shine:float=1.-stage.window(run.age,.48,1.2,1.67,2.5)
+	light(Vector2(mid-624,188),Vector2(323,213),Color(1,.7,.31,.21*shine))
+	light(Vector2(mid+606,183),Vector2(305,206),Color(.98,.73,.38,.18*shine))
 
 func finale():
 	var age:=run.age

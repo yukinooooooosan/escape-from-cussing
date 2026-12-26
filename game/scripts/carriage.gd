@@ -1,87 +1,107 @@
-extends Node2D
-## Each pane clips its own passenger. The sash, straps and coach lights
-## belong to the room and pass in front of the reflections.
+extends "res://scripts/mesh_art.gd"
+## One pane of glass between the player and the outside. A single clock
+## drives the rail joints, reflected straps and passenger inertia.
 const Run=preload("res://scripts/journey.gd")
+const Plates=preload("res://scripts/plates.gd")
 const Actor=preload("res://scripts/actor.gd")
-const Man=preload("res://scripts/stranger.gd")
-var pane:=Control.new()
-var other:=Control.new()
-var double:=Actor.new()
-var follower:=Man.new()
+const FULL=Rect2(0,0,1280,720)
+const LAYERS:=["night","self","gaze","guest","frame"]
+var glass:=Sprite2D.new()
+var lens:=ShaderMaterial.new()
+var echo:=Actor.new()
+var front:=Node2D.new()
+var textures:={}
+var props:Dictionary
+var coach:Texture2D
+var state:Run
+var t:=0.
+var roll:=0.
+var tunnel:=0.
+var signal_light:=0.
+var brake:=0.
 
 func _ready():
-	for window in [pane,other]:
-		window.clip_contents=true
-		window.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		add_child(window)
-	pane.add_child(double)
-	other.add_child(follower)
+	lens.shader=preload("res://scripts/window.gdshader")
+	glass.material=lens
+	glass.centered=false
+	add_child(glass)
+	add_child(echo)
+	echo.dress=Run.WEAR_SAILOR
+	echo.motion.reset_still()
+	echo.motion.look=.5
+	echo.motion.eyes=.5
+	echo.motion.shoulder=.5
+	echo.motion.waist=.5
+	echo.ground_x=8660.
+	echo.bag=false
+	echo.position=Vector2(1011,1074)
+	echo.scale=Vector2(1.92,1.92)
+	add_child(front)
+	front.draw.connect(reflections)
 
-func show_passengers(r:Run,stage):
-	var x:=r.x
-	visible=x>25100 and x<27680
+func refresh(r:Run,stage,live:bool):
+	visible=live and r.on_train()
+	# Decode one plate at a time on approach, release after alighting.
+	if not live or r.x<22400 or r.x>=Run.HOME:
+		if not textures.is_empty():
+			for key in textures:lens.set_shader_parameter("rail_"+key,null)
+			textures.clear()
+			coach=null
+			glass.texture=null
+		return
+	for key in LAYERS:
+		if textures.has(key):continue
+		textures[key]=Plates.picture("rail_"+key)
+		lens.set_shader_parameter("rail_"+key,textures[key])
+		if not visible:break
 	if not visible:return
-	var second:=x>26320
-	var t:=r.clock
-	var stay:=maxf(0,r.coach_time)
-	var face:=r.motion.look
-	var dark:float=stage.window(x,26433,26782,27167,27348)
-	var pos:=27075. if second else 25704.
-	var weight:float=stage.window(x-pos,-642,-295,287,535)
-	var progress:=smoothstep(26440,26920,x)
-	# Look into the first window and the reflection turns with her.
-	# In the second it turns on its own, one bay ahead.
-	var stare:=maxf(face,progress) if second else .0
-	var phase:=r.x if not second else minf(r.x,26860)
-	pane.position=Vector2(26888 if second else 25559,143)
-	pane.size=Vector2(356,206)
-	for channel in Run.Memory.CHANNELS:double.motion.set(channel,r.motion.get(channel))
-	double.motion.look=lerpf(face,.51,stare)
-	double.motion.eyes=lerpf(r.motion.eyes,.51,maxf(stare,smoothstep(26415,26811,x)) if second else 0.)
-	double.motion.head_speed*=1.-stare
-	double.motion.walk*=1-stare
-	double.motion.waist=lerpf(r.motion.waist,.71,stare)
-	double.motion.shoulder=lerpf(r.motion.shoulder,.94,stare)
-	double.ground_x=phase
-	double.edge_light=.22
-	double.dress=Run.WEAR_PRIVATE
-	# Start with the same weary posture and train sway. Only the
-	# reflection in the second pane slowly stops imitating her.
-	double.acting.evaluate(r)
-	double.acting.carriage*=1.-stare
-	double.acting.lean*=1.-stare
-	double.acting.shoulder_sag*=1.-stare
-	double.acting.chin*=1.-stare
-	double.acting.eyes*=1.-stare
-	double.look_down=.075*stare
-	# The second wave runs on the sound of the cloth, even if the
-	# passenger has stopped dead to watch her reflection.
-	double.wave=r.pane_wave if second else -1.
-	double.nod=.51*exp(-pow((double.wave-.46)/.19,2))
-	double.pose()
-	var dx:=clampf((x-pos)*.28,-89,84)
-	if second:dx=lerpf(dx,35,progress)
-	double.position=Vector2(pos-pane.position.x+dx,373+.45*sin(t*3.96))
-	double.scale=Vector2(-.679 if second else .679,.679)
-	var reveal:=smoothstep(.04,1.13,r.window_look)
-	var opacity:=weight*(.38+.34*dark)*(1-reveal*.76)
-	double.modulate=Color(.89,.81,.92,opacity)
-	# The person on the far platform has never got on. He is waiting
-	# beyond the glass and does not sway with the other passengers.
-	other.visible=second and r.gaze_side
-	if not other.visible:return
-	other.position=Vector2(27268,143)
-	other.size=Vector2(333,206)
-	follower.face=stage.parallel.face
-	follower.mask=stage.parallel.mask
-	follower.arm=stage.parallel.arm
-	follower.shirt=stage.parallel.shirt
-	follower.time=stay
-	follower.phase=stay*3.7
-	follower.stride=1-progress
-	follower.reaching=.38*reveal
-	follower.stare=smoothstep(26660,26921,x)
-	follower.scale=Vector2(-.79,.79)*(.89+reveal*.22)
-	follower.position=Vector2(218-114*progress-32*reveal,390+41*reveal)
-	follower.modulate=Color(1.18,1.16,1.24,dark*(.76+.19*reveal))
-	follower.queue_redraw()
+	if not coach:coach=stage.coach if stage.coach else Plates.picture("coach")
+	glass.texture=textures.frame
+	props=stage.props
+	state=r
+	t=r.window_time()
+	var look:=r.motion.sight
+	var jolt:=pulse(7.81,.27)-.73*pulse(8.27,.3)
+	brake=pulse(9.91,.46)-.32*pulse(10.56,.24)
+	roll=.44*sin(2.57*t)+.19*sin(4.01*t+.7)+.99*jolt-1.3*brake
+	tunnel=interval(5.86,6.65,8.46,8.98)
+	signal_light=pulse(3.43,.17)
+	var glimpse:=interval(3.14,3.31,3.71,3.97)
+	var last:=interval(9.28,9.71,10.48,10.74)
+	var face:=(interval(7.26,7.86,8.24,8.72)*.49+.79*last) if r.gaze_side else 0.
+	var hand:=maxf(glimpse,maxf(tunnel,last))
+	if r.thoughts.again:
+		face=maxf(face,.47*(1.-smoothstep(2.68,3.26,t)))
+		hand=maxf(hand,.83*(1.-smoothstep(2.68,3.44,t)))
+	var eye:=maxf(look,interval(8.89,9.04,10.53,10.69))
+	var coast:=maxf(0.,t-9.41)
+	var track:=minf(t,10.76)-.37*pow(minf(coast,1.35),2.)
+	lens.set_shader_parameter("run",Vector4(t,track,roll,brake))
+	lens.set_shader_parameter("lights",Vector4(tunnel,signal_light,look,eye))
+	lens.set_shader_parameter("passenger",Vector2(hand,face))
+	var flash:=interval(5.,5.18,5.51,5.78)
+	echo.visible=r.memory.has_key and flash>0.
+	if echo.visible:
+		echo.motion.clock=t
+		echo.modulate=Color(.65,.72,.84,.45*flash)
+		echo.pose()
+	front.queue_redraw()
+
+func pulse(at:float,width:float)->float:
+	return exp(-pow((t-at)/width,2.))
+
+func interval(a:float,b:float,c:float,d:float)->float:
+	return smoothstep(a,b,t)*(1.-smoothstep(c,d,t))
+
+func reflections():
+	# Only the free straps follow the car. The occupied ring on the
+	# right gradually stops moving, hanging completely still at the jolt.
+	for i in 3:
+		var angle:=.066*sin((t-.18)*2.57+i*.09)+.029*sin(t*4.01)+.076*roll
+		var anchor:=Vector2([121,666,1223][i],-24)
+		front.draw_set_transform(anchor,angle)
+		front.draw_texture_rect(props.strap,Rect2(-42,0,84,179),false,Color(.71,.75,.78,.16+.035*tunnel if i<2 else .09*(1.-tunnel)))
+	front.draw_set_transform(Vector2.ZERO)
+	if state.action in [Run.Action.BOARD,Run.Action.ARRIVE]:
+		var mid:=Run.coach_center(state.age)
+		front.draw_texture_rect(coach,Rect2(mid-722,-45,1444,819),false)

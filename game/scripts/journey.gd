@@ -61,6 +61,8 @@ const VANITY:=20471.0
 const BOARD:=24620.0
 const ABOARD:=25648.0
 const ALIGHT:=27241.0
+const RIDE_LENGTH:=8.45
+const DOOR_CUT:=1.49
 const HOME:=28110.0
 const DARK:=31490.0
 const CHASE:=32250.0
@@ -137,12 +139,9 @@ var bough_age:=-1.
 var shade_front:=0.0
 var shade_recoil:=0.0
 var gaze_side:=false
-var window_look:=-1.0
-var pane_wave:=-1.0
 var pulse:=0.0
 var taxi_age:=-1.0
 var train_time:=-1.0
-var coach_time:=-1.0
 var active_salon:=false
 var bath_time:=0.0
 var leaving_bath:=-1.0
@@ -214,8 +213,6 @@ func begin(at:=0.0):
 	shade_front=0
 	shade_recoil=0
 	gaze_side=false
-	window_look=-1
-	pane_wave=-1
 	pulse=0
 	bath_time=0
 	leaving_bath=-1
@@ -228,7 +225,6 @@ func begin(at:=0.0):
 	taxi_age=-1
 	heel_echo=-1.
 	train_time=-1
-	coach_time=-1
 	chased=false
 	fallen_shoes.clear()
 	blocked_final=false
@@ -245,6 +241,9 @@ func begin(at:=0.0):
 	last_step=floori(T.phase(footing()))
 	motion=Motion.new()
 	motion.reset(heels())
+	if on_train():
+		start_action(Action.RIDE,RIDE_LENGTH*inverse_lerp(ABOARD,ALIGHT,at))
+		motion.reset_still()
 	if at==0:
 		start_action(Action.STOOL,-Thoughts.OPENING)
 		motion.reset_still()
@@ -293,6 +292,19 @@ const SLOW_ZONES:=[
 	Vector4(21500,21800,22560,22900), # mirror
 	Vector4(29400,29870,32250,32400), # walk home
 ]
+
+static func coach_center(t:float)->float:
+	var travel:=1.-smoothstep(.05,1.28,t) if t<DOOR_CUT else -smoothstep(1.63,3.,t)
+	return 640.+travel*1461.
+
+func on_train()->bool:
+	return x>=ABOARD and x<=ALIGHT
+
+# Screen time includes both edges of the passing carriage.
+func window_time()->float:
+	if action==Action.BOARD:return age-DOOR_CUT
+	var lead:=3.02-DOOR_CUT
+	return lead+age+(RIDE_LENGTH if action==Action.ARRIVE else 0.)
 
 func in_bar()->bool:
 	return x<T.LANDING
@@ -578,7 +590,6 @@ func tick(dt:float,hold:bool):
 	if mirror_depart>=0: mirror_depart+=dt
 	if leaving_bath>=0: leaving_bath+=dt
 	if left_seat>=0: left_seat+=dt
-	if coach_time>=0: coach_time+=dt
 	pulse=move_toward(pulse,0,dt)
 	var use:=hold and not require_up
 	var pushed:=edge and not require_up
@@ -591,7 +602,7 @@ func tick(dt:float,hold:bool):
 	if action==Action.CHASE: chase(dt,use,pushed)
 	else:
 		var still:=action!=Action.FREE or waiting() or mirror.waiting() or lobby.locked()
-		var turn:=use and (action==Action.FREE or action==Action.BYE)
+		var turn:=use and action in [Action.FREE,Action.BYE,Action.RIDE]
 		if waiting() or lobby.locked(): turn=false
 		if action==Action.BYE and out_time>=0: turn=wave_age<.79
 		dress=costume()
@@ -608,7 +619,7 @@ func tick(dt:float,hold:bool):
 	if heel_echo>=0:
 		heel_echo-=dt
 		if heel_echo<0:cue("heel_tail",x-125,-14)
-	if action!=Action.CHASE and phase!=last_step and abs(phase-last_step)<=1:
+	if not on_train() and action!=Action.CHASE and phase!=last_step and abs(phase-last_step)<=1:
 		step()
 	last_step=phase
 	if mode!=Mode.WALK:return
@@ -632,17 +643,6 @@ func tick(dt:float,hold:bool):
 	if x>=23400 and x<BOARD and train_time<0:
 		train_time=0
 		cue("pass",x+520,-4)
-
-	if x>26460 and x<ALIGHT:
-		if pane_wave>=0.:pane_wave+=dt
-		if x>=26697 and once("pane"):
-			cue("knock" if gaze_side else "cloth",27115,-5)
-			if not gaze_side:pane_wave=0.
-		if window_look>=0:
-			window_look+=dt
-		elif x>=26630 and motion.sight>=.71:
-			window_look=0
-			cue("scrape",26950,-7)
 
 # Car, headlights and the draft hitting the actor share one moving mark.
 func taxi_x()->float:
@@ -719,10 +719,6 @@ func arrival(old:float):
 		x=BOARD
 		start_action(Action.BOARD)
 		cue("pass",x+650)
-	elif cross_at(old,ALIGHT):
-		x=ALIGHT
-		start_action(Action.ARRIVE)
-		cue("bell",x+130,-5)
 	elif cross_at(old,CHASE):
 		x=CHASE
 		start_action(Action.CHASE)
@@ -805,6 +801,15 @@ func special(dt:float,use:bool):
 			if age>=4.11:
 				mirror_depart=0
 				finish()
+		Action.RIDE:
+			# Distance is the timetable for subtitles and rail ambience.
+			# Holding watches the window, never stops the train.
+			var before:=x
+			x=lerpf(ABOARD,ALIGHT,minf(1.,age/RIDE_LENGTH))
+			thoughts.walk(self,before)
+			if age>=RIDE_LENGTH:
+				start_action(Action.ARRIVE)
+				cue("bell",x+130,-5)
 		Action.BOARD,Action.ARRIVE:
 			var boarding:=action==Action.BOARD
 			if boarding:
@@ -813,11 +818,16 @@ func special(dt:float,use:bool):
 			else:
 				if age>=.18 and once("lied"):
 					say("lied",2.25)
-			if age>=1.49 and once("doors_in" if boarding else "doors_out"):
+			if age>=DOOR_CUT and once("doors_in" if boarding else "doors_out"):
 				x=ABOARD if boarding else HOME
-				coach_time=0
+				last_step=floori(T.phase(footing()))
 				cue("scrape",x+165,-4)
-			if age>=3.02: finish()
+			if age>=3.02:
+				if boarding:
+					# Keep the line that began under the passing doors.
+					action=Action.RIDE
+					age=0.
+				else:finish()
 
 func chase(dt:float,use:bool,edge:bool):
 	# A touch can be taken back until she actually sees the hands.

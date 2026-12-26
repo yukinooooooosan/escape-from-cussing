@@ -209,10 +209,19 @@ func mirrors():
 		for tick in 117:r.tick(DT,tick>=12)
 		check((r.mirror.greeting>1.8)==(watch>=13.3) and r.x<21920.,"early wave")
 	for saw in [false,true]:
-		r.begin(26696)
+		r.begin(Run.ABOARD)
 		r.gaze_side=saw
-		for tick in 122:r.tick(DT,tick>=11)
-		check((r.pane_wave>1.9)!=saw and r.x<26750. and r.window_look>0.,"train greeting")
+		var heard_steps:=false
+		for tick in 122:
+			r.tick(DT,tick>=11)
+			for cue in r.cue_queue:
+				if cue[0] in ["heel","loafer","heel_tail"]:heard_steps=true
+		check(not heard_steps and r.motion.walk==0. and r.motion.sight>.9,"look into window without walking")
+		check(r.x>Run.ABOARD+350 and r.gaze_side==saw,"train keeps moving through a hold")
+		for tick in 595:r.tick(DT,true)
+		check(r.action==A.FREE and r.x>=Run.HOME and r.require_up,"train arrives with finger held")
+		for tick in 40:r.tick(DT,false)
+		check(r.x>Run.HOME+70 and not r.require_up,"walk after arrival")
 	# Missing the glass costs one pass, never a life. The fallback waits
 	# indefinitely, including after an incomplete turn.
 	r.begin(21590)
@@ -235,7 +244,7 @@ func mirrors():
 	for tick in 620:r.tick(DT,r.x>22235 and not r.mirror.passed and r.mirror.contact<.31)
 	check(r.x>22700 and r.mirror.laps==0 and r.mirror.passed,"first-pass exit")
 	r.begin()
-	check(not r.saw_face and r.memory.watched==0 and r.mirror.laps==0 and r.mirror.greeting<0 and r.pane_wave<0,"new game clears memory")
+	check(not r.saw_face and r.memory.watched==0 and r.mirror.laps==0 and r.mirror.greeting<0 and not r.on_train() and not r.gaze_side,"new game clears memory")
 	for start in [22485,22890,23070,23410,24420]:
 		r.begin(start)
 		for tick in 67:r.tick(DT,true)

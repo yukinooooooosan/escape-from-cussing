@@ -431,22 +431,7 @@ func wigs(plate:Texture2D):
 				draw_circle(pupil-Vector2(-.85,.49),.71,Color(.96,.84,.72,.88*looked))
 			draw_line(centre+Vector2(-2.4,7.3),centre+Vector2(2,7.4),Color(.26,.071,.067,.63*looked),1.13,true)
 
-func empty_seat():
-	# Use the same texture coordinates as the coach wall. No passenger.
-	var weight:float=stage.window(vx,25684,25770,26162,26341)
-	var points:=PackedVector2Array()
-	var tint:=PackedColorArray()
-	for j in 8:
-		for i in 13:
-			var u:=float(i)/12.
-			var v:=float(j)/7.
-			var dent:float=weight*pow(sin(PI*u),2.)*sin(PI*v)
-			points.append(Vector2(25512+236*u,401+140*v+19*dent))
-			tint.append(Color.WHITE.darkened(.54*dent))
-	strip(stage.plates[20],points,tint,13,Rect2(412*1280./1320.,406*720./730.,236*1280./1320.,140*720./730.))
-
 func rail():
-	if not run.gaze_side and vx>25684 and vx<26341 and stage.plates.has(20):empty_seat()
 	if stage.plates.has(18) and vx<24100 and (stage.parallel.visible or express!=null):
 		# The opposite platform and train are behind the railing and
 		# station furniture. Restore the painted foreground in world space.
@@ -455,11 +440,6 @@ func rail():
 		for piece in [Rect2(0,382,1267,169),Rect2(609,155,367,127),Rect2(1002,240,267,152),Rect2(117,66,67,334)]:
 			draw_texture_rect_region(plate,Rect2(Vector2(22540,-5)+piece.position*Vector2(1.03125,1.013889),piece.size*Vector2(1.03125,1.013889)),piece)
 	elif express!=null:train_passing()
-	if vx>26395 and vx<27550:
-		var tunnel:float=stage.window(vx,26412,26746,27141,27389)
-		var panel:=Vector2(27258,93)
-		glow(panel,Vector2(1404,463),Color(.026,.069,.126,.52*tunnel))
-		glow(Vector2(27258,491),Vector2(1357,389),Color(.025,.039,.069,.58*tunnel))
 	if vx<29100:
 		for x in [22708,23171,23701,24031,24968,25446,26630,27494,27827,28772]:
 			if stage.on_screen(x):
@@ -486,25 +466,7 @@ func rail():
 			var needle:Vector2=Vector2.from_angle(angle-PI/2)*[18.0,26.0,32.0][k]
 			draw_line(p,p+needle,Color("91371d") if k==2 else Color("3c2a1d"),3.25-k*.93,true)
 		draw_circle(p,3.1,Color("3d281b"))
-	if vx>24407 and vx<28231:
-		for row in [0,1]:
-			var o:int=25120+row*1280
-			if not stage.on_screen(o+640,710):continue
-			for i in 3:
-				var x:float=o+194+201*i if row==0 else o+1086-201*i
-				for j in 6:
-					var f:=fposmod(-now*(1.48+j*.24)+i*.17+j*.33,1)
-					glow(Vector2(x-89+178*f,300+(j%3)*26+sin(i*6+j)*8),Vector2(73+17*j,7),Color(.99,.65,.29,(.23+.18*cos(i+now))*sin(PI*f)))
-
-			for i in 7:
-				var px:float=([125,235,345,456,566,675,788][i]+20)*1280.0/1320.0-20
-				var hook:=Vector2(o+px if row==0 else o+1280-px,86)
-				var delta:=.147*sin(now*2.5+i*.15)+.061*sin(now*1.62)
-				if row==1 and i in [1,5]:
-					var contact:float=stage.window(vx,26530,26732,27152,27298)
-					delta=lerpf(delta,.01,contact)
-					if run.gaze_side and i==1:delta+=.095*exp(-pow((run.window_look-.33)/.17,2))
-				sprite(props.strap,hook,Vector2(52,105),Vector2(.5,.0),delta,Color("f5e4da"))
+	if stage.on_screen(29365,265) and stage.plates.has(23):laundry()
 	# The last pole is a step further from the kerb. A player stopping
 	# beside it can always see the face and the hand, even mid-transfer.
 	if stage.on_screen(30240,145):
@@ -519,6 +481,21 @@ func rail():
 			draw_set_transform(Vector2(vx-850,0))
 			draw_texture_rect(props.grad,Rect2(0,0,890,720),false,Color(.008,.004,.016,dark))
 			draw_set_transform(Vector2.ZERO)
+
+func laundry():
+	# The drums coast to a halt in sequence. Keep handles and mullions still.
+	for i in 4:
+		var pos:=Vector2(28940.+[407.,455.,501.,548.][i]*1320./1280.,422.)
+		var end:=29245.+i*106.
+		var stop:=smoothstep(end-187.,end,vx)
+		var roll:=now*(3.6+i*.45)
+		var wobble:=.66*sin(roll*2.)*(1.-stop)
+		var color:=Color(.54,.83,.82,.13*(1.-stop))
+		draw_arc(pos,11.+wobble,roll,roll+2.76,14,color,3.,true)
+		glow(pos+Vector2.from_angle(roll)*9.,Vector2(17,12),Color(.72,.84,.81,.31*(1.-stop)))
+	var light:=.85+.065*sin(now*21.)
+	glow(Vector2(29375,272),Vector2(449,178),Color(.47,.97,.86,.14*light))
+	glow(Vector2(29377,613),Vector2(433,85),Color(.32,.79,.71,.11*light))
 
 func train_passing():
 	var center:float=run.express_edge()+357

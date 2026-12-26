@@ -53,6 +53,7 @@ func draw(v,r):
 		return
 	var start:=Vector2(69,52)
 	if m.page=="outfits":start=Vector2(606,55)
+	if r.on_train():start=Vector2(70,536)
 	if m.page=="reply":start.y=129
 	var y:=start.y
 	for n in m.index+1:
