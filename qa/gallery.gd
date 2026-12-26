@@ -56,7 +56,7 @@ func snap(label:String):
 func press(down:bool):
 	var e:=InputEventScreenTouch.new()
 	e.index=0
-	e.position=Vector2(246,168)
+	e.position=Vector2(390,387)
 	e.pressed=down
 	game._input(e)
 

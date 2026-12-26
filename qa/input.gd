@@ -17,6 +17,7 @@ func verify(ok:bool,label:String):
 func touch(index:int,pressed:bool,cancelled:=false):
 	var e:=InputEventScreenTouch.new()
 	e.index=index
+	e.position=Vector2(390,387)
 	e.pressed=pressed
 	e.canceled=cancelled
 	g._input(e)
@@ -59,9 +60,9 @@ func test():
 	touch(3,true)
 	touch(1,true)
 	touch(3,false)
-	verify(g.down and r.mode==Run.Mode.TITLE,"two fingers")
+	verify(not g.down and r.mode==Run.Mode.WALK,"start on primary finger release")
 	touch(1,false)
-	verify(r.mode==Run.Mode.WALK and not g.down,"start on last release")
+	verify(r.mode==Run.Mode.WALK and not g.down,"ignore extra title release")
 	advance(229)
 	touch(1,true)
 	touch(1,false)

@@ -4,7 +4,12 @@ extends Node2D
 const Run=preload("res://scripts/journey.gd")
 const Stage=preload("res://scripts/stage.gd")
 const Cards=preload("res://scripts/cards.gd")
+const Menu=preload("menu.gd")
+var menu:=Menu.new()
 var run:=Run.new()
+# The suspended run owns its thrown props, even during another chase.
+var flights:={}
+
 var stage:=Stage.new()
 var sound:=preload("res://scripts/sound.gd").new()
 var window_scene:=preload("res://scripts/carriage.gd").new()
@@ -34,7 +39,9 @@ func _ready():
 	if OS.has_feature("pc"):
 		get_tree().auto_accept_quit=false
 	run.title()
-	if not scene_file_path.is_empty():run.loss.load_history()
+	menu.game=self
+	menu.book.load_progress(run,not scene_file_path.is_empty())
+	flights[run]=stage.rooms.drops
 	stage.run=run
 	add_child(stage)
 	lens.shader=preload("res://scripts/vision.gdshader")
@@ -53,6 +60,8 @@ func _ready():
 	add_child(street)
 	add_child(aftermath)
 	add_child(cards)
+	add_child(menu)
+	menu.open(Menu.Page.HOME)
 	# A stretch-mode viewport stays 1280 x 720 when CSS rotates. Observe
 	# the very same media query as the HTML curtain instead of its pixels.
 	if OS.has_feature("web"):
@@ -63,6 +72,22 @@ func _ready():
 	get_viewport().size_changed.connect(on_resize)
 	on_resize()
 	render_state()
+
+func switch_run(next:Run):
+	if run==next:return
+	clear_buttons()
+	sound.flush()
+	sound.pause(false)
+	for old in flights.keys():
+		if old!=menu.saved and old!=menu.original and old!=next:flights.erase(old)
+	if not flights.has(next):
+		flights[next]=preload("wardrobe_flight.gd").new()
+		next.shedding.connect(flights[next].capture)
+	run=next
+	stage.rooms.drops=flights[next]
+	stage.run=next
+	cards.run=next
+	menu.book.previous=-1
 
 func on_resize():
 	# Small Web windows draw at the backing canvas size. Keep the
@@ -92,7 +117,16 @@ func clear_buttons():
 func in_story()->bool:
 	return run.mode in [Run.Mode.WALK,Run.Mode.HIT,Run.Mode.DREAM,Run.Mode.HANDS_CUTIN] or (run.mode==Run.Mode.LIGHT and run.mode_time<Run.EPILOGUE)
 
+func interrupt_menu()->bool:
+	menu.cancel()
+	if menu.view==Menu.Page.REPLAY:
+		menu.stopped=true
+		menu.queue_redraw()
+		sound.pause(true)
+	return menu.view!=Menu.Page.PLAY
+
 func enter_portrait():
+	if interrupt_menu():return
 	if in_story():
 		if not suspended:interrupt()
 	else:
@@ -102,6 +136,7 @@ func enter_portrait():
 		render_state()
 
 func interrupt(during_hold:=false):
+	if interrupt_menu():return
 	if not suspended:
 		was_holding=down or during_hold
 		suspended=in_story()
@@ -117,7 +152,7 @@ func _notification(what:int):
 		if not is_node_ready(): return
 		interrupt()
 	elif what==NOTIFICATION_APPLICATION_FOCUS_IN or what==NOTIFICATION_APPLICATION_RESUMED:
-		if is_node_ready() and not suspended: sound.pause(false)
+		if is_node_ready() and not suspended and not menu.blocks(): sound.pause(false)
 
 func close_window():
 	# The audio mixer releases its playbacks on its own thread. Let it
@@ -135,6 +170,7 @@ func check_background():
 	var epoch=page.cruisingPause
 	if epoch!=null and int(epoch)!=interrupt_epoch:
 		interrupt_epoch=int(epoch)
+		if interrupt_menu():return
 		if in_story():
 			interrupt()
 		else:
@@ -145,6 +181,8 @@ func check_background():
 func _input(event:InputEvent) -> void:
 	check_background()
 	if orientation!=null and orientation.matches: return
+	if menu.view==Menu.Page.HOME and run.mode!=Run.Mode.TITLE:menu.open(Menu.Page.PLAY)
+	if menu.handle(event):return
 	var key:=-1
 	if event is InputEventScreenTouch: key=event.index
 	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT: key=-2
@@ -171,18 +209,21 @@ func _input(event:InputEvent) -> void:
 	if not prev and down:
 		if sound.muted and page!=null and not page.hidden: sound.pause(false)
 		if run.mode==Run.Mode.WALK: tap=true
-		if (run.showing_loss() and run.loss.can_skip()) or run.mode in [Run.Mode.TITLE,Run.Mode.LOST] or (run.mode==Run.Mode.LIGHT and run.mode_time>Run.RETURN_TITLE):
+		if (run.showing_loss() and run.loss.can_skip()) or run.mode==Run.Mode.LOST or (run.mode==Run.Mode.LIGHT and run.mode_time>Run.RETURN_TITLE):
 			confirm=run.mode
 	if prev and not down:
 		if confirm==run.mode and (not run.showing_loss() or run.loss.can_skip()):
 			sound.flush()
 			match run.mode:
-				Run.Mode.TITLE:
-					run.begin()
-					sound.play("cloth",0,-6)
 				Run.Mode.HIT,Run.Mode.HANDS_CUTIN:run.skip_loss()
 				Run.Mode.LOST: run.retry()
-				Run.Mode.LIGHT: run.title()
+				Run.Mode.LIGHT:
+					if menu.original:
+						menu.restore()
+						if not suspended:menu.pause_game()
+					else:
+						run.title()
+						menu.home()
 		confirm=-1
 
 func _physics_process(dt:float):
@@ -191,9 +232,15 @@ func _physics_process(dt:float):
 		if portrait!=orientation.matches: on_resize()
 		if page.hidden and not suspended and in_story():
 			interrupt()
-	if suspended or portrait:
+	if suspended or portrait or menu.blocks():
 		return
 	run.tick(dt,down or tap)
+	if menu.view==Menu.Page.REPLAY:
+		if run.loss.time>=run.loss.finish+2.15:
+			menu.back()
+			return
+	elif menu.view==Menu.Page.PLAY:
+		menu.book.observe(run)
 	tap=false
 	sound.tick(run,dt)
 	pending_frame=true
@@ -219,11 +266,19 @@ func refresh_coach(live:bool):
 	exposure.set_shader_parameter("travel",distance/1444.)
 
 func render_state():
+	if menu.view==Menu.Page.HOME and run.mode!=Run.Mode.TITLE:menu.open(Menu.Page.PLAY)
+	menu.queue_redraw()
+	aftermath.replaying=menu.view==Menu.Page.REPLAY
 	var live:=run.mode!=Run.Mode.TITLE
 	street.visible=not live
 	if street.visible:street.update_lights(run.clock)
 	window_scene.refresh(run,stage,live)
 	var covered:=aftermath.covers_world(run)
+	# A gallery clip or another chapter may have evicted the room used by
+	# an already frozen loss. Restore its scenery before the first redraw.
+	if covered and run.cause in ["late","early","room","glass"]:
+		var tile:=10 if run.cause in ["late","early"] else (15 if run.cause=="room" else 17)
+		if not stage.plates.has(tile):stage.refresh()
 	stage.visible=live and not covered and not window_scene.visible and run.action!=Run.Action.STOOL
 	shade.visible=stage.visible
 	if stage.visible:
@@ -254,6 +309,7 @@ func render_state():
 	if covered:cinema.hide()
 	else:cinema.refresh(run,stage)
 	aftermath.refresh(run,stage,down and confirm==run.mode)
+	cards.paused=menu.view==Menu.Page.PAUSE
 	cards.waiting=suspended
 	cards.resume_hold=was_holding
 	cards.hand=down and confirm==run.mode

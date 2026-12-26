@@ -23,6 +23,7 @@ var lock:=preload("res://scripts/lock.gd").new()
 var stage
 var run:Run
 var hand:=false
+var paused:=false
 var waiting:=false
 var resume_hold:=false
 
@@ -50,12 +51,12 @@ func _draw():
 				handset.draw(self,run)
 			elif run.phone.page!="":inbox.draw(self,run)
 			stage.terminal.insert(self,run)
-			captions()
+			if not paused:captions()
 		Run.Mode.DREAM:
 			counter()
 			var blink:=1.-smoothstep(.0,.88,t)+.54*exp(-pow((t-.99)/.105,2))
 			draw_rect(FULL,Color(.013,.005,.009,blink))
-			captions()
+			if not paused:captions()
 		Run.Mode.LIGHT: ending()
 	if waiting:
 		draw_rect(FULL,Color(.024,.014,.02,.78))
@@ -77,13 +78,12 @@ func title():
 	if run.returned:threshold(t)
 	Street.rain(self,t)
 	splash(Vector2(589,337),Vector2(531,251),Color(.032,.009,.055,.63))
-	var at:=Vector2(40,265)
+	var at:=Vector2(40,109)
 	for off in [Vector2(-2,2),Vector2(2,2),Vector2(0,4)]:
 		draw_texture(TITLE_LOGO,at+off,Color(.02,.007,.03,.33))
 	draw_texture(TITLE_LOGO,at)
-	splash(Vector2(389,550),Vector2(678,259),Color(.036,.014,.051,.89))
-	prompt("押してはじめる",389,546,1)
-	line("登場人物は全員成人です",389,606,21,Color("d3b8a2"))
+	splash(Vector2(389,468),Vector2(1064,790),Color(.036,.014,.027,.93))
+	line("登場人物は全員成人です",389,670,22,Color("d3b8a2"))
 
 func threshold(t:float):
 	# Both heels were left in the dark. Someone has put them together

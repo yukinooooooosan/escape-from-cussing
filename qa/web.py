@@ -76,8 +76,8 @@ def check(a, url):
             elif down: page.keyboard.down('Space')
             else: page.keyboard.up('Space')
         def tap():
-            if a.mobile: page.touchscreen.tap(381,233)
-            else: page.mouse.click(992,601)
+            if a.mobile: page.touchscreen.tap(286,210)
+            else: page.mouse.click(390,387)
         def expected(name):
             source='unread' if name=='bye' else 'looks'
             return Image.open(ROOT/'docs'/source/(name+'.webp')).convert("L").resize((320,180))

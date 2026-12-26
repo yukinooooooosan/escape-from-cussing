@@ -23,6 +23,7 @@ var stage
 var t:=0.
 var down:=false
 var waiting:=false
+var replaying:=false
 var key:=""
 var art:={}
 var tracks:=[[],[]]
@@ -123,14 +124,14 @@ func _draw():
 			"row":Theater.house(self)
 	if seq.fade()>0.:draw_rect(FULL,Color(0,0,0,seq.fade()))
 	if seq.wake:return
-	if seq.can_skip():
+	if not replaying and seq.can_skip():
 		legend("スキップ  〉",Vector2(1052,665),28,.98 if down else .72)
 	if t>seq.ink:
 		if seq.kind not in ["cab","hands"]:
 			var shade:=smoothstep(seq.ink,seq.ink+.8,t)
 			glow(ink.position+Vector2(0,86),Vector2(1024,816),Color(0,0,0,.63*shade))
 		subtitle(t-seq.ink)
-	if not waiting:return
+	if not waiting or replaying:return
 	var opacity:=smoothstep(seq.finish-.04,seq.finish+.32,t)
 	var start:=ink.position.x-172.
 	var x:=start+(6. if down else 0.)

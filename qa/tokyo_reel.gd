@@ -32,7 +32,7 @@ func _physics_process(_delta:float)->bool:
 	if hold!=btn:
 		btn=hold
 		var ev:=InputEventScreenTouch.new()
-		ev.position=Vector2(400,185)
+		ev.position=Vector2(390,387)
 		ev.index=0
 		ev.pressed=btn
 		Input.parse_input_event(ev)
