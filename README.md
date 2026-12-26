@@ -1,8 +1,14 @@
 # 女装ハッテン場からの脱出 〜Escape from Cruising〜
 
-## V16.0　公開版
+## V17.0　公開版
 
-**[GitHub Pages で遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=c80e2ef-7a3c69c60e66)**　スマートフォンは横向きで。 [遊び方](#遊び方)
+**[GitHub Pages で遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=26af5c4-cedba786ada7)**　スマートフォンは横向きで。 [遊び方](#遊び方)
+
+- **一時停止**　プレイ中は右上の Ⅱ か Esc / P で止められます。タイトルへ戻っても同じページを開いている間は「つづきから」で再開できます。
+- **チャプター選択**　タイトルと一時停止から、到達した章を選べます。全12章、左右の矢印かスワイプで切り替えます。寄り道を終えたら一時停止の「中断した本編に戻る」を選んでください。
+- **ゲームオーバー一覧**　タイトルから、見たことのある演出を音と副題つきで再生できます。全9種類です。
+
+章の到達状況と発見済みの演出は同じブラウザに保存されます。ページを閉じたり再読み込みしたりすると、中断した瞬間の状態は失われます。
 
 [看板、赤いドレス、終電から宿業台までの実画面（ネタバレあり）](docs/integration/v16.jpg)
 
@@ -46,7 +52,7 @@
 
 ## 遊び方
 
-1. 雨の店先で一度押して離します。画面のタッチ、左クリック、スペース、Enter のうち一つを使います。
+1. タイトルで「はじめから」を選びます。画面のタッチ、左クリック、スペース、Enter のうち一つを使います。
 2. 友人が「返事は？」と聞いたら画面を一度タップ。席を離れた後、呼び止められたら **長押しして振り向き、手を振ったら離す**。取っ手に手を伸ばしたらタップで扉を開けます。
 3. 途中で押している間は立ち止まり、背後を見ます。視線に少し遅れて光が動きます。個室、座席、シャワーでは同じ長押しで中に入り、離すとその場を出ます。
 4. 捕まったらヒントを読んで、もう一度押して離します。少し前からやり直せます。白地に題名が出たらクリアです。バーで目を覚ましたら、そのまま次の夜が始まります。
@@ -143,4 +149,4 @@ python3 qa/check.py --import-project --log outputs/checks.txt
 | [PROGRESS](PROGRESS.md)・[ROADMAP](ROADMAP.md) | 開発経緯と復元地点、残る試験 |
 | [KNOWN_ISSUES](KNOWN_ISSUES.md) | 動作条件と制約 |
 
-最新のソースは [main](https://github.com/yukinooooooosan/escape-from-cussing/tree/main)、公開版のソースは [v16.0](https://github.com/yukinooooooosan/escape-from-cussing/tree/v16.0)、Web 公開用のファイルは [gh-pages](https://github.com/yukinooooooosan/escape-from-cussing/tree/gh-pages) にあります。Godot と同梱ライブラリの表記は [GODOT.txt](licenses/GODOT.txt)、書体は [OFL.txt](licenses/OFL.txt)、QR コードの生成用ライブラリは [QR.txt](licenses/QR.txt) に収録しています。
+最新のソースは [main](https://github.com/yukinooooooosan/escape-from-cussing/tree/main)、公開版のソースは [v17.0](https://github.com/yukinooooooosan/escape-from-cussing/tree/v17.0)、Web 公開用のファイルは [gh-pages](https://github.com/yukinooooooosan/escape-from-cussing/tree/gh-pages) にあります。Godot と同梱ライブラリの表記は [GODOT.txt](licenses/GODOT.txt)、書体は [OFL.txt](licenses/OFL.txt)、QR コードの生成用ライブラリは [QR.txt](licenses/QR.txt) に収録しています。

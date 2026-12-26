@@ -1,5 +1,9 @@
 # 『女装ハッテン場からの脱出 〜Escape from Cruising〜』開発記録
 
+## V17.0　中断と章選択、ゲームオーバー一覧
+
+試作を基に、本編の一時停止、全12章の選択、全9種の回想を fee2dc1 で実装。別の章や回想に移っても元の本編を保持する。Godot 4.8 の `qa/check.py` を通過。各章から鍵ありの経路で光まで進行し、9種の再生と映画館の長押し復帰を確認。Web 版でも 844×390 の Chromium で停止・復帰と章の移動を確認。配信データは `gh-pages` の 26af5c4。
+
 ## V16.0　GitHub Pages 公開
 
 `main` を cce5dd2 から `integration/v16` の 50d1d70 へ fast-forward で統合。タグ `v16.0` から Godot 4.8 で Web 版を書き出し、`gh-pages` の c80e2ef で[公開](https://yukinooooooosan.github.io/escape-from-cussing/?v=c80e2ef-7a3c69c60e66)。通常 URL と更新用 URL の両方で新しい HTML を確認し、配信中の9ファイルが手元の配信データと一致した。
