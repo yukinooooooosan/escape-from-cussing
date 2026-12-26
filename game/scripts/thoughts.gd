@@ -18,8 +18,9 @@ const REPEAT_COUNTER:=[
 ]
 const READ_AT:=3.38
 const READ_WAIT:=4.49
-const LIT:=2.58
-const PHONE_OFF:=3.32
+const GREETING:=1.75
+const LIT:=GREETING+2.58
+const PHONE_OFF:=GREETING+3.32
 var checked:=false
 var hidden:=false
 var covered:=-1.
@@ -60,13 +61,13 @@ func rest(r,pushed:bool)->bool:
 			return true
 	return false
 
-func react(r,id:String,seconds:float,edge:float):
+func react(r,id:String,seconds:float,edge:float,delay:=0.):
 	# Let the line that prompted the look finish first. Discard a late
 	# comment at a cut, never let it play in the next location.
-	if r.speech=="" and reactions.is_empty():
+	if delay<=0. and r.speech=="" and reactions.is_empty():
 		r.say(id,seconds)
 	else:
-		reactions.append([id,seconds,edge])
+		reactions.append([id,seconds,edge,r.clock+delay])
 
 func say_next(r):
 	if reactions.is_empty():return
@@ -75,7 +76,7 @@ func say_next(r):
 		return
 	while not reactions.is_empty():
 		var next:=reactions[0]
-		if r.x<next[2] and r.speech!="":return
+		if r.x<next[2] and (r.speech!="" or r.clock<next[3]):return
 		reactions.pop_front()
 		if r.x<next[2]:
 			r.say(next[0],next[1])
@@ -218,18 +219,23 @@ func walk(r,old:float):
 		if r.left_seat<0 and r.checkpoint<17600:return
 		if r.cross_at(old,16385):r.phone.show("dinner")
 		if r.cross_at(old,16610):react(r,"hungry",2.26,16756.)
-		if r.cross_at(old,17102):r.say("long_time",1.67)
 	elif r.x<22560:
 		if r.cross_at(old,20075):react(r,"back" if again else "belong",2.29,20210.)
 		if r.cross_at(old,20790) and not again and r.once("pretty"):react(r,"pretty",2.53,21168.)
 		if r.cross_at(old,20960) and again:react(r,"pose_again",1.71,21177.)
 
 		if r.mirror.laps==0:
-			if r.cross_at(old,21310) and not again:r.phone.show("yesterday")
-			if r.cross_at(old,21455):react(r,"twin" if again else "forgotten",1.98,21764.)
-			if r.cross_at(old,21838) and not again:
-				r.phone.show("sorry")
-				react(r,"annoyed",1.48,22092.)
+			if again:
+				if r.cross_at(old,21455):react(r,"twin",1.98,21764.)
+			else:
+				# Queue each thought with its message so stopping to look at
+				# the wigs cannot bring the next reaction in ahead of it.
+				if r.cross_at(old,21285):
+					r.phone.show("yesterday")
+					react(r,"forgotten",1.78,21764.,1.24)
+				if r.cross_at(old,21815):
+					r.phone.show("sorry")
+					react(r,"annoyed",1.48,22123.,.72)
 	elif r.x<r.BOARD:
 		if r.cross_at(old,22598):react(r,"found" if again else "test",2.41,22800.)
 		if r.cross_at(old,23878):r.say("last_train" if again else "feet",1.88)

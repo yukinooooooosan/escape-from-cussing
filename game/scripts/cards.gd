@@ -141,16 +141,15 @@ func voice_center(who:String)->Vector2:
 	if run.action==Run.Action.STOOL or run.mode==Run.Mode.DREAM:
 		return Vector2(312 if who=="友人" else 860,558 if id=="reply_yet" else 624)
 	if run.action==Run.Action.DINNER:
-		if who=="連れの男":return Vector2(906,136)
+		if who==Run.Phone.DINNER_NAME:return Vector2(906,136)
 		return Vector2(310,604)
-	if id=="long_time":return Vector2(968,133)
 	var anchor:float=run.x
 	match who:
 		"友人":anchor=-49.
 		"通りの男":anchor=run.caller()
-		"連れの男":anchor=run.lobby.man
+		Run.Phone.DINNER_NAME:anchor=run.lobby.man
 	var x:float=stage.to_global(Vector2(anchor,0.)).x
-	if who=="連れの男":x+=112.
+	if who==Run.Phone.DINNER_NAME:x+=112.
 	if who=="私" and run.in_bar():x+=54.
 	return Vector2(x,122)
 
@@ -163,7 +162,7 @@ func voice(text:String,who:String,opacity:float):
 	var y:=center.y
 	var left:=x-half+16.
 	var ink:=Color("efb4ad") if who=="私" else Color("f7c795")
-	if who in ["通りの男","連れの男"]:ink=Color("d7cfaa")
+	if who in ["通りの男",Run.Phone.DINNER_NAME]:ink=Color("d7cfaa")
 	if who=="背後の声":ink=Color("c1c2cf")
 	var a:=opacity
 	splash(Vector2(x,y-24),Vector2(width*1.68+310.,195.),Color(.012,.008,.017,.98*a))

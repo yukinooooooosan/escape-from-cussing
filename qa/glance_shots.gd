@@ -50,7 +50,8 @@ func test():
 		if eye.blocking() and eye.waiting>=.99:await snap("wait_"+eye.stop)
 		if r.action==Run.Action.STOOL and r.clock>5.28:await snap("wait_read")
 		if r.action==Run.Action.DINNER:
-			await series("eat",r.age,[2.,2.79,3.32,3.58,4.09])
+			var lit:=Run.Thoughts.LIT
+			await series("eat",r.age,[.95,lit-.58,lit+.21,Run.Thoughts.PHONE_OFF,lit+1.,lit+1.51])
 			if r.thoughts.table_wait>1.:await snap("wait_dinner")
 		if r.lobby.choice>=0. and r.lobby.choice<r.Lobby.LEAVE:
 			await series("nod",r.lobby.choice,[1.27,1.48,1.68,2.1,2.6,2.81,3.27])

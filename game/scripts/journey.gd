@@ -60,6 +60,7 @@ const STALL_END:=Marks.STALL_END
 const SWITCH_SHOES:=Marks.SWITCH_SHOES
 const STALL_SAFE:=Marks.STALL_SAFE
 const SEAT:=Marks.SEAT
+const DINNER_ENTRY:=17102.
 const LIMIT:=Marks.LIMIT
 const BATH:=Marks.BATH
 const VANITY:=20471.0
@@ -775,12 +776,10 @@ func arrival(old:float):
 		cue("bell",22560,-6)
 	elif cross_at(old,19938):
 		cue("creak",20000,-5)
-	elif cross_at(old,17397):
-		cue("key",17440,-4)
-	elif cross_at(old,17440) and left_seat>=0:
-		x=17440
+	elif cross_at(old,DINNER_ENTRY) and left_seat>=0:
+		x=DINNER_ENTRY
 		start_action(Action.DINNER)
-		say("really",1.27)
+		cue("close",x+130,-8)
 	elif cross_at(old,BOARD):
 		x=BOARD
 		start_action(Action.BOARD)
@@ -812,7 +811,7 @@ func steps_inside(dt:float):
 			else:cue("heel" if leaving else "loafer",STALL,-7)
 
 func dinner_duration()->float:
-	return 6.99 if thoughts.again else 8.87
+	return Thoughts.GREETING+(6.99 if thoughts.again else 8.87)
 
 func special(dt:float,use:bool):
 	if action in [Action.STALL,Action.BATH,Action.ENTRY]:steps_inside(dt)
@@ -856,17 +855,25 @@ func special(dt:float,use:bool):
 			if out_time>=.28 and wave_age>=1.05:
 				finish()
 		Action.DINNER:
-			if age>=1.37 and once("glad"):say("glad",1.91)
+			# Skip the last stretch of aisle under the opaque dinner still.
+			if age>=.42 and once("long_time"):
+				x=Lobby.START
+				last_step=floori(T.phase(footing()))
+				cue("ice",x+240,-9)
+				say("long_time",1.26)
+			var meal:=age-Thoughts.GREETING
+			if meal>=0. and once("really"):say("really",1.27)
+			if meal>=1.37 and once("glad"):say("glad",1.91)
 			if speech=="expecting" and speech_time<1.72 and thoughts.hidden:
 				age=Thoughts.PHONE_OFF
 				return
 			if thoughts.again:
-				if age>=3.39 and once("thanks"):say("thanks",1.76)
-				if age>=5.23 and once("always_say"):say("always_say",1.74)
+				if meal>=3.39 and once("thanks"):say("thanks",1.76)
+				if meal>=5.23 and once("always_say"):say("always_say",1.74)
 			else:
-				if age>=3.39 and once("praise"):say("praise",1.85)
-				if age>=5.31 and once("treat"):say("treat",1.50)
-				if age>=6.89 and once("sometimes"):say("sometimes",1.96)
+				if meal>=3.39 and once("praise"):say("praise",1.85)
+				if meal>=5.31 and once("treat"):say("treat",1.50)
+				if meal>=6.89 and once("sometimes"):say("sometimes",1.96)
 			if age>=dinner_duration():finish()
 		Action.VANITY:
 			if age>=1.74 and once("bulb"): cue("buzz",x,-1)

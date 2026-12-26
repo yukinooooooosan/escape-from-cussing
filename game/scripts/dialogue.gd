@@ -102,7 +102,7 @@ const WORDS := {
 	"bag":"さすがに、この格好じゃ帰れないか。",
 	"hundred":"初めて可愛いって言われたとき、",
 	"pretty":"それだけで嬉しかったのにな。",
-	"forgotten":"一回しか会ってないじゃん。",
+	"forgotten":"……どんな顔だっけ。",
 	"annoyed":"次はないよ。",
 	"back":"ただいま。",
 	"twin":"……あんたも、また来たんだ。",
@@ -195,7 +195,7 @@ const DATE:=["long_time","glad","always_say","outfit","cheap","second_thought","
 static func speaker(id:String)->String:
 	if id in FRIEND:return "友人"
 	if id in CALLER:return "通りの男"
-	if id in DATE:return "連れの男"
+	if id in DATE:return Run.Phone.DINNER_NAME
 	if id=="echo":return "背後の声"
 	if id!="" and WORDS[id].begins_with("「"):return "私"
 	return ""

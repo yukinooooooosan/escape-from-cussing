@@ -50,9 +50,12 @@ func waiting():
 		else:
 			verify(not r.glances.blocking() and r.x>point,"tap can proceed "+str(point))
 			if spec[1]=="mail":verify(r.phone.page=="outfits","open anonymous message")
-	r.begin(17380.)
+	r.begin(Run.DINNER_ENTRY-60.)
 	r.left_seat=8.
 	var table:=walk(r,480)
+	verify(table.slice(0,3)==["long_time","really","glad"],"the greeting starts the meal")
+	verify(Text.speaker("long_time")==Run.Phone.DINNER_NAME and Text.speaker("outfit")==Run.Phone.DINNER_NAME,"same speaker at dinner and in the lobby")
+	verify(r.x==Run.Lobby.START and r.speech=="expecting","dinner conceals the move to the lobby")
 	verify(r.action==Run.Action.DINNER and table.has("expecting") and not r.thoughts.hidden,"the lit phone draws a comment")
 	walk(r,1,true)
 	var response:=walk(r,1200)
@@ -89,6 +92,15 @@ func reactions():
 		for id in ["hundred","pretty","angle","forgotten","annoyed"]:
 			verify(lines.count(id)==1,"salon "+str(offset)+" "+id+" "+str(lines))
 		verify(lines.find("hundred")<lines.find("pretty") and lines.find("pretty")<lines.find("angle"),"memory before reaction")
+	# A turn just as the invitation arrives must not swallow her reply.
+	r.begin(21271.)
+	r.saw_face=true
+	var salon:=[]
+	for i in 540:
+		r.tick(DT,r.x>=21866 and not r.triggered.has("wigs"))
+		if r.speech!="" and r.speech not in salon:salon.append(r.speech)
+		if r.x>=22230:break
+	verify(salon==["forgotten","annoyed","fringe"],"invitation before the wigs "+str(salon))
 	for t in [-1.,.76,4.85,5.52,6.48,7.65]:
 		r.begin(Run.ABOARD)
 		var down:=false

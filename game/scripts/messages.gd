@@ -1,6 +1,7 @@
 extends RefCounted
 ## Only incoming messages become bubbles. Reopening the phone shows
 ## a quiet read receipt even when the last reply is hours old.
+const DINNER_NAME:="ご飯の人"
 const RECEIPTS:={"read":"既読","check":"既読"}
 const STAMPS:={"thank":"未読"}
 const TEXT:={
@@ -15,8 +16,8 @@ const TEXT:={
 	"front":"もう少し前です",
 	"there":"そこです",
 	"dinner":"いつものとこで、ご飯どうですか？",
-	"yesterday":"この前はありがとうございました",
-	"offend":"何か気に障ることしましたか？",
+	"yesterday":"初めて会った気がしませんでした",
+	"offend":"また会えませんか？",
 	"thank":"今日は会えて嬉しかったです",
 	"week":"よかった！　また来週ね",
 	"still":"まだ、いますか？",
@@ -46,7 +47,7 @@ const PAGES:={
 	"meeting":[2.12,"see"],
 	"chair":[2.77,"front",1.51,"there"],
 	"dinner":[2.83,"dinner"],
-	"yesterday":[2.61,"yesterday"],
+	"yesterday":[2.76,"yesterday"],
 	"sorry":[2.65,"offend"],
 	"unread":[2.65,"thank"],
 	"week":[2.86,"week"],

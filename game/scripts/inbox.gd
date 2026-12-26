@@ -57,9 +57,10 @@ func thread(page:String)->String:
 	match page:
 		"week":return "友人"
 		"outfits","remember","met","knew":return "未登録"
-		"wear","suit","where","eta","meeting","chair":return "待ち合わせ"
+		"wear","suit","where","eta","meeting","chair":return "映画館の人"
 		"reply":return "ご飯の人・履歴"
-		"invite","work","dinner","unread":return "ご飯の人"
+		"invite","work","dinner","unread":return Mail.DINNER_NAME
+		"yesterday","sorry":return "ワンナイトの人"
 	return "受信"
 
 func notice(v,r):
@@ -84,7 +85,8 @@ func draw(v,r):
 		label(v,Mail.RECEIPTS[m.page],at,a,BRASS,29)
 		return
 	var name:=thread(m.page)
-	var ink:Color=COOL if name in ["未登録","待ち合わせ"] else BRASS
+	var ink:Color=COOL if name in ["未登録","映画館の人"] else BRASS
+	if name=="ワンナイトの人":ink=Color("d6b7d7")
 	if name=="友人":ink=Color("efb4ad")
 	# The cinema messages come from the seats on the left. The dinner
 	# thread returns to the right when she leaves the theatre.
@@ -138,13 +140,15 @@ func dawn(v,r):
 func table(v,r):
 	var t:float=r.age
 	var length:float=r.dinner_duration()
-	var a:=smoothstep(.0,.48,t)*(1.-smoothstep(length-.8,length,t))
+	var a:=smoothstep(.15,.39,t)*(1.-smoothstep(length-.8,length,t))
+	# Let the cinema go dark before the table appears.
+	if t<.39:v.draw_rect(v.FULL,Color(.016,.009,.013,smoothstep(0.,.18,t)))
 	var push:=smoothstep(.3,length+.36,t)
 	var scale:=1.+.177*push
 	var pivot:=Vector2(613,510)
 	v.draw_set_transform(pivot*(1.-scale),0.,Vector2.ONE*scale)
 	v.draw_texture_rect(dinner,v.FULL,false,Color(1,1,1,a))
-	var ping:=smoothstep(2.25,2.78,t)*(1.-smoothstep(.0,.47,r.thoughts.covered))
+	var ping:=smoothstep(r.Thoughts.LIT-.33,r.Thoughts.LIT+.20,t)*(1.-smoothstep(.0,.47,r.thoughts.covered))
 	if ping>0.:
 		v.splash(Vector2(616,498),Vector2(433,254),Color(.54,.62,.83,.22*a*ping))
 		var panel:=PackedVector2Array([Vector2(495,432),Vector2(601,409),Vector2(738,565),Vector2(602,599)])

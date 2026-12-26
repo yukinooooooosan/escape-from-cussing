@@ -58,7 +58,7 @@ func tick(run,dt: float):
 			p.volume_db=-75
 		return
 	var x: float=run.x
-	var cinema:=band(x,13005,13930,17230,17830)
+	var cinema:=band(x,13005,13930,run.DINNER_ENTRY,run.Lobby.START)
 	var bath:float=0
 	if run.action==run.Action.BATH:
 		bath=smoothstep(.17,1.35,run.bath_time)*(1-smoothstep(0,.76,run.out_time))

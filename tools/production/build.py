@@ -16,6 +16,7 @@ def build(root,out,links,version,trace=None):
     src=game/'scripts'
     def read(f):return (src/(f+'.gd')).read_text()
     d,m,j=map(read,['dialogue','messages','journey'])
+    dinner_name=ast.literal_eval(re.search(r'const DINNER_NAME\s*:=\s*("[^"]+")',m)[1])
     w,questions,hints=[literal(d,k) for k in ('WORDS','CHOICES','HINTS')]
     msg,stamps,receipts,pages=[literal(m,k) for k in ('TEXT','STAMPS','RECEIPTS','PAGES')]
     if not all(isinstance(v,str) for v in msg.values()):raise ValueError('受信専用の形式と一致しません。messages.gd の仕様を確認してください。')
@@ -76,14 +77,14 @@ def build(root,out,links,version,trace=None):
         hits=lines[l,k]
         if not hits:raise ValueError('条件が未登録です '+k)
         return min(h[3] for h in hits)
-    inbox=read('inbox')
+    inbox=read('inbox').replace('Mail.DINNER_NAME',json.dumps(dinner_name,ensure_ascii=False))
     reply=re.search(r'var reply:=smoothstep\(([0-9.]+),.*?smoothstep\([0-9.]+,([0-9.]+),t',inbox)
     last=float(re.search(r'WORDS.soonish,.*?smoothstep\(([0-9.]+),',inbox)[1])
     fade={'tomorrow':(float(reply[1]),float(reply[2])),'soonish':(last,ep)}
     talk=[]
     friends=re.search(r'const FRIEND:=(\[.*?\])',read('thoughts'),re.S)[1]
     roles={k:'友人' for k in ast.literal_eval(friends)}
-    for group,role in [('CALLER','通りの男'),('DATE','連れの男')]:
+    for group,role in [('CALLER','通りの男'),('DATE',dinner_name)]:
         ids=ast.literal_eval(re.search(r'const '+group+r':=(\[.*?\])',d,re.S)[1])
         roles.update(dict.fromkeys(ids,role))
     roles['echo']='背後の声'
