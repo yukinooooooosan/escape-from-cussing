@@ -2,8 +2,11 @@ extends RefCounted
 ## Reuse the three rooms from the scrolling stage at their original scale.
 const FONT=preload("res://ui/inscription.otf")
 const GLASS=Rect2(31,98,246,450)
-# Crown, contact at the waist, and the bottom of the shower frame are
-# separate mesh anchors. The man's elbows follow his shoulders partway.
+# She steps closer to the pane. Keep the head just larger than in the solo
+# shot and put the waist above the same band of steam (screens.gd, glass).
+const SHADOW_SCALE:=.79
+const WAIST:=Vector2(151,419)
+const SHADOW_ORIGIN:=Vector2(183,371)-WAIST*SHADOW_SCALE
 const PEOPLE:=[Rect2(0,32,571,940),Rect2(574,71,439,901),Rect2(1072,71,450,901)]
 const STALL=Rect2(663,180,186,367)
 
@@ -89,7 +92,10 @@ static func shadow(v,index:int,top:Vector2,hip:Vector2,alpha:float,blur:float,pr
 			var f:=j/18.
 			var grip:=smoothstep(.38,waist,f)
 			var center:=lerpf(top.x,hip.x,grip)
-			var y:=lerpf(top.y,hip.y,f/waist) if f<waist else lerpf(hip.y,GLASS.end.y,(f-waist)/(1.-waist))
+			var y:=lerpf(top.y,hip.y,f/waist) if f<waist else hip.y+148.*(f-waist)/(1.-waist)
+			# Nine overlapping layers darken the glass. Fade them together
+			# from the moving waist, well before the legs reach the frame.
+			var density:=1.-smoothstep(-12.,108.,y-hip.y)
 			var offset:=1.-smoothstep(waist,1.,f)
 			for k in 9:
 				var u:=k/8.-.5
@@ -100,7 +106,7 @@ static func shadow(v,index:int,top:Vector2,hip:Vector2,alpha:float,blur:float,pr
 					var fixed:=press*smoothstep(.23,.38,absf(u))*(1.-smoothstep(.37,.54,f))
 					value=lerpf(y,223.+338.*f,fixed)
 				pts.append(Vector2(x,value)+d*offset*(1.-.35*grip))
-				light.append(Color(0.,.007,.018,alpha*.112))
+				light.append(Color(0.,.007,.018,alpha*.112*density))
 		v.strip(v.art.silhouettes,pts,light,9,PEOPLE[index])
 
 static func grasp(v,hip:Vector2,side:float,amount:float):
@@ -109,7 +115,7 @@ static func grasp(v,hip:Vector2,side:float,amount:float):
 	# Offset, taper and soften the fingers in the same pane as the two bodies.
 	for i in 6:
 		var d:=Vector2.from_angle(i*2.4)*sqrt(i/5.)*1.65
-		v.draw_set_transform(palm+d,side*(.18+.045*side),Vector2(side,1.))
+		v.draw_set_transform(SHADOW_ORIGIN+(palm+d)*SHADOW_SCALE,side*(.18+.045*side),Vector2(side,1.)*SHADOW_SCALE)
 		var shade:=Color(.0,.002,.007,.205*amount)
 		v.draw_line(Vector2(13,-10),Vector2.ZERO,shade,16.,true)
 		v.draw_circle(Vector2.ZERO,10.,shade)
@@ -139,16 +145,18 @@ static func hotel(v):
 	var pulse:=(t-1.32)*TAU
 	var rear:=sin(pulse/1.34)
 	var front:=sin(pulse/1.56-.56)
-	var hip:=Vector2(151.+2.1*sin(t*1.45),419.+5.6*front+2.6*rear)
+	var hip:=WAIST+Vector2(2.1*sin(t*1.45),5.6*front+2.6*rear)
 	var back:=Vector2(166.+4.*cos(t*1.74),148.+8.5*rear+7.*approach)
 	var near:=Vector2(145.+2.7*sin(t*2.),221.+8.6*front+5.*press)
 	v.glow(Vector2(154,271),Vector2(433,558),Color(.62,.85,1.,.68))
+	v.draw_set_transform(SHADOW_ORIGIN,0.,Vector2.ONE*SHADOW_SCALE)
 	shadow(v,0,back,hip,.49+.29*approach,10.-4.*approach,press)
 	shadow(v,1,near,hip,1.04*(1.-turn),5.-3.6*press,press)
 	shadow(v,2,near,hip,1.04*turn,1.4,press)
 	v.glow(hip,Vector2(190,118),Color(.19,.31,.39,.26))
 	for side in [-1.,1.]:grasp(v,hip,side,approach)
 	v.draw_texture_rect_region(plate,GLASS,GLASS,Color(.86,1.,1.,.21))
+	v.glow(Vector2(212,419),Vector2(495,218),Color(.69,.87,.98,.17))
 	for j in 68:
 		var top:=fposmod(j*74.+t*(23.+fposmod(j*93.,57.)),393.)
 		var x:=44.+fposmod(j*137.83,457.)
