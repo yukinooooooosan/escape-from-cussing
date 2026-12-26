@@ -1,5 +1,9 @@
 # 制作を再開する人へ
 
+## R06　V12.2 と V12.3 の公開
+
+[公開版](https://yukinooooooosan.github.io/escape-from-cussing/?v=b85f07a-4a0bfd97b1c9) の書き出し元は `enhancement/game-over-scenes` の 3d92e90、配信は `gh-pages` の b85f07a。次回は `.private/production/R06/managed.json` を制作管理表と比較する。
+
 ## V12.3　ご飯の人とワンナイトの人
 
 開発版はローカルの 9de20c3。次の管理表比較には `.private/production/V12.3/managed.json` を使う。公開版は R05。食事とホテルの話者名は messages.gd の DINNER_NAME に揃える。初夜のサロンでは通知ごとに独白を予約し、ウィッグに振り向いた反応が割り込まないようにしている。
