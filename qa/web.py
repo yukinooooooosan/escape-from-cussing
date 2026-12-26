@@ -19,7 +19,7 @@ def check(a, url):
         if a.engine=='chromium':
             browser=p.chromium.launch(executable_path=shutil.which('chromium'),headless=not a.headed,
                 ignore_default_args=['--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--disable-background-timer-throttling'],
-                args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+                args=['--ignore-gpu-blocklist','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
         else:
             engine=getattr(p,a.engine)
             browser=engine.launch(headless=not a.headed,executable_path=engine.executable_path)
@@ -108,7 +108,9 @@ def check(a, url):
         title=snap('title')
         assert ImageStat.Stat(title).stddev[0]>10
         tap()
-        page.wait_for_timeout(3750)
+        page.wait_for_timeout(5250)
+        snap('reply')
+        tap()
         walk=wait_scene('walk',lambda im: direction(im)>5 and diff(im,expected('bye'))<8,timeout=75)
         assert diff(title,walk)>7,'Title input failed'
         press(True)

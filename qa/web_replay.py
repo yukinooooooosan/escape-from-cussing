@@ -97,7 +97,7 @@ def replay(a,server):
     if a.sustain: argv+=['--sustain']
     if a.poses:
         shift=round(14.35*a.fps)
-        trace={'input': [[4,True,'title'],[9,False,'go'],[shift+87,True,'stop'],[shift+101,False,'release']],
+        trace={'input': [[4,True,'title'],[9,False,'go'],[70,True,'phone'],[73,False,'read'],[shift+87,True,'stop'],[shift+101,False,'release']],
                'samples':{},'last':shift+119,'poses':True,'shift':shift}
     else:
         trace=json.loads(subprocess.check_output(argv,text=True).strip().splitlines()[-1])
@@ -110,7 +110,7 @@ def replay(a,server):
     with sync_playwright() as p:
         if a.engine=='chromium':
             browser=p.chromium.launch(executable_path=shutil.which('chromium'),headless=not a.headed,
-               args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+               args=['--ignore-gpu-blocklist','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
         else:
             engine=getattr(p,a.engine)
             browser=engine.launch(executable_path=engine.executable_path,headless=not a.headed)
@@ -146,7 +146,7 @@ def replay(a,server):
         print('finish',info,flush=True)
         if a.poses:
             poses=page.evaluate('window.poses')
-            assert info['done'] and len(poses)==39 and info['count']==4
+            assert info['done'] and len(poses)==39 and info['count']==len(trace['input'])
             for name, data in poses.items():
                 (a.out/(name+'.png')).write_bytes(base64.b64decode(data,validate=True))
             # Eight frames for the handoff document. The 39 originals remain

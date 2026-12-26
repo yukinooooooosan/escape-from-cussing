@@ -83,6 +83,17 @@ func toilet():
 	if run.action==Run.Action.STALL:
 		threshold_light()
 		waiting_feet()
+	elif run.handoff and vx>=13092 and vx<13600:
+		# The pair she wore on the bridge is still planted inside the
+		# cubicle. One heel rises a moment after she looks back.
+		var age:=run.glances.loafers
+		var a:=smoothstep(13092.,13141.,vx)*(.53+.46*smoothstep(.0,.29,age))
+		var step:float=stage.window(age,.06,.37,.61,.85)
+		glow(Vector2(13080,564),Vector2(215,61),Color(.57,.94,.78,.27*a))
+		for i in 2:
+			var heel:=Vector2(13052+i*48.,568+3*i)
+			ellipse(heel+Vector2(2,1),Vector2(23,4),Color(.012,.006,.009,.95*a))
+			sprite(stage.actor.parts.shoe_in,heel+Vector2(3,-3)*step*i,Vector2(43,24),Vector2(.45,.95),-.18*step*i,Color(.88,.97,.93,a))
 
 func threshold_light():
 	# A single silhouette crosses the light from the occupied stall.
@@ -548,7 +559,10 @@ func hotel():
 			var recoil:=maxf(.0,hold-empty)
 			var spring:=.119*sin(13.2*recoil)*exp(-3.2*recoil)
 			weight=tail*(.89-.83*smoothstep(empty+.02,empty+1.66,hold)+.79*smoothstep(back-1.13,back,hold)-spring)
-	if freed:painting(smoothstep(2.15,3.21,run.leaving_bath))
+	if freed:
+		painting(smoothstep(2.15,3.21,run.leaving_bath))
+		var warmth:float=stage.window(run.glances.picture,.02,.21,1.3,1.68)
+		glow(Vector2(19627,194),Vector2(251,236),Color(1.,.6,.23,.38*warmth))
 	sheets(weight)
 	if run.cause=="room":
 		warm*=1-run.lunge()

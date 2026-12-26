@@ -2,6 +2,25 @@ extends RefCounted
 ## The story clock owns each line. No timers or input handlers survive retry.
 const Run = preload("res://scripts/journey.gd")
 const WORDS := {
+	"red":"今、乗ってったよね。",
+	"red_again":"今度は、降りるとこも見せてよ。",
+	"recognise":"……前に会ったっけ。",
+	"avert":"目、そらすんだ。",
+	"wet":"……そこ、濡れるよ。",
+	"loafers":"あれ、私のじゃん。",
+	"portrait":"……そっちの方が、いい顔。",
+	"audience":"映画、終わってないよ。",
+	"audience_key":"……これ、私のでしょ。",
+	"expecting":"この人なら、すぐ返してくれるのに。",
+	"second_thought":"「……だめ？」",
+	"angle":"撮るなら、こっちからにして。",
+	"in_step":"……律儀に止まるんだ。",
+	"eleven_clock":"まだ、十一時？",
+	"eleven_again":"……ずっと、十一時。",
+	"window":"……そんなに似合ってる？",
+	"window_again":"……前より、増えてる。",
+	"red_home":"……赤、似合うね。",
+	"heels":"……私の靴の音だ。",
 	"pose_again":"……もう一枚だけ。",
 	"pose":"これ、さっきよりよく撮れてる。",
 	"suit_fit":"あれ、ちょっときついんだよね。",
@@ -167,11 +186,29 @@ const HINTS := {
 	"hands":["振り向いてしまった","もう、振り向かない。何も押さずに走り抜ける。"]
 }
 
+# Only audible dialogue has a speaker. The same sentence over the dark
+# belongs to the space behind her, not to the friend in the opening still.
+const FRIEND:=Run.Thoughts.FRIEND
+const CALLER:=["hello","what","oh"]
+const DATE:=["long_time","glad","always_say","outfit","cheap","second_thought","lost_item","vacant","seen_here","hurry"]
+static func speaker(id:String)->String:
+	if id in FRIEND:return "友人"
+	if id in CALLER:return "通りの男"
+	if id in DATE:return "連れの男"
+	if id=="echo":return "背後の声"
+	if id!="" and WORDS[id].begins_with("「"):return "私"
+	return ""
+
 static func guide(r:Run)->String:
 	if r.mode!=Run.Mode.WALK: return ""
 	match r.action:
+		Run.Action.STOOL:
+			if not r.thoughts.again and not r.thoughts.checked and r.age+Run.Thoughts.OPENING>=Run.Thoughts.READ_AT:
+				return "タップでスマホを見る"
+		Run.Action.DINNER:
+			if not r.thoughts.hidden and r.age>=Run.Thoughts.LIT:return "タップで画面を消す"
 		Run.Action.RIDE:
-			if r.glance_age<0. and r.age>=.33 and r.age<6.31:return "タップで窓を見る"
+			if r.glance_age<0. and r.age>=.33 and r.age<5.52:return "タップで窓を見る"
 		Run.Action.SEAT:
 			if r.age<1.95 and r.out_time<0 and r.seat_release<0:return "指を離して席を立つ"
 		Run.Action.BYE:
@@ -179,6 +216,10 @@ static func guide(r:Run)->String:
 				return "長押しで立ち止まり、振り向く"
 			if r.out_time<0: return "離すと、また歩き出す"
 		Run.Action.FREE:
+			if r.lobby.choice>=.63 and r.lobby.choice<Run.Lobby.LEAVE and not r.lobby.consent:
+				return "タップでうなずく"
+			var sight:=r.glances.prompt(r)
+			if sight!="":return sight
 			if r.mirror.waiting():return r.mirror.prompt(r)
 			for rule in r.slots.park.values():
 				var tip:String=rule.prompt(r)

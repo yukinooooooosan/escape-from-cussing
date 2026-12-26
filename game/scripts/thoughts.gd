@@ -4,6 +4,7 @@ extends RefCounted
 const PAIR_START:=8365.
 const PAIR_END:=8715.
 const PLATFORM:=23030.
+const FRIEND:=["bye","reply_yet","send_again","meal","decline","cute","always","textme","eleven","what_is","dream","drink"]
 const OPENING:=14.35
 const REPRISE:=8.95
 const COUNTER:=[
@@ -15,7 +16,17 @@ const REPEAT_COUNTER:=[
 	[1.79,"yet",1.23],[3.14,"what_is",1.14],[4.38,"nothing",1.26],
 	[5.82,"leaving",1.49],[7.43,"bye",1.59],[9.13,"already",2.21]
 ]
-const FRIEND:=["bye","reply_yet","send_again","meal","decline","cute","always","textme","eleven","what_is"]
+const READ_AT:=3.38
+const READ_WAIT:=4.49
+const LIT:=2.58
+const PHONE_OFF:=3.32
+var checked:=false
+var hidden:=false
+var covered:=-1.
+var table_wait:=0.
+var pending:=""
+var pending_life:=0.
+var until:=0.
 var glance:=-1.
 var question:=""
 var since:=0.
@@ -29,6 +40,37 @@ var last_exit:=-1.
 var last_take
 var counter_index:=0
 var platform_wave:=-1.
+
+# Only these two stills can wait for a tap. The still breathes while the
+# dialogue clock rests. The next line still gets its entire reading time.
+func rest(r,pushed:bool)->bool:
+	if r.action==r.Action.STOOL and not again and not checked:
+		var time:float=r.age+OPENING
+		if pushed and time>=READ_AT-.22:
+			checked=true
+			r.phone.show("read",true)
+			r.cue("cloth",r.x+221,-6)
+		elif time>=READ_WAIT:
+			r.speech_time=minf(.86,r.speech_time)
+			return true
+	elif r.action==r.Action.DINNER and not hidden:
+		if pushed and r.age>=LIT-.20:
+			hidden=true
+			covered=0.
+			r.cue("cloth",r.x,-5)
+		elif r.age>=PHONE_OFF:
+			return true
+	return false
+
+func react(r,id:String,seconds:float,edge:float):
+	# Let the line that prompted the look finish first. Discard a late
+	# comment at a cut, never let it play in the next location.
+	if r.speech=="":
+		r.say(id,seconds)
+	else:
+		pending=id
+		pending_life=seconds
+		until=edge
 
 func next_night(r):
 	again=true
@@ -48,8 +90,7 @@ func restore(old,checkpoint:float):
 func counter(r):
 	var scene:=REPEAT_COUNTER if again else COUNTER
 	var time:float=r.age+(REPRISE if again else OPENING)
-	if time>=(.91 if again else 2.69) and r.once("read"):
-		r.phone.show("check" if again else "read",true)
+	if again and time>=.91 and r.once("read"):r.phone.show("check",true)
 	if counter_index<scene.size() and time>=scene[counter_index][0]:
 		var beat:Array=scene[counter_index]
 		r.say(beat[1],beat[2])
@@ -67,6 +108,17 @@ func settle(turned:bool):
 
 func tick(r,dt:float,use:bool):
 	since+=dt
+	if covered>=0.:covered+=dt
+	if pending!="":
+		if r.action!=r.Action.FREE or r.x>=until:pending=""
+		elif r.speech=="":
+			r.say(pending,pending_life)
+			pending=""
+	if r.action==r.Action.DINNER and r.age>=PHONE_OFF and not hidden:
+		table_wait+=dt
+		if table_wait>1.8 and r.once("table_look"):r.say("expecting",2.27)
+	if r.action==r.Action.RIDE and r.glance_age>=.56 and r.age>=3.32 and r.age<6.49 and r.once("passengers"):
+		r.say("window_again" if again else "window",1.92)
 	if platform_wave>=0:platform_wave+=dt
 	if fade>0.:
 		fade=maxf(0.,fade-dt)
@@ -107,12 +159,12 @@ func tick(r,dt:float,use:bool):
 		if r.gaze_side:
 			settle(true)
 			if again:platform_wave=0.
-			if again:r.say("polite",1.63)
+			r.say("polite" if again else "in_step",1.73)
 		elif not r.sees_commuter():
 			settle(false)
 			r.say("go",1.93)
 	if question=="doubt" and answer==0:
-		if use and r.motion.look>.88:
+		if use and r.Glances.turning(r):
 			settle(true)
 			r.phone.show("met",true)
 		elif r.x>=30505:
@@ -129,10 +181,10 @@ func walk(r,old:float):
 		if r.cross_at(old,2344):r.say("shorter" if again else "short",2.18)
 	elif r.x<r.TREE:
 		if r.cross_at(old,3940):r.phone.show("reply",true)
-		if r.cross_at(old,4678) and r.speech=="":r.say("handy",1.63)
+		if r.cross_at(old,4200) and r.speech=="":r.say("handy",1.60)
 		if r.cross_at(old,4930):r.phone.show("work")
-		if again and r.cross_at(old,4980):r.say("same",1.94)
-		if r.cross_at(old,5380):r.say("kind" if again else "want",2.55)
+		if again and r.cross_at(old,5000):react(r,"same",1.78,5290.)
+		if r.cross_at(old,5420):r.say("kind" if again else "want",2.55)
 	elif r.x<12000:
 		if r.cross_at(old,6070):r.phone.show("wear")
 		if r.cross_at(old,6350):r.say("sailor",2.71)
@@ -145,7 +197,7 @@ func walk(r,old:float):
 	elif r.x<r.SEAT:
 		if r.cross_at(old,13160):r.say("shoes" if again else "tight",1.98)
 		if r.cross_at(old,13410):r.phone.show("eta")
-		if r.cross_at(old,13590):r.say("easier",2.10)
+		if r.cross_at(old,13590):react(r,"easier",1.98,13895.)
 		if again and r.cross_at(old,14020):r.say("seen",2.03)
 		if r.cross_at(old,14456):r.say("after" if again else "age",2.41)
 		if r.cross_at(old,14538):r.phone.show("meeting")
@@ -154,36 +206,36 @@ func walk(r,old:float):
 	elif r.x<r.BATH:
 		if r.left_seat<0 and r.checkpoint<17600:return
 		if r.cross_at(old,16385):r.phone.show("dinner")
-		if r.cross_at(old,16610):r.say("hungry",2.26)
+		if r.cross_at(old,16610):react(r,"hungry",2.26,16756.)
 		if r.cross_at(old,17102):r.say("long_time",1.67)
 	elif r.x<22560:
-		if r.cross_at(old,20075):r.say("back" if again else "belong",2.29)
-		if r.cross_at(old,20790) and not again:r.say("pretty",2.85)
-		if r.cross_at(old,20960) and again:r.say("pose_again",1.71)
+		if r.cross_at(old,20075):react(r,"back" if again else "belong",2.29,20210.)
+		if r.cross_at(old,20790) and not again:react(r,"pretty",2.53,21168.)
+		if r.cross_at(old,20960) and again:react(r,"pose_again",1.71,21177.)
 
 		if r.mirror.laps==0:
 			if r.cross_at(old,21310) and not again:r.phone.show("yesterday")
-			if r.cross_at(old,21455):r.say("twin" if again else "forgotten",1.98)
+			if r.cross_at(old,21455):react(r,"twin" if again else "forgotten",1.98,21764.)
 			if r.cross_at(old,21838) and not again:
 				r.phone.show("sorry")
-				r.say("annoyed",1.48)
+				react(r,"annoyed",1.48,22092.)
 	elif r.x<r.BOARD:
-		if r.cross_at(old,22598):r.say("found" if again else "test",2.41)
-		if r.cross_at(old,23935):r.say("last_train" if again else "feet",2.13)
+		if r.cross_at(old,22598):react(r,"found" if again else "test",2.41,22800.)
+		if r.cross_at(old,23878):r.say("last_train" if again else "feet",1.88)
 		if r.cross_at(old,24103):r.phone.show("check",true)
-		if r.cross_at(old,24383):r.say("forget",1.18)
+		if r.cross_at(old,24212):r.say("forget",1.18)
 	elif r.x<r.ALIGHT:
 		if r.cross_at(old,25886):
 			r.phone.show("check",true)
 			r.say("persistent" if again else "answer",2.0)
-		if r.cross_at(old,26684):r.say("later" if again else "busy",2.48)
+		if r.cross_at(old,26684) and r.speech not in ["window","window_again"] and not (r.glance_age>=0. and not r.triggered.has("passengers")):
+			r.say("later" if again else "busy",2.16)
 		if r.cross_at(old,26700):r.phone.show("unread")
 	elif r.x>=r.HOME:
 		if r.cross_at(old,28155):r.phone.show("week")
 		if r.cross_at(old,28223):r.say("cute_today",2.48)
-		if r.cross_at(old,28695):r.phone.show("outfits")
-		if r.cross_at(old,29620):r.say("who",1.48)
-		if r.cross_at(old,29765):r.phone.show("remember",true)
+		if r.cross_at(old,29620):react(r,"who",1.48,29980.)
+		if r.cross_at(old,29790):r.phone.show("remember",true)
 		if r.cross_at(old,30235):ask("doubt")
 		if r.cross_at(old,30802):r.phone.show("crowd",true)
 		if r.cross_at(old,r.DARK):r.phone.page=""

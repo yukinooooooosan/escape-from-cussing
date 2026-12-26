@@ -36,6 +36,7 @@ func advance(r,b,dt:float):
 			# several strides beyond the start of the encounter by now.
 			r.shade_rest=r.shade_x
 			r.cue("cloth",r.shade_x)
+			r.thoughts.react(r,"avert",1.79,10590.)
 		elif gap<66: r.lose("gaze")
 	else:
 		var s:float=b.t-b.stop

@@ -28,7 +28,8 @@ func walk(rate:int,pause:float):
 		if pause>0 and r.x>=pause and not marked:
 			hold=rate
 			marked=true
-		var down:=hold>0 or (pause==0 and r.action==R.Action.BAR_EXIT)
+		var door:=r.x>=R.Glances.HANDLE+47 and not r.glances.unlatched
+		var down:=door or hold>0 or (pause==0 and r.action==R.Action.BAR_EXIT)
 		hold-=1
 		var old:=r.x
 		r.tick(1./rate,down)
@@ -58,7 +59,7 @@ func walk(rate:int,pause:float):
 			if a.acting.rail>.0:
 				stretch=maxf(stretch,a.far.elbow.distance_to(a.swing_tip)/106.)
 		if r.hawk_age>=0:break
-	verify(cues.get("close")==1 and cues.get("bell")==1,"one door")
+	verify(cues.get("close")==1 and cues.get("bell")==1 and cues.get("latch")==1,"one door")
 	verify(steps.size()==8 and planted>0,"eight treads")
 	verify(lines==["waste","wrong","short","hello"],"missed cue "+str(lines))
 	if pause>2900:print(rate," Hz, seconds to call ",r.clock," | ",cues)

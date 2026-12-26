@@ -62,7 +62,10 @@ func test():
 	verify(g.down and r.mode==Run.Mode.TITLE,"two fingers")
 	touch(1,false)
 	verify(r.mode==Run.Mode.WALK and not g.down,"start on last release")
-	advance(301)
+	advance(229)
+	touch(1,true)
+	touch(1,false)
+	advance(72)
 	verify(r.phone.page=="read","opening message")
 	var stamp:=r.phone.elapsed
 	g.interrupt()

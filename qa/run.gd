@@ -64,7 +64,7 @@ func play(omit:String,watch:float,rate:int,delay:float,divert:bool,recover:=fals
 	if omit=="":
 		require(total>180 and total<300,"pacing")
 		require(steps==4,"dress count "+str(steps))
-		require(sequence==["STOOL","BYE","BAR_EXIT","ENTRY","STALL","SEAT","DINNER","BATH","VANITY","BOARD","ARRIVE","CHASE"],"visits "+str(sequence))
+		require(sequence==["STOOL","BYE","BAR_EXIT","ENTRY","STALL","SEAT","DINNER","BATH","VANITY","BOARD","RIDE","ARRIVE","CHASE"],"visits "+str(sequence))
 	print("scenario=%s rate=%d film=%.2f response=%.2f t=%.2f presses=%d checkpoint=%d end=%s" % [omit,rate,watch,delay,total,changes,r.checkpoint,Run.Mode.keys()[r.mode]])
 
 func _init():

@@ -129,6 +129,8 @@ func refresh() -> void:
 		center+=call*(52+focus*(68+maxf(0,vx-run.caller()-518)))
 	if vx>21700 and vx<22650:
 		center+=88*window(vx,21730,22015,22380,22648)*focus
+	if vx>24250 and vx<Run.BOARD:
+		center+=85*window(vx,24250,24431,24550,Run.BOARD)*focus
 	if run.action==Run.Action.CHASE and run.age>=3.36:center=A.Flight.foot(run.age).x+96*focus
 	var approach:=window(vx,11002,Run.ENTRY_X,11750,12000)
 	center+=131*approach
@@ -680,7 +682,9 @@ func swing(x:float):
 		var bob:=Vector2(center-26*sin(theta),225+244*cos(theta*.62)+105*absf(theta))
 		var width:=46.0+42.0*absf(theta)
 		glow(Vector2(bob.x,519+95*rush),Vector2(212+111*rush,94+31*rush),Color(.042,.012,.017,.77*rush),"pool")
-		if i==0:swing_reflection(bob,width,t)
+		if i==0:
+			var echo:=run.glances.pool
+			swing_reflection(bob,width+19.*window(echo,.0,.36,1.43,1.84),echo if echo>=0. else t)
 		for j in [-1,1]:
 			var a := Vector2(center+45*j,226)
 			var end:=bob+Vector2(width*j,3*sin(theta)*j)

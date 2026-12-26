@@ -46,6 +46,7 @@ func _draw():
 			if run.action==Run.Action.DINNER:inbox.table(self,run)
 			if run.lobby.fade()>0.:draw_rect(FULL,Color(.034,.011,.021,run.lobby.fade()))
 			if run.phone.page!="":inbox.draw(self,run)
+			inbox.notice(self,run)
 			captions()
 		Run.Mode.DREAM:
 			counter()
@@ -137,29 +138,83 @@ func prompt(label:String,x:float,y:float,amount:float):
 		draw_set_transform(Vector2.ZERO)
 	line("離す" if hand else label,x,y,32,Color(PAPER,a),true)
 
+# Reserve the foot of the frame for a thought or an instruction. Voices
+# have a separate, smaller name line. The world anchor only moves within
+# the action shot, so the stills never inherit an old camera position.
+func voice_center(who:String)->Vector2:
+	var id:=run.speech
+	if id=="echo":return Vector2(298,181)
+	if run.action==Run.Action.STOOL or run.mode==Run.Mode.DREAM:
+		return Vector2(312 if who=="友人" else 860,558 if id=="reply_yet" else 624)
+	if run.action==Run.Action.DINNER:
+		if who=="連れの男":return Vector2(906,136)
+		return Vector2(310,604)
+	if id=="long_time":return Vector2(968,133)
+	var anchor:float=run.x
+	match who:
+		"友人":anchor=-49.
+		"通りの男":anchor=run.caller()
+		"連れの男":anchor=run.lobby.man
+	var x:float=stage.to_global(Vector2(anchor,0.)).x
+	if who=="連れの男":x+=112.
+	if who=="私" and run.in_bar():x+=54.
+	return Vector2(x,122)
+
+func voice(text:String,who:String,opacity:float):
+	var sz:=35
+	var width:=DISPLAY.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x
+	var half:=width*.5
+	var center:=voice_center(who)
+	var x:=clampf(center.x,half+54.,1226.-half)
+	var y:=center.y
+	var left:=x-half+16.
+	var ink:=Color("efb4ad") if who=="私" else Color("f7c795")
+	if who in ["通りの男","連れの男"]:ink=Color("d7cfaa")
+	if who=="背後の声":ink=Color("c1c2cf")
+	var a:=opacity
+	splash(Vector2(x,y-24),Vector2(width*1.68+310.,195.),Color(.012,.008,.017,.98*a))
+	splash(Vector2(x,y-14),Vector2(width*1.42+144.,98.),Color(.015,.008,.012,.8*a))
+	var name_width:=DISPLAY.get_string_size(who,HORIZONTAL_ALIGNMENT_LEFT,-1,27).x
+	var mark:=Vector2(left,y-46.)
+	splash(mark+Vector2(name_width*.46,-10),Vector2(name_width*2.4+71.,92.),Color(.016,.008,.016,.85*a))
+	draw_string_outline(DISPLAY,mark,who,HORIZONTAL_ALIGNMENT_LEFT,-1,27,4,Color(.04,.018,.023,.91*a))
+	draw_string(DISPLAY,mark,who,HORIZONTAL_ALIGNMENT_LEFT,-1,27,Color(ink,a))
+	var tick:=mark+Vector2(name_width+12,-9)
+	draw_line(tick,tick+Vector2(minf(104.,maxf(22.,width-name_width-58.)),0),Color(ink,.64*a),1.45,true)
+	line(text,x,y,sz,Color(PAPER,a),true)
+
 func captions():
 	var guide:=Text.guide(run)
 	if run.action==Run.Action.RIDE and guide!="":
-		var a:=smoothstep(.33,.68,run.age)*(1.-smoothstep(5.86,6.31,run.age))
-		splash(Vector2(972,465),Vector2(594,136),Color(.012,.02,.034,.90*a))
-		prompt(guide,972,477,a)
+		var a:=smoothstep(.33,.68,run.age)*(1.-smoothstep(5.06,5.52,run.age))
+		splash(Vector2(966,402),Vector2(594,136),Color(.012,.02,.034,.90*a))
+		prompt(guide,966,414,a)
 		guide=""
 	var text:=Text.line(run)
 	var pair:=run.mode==Run.Mode.WALK and run.thoughts.question!="" and guide=="" and not waiting
 	if pair:alternatives()
 	if text!="":
-		var y:=82 if pair or guide!="" or run.speech in ["hello","what","oh","together","nearby","go","echo","bye","wave","follower","water"] else 675
 		var a:=smoothstep(0,.115,run.speech_time)*smoothstep(0,.21,run.speech_life-run.speech_time)
 		if run.action==Run.Action.STOOL and not run.thoughts.again:a*=smoothstep(.14,.49,run.mode_time)
-		var x:=640.0
-		if run.speech in ["hello","what","oh","echo","textme"]: x=420.0
-		if run.in_bar() and run.mode==Run.Mode.WALK and run.speech not in ["today","cute","always","wave","textme"]:
-			y=667
-			x=497. if run.speech in Run.Thoughts.FRIEND else 768.
-		if run.in_bar() and run.speech in ["today","cute","always","wave","textme"]:y=82
-		splash(Vector2(x,y-12),Vector2(1340,152),Color(.024,.009,.016,a*.92))
-		var hue:=Color("f1c3aa") if run.speech in Run.Thoughts.FRIEND or run.speech in ["outfit","cheap","lost_item","vacant","seen_here","hurry","glad","long_time","always_say","echo","dream","drink"] else PAPER
-		line(text,x,y,35,Color(hue,a),text.begins_with("「"))
+		var who:=Text.speaker(run.speech)
+		if who!="":voice(text,who,a)
+		else:
+			var y:=671.
+			var x:=640.
+			# Keep one position for the entire line, even as a choice
+			# fades or the finger leaves the glass.
+			if run.speech in ["public","which_face","still_here","together","staring","nearby","test","found","polite","in_step","go","follower","coming","wet","heels","expecting","red_home"]:
+				y=93.
+			if run.speech=="heels":
+				y=139.
+				x=328.
+			if run.speech=="red_home":y=671.
+			if run.speech=="expecting":x=450.
+			if run.speech=="wet":x=888.
+			if run.speech in ["makeup","sent","cute_today"]:y=568.
+			if y>630 and guide!="" and run.speech not in ["busy","answer"]:y=565.
+			splash(Vector2(x,y-15),Vector2(1360,156),Color(.016,.011,.019,.95*a))
+			line(text,x,y,36,Color(PAPER,a))
 	if guide!="":
 		splash(Vector2(640,666),Vector2(1440,150),Color(.018,.008,.016,.94))
 		prompt(guide,640,678,1)

@@ -11,7 +11,7 @@ func test():
 	if not args.has("--inside"):
 		r.begin(1480)
 		for n in 676:
-			tick(false)
+			tick(Controls.hold(r))
 			if n%4==0:await snap("door_%04d"%n)
 	if not args.has("--door"):
 		for start in [Run.BATH-70,Run.STALL-138]:

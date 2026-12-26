@@ -326,6 +326,16 @@ func homeward(r:Run):
 	chin=facing*(.072*tired+.071*late-.179*glance-.121*shadow)+.019*carriage
 	slow_air=tired*.67
 	wince=.43*shadow_near+.35*glance
+	# Her eyes go to the clock first. After the last notification the
+	# chin follows the phone while the other shoulder still faces home.
+	if r.x>=Run.Glances.CLOCK_OPEN and r.x<Run.BOARD:
+		chin+=.21*r.motion.look
+		eyes-=.46*r.motion.look
+	if r.glances.envelope>=0. and r.x<29530:
+		var read:=smoothstep(0.,.36,r.glances.envelope)*(1.-smoothstep(.74,2.42,r.glances.opened))
+		chin+=.17*read
+		shoulder_sag+=.23*read
+		eyes+=.4*read
 	if snatch>=0.:
 		# A late reach into the gap, then a look at the empty palm.
 		var slip:=envelope(snatch,.025,.176,.201,.43)

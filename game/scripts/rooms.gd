@@ -107,6 +107,9 @@ func bar():
 		var warm:=smoothstep(.0,.32,returned)*(1-smoothstep(1.67,2.82,returned))
 		glow(Vector2(x+22,319),Vector2(128,147),Color(1,.64,.22,.146*warm))
 	if stage.on_screen(1813):
+		if not run.glances.unlatched and run.x>1450:
+			var light:=smoothstep(1450.,1584.,run.x)*(.57+.17*sin(now*4.1))
+			glow(run.knob(),Vector2(112,108),Color(1.,.66,.27,light))
 		# The latch swings into the hallway. Its fluorescent tube casts
 		# a slice of reflected light across the carpet.
 		var open:float=run.bar_open()
@@ -137,13 +140,29 @@ func street():
 			var wave:=sin(i*4.15+now*2.52+x)
 			glow(Vector2(x+wave*13,571+23*i),Vector2(140+52*wave,6+2*i),light)
 	if stage.on_screen(2760,428): invitation()
-	for n in [[3819,241],[4500,287],[5315,258]]:
+	for n in [[3819,241],[Run.Glances.COAT,287],[5315,258]]:
 		var x:float=n[0]
 		if not stage.on_screen(x): continue
 		var h:float=n[1]
-		var woman:=x==4500
+		var woman:=x==Run.Glances.COAT
 		var c:=Color("827a86") if x<4730 else Color("4f525a")
 		if x==3819: c=Color("494961")
+		if woman:
+			# Both women breathe at exactly the same time, even their
+			# reflections. Only the one behind her survives a look.
+			var strength:=smoothstep(3930.,4510.,vx)
+			var gone:=smoothstep(.08,.82,run.glances.coat)
+			c=Color("c69894").lerp(Color("ffe5ce"),gone)
+			glow(Vector2(x,376),Vector2(197,362),Color(.98,.24,.25,strength*(.23+.25*gone)))
+			red_reflection(x,1.)
+			if strength>0. and gone<1.:
+				var twin:=Run.Glances.TWIN
+				var alpha:=strength*(1.-gone)
+				var height:=h+1.46*sin(now*2.13+x)
+				red_reflection(twin,alpha)
+				glow(Vector2(twin,557),Vector2(129,19),Color(.04,.01,.02,.84*alpha))
+				glow(Vector2(twin,405),Vector2(236,366),Color(.89,.17,.23,.24*alpha))
+				sprite(people.red,Vector2(twin,555),Vector2(.33*h,height),Vector2(.5,1),.01*sin(now+x),Color(c,alpha))
 		glow(Vector2(x,555),Vector2(135,14),Color(.03,.018,.034,.94))
 		sprite(people.red if woman else people.hawk2,Vector2(x,555),Vector2(.33*h,h+1.46*sin(now*2.13+x)),Vector2(.5,1),.01*sin(now+x),c)
 		if woman:
@@ -155,6 +174,13 @@ func street():
 			sprite(props.taxi1,Vector2(x,568),Vector2(413,154),Vector2(.5,1),0,Color(.69,.61,.62,a))
 			glow(Vector2(x+232,499),Vector2(210,87),Color(.98,.91,.42,.65*a))
 			glow(Vector2(x-210,578),Vector2(175,47),Color(.95,.09,.14,.42*a))
+
+func red_reflection(x:float,a:float):
+	# Broken strips of neon on the wet pavement, washed out by the taxi.
+	for i in 12:
+		var wave:=sin(i*2.84+now*2.6)
+		var shine:=a*(1.-i/12.)
+		glow(Vector2(x+8.*wave,563+9*i),Vector2(74+22*wave,9),Color(.94,.13,.18,.52*shine))
 
 # Feet in each drawing. The anchor of a bow is at his shoes,
 # far behind the axis of the shoulders.
@@ -305,20 +331,27 @@ func salon():
 			var p:=Vector2(20633+81*(1 if i%2 else -1),241+floori(i/2.0)*47)
 			glow(p,Vector2(87,119),Color(1,.76,.46,.38*power*intensity))
 		lockers()
-		var sign:=Vector2(20741,181)
-		draw_set_transform(sign,-.055)
-		draw_rect(Rect2(-60,-21,120,45),Color("100c0bd9"))
-		draw_rect(Rect2(-59,-23,118,42),Color("c1a485"))
-		draw_rect(Rect2(-55,-19,110,34),Color("66362f"),false,1.1)
-		draw_string(LETTERS,Vector2(-54,7),"撮影中" if run.saw_face else "撮影禁止",HORIZONTAL_ALIGNMENT_CENTER,108,22,Color("652e2b"))
-		draw_set_transform(Vector2.ZERO)
-	if stage.plates.has(17):looping_room()
+		if stage.plates.has(17):looping_room()
+	if stage.on_screen(21130,86) and run.mirror.laps==0:
+		salon_sign(21130.)
 	if stage.on_screen(21890,718):
 		if stage.plates.has(17):
 			if stage.on_screen(21542):broadcast(stage.plates[17])
 			if stage.on_screen(21771):wigs(stage.plates[17])
 		var bulb:=Vector2(22153,201)
 		glow(bulb,Vector2(345,403),Color(.95,.31,.36,.24*power))
+
+func salon_sign(where:float):
+	var sign:=Vector2(where,181)
+	draw_set_transform(sign,-.055)
+	draw_rect(Rect2(-60,-21,120,45),Color("100c0bd9"))
+	draw_rect(Rect2(-59,-23,118,42),Color("c1a485"))
+	draw_rect(Rect2(-55,-19,110,34),Color("66362f"),false,1.1)
+	draw_string(LETTERS,Vector2(-54,7),"撮影中" if run.saw_face else "撮影禁止",HORIZONTAL_ALIGNMENT_CENTER,108,22,Color("652e2b"))
+	draw_set_transform(Vector2.ZERO)
+	if run.saw_face:
+		glow(sign,Vector2(179,81),Color(.98,.13,.1,.26+.13*sin(now*4.)))
+		draw_circle(sign+Vector2(-45,1),4.,Color("931821"))
 
 func looping_room():
 	var m:=run.mirror
@@ -450,6 +483,11 @@ func rail():
 	for x in [24398,28180]:
 		if not stage.on_screen(x,56): continue
 		var p:=Vector2(x,196)
+		var rewind:=0.
+		if x==Run.Glances.CLOCK:
+			rewind=smoothstep(.02,.61,run.glances.clock)
+			var pulse:float=stage.window(vx,24140.,24419.,24620.,24830.)*(.69+.29*sin(now*5.1))
+			glow(p,Vector2(231,231),Color(1.,.75,.38,.4*pulse))
 		draw_line(p-Vector2(0,149),p,Color("353942"),7)
 		draw_circle(p,37,Color("252933"))
 		# Reverse the platform clock in whole-second ticks.
@@ -463,6 +501,10 @@ func rail():
 		var time:=floorf(now)+smoothstep(.85,.995,fposmod(now,1))
 		for k in 3:
 			var angle:float=[-.527,3.96-.16*time*float(late),4.51-TAU*time/60][k]
+			if k==1:angle*=1.-rewind
+			if k==2 and rewind>0.:
+				var stamp:=floorf(now-run.glances.clock)
+				angle=(1.-rewind)*fposmod(4.51-TAU*stamp/60.,TAU)-TAU*rewind
 			var needle:Vector2=Vector2.from_angle(angle-PI/2)*[18.0,26.0,32.0][k]
 			draw_line(p,p+needle,Color("91371d") if k==2 else Color("3c2a1d"),3.25-k*.93,true)
 		draw_circle(p,3.1,Color("3d281b"))
@@ -483,6 +525,15 @@ func rail():
 			draw_set_transform(Vector2.ZERO)
 
 func laundry():
+	# She is only visible through the shop glass. The teal cast and
+	# the bars in front of her tie her to the stopped machines.
+	var sight:float=stage.window(run.glances.reflection,.0,.28,1.31,1.93)
+	if sight>0.:
+		var feet:=Vector2(29355.,528)
+		sprite(people.red,feet,Vector2(87,262),Vector2(.5,1),0.,Color(1.04,.92,.98,.72*sight))
+		draw_rect(Rect2(29373,262,6,265),Color(.08,.15,.16,.83*sight))
+		draw_rect(Rect2(29305,358,99,8),Color(.37,.61,.57,.33*sight))
+		glow(feet,Vector2(166,33),Color(.14,.05,.11,.8*sight))
 	# The drums coast to a halt in sequence. Keep handles and mullions still.
 	for i in 4:
 		var pos:=Vector2(28940.+[407.,455.,501.,548.][i]*1320./1280.,422.)

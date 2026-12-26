@@ -90,7 +90,7 @@ func handles(salon:bool):
 	r.begin(Run.VANITY-110 if salon else 1410)
 	var count:=0
 	for n in 275:
-		r.tick(DT,false)
+		r.tick(DT,not salon and r.glances.waiting>.15 and not r.glances.unlatched)
 		a.act(r)
 		var active:=r.age>=1.2 and r.age<=1.96 and r.action==Run.Action.VANITY if salon else r.x>=1674 and r.x<=1730
 		if not active:continue
@@ -103,6 +103,7 @@ func handles(salon:bool):
 		grip=maxf(error,grip)
 		count+=1
 	verify(count>=20,"short hold")
+	if not salon:verify(r.x>Run.SILL,"bar door released")
 	held+=count
 
 func _initialize():

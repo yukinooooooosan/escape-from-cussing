@@ -9,6 +9,7 @@ const RECEIVED=Color("1e1a22")
 const SENT=Color("502932")
 const PAPER=Color("f5e8d5")
 const BRASS=Color("e5bda1")
+const COOL=Color("bdd3cd")
 var dark:=StyleBoxFlat.new()
 
 func _init():
@@ -31,53 +32,90 @@ func label(v,text:String,p:Vector2,a:float,col:Color,sz:=25):
 	v.draw_string_outline(BOLD,p,text,HORIZONTAL_ALIGNMENT_LEFT,-1,sz,5,Color(.042,.024,.02,.96*a))
 	v.draw_string(BOLD,p,text,HORIZONTAL_ALIGNMENT_LEFT,-1,sz,Color(col,a))
 
-# The tail and the first few pixels of travel both lead back offscreen.
-# Use the same outline as the box so the tail survives downscaling.
-func incoming(v,rect:Rect2,opacity:float):
+# Keep the phone separate from the speaker. The whole thread slides
+# from one edge, including its little envelope and its inward margin.
+func incoming(v,rect:Rect2,opacity:float,right:bool,ink:Color):
 	box(v,dark,rect,RECEIVED,opacity)
-	var edge:=rect.position+Vector2(0,18)
-	var tail:=PackedVector2Array([edge+Vector2(2,-4),edge+Vector2(-32,-10),
-		edge+Vector2(-15,9),edge+Vector2(2,20)])
+	var side:=1. if right else -1.
+	var edge:=Vector2(rect.end.x if right else rect.position.x,rect.position.y+16)
+	var tail:=PackedVector2Array([edge+Vector2(-2*side,-4),edge+Vector2(26*side,-10),
+		edge+Vector2(13*side,8),edge+Vector2(-2*side,19)])
 	v.draw_colored_polygon(tail,Color(RECEIVED,.98*opacity))
-	v.draw_polyline(tail,Color(BRASS,.68*opacity),1.8,true)
+	v.draw_polyline(tail,Color(ink,.73*opacity),1.9,true)
+
+func sender(v,p:Vector2,id:String,ink:Color,opacity:float,right:bool):
+	var width:=BOLD.get_string_size(id,HORIZONTAL_ALIGNMENT_LEFT,-1,26).x
+	var at:=p+Vector2(-width-40 if right else 0,0)
+	label(v,id,at+Vector2(40,0),opacity,ink,26)
+	var origin:=at-Vector2(0,19)
+	var col:=Color(ink,.94*opacity)
+	v.draw_rect(Rect2(origin,Vector2(29,19)),Color(RECEIVED,.80*opacity))
+	v.draw_rect(Rect2(origin,Vector2(29,19)),col,false,1.8,true)
+	v.draw_polyline(PackedVector2Array([origin,origin+Vector2(14.5,11),origin+Vector2(29,0)]),col,1.9,true)
+
+func thread(page:String)->String:
+	match page:
+		"week":return "友人"
+		"outfits","remember","met","knew":return "未登録"
+		"wear","suit","where","eta","meeting","chair":return "待ち合わせ"
+		"reply":return "履歴"
+	return "受信"
+
+func notice(v,r):
+	var eye=r.glances
+	if eye.envelope<0. or eye.opened>=0.:return
+	var on:=smoothstep(0.,.29,eye.envelope)
+	var p:=Vector2(982.,96.)
+	var pulse:=.68+.24*cos(eye.envelope*4.3)
+	v.splash(p,Vector2(357,184),Color(.21,.39,.41,on*pulse*.52))
+	var rect:=Rect2(p.x-99,p.y-37,242,68)
+	incoming(v,rect,on,true,COOL)
+	sender(v,rect.position+Vector2(20,43),"新着メッセージ",COOL,on,false)
 
 func draw(v,r):
 	var m=r.phone
 	var data:Array=Mail.PAGES[m.page]
 	var a:=smoothstep(0.,.22,m.elapsed)*smoothstep(0.,.32,data[0]-m.elapsed)
-	if m.page=="reply":a*=.82
 	if a<=.001:return
-	# A receipt is a glance at the phone, never a message or a ping.
 	if m.page in Mail.RECEIPTS:
-		label(v,Mail.RECEIPTS[m.page],Vector2(71,86),a,BRASS,28)
+		var at:=Vector2(932,116)
+		if r.on_train():at=Vector2(881,541)
+		label(v,Mail.RECEIPTS[m.page],at,a,BRASS,29)
 		return
-	var start:=Vector2(69,52)
-	if m.page=="outfits":start=Vector2(606,55)
-	if r.on_train():start=Vector2(70,536)
-	if m.page=="reply":start.y=129
-	var y:=start.y
+	var name:=thread(m.page)
+	var ink:Color=COOL if name in ["未登録","待ち合わせ"] else BRASS
+	if name=="友人":ink=Color("efb4ad")
+	var right:bool=m.page not in ["meeting","chair","dinner","where"]
+	var base:=1191. if right else 89.
+	var y:=104.
+	if r.on_train():y=527.
+	if m.page=="reply":y=151.
+	if m.page=="where":y=134.
+	if m.page!="crowd":
+		sender(v,Vector2(base+(-8. if right else 8.),y-16),name,ink,a,right)
 	for n in m.index+1:
 		var id:String=data[1+n*2]
 		var body:String=Mail.TEXT[id]
 		var reveal:=smoothstep(0.,.29,m.age) if n==m.index else 1.
 		var opacity:=a*reveal
-		if n<m.index:opacity*=lerpf(1.,.84,smoothstep(.0,.38,m.age))
+		if n<m.index:opacity*=lerpf(1.,.83,smoothstep(.0,.38,m.age))
 		var lines:=body.split("／")
-		var sz:=33
+		var sz:=34
 		var width:=0.
 		for line in lines:width=maxf(width,FONT.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x)
 		width+=44.
-		var height:=23.+42*lines.size()
+		var height:=24.+42*lines.size()
 		if m.page=="crowd":
-			start=[Vector2(96,134),Vector2(795,237),Vector2(106,441),Vector2(857,527)][n]
-			y=start.y
-		var x:=start.x-38.*(1.-reveal)
+			right=n%2==1
+			base=[110.,1129.,126.,1180.][n]
+			y=[139.,241.,439.,523.][n]
+		var x:=base-(width if right else 0.)+(-28. if not right else 28.)*(1.-reveal)
 		var rect:=Rect2(roundf(x),roundf(y),width,height)
-		incoming(v,rect,opacity)
+		incoming(v,rect,opacity,right,ink)
 		for j in lines.size():
-			v.draw_string(FONT,rect.position+Vector2(22,44+42*j),lines[j],HORIZONTAL_ALIGNMENT_LEFT,-1,sz,Color(PAPER,opacity))
+			v.draw_string(FONT,rect.position+Vector2(22,45+42*j),lines[j],HORIZONTAL_ALIGNMENT_LEFT,-1,sz,Color(PAPER,opacity))
 		if id in Mail.STAMPS:
-			label(v,Mail.STAMPS[id],Vector2(rect.end.x+14,rect.end.y-8),opacity,BRASS)
+			label(v,Mail.STAMPS[id],Vector2(rect.position.x-72,rect.end.y-8),opacity,ink)
 		y+=height+12.
 
 func dawn(v,r):
@@ -103,10 +141,10 @@ func table(v,r):
 	var pivot:=Vector2(613,510)
 	v.draw_set_transform(pivot*(1.-scale),0.,Vector2.ONE*scale)
 	v.draw_texture_rect(dinner,v.FULL,false,Color(1,1,1,a))
-	var ping:=smoothstep(3.19,3.69,t)*(1.-smoothstep(5.68,6.27,t))
+	var ping:=smoothstep(2.25,2.78,t)*(1.-smoothstep(.0,.47,r.thoughts.covered))
 	if ping>0.:
 		v.splash(Vector2(616,498),Vector2(433,254),Color(.54,.62,.83,.22*a*ping))
 		var panel:=PackedVector2Array([Vector2(495,432),Vector2(601,409),Vector2(738,565),Vector2(602,599)])
 		v.draw_colored_polygon(panel,Color(.42,.54,.7,.34*a*ping))
 	v.draw_set_transform(Vector2.ZERO)
-	if ping>0.:label(v,Mail.RECEIPTS.read,Vector2(753,430),a*ping,BRASS,27)
+	if ping>0.:label(v,Mail.RECEIPTS.read,Vector2(762,462),a*ping,BRASS,28)

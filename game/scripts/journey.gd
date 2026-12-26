@@ -15,6 +15,8 @@ var slots:Slots
 const Memory=preload("res://scripts/encounters/memory.gd")
 const Thoughts=preload("res://scripts/thoughts.gd")
 const Lobby=preload("res://scripts/encounters/lobby.gd")
+const Glances=preload("res://scripts/encounters/glances.gd")
+var glances:=Glances.new(0.)
 var lobby:=Lobby.new()
 const Phone=preload("res://scripts/messages.gd")
 var phone:=Phone.new()
@@ -179,6 +181,7 @@ func begin(at:=0.0):
 	counter_fade=0.
 	phone=Phone.new()
 	lobby=Lobby.new(at)
+	glances=Glances.new(at)
 	thoughts=Thoughts.new()
 	memory=Memory.new()
 	echo=slots.footfalls.new()
@@ -387,7 +390,7 @@ func start_action(kind:Action,first_tick:=0.0):
 	entry_x=x
 	age=first_tick
 	out_time=-1
-	if not (kind==Action.BATH and speech=="water"):speech=""
+	if not ((kind==Action.BATH and speech=="water") or (kind==Action.BOARD and speech in ["eleven_clock","eleven_again"])):speech=""
 	triggered[kind]=true
 	if kind in [Action.SEAT,Action.BATH,Action.STALL,Action.CHASE]:phone.page=""
 
@@ -597,7 +600,14 @@ func tick(dt:float,hold:bool):
 		return
 	counter_fade=maxf(0.,counter_fade-dt)
 	alive_time+=dt
-	age+=dt
+	var use:=hold and not require_up
+	var pushed:=edge and not require_up
+	if action==Action.FREE and not glances.unlatched:
+		glances.latch(self,pushed)
+		if require_up:
+			use=false
+			pushed=false
+	if not thoughts.rest(self,pushed):age+=dt
 	if out_time>=0: out_time+=dt
 	if wave_age>=0:
 		wave_age+=dt
@@ -608,17 +618,15 @@ func tick(dt:float,hold:bool):
 	if leaving_bath>=0: leaving_bath+=dt
 	if left_seat>=0: left_seat+=dt
 	pulse=move_toward(pulse,0,dt)
-	var use:=hold and not require_up
-	var pushed:=edge and not require_up
 	if action==Action.FREE:
-		if lobby.active(x):lobby.tick(self,dt,use)
+		if lobby.active(x):lobby.tick(self,dt,use,pushed)
 		if pushed:slots.try_enter(self,dt)
 		if x>=31810 and x<CHASE and use and motion.look>=.77:
 			lose("hands")
 			return
 	if action==Action.CHASE: chase(dt,use,pushed)
 	else:
-		var still:=action!=Action.FREE or waiting() or mirror.waiting() or lobby.locked()
+		var still:=action!=Action.FREE or waiting() or mirror.waiting() or lobby.locked() or glances.blocking()
 		if action==Action.RIDE:
 			# A one-tick tap is enough. The first glance buys a silent beat
 			# after the unread message. Further input cannot extend it.
@@ -655,15 +663,19 @@ func tick(dt:float,hold:bool):
 	if x>5900 and x<12100: park(dt)
 	for slot in slots.holds.values(): slot.missed(self)
 	if recording>=0:recording+=dt
-	if x>20660 and x<21590 and motion.sight>.84 and not saw_face:
+	if x>20780 and x<21524 and use and Glances.turning(self) and not saw_face:
 		saw_face=true
 		recording=0
+		cue("key",20923,-5)
+		thoughts.react(self,"angle",1.78,21810.)
 	if x>21280 and x<23000:mirror.advance(self,dt,use)
 	if x>Footfalls.START and x<DARK:echo.advance(self,dt,use)
 	if x>=Thoughts.PLATFORM and x<24000 and not gaze_side and use and sees_commuter() and motion.sight>.8:
 		gaze_side=true
 		cue("heavy",commuter_x(),-7)
-	if mode==Mode.WALK:thoughts.tick(self,dt,use)
+	if mode==Mode.WALK:
+		thoughts.tick(self,dt,use)
+		glances.tick(self,dt,use,pushed)
 	if x>=23400 and x<BOARD and train_time<0:
 		train_time=0
 		cue("pass",x+520,-4)
@@ -703,6 +715,7 @@ func cross_at(a:float,b:float)->bool:
 	return a<b and x>=b
 
 func arrival(old:float):
+	glances.arrive(self,old)
 	thoughts.walk(self,old)
 	if lobby.active(x):lobby.arrive(self,old)
 	if x>21280 and x<22600:mirror.step(self,old)
@@ -712,7 +725,7 @@ func arrival(old:float):
 		x=WAVE
 		start_action(Action.BYE)
 		say("cute",2.12)
-	elif cross_at(old,DOOR-65): cue("bell",DOOR)
+	elif cross_at(old,DOOR-42): cue("bell",DOOR)
 	elif cross_at(old,SILL):
 		x=SILL
 		start_action(Action.BAR_EXIT)
@@ -770,7 +783,7 @@ func steps_inside(dt:float):
 			else:cue("heel" if leaving else "loafer",STALL,-7)
 
 func dinner_duration()->float:
-	return 7.4 if thoughts.again else 9.72
+	return 6.99 if thoughts.again else 8.87
 
 func special(dt:float,use:bool):
 	if action in [Action.STALL,Action.BATH,Action.ENTRY]:steps_inside(dt)
@@ -814,14 +827,17 @@ func special(dt:float,use:bool):
 			if out_time>=.28 and wave_age>=1.05:
 				finish()
 		Action.DINNER:
-			if age>=1.37 and once("glad"):say("glad",2.33)
+			if age>=1.37 and once("glad"):say("glad",1.91)
+			if speech=="expecting" and speech_time<1.72 and thoughts.hidden:
+				age=Thoughts.PHONE_OFF
+				return
 			if thoughts.again:
-				if age>=3.78 and once("thanks"):say("thanks",1.76)
-				if age>=5.63 and once("always_say"):say("always_say",1.7)
+				if age>=3.39 and once("thanks"):say("thanks",1.76)
+				if age>=5.23 and once("always_say"):say("always_say",1.74)
 			else:
-				if age>=3.78 and once("praise"):say("praise",1.93)
-				if age>=5.82 and once("treat"):say("treat",1.62)
-				if age>=7.53 and once("sometimes"):say("sometimes",2.26)
+				if age>=3.39 and once("praise"):say("praise",1.85)
+				if age>=5.31 and once("treat"):say("treat",1.50)
+				if age>=6.89 and once("sometimes"):say("sometimes",1.96)
 			if age>=dinner_duration():finish()
 		Action.VANITY:
 			if age>=1.74 and once("bulb"): cue("buzz",x,-1)
@@ -847,8 +863,8 @@ func special(dt:float,use:bool):
 		Action.BOARD,Action.ARRIVE:
 			var boarding:=action==Action.BOARD
 			if boarding:
-				if age>=.16 and once("train_line"):say("train",2.0)
-				if age>=2.32 and once("beard"):say("line" if thoughts.again else "beard",1.87)
+				if age>=.16 and speech=="" and once("train_line"):say("train",1.84)
+				if age>=2.36 and once("beard"):say("line" if thoughts.again else "beard",1.87)
 			else:
 				if age>=.18 and once("lied"):
 					say("lied",2.25)

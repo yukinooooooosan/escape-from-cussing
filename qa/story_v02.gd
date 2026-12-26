@@ -25,7 +25,7 @@ func _init():
 	var beats:=[]
 	var selections:=0
 	for i in 1800:
-		r.tick(DT,false)
+		r.tick(DT,r.lobby.wait_time>.12 and not r.lobby.consent)
 		for cue in r.cue_queue:
 			if cue[0]=="panel":
 				selections+=1
@@ -42,7 +42,8 @@ func _init():
 		r.begin(Run.HOME)
 		var mail:=[]
 		for i in 1850:
-			r.tick(DT,turn and r.thoughts.question=="doubt" and r.thoughts.answer==0)
+			var tap:=r.glances.envelope>.54 and r.glances.opened<0.
+			r.tick(DT,tap or (turn and r.thoughts.question=="doubt" and r.thoughts.answer==0))
 			if r.phone.page!="" and r.phone.page not in mail:mail.append(r.phone.page)
 			if r.x>=Run.DARK:verify(r.phone.page=="","darkness must be clear")
 			if r.speech=="echo":break

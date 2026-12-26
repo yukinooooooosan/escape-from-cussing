@@ -22,12 +22,14 @@ const Purse=preload("res://art/people/panel_bag.png")
 
 static func watcher(v,x:float,t:float):
 	var color:=Color(.68,.71,.87)
+	var duck:float=v.window(v.run.glances.visitor,.03,.42,1.41,2.38)
+	color=color.lerp(Color("a38679"),duck*.64)
 	var breath:=.92*sin(t*1.52)
 	v.sprite(Watch,Vector2(6734,566),Vector2(105,234+breath),Vector2(.5,1.),0.,color)
 	var side:=clampf((x-6734.)/152.,-1.,1.)
 	var turn:=smoothstep(.22,.86,absf(side))
 	if turn>0:
-		v.draw_set_transform(Vector2(6734+side*2.8,358-breath),.045*side,Vector2(-signf(side),1.))
+		v.draw_set_transform(Vector2(6734+side*2.8,358-breath+duck*3.),.045*side+.27*duck,Vector2(-signf(side),1.))
 		v.draw_texture_rect(Face,Rect2(-19,-23,39,50),false,Color(color,turn))
 		v.draw_set_transform(Vector2.ZERO)
 
@@ -36,13 +38,17 @@ static func lobby(v,r):
 	var t:float=l.lift
 	if t>=1.23:return
 	var elapsed:float=l.choice-l.TOUCH
+	if l.choice>.42 and elapsed<0.:
+		var glow:float=smoothstep(.42,1.07,l.choice)*(.58+.25*cos(3.7*r.clock))
+		v.draw_rect(l.ROOM_207,Color(.98,.69,.51,glow),false,1.8,true)
+		v.glow(l.ROOM_207.get_center(),Vector2(145,110),Color(1.,.55,.28,.25*glow))
 	if elapsed>=0.:
 		var cell:Rect2=l.ROOM_207
 		var flash:=1.-smoothstep(.04,.21,elapsed)
 		v.draw_rect(cell,Color(.049,.023,.047,.93*(1.-flash)))
 		if flash>0.:
 			v.draw_rect(cell,Color(1.,.68,.38,.35*flash))
-			v.draw_rect(cell,Color(1.,.83,.59,flash),2.)
+			v.draw_rect(cell,Color(1.,.83,.59,flash),false,2.,true)
 			v.glow(cell.get_center(),Vector2(138,127),Color(1.,.57,.3,.53*flash))
 	var aperture:=smoothstep(-148.,-54.,r.x-l.LIFT)*(1.-smoothstep(.16,.96,t))
 	if aperture>0. and v.plates.has(14):
@@ -113,13 +119,14 @@ static func companion(v,l,c:float):
 	if step<.37:
 		v.sprite(Side,feet,Side.get_size()*k,Vector2(.5,1),0.,tint)
 		return
-	var sway:=sin(c*4.3)
+	var sway:float=sin((c+l.wait_time)*4.3)
 	var lean:float=v.window(c,.67,1.46,2.82,3.29)
-	var shoulder:=feet+Vector2(4.+4.*lean,-414.-1.5*sway)*k
+	var yes:float=v.window(c,l.NOD,l.NOD+.19,l.NOD+.28,l.NOD+.63)
+	var shoulder:=feet+Vector2(4.+4.*lean,-414.-1.5*sway+2.*yes)*k
 	var pivot:=Vector2(765,599)
 	var top:=shoulder-Vector2(78,9)*k
 	v.sprite(HerBack,top,Vector2(139*k,feet.y-top.y),Vector2.ZERO,0,tint)
-	v.sprite(Bob,shoulder,Bob.get_size()*k,(pivot-Vector2(723,519))/Bob.get_size(),.12*lean-.045*sway,tint)
+	v.sprite(Bob,shoulder+Vector2(1,6)*yes,Bob.get_size()*k,(pivot-Vector2(723,519))/Bob.get_size(),.12*lean-.045*sway+.12*yes,tint)
 	var bag:=shoulder+Vector2(3,118)*k
 	v.sprite(Purse,bag,Purse.get_size()*k,Vector2(.16,.12),.07*sin(c*8.)*(1.-lean)+.025*sway,tint)
 

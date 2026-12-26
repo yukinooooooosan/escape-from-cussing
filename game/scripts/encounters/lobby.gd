@@ -6,8 +6,10 @@ const START:=17440.
 const PANEL:=17891.
 const TOUCH:=2.74
 const LEAVE:=3.74
+const NOD:=1.48
 const ROOM_207:=Rect2(17882,308,79,67)
 const LIFT:=18508.
+const STEP_OUT:=4.86
 const ROOM:=18870.
 const APPEAL:=["lost_item","vacant","seen_here","hurry"]
 var man:=START+106.
@@ -17,6 +19,8 @@ var hesitation:=0.
 var pressure:=0
 var pause:=0.
 var choice:=-1.
+var consent:=false
+var wait_time:=0.
 var lift:=-1.
 var look:=0.
 var lead:=0.
@@ -32,7 +36,7 @@ func active(x:float)->bool:
 	return x>=START and x<ROOM
 
 func locked()->bool:
-	return pause>0. or (choice>=0. and choice<LEAVE) or (lift>=0. and lift<5.86)
+	return pause>0. or (choice>=0. and choice<LEAVE) or (lift>=0. and lift<STEP_OUT)
 
 func arrive(r,old:float):
 	if r.cross_at(old,PANEL):
@@ -47,9 +51,14 @@ func arrive(r,old:float):
 func fade()->float:
 	return smoothstep(.65,1.23,lift)*(1.-smoothstep(1.43,2.13,lift))
 
-func tick(r,dt:float,use:bool):
+func tick(r,dt:float,use:bool,pushed:bool):
 	if not active(r.x):return
-	if choice>=0:choice+=dt
+	if choice>=0:
+		if choice<LEAVE and pushed:consent=true
+		if choice>=NOD and choice<LEAVE and not consent:
+			wait_time+=dt
+			if wait_time>2.3 and r.once("hesitate"):r.say("second_thought",2.15)
+		elif choice<NOD or r.speech!="second_thought" or r.speech_time>=.94:choice+=dt
 	if lift>=0:lift+=dt
 	if r.x==START and r.once("arrival_rest"):
 		pause=1.49
@@ -65,8 +74,8 @@ func tick(r,dt:float,use:bool):
 		r.x=ROOM-1
 		r.last_step=floori(r.T.phase(r.x))
 		r.cue("close",r.x-83,-4)
-	if lift>=1.97 and lift<5.86 and r.once("ready"):r.say("ready",1.79)
-	if lift>=3.86 and lift<5.86 and r.once("promise"):r.say("promised",2.08)
+	if lift>=1.71 and lift<STEP_OUT and r.once("ready"):r.say("ready",1.63)
+	if lift>=3.43 and lift<STEP_OUT and r.once("promise"):r.say("promised",1.96)
 	var waiting:=use and not locked() and lift<0
 	if waiting:
 		hesitation+=dt
