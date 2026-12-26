@@ -9,6 +9,7 @@ func _init():
 	var watch:=.01 if args.has("--quick") else 15.96
 	var reseat:=args.has("--reseat")
 	var sustain:=args.has("--sustain")
+	var look_back:=args.has("--glances")
 	var rate:=10
 	if args.has("--fps"): rate=int(args[args.find("--fps")+1])
 	assert(60%rate==0 and rate>=10)
@@ -36,6 +37,11 @@ func _init():
 				r.retry()
 		else:
 			down=Controls.hold(r,watch,.334,expected,watch>1)
+			if look_back and r.action==Run.Action.FREE:
+				if r.x>=10718 and r.x<10843 and r.glances.pool<.6:down=true
+				if r.x>=21900 and r.x<21989 and not r.triggered.has("wigs"):down=true
+				if r.x>=29542 and r.x<29620 and r.glances.reflection<.67:down=true
+				if r.thoughts.question=="doubt" and r.thoughts.answer==0:down=true
 			if args.has("--look") and r.action==Run.Action.RIDE and r.age>=1.4 and r.glance_age<0.:down=true
 			if sustain and r.action==Run.Action.RIDE and r.age>=.65:down=true
 			if reseat and r.action==Run.Action.SEAT and ((r.age>=6.7 and r.age<7.1) or (r.age>=14.1 and r.age<14.5)):
@@ -67,6 +73,11 @@ func _init():
 			if chat not in seen:
 				frames[str(now)]=chat
 				seen.append(chat)
+		if r.speech in ["reply_yet","red","avert","eleven_clock","window","echo","wet","fringe","red_home","heels"] and r.speech_time>=.54:
+			var line:="line_"+r.speech
+			if line not in seen:
+				frames[str(now)]=line
+				seen.append(line)
 		for beat in [1.27,2.12,2.86]:
 			var hotel:="panel_%d"%roundi(beat*100)
 			if r.lobby.choice>=beat and r.lobby.choice<Run.Lobby.LEAVE and hotel not in seen:
@@ -81,6 +92,10 @@ func _init():
 			if r.action==pair[0] and r.age>=pair[1] and marker not in seen:
 				frames[str(now)]=marker
 				seen.append(marker)
+	if look_back:
+		for cue in ["wet","fringe","red_home","heels"]:
+			if not seen.has("line_"+cue):
+				printerr("missing optional look ",cue);quit(1);return
 	var quick:=args.has("--quick")
 	if r.mode!=(Run.Mode.DREAM if quick else Run.Mode.LIGHT) or (not quick and r.retries!=accidents.size()) or r.memory.has_key==quick:
 		printerr("planner did not reach ending with all expected failures");quit(1);return

@@ -79,7 +79,8 @@ def check(a, url):
             if a.mobile: page.touchscreen.tap(381,233)
             else: page.mouse.click(992,601)
         def expected(name):
-            return Image.open(ROOT/'docs/unread'/(name+'.webp')).convert("L").resize((320,180))
+            source='unread' if name=='bye' else 'looks'
+            return Image.open(ROOT/'docs'/source/(name+'.webp')).convert("L").resize((320,180))
         def diff(x,y):
             return round(ImageStat.Stat(ImageChops.difference(x,y)).mean[0],1)
         t0=time.monotonic()
@@ -201,7 +202,16 @@ def check(a, url):
             page.wait_for_timeout(1000)
             wait_scene('tab-resumed',lambda im: diff(tab,im)>4)
         if a.retry:
-            page.wait_for_timeout(12000)
+            # The first missed lunge now comes after the bar door and
+            # the duplicate red coat. Their waits have no time limit.
+            for name in ['door','street']:
+                ref=expected(name)
+                wait_scene(name,lambda im: diff(im,ref)<9,timeout=115)
+                if name=='door': tap()
+                else:
+                    press(True)
+                    page.wait_for_timeout(1450)
+                    press(False)
             lost=wait_scene('lost',loss_card,timeout=220)
             page.wait_for_timeout(650)
             tap()

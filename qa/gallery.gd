@@ -87,7 +87,7 @@ func test():
 		var hold:=Controls.hold(r,16.49)
 		if r.waiting() and r.age<2.45:hold=false
 		if r.action==Run.Action.STALL: hold=r.age<4.29
-		if r.action==Run.Action.BATH: hold=r.age<5.09
+		if r.action==Run.Action.BATH: hold=r.out_time<0. and r.bath_time<Run.Marks.BED_EMPTY+.47
 		tick(hold)
 		if next<MARKS.size() and r.x>=MARKS[next]:
 			await snap("x%05d"%int(MARKS[next]))

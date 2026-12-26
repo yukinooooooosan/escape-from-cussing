@@ -18,7 +18,7 @@ HARNESS="""
   const inputs = new Map(plan.input.map(([frame,down,action])=>[frame,{down,action}]));
   const output = window.playtest={frame:0,count:0,done:false,elapsed:0};
   if (plan.poses) window.poses = {};
-  if (plan.failures) window.recovered = {};
+  window.cues = {};
   let t0;
   function button(down) {
     const canvas=document.getElementById('canvas');
@@ -46,7 +46,7 @@ HARNESS="""
         if(edge) {button(edge.down); console.log('key',index,edge.down,edge.action)}
         cb(t);
         const target=plan.samples[index];
-        if (plan.failures && target && /^(lost|retry)_/.test(target)) {
+        if (target && (/^(lost|retry|line)_/.test(target) || target==="wake")) {
           // Freeze the actual frame before a compositor or screenshot delay.
           const c=document.getElementById('canvas');
           const dst=document.createElement('canvas');
@@ -54,7 +54,7 @@ HARNESS="""
           dst.height=360;
           const h=Math.min(c.height,c.width*9/16),w=h*16/9;
           dst.getContext('2d').drawImage(c,(c.width-w)/2,(c.height-h)/2,w,h,0,0,640,360);
-          window.recovered[target]=dst.toDataURL().split(',')[1];
+          window.cues[target]=dst.toDataURL().split(',')[1];
         }
         if (plan.poses && index >= plan.shift+80 && index <= plan.shift+118) {
           // Copy a fixed crop before the browser releases the WebGL buffer.
@@ -81,7 +81,15 @@ def verify_ending(path,quick=False):
             w,h=im.size
             return im.crop(((w-h*16/9)*.5,0,(w+h*16/9)*.5,h)).convert("L").resize((320,180))
     name='again' if quick else 'light'
-    expected=normalize(ROOT / ('docs/animation/again.webp' if quick else 'docs/rain/ending.webp'))
+    if quick:
+        # A restart alone could also be a reset. Check the waking face
+        # independently, then the waiting pose at the current counter.
+        wake=normalize(path.with_name("wake.png"))
+        ref=normalize(ROOT / 'docs/sumire/wake.webp')
+        face=ImageStat.Stat(ImageChops.difference(ref,wake).crop((0,3,320,108))).mean[0]
+        print("Waking portrait error %.2f"%face)
+        assert face<8, 'Missing the waking still before the second night'
+    expected=normalize(ROOT / ('docs/unread/bye.webp' if quick else 'docs/rain/ending.webp'))
     actual=normalize(path)
     diff=ImageChops.difference(expected,actual)
     image_error=ImageStat.Stat(diff).mean[0]
@@ -95,6 +103,7 @@ def replay(a,server):
     if a.quick: argv+=['--quick']
     if a.failures: argv+=['--failures']
     if a.sustain: argv+=['--sustain']
+    if a.glances: argv+=['--glances']
     if a.poses:
         shift=round(14.35*a.fps)
         trace={'input': [[4,True,'title'],[9,False,'go'],[70,True,'phone'],[73,False,'read'],[shift+87,True,'stop'],[shift+101,False,'release']],
@@ -106,7 +115,7 @@ def replay(a,server):
     print('trace',trace,flush=True)
     errors=[]
     moments=sorted((int(t),k) for t,k in trace['samples'].items()
-                   if not k.startswith(('lost_','retry_')))
+                   if not k.startswith(('lost_','retry_','line_')) and k!='wake')
     with sync_playwright() as p:
         if a.engine=='chromium':
             browser=p.chromium.launch(executable_path=shutil.which('chromium'),headless=not a.headed,
@@ -158,15 +167,20 @@ def replay(a,server):
                     strip.paste(image,(1+n*176,1))
             strip.save(a.out/'mobile.webp',lossless=True)
             print('39 browser frames and strip verified')
-        if a.failures:
-            recovered=page.evaluate('window.recovered')
-            names={v for v in trace['samples'].values() if v.startswith(('lost_','retry_'))}
-            for name, data in recovered.items():
-                assert name in names
-                (a.out/(name+'.png')).write_bytes(base64.b64decode(data,validate=True))
-            print('Recovered frames',list(recovered))
-            if not a.stop:
-                assert len(names)==16 and names==set(recovered)
+        # The desktop compositor can lag a whole line under software GL.
+        # Inspect what the game actually drew on that animation frame.
+        captures=page.evaluate('window.cues')
+        names={v for v in trace['samples'].values() if v.startswith(('lost_','retry_','line_')) or v=='wake'}
+        for name, data in captures.items():
+            assert name in names
+            file=a.out/(name+'.png')
+            file.write_bytes(base64.b64decode(data,validate=True))
+            with Image.open(file) as shot:
+                assert ImageStat.Stat(shot.convert('L')).stddev[0]>3,(name,'blank')
+        print('Timed captures',list(captures))
+        if not a.stop:
+            assert names==set(captures)
+            if a.failures: assert sum(v.startswith(('lost_','retry_')) for v in names)==16
         browser.close()
     if not a.stop and not a.poses:
         assert info['done'] and info['count']==len(trace['input'])
@@ -182,6 +196,7 @@ def main():
     ap.add_argument('--quick',action='store_true')
     ap.add_argument('--sustain',action='store_true',help='Hold the train window from the prompt until arrival.')
     ap.add_argument('--failures',action='store_true',help='Fail once for each reason, tap to retry, then escape.')
+    ap.add_argument('--glances',action='store_true',help='Turn toward the swing, wigs, laundry and extra heels.')
     ap.add_argument('--mobile',action='store_true')
     ap.add_argument('--fps',type=int,default=10)
     ap.add_argument('--engine',choices=['chromium','firefox','webkit'],default='chromium')
@@ -191,7 +206,7 @@ def main():
     ap.add_argument('--timeout',type=int,default=1600)
     a=ap.parse_args()
     if a.poses:
-        if a.stop or a.quick or a.failures or a.sustain: ap.error('--poses uses a short dedicated replay')
+        if a.stop or a.quick or a.failures or a.sustain or a.glances: ap.error('--poses uses a short dedicated replay')
         a.mobile=True
         a.fps=15
     if a.mobile and a.engine=='firefox': ap.error('Firefox does not emulate mobile viewports')
