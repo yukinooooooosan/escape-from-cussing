@@ -1,5 +1,9 @@
 # 制作を再開する人へ
 
+## V07　雨の繁華街
+
+V07 の本編は enhancement/rain-title の 1e3e464。背景は rain_title.gd と neon.gdshader、題字と案内は cards.gd。qa/title_shots.gd は TEST_OUT に通常、押下、開幕、クリア後を出力。-- --jpg --clip で6秒分を20fpsで保存。
+
 ## V06　すみれの開幕と目覚め
 
 開発ブランチ enhancement/sumire-opening の本編は 812d993。STOOL と DREAM は cards.gd の counter() が描画し、journey.gd の counter_cut() で退席する。台詞を変えたら最後の発話と暗転の間隔を確認。TEST_OUT に出力先を指定し qa/sumire_shots.gd で初回から鍵なしの手振りまで追試できる。Pages は V05 の c104656。

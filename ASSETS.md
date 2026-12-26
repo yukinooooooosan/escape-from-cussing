@@ -1,5 +1,9 @@
 # 素材台帳
 
+## V07　雨の繁華街
+
+game/art/back/front.webp は採用したB案の立ち止まった背景を1280×720に変換。旧背景は5016681に保存。game/ui/title.png は確定した白文字透過版の縮小。題字の色と口紅の筆跡は共通。
+
 ## V06　すみれの開幕と目覚め
 
 game/art/back/sumire_bye.webp は採用した寄りの生成画。sumire_wake.webp は同じ絵から生成した目覚め差分。両方1280×720、Keep。game/audio/ice.wav は減衰する複数の振動を合成した氷とグラスの短い効果音。店内の環境音は既存の pub.ogg。

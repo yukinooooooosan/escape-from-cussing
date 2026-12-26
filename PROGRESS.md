@@ -1,5 +1,9 @@
 # 『女装ハッテン場からの脱出 〜Escape from Cruising〜』開発記録
 
+## V07　雨の繁華街
+
+[タイトル実画面](docs/rain/title.webp)。Godot 4.8 Compatibility で6秒間と開幕・帰還を描画。入力57件通過。Web出力をChromium 844×390、SwiftShaderでタッチ開始、長押し、復帰まで確認。初回のWebGL初期化失敗に対しブラウザ起動時に --ignore-gpu-blocklist を追加してQA通過。
+
 ## V06　すみれの開幕と目覚め
 
 [初回](docs/sumire/opening.webp)と[鍵なしの目覚め](docs/sumire/wake.webp)を同じ構図にした。Godot 4.8 Compatibility で初回から鍵なしの次の手振りまで29枚と連続画面を確認。入力57件、判定718件、choices、story_v02 と字幕の照合に合格。Web出力には両方の絵と氷の音を収録。
