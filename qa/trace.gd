@@ -82,8 +82,9 @@ func _init():
 		# Wait until the first interactive greeting is stable.
 		now+=rate*roundi(9+Run.Thoughts.REPRISE)
 	else:
-		frames[str(now+rate*5)]="messages"
-		frames[str(now+rate*7)]="tomorrow"
+		frames[str(now+roundi(rate*3.6))]="messages"
+		frames[str(now+roundi(rate*6.4))]="tomorrow"
+		frames[str(now+roundi(rate*10.4))]="soonish"
 		now+=rate*roundi(Run.EPILOGUE)
 	frames[str(now+rate*5)]="again" if quick else "LIGHT"
 	print(JSON.stringify({"fps":rate,"input":edges,"samples":frames,"last":now+rate*5}))

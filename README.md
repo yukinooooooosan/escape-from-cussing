@@ -1,6 +1,6 @@
 # 女装ハッテン場からの脱出 〜Escape from Cruising〜
 
-**既読のままの一晩**　[すみれのカウンター](docs/unread/counter.webp)で待っていたのは、あの人からの返事。外に出て届いたのは、[別の人からの誘い](docs/unread/reply.webp)でした。吹き出しは自動で進みます。
+**三週間と四時間**　既読がついて、もう四時間。私も、ご飯の誘いには三週間返していない。画面の左から届くメッセージに名前は出ません。
 
 **公開版の背景**　[すみれの一枚絵](docs/JOINS.md)に続き、[繁華街から帰り道までのつなぎ目](docs/PASSAGES.md)を修正しました。
 
@@ -8,7 +8,7 @@
 
 **振り向く選択と二周目**　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
 
-**[ブラウザで遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=73e2922)**　スマホは横向きで、雨の店先をタップすると始まります。公開版は `enhancement/unread` の 73e2922 です。
+**[ブラウザで遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=087ad88)**　スマホは横向きで、雨の店先をタップすると始まります。公開版は `enhancement/story-v01` の 087ad88 です。
 
 > 「もう帰っちゃうの？」
 
@@ -45,7 +45,7 @@
 
 ## 今回の版で遊ぶ
 
-[GitHub Pages で遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=73e2922)。旧版の配布ファイルには公園と映画館の新しい演出が含まれません。手元で動かす場合は、下記の「ローカルで書き出す」を参照してください。
+[GitHub Pages で遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=087ad88)。旧版の配布ファイルには公園と映画館の新しい演出が含まれません。手元で動かす場合は、下記の「ローカルで書き出す」を参照してください。
 
 ### PC からスマホでも試す場合
 
