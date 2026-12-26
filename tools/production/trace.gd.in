@@ -16,6 +16,20 @@ func _init():
 			var key:bool=again or path in [2,3]
 			var use:bool=(turn and r.x>8460 and r.x<8715 and not r.thoughts.watched_pair) or Pilot.hold(r,15.8 if key else (5.2 if path>=4 else 7.8),.35,"",turn)
 			if turn and r.thoughts.question=="doubt" and r.thoughts.answer==0:use=true
+			if path>=4:
+				# The two slow paths include voluntary looks, the two versions of
+				# the auditorium and a pause before agreeing to the room.
+				var eye=r.glances
+				if r.x>6900 and r.x<6980 and eye.visitor<0:use=true
+				if r.x>10728 and r.x<10860 and eye.pool<0:use=true
+				if r.x>13238 and r.x<13400 and eye.loafers<0:use=true
+				if r.x>15725 and r.x<15995 and not r.triggered.has("stalls"):use=true
+				if r.action==Run.Action.DINNER:use=r.thoughts.table_wait>2.95 and not r.thoughts.hidden
+				if r.lobby.choice>=0. and r.lobby.choice<Run.Lobby.LEAVE:use=r.lobby.wait_time>3.3 and not r.lobby.consent
+				if r.x>19781 and r.x<19880 and eye.picture<0:use=true
+				if r.action==Run.Action.RIDE and r.age>=.73 and r.age<=1.66:use=true
+				if r.x>21920 and r.x<22030 and not r.triggered.has("wigs"):use=true
+				if r.x>29534 and r.x<29633 and eye.reflection<0:use=true
 			if path==5 and r.x>=18150 and r.x<18220 and not r.triggered.has("tested"):
 				use=true
 			if r.lobby.hesitation>12.:r.once("tested")

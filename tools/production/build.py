@@ -82,9 +82,14 @@ def build(root,out,links,version,trace=None):
     fade={'tomorrow':(float(reply[1]),float(reply[2])),'soonish':(last,ep)}
     talk=[]
     friends=re.search(r'const FRIEND:=(\[.*?\])',read('thoughts'),re.S)[1]
+    roles={k:'友人' for k in ast.literal_eval(friends)}
+    for group,role in [('CALLER','通りの男'),('DATE','連れの男')]:
+        ids=ast.literal_eval(re.search(r'const '+group+r':=(\[.*?\])',d,re.S)[1])
+        roles.update(dict.fromkeys(ids,role))
+    roles['echo']='背後の声'
     for k,line in w.items():
         i=place(0,k)
-        role=('友人' if k in ast.literal_eval(friends)+['dream','drink'] else '背後の声' if k in ('echo','meet_call','sister_call','pretty_call') else '男' if k in ('hello','what','oh','long_time','glad','always_say','cheap','outfit','lost_item','vacant','seen_here','hurry') else '主人公' if line.startswith('「') and k!='sister' else '独白')
+        role=roles.get(k,'主人公' if line.startswith('「') else '独白')
         both,a,b=clock(0,k)
         hit=lines[0,k]
         if k in ('tomorrow','soonish'):
@@ -98,6 +103,9 @@ def build(root,out,links,version,trace=None):
         talk.append((sort,[k,stage(i),role,line,both,a,b,life,NOTES.get(k,'場面進行'),'']))
     add('台詞・独白','台詞ID 場面 話者 台詞・独白 周回 初回 二周目 表示秒 条件・合図 制作メモ',[142,184,100,405,103,104,104,128,275,236],[r for _,r in sorted(talk)],1)
     mail=[]
+    sources={}
+    for group,name in re.findall(r'([\"a-z_,]+):return "([^"]+)"',inbox[inbox.index('func thread'):inbox.index('func notice')]):
+        for page in ast.literal_eval('['+group+']'):sources[page]=name
     for page,seq in pages.items():
         for p in range(1,max(2,len(seq)),2):
             k=seq[p] if len(seq)>1 else page
@@ -106,7 +114,8 @@ def build(root,out,links,version,trace=None):
             when,a,b=clock(1,k)
             event='状態表示' if k in receipts else '履歴' if k=='old' else '受信'
             body=receipts[k] if k in receipts else msg[k].replace('／','\n')
-            mail.append([k,location,event,body,stamps.get(k,''),page,a,b,0 if p==1 else seq[p-1],seq[0],''])
+            note='・'.join(filter(None,[sources.get(page,''),stamps.get(k,'')]))
+            mail.append([k,location,event,body,note,page,a,b,0 if p==1 else seq[p-1],seq[0],''])
     assert len(mail)==len(receipts)+len(msg)-1
     for i,k in enumerate(('busy','meet')):
         mail.append([k if not i else 'meet_light',stage(11),'白地の文字',msg[k],'鍵あり','dawn','光＋0.42秒','光＋0.42秒',2.65*i,5.3,''])
@@ -137,6 +146,16 @@ def build(root,out,links,version,trace=None):
     (10,'暗闇で友人の声','振り向かず走る','靴とウィッグが脱げ、手が引く','暗闇')]
     ids=['bar','bench','gaze','late','early','row','room','glass','hands']
     assert set(hints)==set(ids[1:])
+    ids.extend(['open_read','bar_door','red_coat','cover','room_panel','reverse_clock','first_notice'])
+    rules.extend([
+        (0,'「返事は？」','タップでスマホを見る','初回のみ。既読で止まっている時刻を自分で見る','すみれ'),
+        (0,'扉に手を伸ばす','タップで扉を開ける','取っ手の音から階段へ。押したままでも振り向かない','すみれ'),
+        (1,'タクシーと同じ赤い服','後ろを長押しで見る','前にいた一人が消え、背後の一人が残る','繁華街'),
+        (5,'食卓の画面が光る','タップで画面を消す','ためらうと独白が変わる','映画館出口'),
+        (5,'一番安い部屋を提案される','タップでうなずく','2.3秒待たせるともう一言。男が207を押す','ロビー'),
+        (7,'背後の時計が鳴る','長押しで振り返る','針が十一時まで戻る。二夜目は独白が変わる','ホーム'),
+        (9,'新着メッセージ','タップで通知を開く','初めの一通を開くと次々に服装を言い当てられる','到着駅')
+    ])
     add('ギミック','判定ID 場面 合図 操作 時間・反応 失敗見出し 再挑戦ヒント 再開地点 制作メモ',[114,184,189,214,345,241,357,169,223],[[k,stage(i),cue,control,detail,*hints.get(k,['なし','なし']),point,''] for k,(i,cue,control,detail,point) in zip(ids,rules)],1)
     assets=[]
     groups={'art/back':'背景','art/actor':'主人公','art/props':'小物','art/people':'登場人物','art/reel':'映写','art/late':'夜の演出','audio':'効果音','ui':'画面・書体'}
@@ -149,7 +168,7 @@ def build(root,out,links,version,trace=None):
     clip=edition.get('clip')
     add('はじめに','項目 内容 補足・リンク',[192,505,430],[
         ['現在の版',version+'　'+edition['name'],edition['status']],
-        ['台本の読み方','「台詞・独白」で場面や周回を絞り込めます。話者名は制作時の目印です。','受信文・既読・未読は「メッセージ」に収録'],
+        ['台本の読み方','「台詞・独白」で場面や周回を絞り込めます。発話は話者のそばに、独白は地の文で表示します。','受信文と送り手の区別は「メッセージ」を参照'],
         ['内容',f'台詞・独白 {len(talk)}件　文面 {len(msg)}種　選択表示 {len(questions)}件','扉の判定と最後の追跡は選択肢が出ない分岐です。'],
         ['台本の全文',edition['book'],links['source']],
         ['画面付き台本','ダウンロードしてブラウザで開くと、場面ごとの画面と初回・二周目の台詞を確認できます。',links['html']],
@@ -166,7 +185,7 @@ def build(root,out,links,version,trace=None):
     ],3)
     add('改善リスト','課題ID 優先度 状態 確認したいこと 次の作業 判断・メモ',[108,118,140,302,425,324],[row+[''] for row in ISSUES],5)
     add('更新履歴','版 区分 対象 変更内容 確認結果 保存先',[122,151,260,384,345,290],[[version,*edition['history'],links['snapshot']]],5)
-    labels={'場面の動画':'場面の動画を見る','台本の全文':'全文を読む','画面付き台本':'比較用HTMLを開く','終幕の動画':'終幕の動画を見る',
+    labels={'場面の動画':'場面の動画を見る','台本の全文':'全文を読む','画面付き台本':'画面付き台本を開く','終幕の動画':'終幕の動画を見る',
             '場面別の画像':'実画面の一覧を開く','本稿の保存先':version+' の資料を開く','更新方法':'更新用ツールと引き継ぎ'}
     for tab,index in [('はじめに',2),('ステージ構成',9),('更新履歴',5)]:
         table=results[tab]

@@ -1,5 +1,9 @@
 # ギミックの差し替え方
 
+## 視線と操作待ち
+
+V11 の glances.gd は進行に関わる場所でのみ x を止める。stop が空なら通過できる。画面のタップは r.tick() の押下開始、長押しでの視認は motion.look と motion.sight の両方で判定する。振り向くか選べる場面は元の選択肢を残す。演出中に別の二択を重ねない。声は dialogue.gd、任意の反応は thoughts.react() を経由すると、同じ場面の台詞が先に読める。再試行時には glances と thoughts の保留を作り直す。
+
 本編の設定は `game/scripts/encounters/lineup.gd` の DEFAULTS。各役に対して一つのスクリプトを割り当てる。例えば次の二行に差し替えると、読書だけのベンチと、座らずに通れる映画館になる。元に戻すには bench.gd と seat.gd に戻す。
 
 ```gdscript

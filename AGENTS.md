@@ -1,5 +1,11 @@
 # 制作を再開する人へ
 
+## V11　振り向く理由と声の位置
+
+開発ブランチ `enhancement/looks-and-voices`。起点は公開版 R03 の aeb587a、Pages は bbd910b。V11 の本編は 2a13bcd。公開版とは区別する。Google Drive の資料と同じ制作管理表の次回比較は V11 が基準。手入力のメモは維持する。
+
+視線の受付、操作待ち、怪異の時間は game/scripts/encounters/glances.gd。台詞待ちは thoughts.gd、ロビーのうなずきは encounters/lobby.gd。表示は dialogue.gd の speaker()、cards.gd の voice_center() と inbox.gd の thread()。操作を増やすときは qa/controls.gd の標準経路と tools/production/trace.gd.in の寄り道も確認する。qa/glances.gd で表示条件と間隔を測り、qa/glance_shots.gd で画面を確認する。詳細は [検証手順](docs/TESTS.md) と [台本](DIALOGUE.md)。
+
 ## V10　終電の白い窓の修正
 
 白い窓の追試は画面描画を有効にして godot --path game --audio-driver Dummy --script "$PWD/qa/train_reflections.gd"。TEST_OUT に出力先を指定すると6枚保存。通常の長押しはV09を参照。
