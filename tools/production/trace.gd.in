@@ -1,0 +1,39 @@
+extends SceneTree
+const Run=preload("res://scripts/journey.gd")
+const Pilot=preload("qa/controls.gd")
+
+func _init():
+	for path in [0,1,2,3,4,5]:
+		var r=Run.new()
+		r.begin()
+		var prev=["","",""]
+		var since=[0,0,0]
+		var x=[0.,0.,0.]
+		var stamp=[false,false,false]
+		for i in 60*665:
+			var again:bool=r.thoughts.again
+			var turn:bool=(path%2==1)!=(again and path<4)
+			var key:bool=again or path in [2,3]
+			var use:bool=(turn and r.x>8460 and r.x<8715 and not r.thoughts.watched_pair) or Pilot.hold(r,15.8 if key else (5.2 if path>=4 else 7.8),.35,"",turn)
+			r.tick(1./60.,use)
+			var msg:String=r.phone.page
+			if msg!="" and msg not in Run.Phone.RECEIPTS:msg=Run.Phone.PAGES[msg][1+2*r.phone.index]
+
+			var labels=[r.speech,msg,r.thoughts.question]
+			if r.mode==Run.Mode.LIGHT and r.mode_time<.001:
+				print("LIGHT ",path," ",i/60.)
+			if r.mode==Run.Mode.DREAM and r.mode_time<.001:
+				print("DREAM ",path," ",i/60.)
+			var end:bool=r.mode==Run.Mode.LIGHT and r.mode_time>Run.EPILOGUE+2.6
+			for j in 3:
+				if prev[j]!=labels[j] or end:
+					if prev[j]!="":print("%d\t%d\t%d\t%s\t%.2f\t%.2f\t%d"%[path,int(stamp[j]),j,prev[j],since[j]/60.,(i-since[j])/60.,x[j]])
+					prev[j]=labels[j]
+					x[j]=r.x
+					since[j]=i
+					stamp[j]=r.thoughts.again
+			if end:
+				print("OK ",path," ",i/60.)
+				break
+			if r.mode==Run.Mode.LOST:print("LOSS ",path," ",r.cause);break
+	quit()
