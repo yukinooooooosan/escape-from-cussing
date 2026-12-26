@@ -431,6 +431,7 @@ func wigs(plate:Texture2D):
 		var p:=Vector2(21260,-5)+source*Vector2(1.03125,1.013889)
 		var looked:=smoothstep(21739+56*i,21836+56*i,vx)
 		if i!=4:looked*=1-smoothstep(21966+43*i,22064+43*i,vx)
+		elif run.triggered.has("wigs"):looked=1.
 		var src:=Rect2(source.x-27,source.y-33,54,62)
 		var dir:=.83*sin(3.3*now+i*1.52)+.85*sin(1.26*now)
 		draw_set_transform(p-Vector2(0,1),.058*looked+.011*dir)
@@ -527,9 +528,18 @@ func rail():
 func laundry():
 	# She is only visible through the shop glass. The teal cast and
 	# the bars in front of her tie her to the stopped machines.
+	# The washer catches a piece of red fabric before the woman returns.
+	# Its local clock keeps moving if the player stops on the sound.
+	var glint:float=stage.window(run.glances.glint,.0,.15,.27,.63)
 	var sight:float=stage.window(run.glances.reflection,.0,.28,1.31,1.93)
+	var feet:=Vector2(Run.Glances.LAUNDRY,528)
+	if glint>0.:
+		var centre:=feet+Vector2(8,-107)
+		glow(centre,Vector2(105,146),Color(.89,.036,.04,.85*glint))
+		var start:float=run.glances.glint*7.
+		draw_arc(centre,19.,start,start+2.55,17,Color(.79,.079,.055,.72*glint),6.2,true)
+		glow(feet+Vector2(3,78),Vector2(133,30),Color(.83,.035,.08,.41*glint))
 	if sight>0.:
-		var feet:=Vector2(29355.,528)
 		sprite(people.red,feet,Vector2(87,262),Vector2(.5,1),0.,Color(1.04,.92,.98,.72*sight))
 		draw_rect(Rect2(29373,262,6,265),Color(.08,.15,.16,.83*sight))
 		draw_rect(Rect2(29305,358,99,8),Color(.37,.61,.57,.33*sight))

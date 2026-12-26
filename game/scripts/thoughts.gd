@@ -24,9 +24,7 @@ var checked:=false
 var hidden:=false
 var covered:=-1.
 var table_wait:=0.
-var pending:=""
-var pending_life:=0.
-var until:=0.
+var reactions:Array[Array]=[]
 var glance:=-1.
 var question:=""
 var since:=0.
@@ -65,12 +63,27 @@ func rest(r,pushed:bool)->bool:
 func react(r,id:String,seconds:float,edge:float):
 	# Let the line that prompted the look finish first. Discard a late
 	# comment at a cut, never let it play in the next location.
-	if r.speech=="":
+	if r.speech=="" and reactions.is_empty():
 		r.say(id,seconds)
 	else:
-		pending=id
-		pending_life=seconds
-		until=edge
+		reactions.append([id,seconds,edge])
+
+func say_next(r):
+	if reactions.is_empty():return
+	if r.action!=r.Action.FREE:
+		reactions.clear()
+		return
+	while not reactions.is_empty():
+		var next:=reactions[0]
+		if r.x<next[2] and r.speech!="":return
+		reactions.pop_front()
+		if r.x<next[2]:
+			r.say(next[0],next[1])
+			return
+
+func passenger_line(r):
+	if r.once("passengers"):
+		r.say("window_again" if again else "window",1.82)
 
 func next_night(r):
 	again=true
@@ -109,16 +122,14 @@ func settle(turned:bool):
 func tick(r,dt:float,use:bool):
 	since+=dt
 	if covered>=0.:covered+=dt
-	if pending!="":
-		if r.action!=r.Action.FREE or r.x>=until:pending=""
-		elif r.speech=="":
-			r.say(pending,pending_life)
-			pending=""
+	say_next(r)
 	if r.action==r.Action.DINNER and r.age>=PHONE_OFF and not hidden:
 		table_wait+=dt
 		if table_wait>1.8 and r.once("table_look"):r.say("expecting",2.27)
-	if r.action==r.Action.RIDE and r.glance_age>=.56 and r.age>=3.32 and r.age<6.49 and r.once("passengers"):
-		r.say("window_again" if again else "window",1.92)
+	# Never let a late look cut across the message or the silent image.
+	# When there is no time left on the glass, speak at the closing doors.
+	if r.action==r.Action.RIDE and r.glance_age>=.56 and r.age>=3.32 and r.age<5.88:
+		passenger_line(r)
 	if platform_wave>=0:platform_wave+=dt
 	if fade>0.:
 		fade=maxf(0.,fade-dt)
@@ -210,7 +221,7 @@ func walk(r,old:float):
 		if r.cross_at(old,17102):r.say("long_time",1.67)
 	elif r.x<22560:
 		if r.cross_at(old,20075):react(r,"back" if again else "belong",2.29,20210.)
-		if r.cross_at(old,20790) and not again:react(r,"pretty",2.53,21168.)
+		if r.cross_at(old,20790) and not again and r.once("pretty"):react(r,"pretty",2.53,21168.)
 		if r.cross_at(old,20960) and again:react(r,"pose_again",1.71,21177.)
 
 		if r.mirror.laps==0:
@@ -228,7 +239,7 @@ func walk(r,old:float):
 		if r.cross_at(old,25886):
 			r.phone.show("check",true)
 			r.say("persistent" if again else "answer",2.0)
-		if r.cross_at(old,26684) and r.speech not in ["window","window_again"] and not (r.glance_age>=0. and not r.triggered.has("passengers")):
+		if r.cross_at(old,26684) and r.speech not in ["window","window_again"] and (r.glance_age<0. or r.triggered.has("passengers")):
 			r.say("later" if again else "busy",2.16)
 		if r.cross_at(old,26700):r.phone.show("unread")
 	elif r.x>=r.HOME:

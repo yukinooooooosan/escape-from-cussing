@@ -12,6 +12,9 @@ const CLOCK_OPEN:=CLOCK+9.
 const CLOCK_STOP:=24596.
 const MAIL_OPEN:=28695.
 const MAIL_STOP:=28876.
+const LAUNDRY:=29355.
+const LAUNDRY_OPEN:=LAUNDRY+65.
+const LAUNDRY_END:=LAUNDRY+319.
 var stop:=""
 var unlatched:=false
 var waiting:=0.
@@ -22,12 +25,13 @@ var visitor:=-1.
 var loafers:=-1.
 var picture:=-1.
 var envelope:=-1.
+var glint:=-1.
 var reflection:=-1.
 var opened:=-1.
 
 func _init(at:float):
 	unlatched=at>KNOCK
-	if at>=KNOCK and not unlatched:stop="bar"
+	if at==KNOCK:stop="bar"
 	if at==STREET_STOP:stop="street"
 	if at==CLOCK_STOP:stop="clock"
 	if at==MAIL_STOP:stop="mail"
@@ -62,12 +66,18 @@ func arrive(r,old:float):
 		envelope=0.
 	if r.cross_at(old,MAIL_STOP) and opened<0:
 		halt(r,MAIL_STOP,"mail")
+	if r.cross_at(old,LAUNDRY_OPEN):
+		glint=0.
+		r.cue("latch",LAUNDRY,-7)
 
 func prompt(r)->String:
 	if not unlatched and r.x>=HANDLE:return "タップで扉を開ける"
 	if envelope>=0. and opened<0.:return "タップで通知を開く"
-	if r.motion.press_time>2.62 and ((r.x<=STREET_STOP and coat>=0.) or (r.x<=CLOCK_STOP and clock>=0.)):
-		return "離すと、また歩き出す"
+	if r.motion.press_time>2.62 and r.pressed and not r.require_up:
+		var near_door:bool=not unlatched and r.x>=HANDLE-191.
+		var near_street:bool=r.x>COAT-144. and r.x<=STREET_STOP
+		var near_clock:bool=r.x>CLOCK-131. and r.x<=CLOCK_STOP
+		if near_door or near_street or near_clock:return "離すと、また歩き出す"
 	if waiting<.74:return ""
 	match stop:
 		"street":return "長押しで、赤い服の人を振り返る"
@@ -87,6 +97,7 @@ func tick(r,dt:float,use:bool,pushed:bool):
 	if coat>=0.:coat+=dt
 	if clock>=0.:clock+=dt
 	if pool>=0.:pool+=dt
+	if glint>=0.:glint+=dt
 	if reflection>=0.:reflection+=dt
 	if visitor>=0.:visitor+=dt
 	if loafers>=0.:loafers+=dt
@@ -122,15 +133,18 @@ func tick(r,dt:float,use:bool,pushed:bool):
 		picture=0.
 		r.cue("knock",19627,-6)
 		r.say("portrait",1.82)
+	elif x>=21824 and x<=22030 and r.mirror.laps==0 and r.once("wigs"):
+		r.cue("cloth",21737,-8)
+		r.thoughts.react(r,"fringe",1.64,22199.)
 	elif clock<0. and x>=CLOCK_OPEN and x<=CLOCK_STOP:
 		clock=0.
 		stop=""
 		r.cue("key",CLOCK,-5)
 		r.say("eleven_again" if r.thoughts.again else "eleven_clock",1.65)
-	elif x>=29450 and x<=29645 and r.once("laundry"):
+	elif x>=LAUNDRY_OPEN and x<=LAUNDRY_END and reflection<0.:
 		reflection=0.
-		r.cue("knock",29365,-5)
-		r.say("red_home",1.59)
+		r.cue("knock",LAUNDRY,-5)
+		r.thoughts.react(r,"red_home",1.59,29995.)
 	elif x>=29870 and x<30505 and r.once("foot_reply"):
 		r.thoughts.react(r,"heels",1.82,30654.)
 		r.cue("heel2",x-195,-7)

@@ -54,7 +54,9 @@ func fade()->float:
 func tick(r,dt:float,use:bool,pushed:bool):
 	if not active(r.x):return
 	if choice>=0:
-		if choice<LEAVE and pushed:consent=true
+		if choice<LEAVE and pushed and not consent:
+			consent=true
+			r.require_up=true
 		if choice>=NOD and choice<LEAVE and not consent:
 			wait_time+=dt
 			if wait_time>2.3 and r.once("hesitate"):r.say("second_thought",2.15)

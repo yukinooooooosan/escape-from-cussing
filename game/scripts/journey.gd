@@ -524,8 +524,8 @@ func mirror_black()->float:
 func bar_open()->float:
 	if action==Action.BAR_EXIT:
 		if not in_bar():return 1.-smoothstep(REVERSE+.24,EXIT_END,age)
-		return smoothstep(DOOR-63,DOOR+84,x+age*153.)
-	return smoothstep(DOOR-63,DOOR+84,x) if in_bar() else 0.
+		return smoothstep(Glances.KNOCK,DOOR+84,x+age*153.)
+	return smoothstep(Glances.KNOCK,DOOR+84,x) if in_bar() else 0.
 
 func knob()->Vector2:
 	return Vector2(1781+130*bar_open(),383)
@@ -663,11 +663,14 @@ func tick(dt:float,hold:bool):
 	if x>5900 and x<12100: park(dt)
 	for slot in slots.holds.values(): slot.missed(self)
 	if recording>=0:recording+=dt
-	if x>20780 and x<21524 and use and Glances.turning(self) and not saw_face:
+	if x>20660 and x<21590 and use and Glances.turning(self) and not saw_face:
 		saw_face=true
 		recording=0
 		cue("key",20923,-5)
-		thoughts.react(self,"angle",1.78,21810.)
+		# Complete the two halves of the memory before answering the sign.
+		if not thoughts.again and triggered.has("back") and once("pretty"):
+			thoughts.react(self,"pretty",2.53,21168.)
+		thoughts.react(self,"angle",1.78,21895.)
 	if x>21280 and x<23000:mirror.advance(self,dt,use)
 	if x>Footfalls.START and x<DARK:echo.advance(self,dt,use)
 	if x>=Thoughts.PLATFORM and x<24000 and not gaze_side and use and sees_commuter() and motion.sight>.8:
@@ -859,6 +862,7 @@ func special(dt:float,use:bool):
 			thoughts.walk(self,before)
 			if age>=ride_end():
 				start_action(Action.ARRIVE)
+				if glance_age>=0.:thoughts.passenger_line(self)
 				cue("bell",x+130,-5)
 		Action.BOARD,Action.ARRIVE:
 			var boarding:=action==Action.BOARD
@@ -866,7 +870,7 @@ func special(dt:float,use:bool):
 				if age>=.16 and speech=="" and once("train_line"):say("train",1.84)
 				if age>=2.36 and once("beard"):say("line" if thoughts.again else "beard",1.87)
 			else:
-				if age>=.18 and once("lied"):
+				if age>=.18 and speech=="" and once("lied"):
 					say("lied",2.25)
 			if age>=DOOR_CUT and once("doors_in" if boarding else "doors_out"):
 				x=ABOARD if boarding else HOME

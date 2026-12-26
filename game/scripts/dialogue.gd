@@ -14,6 +14,7 @@ const WORDS := {
 	"expecting":"この人なら、すぐ返してくれるのに。",
 	"second_thought":"「……だめ？」",
 	"angle":"撮るなら、こっちからにして。",
+	"fringe":"……私より似合ってる。",
 	"in_step":"……律儀に止まるんだ。",
 	"eleven_clock":"まだ、十一時？",
 	"eleven_again":"……ずっと、十一時。",

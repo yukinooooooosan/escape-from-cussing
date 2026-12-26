@@ -58,7 +58,8 @@ func thread(page:String)->String:
 		"week":return "友人"
 		"outfits","remember","met","knew":return "未登録"
 		"wear","suit","where","eta","meeting","chair":return "待ち合わせ"
-		"reply":return "履歴"
+		"reply":return "ご飯の人・履歴"
+		"invite","work","dinner","unread":return "ご飯の人"
 	return "受信"
 
 func notice(v,r):
@@ -85,7 +86,9 @@ func draw(v,r):
 	var name:=thread(m.page)
 	var ink:Color=COOL if name in ["未登録","待ち合わせ"] else BRASS
 	if name=="友人":ink=Color("efb4ad")
-	var right:bool=m.page not in ["meeting","chair","dinner","where"]
+	# The cinema messages come from the seats on the left. The dinner
+	# thread returns to the right when she leaves the theatre.
+	var right:bool=m.page not in ["meeting","chair","where"]
 	var base:=1191. if right else 89.
 	var y:=104.
 	if r.on_train():y=527.

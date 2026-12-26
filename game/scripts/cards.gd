@@ -203,12 +203,11 @@ func captions():
 			var x:=640.
 			# Keep one position for the entire line, even as a choice
 			# fades or the finger leaves the glass.
-			if run.speech in ["public","which_face","still_here","together","staring","nearby","test","found","polite","in_step","go","follower","coming","wet","heels","expecting","red_home"]:
+			if run.speech in ["public","which_face","still_here","together","staring","nearby","test","found","polite","in_step","go","follower","coming","wet","heels","expecting"]:
 				y=93.
 			if run.speech=="heels":
 				y=139.
 				x=328.
-			if run.speech=="red_home":y=671.
 			if run.speech=="expecting":x=450.
 			if run.speech=="wet":x=888.
 			if run.speech in ["makeup","sent","cute_today"]:y=568.
