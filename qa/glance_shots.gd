@@ -22,7 +22,7 @@ func test():
 		if r.action==Run.Action.DINNER:use=r.thoughts.table_wait>=3.08 and not r.thoughts.hidden
 		if r.action==Run.Action.FREE:
 			if not eye.unlatched and r.x>=eye.HANDLE:use=eye.waiting>1.08
-			if r.x>=eye.STREET_OPEN and eye.coat<0.:use=eye.stop=="street" and eye.waiting>1.58
+			if r.x>=eye.STREET_OPEN and eye.dress_glance<0.:use=eye.stop=="street" and eye.waiting>1.58
 			if r.x>=eye.CLOCK_OPEN and eye.clock<0.:use=eye.stop=="clock" and eye.waiting>1.58
 			if eye.envelope>=0. and eye.opened<0.:use=eye.stop=="mail" and eye.waiting>1.26
 			if r.lobby.choice>=0 and r.lobby.choice<r.Lobby.LEAVE:use=r.lobby.wait_time>3.87 and not r.lobby.consent
@@ -57,7 +57,7 @@ func test():
 			await series("nod",r.lobby.choice,[1.27,1.48,1.68,2.1,2.6,2.81,3.27])
 			if r.lobby.wait_time>.68:await snap("wait_panel")
 		if eye.glint>=0. and eye.glint<1.2:await series("washer",eye.glint,[.07,.20,.44,.73])
-		if eye.coat>=0. and eye.coat<2.:await series("twin",eye.coat,[.05,.33,.52,.75,1.1])
+		if eye.dress_glance>=0. and eye.dress_glance<2.:await series("dress",eye.dress_glance,[.05,.33,.52,.75,1.1])
 		if r.action==Run.Action.RIDE:
 			await series("rail",r.age,[.58,1.58,2.3,3.91,4.86,5.92,6.83,8.89])
 		if eye.pool>=0. and eye.pool<1.7:await series("water",eye.pool,[.21,.78,1.33])

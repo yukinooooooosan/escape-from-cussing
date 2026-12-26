@@ -104,9 +104,6 @@ func draw(v,r):
 		return
 	if local:
 		bubble(v,o,"home_safe",181.,st.friend,ink)
-		if st.sent>=.0:
-			var t:=smoothstep(.0,.43,st.sent)
-			print_at(v,o+Vector2(364,305.-12*t),"既読",22,Color(DIM,t))
 		if st.sent>=1.15:bubble(v,o,"week",338.,m.age,ink)
 		return
 	var page:String=m.page if m.page!="" else st.previous

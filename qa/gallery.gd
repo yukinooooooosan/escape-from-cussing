@@ -104,7 +104,7 @@ func test():
 					hold=eye.waiting>=1.21
 					if eye.waiting>1.09:await snap("wait_receive" if eye.stop=="mail" else "wait_"+eye.stop)
 				elif ((not eye.unlatched and r.x>=eye.HANDLE)
-						or (eye.coat<0 and r.x>=eye.STREET_OPEN)
+						or (eye.dress_glance<0 and r.x>=eye.STREET_OPEN)
 						or (eye.clock<0 and r.x>=eye.CLOCK_OPEN)
 						or (eye.envelope>=0 and eye.opened<0)):
 					hold=false
@@ -139,6 +139,9 @@ func test():
 		for sample in [["bench",7430],["gaze",9640],["late",Run.BASINS],["early",Run.BASINS],["row",15000],["room",18560],["glass",21590],["hands",31800]]:
 			press(false)
 			r.begin(float(sample[1]))
+			# The selected pass may skip every frame before the retry screen.
+			# Load the backdrop that the incident borrows from the live stage.
+			game.render_state()
 			var reason:String=sample[0]
 			for frame in 2250:
 				tick(Controls.hold(r,1.0,.23,reason))

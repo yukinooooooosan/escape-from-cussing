@@ -1,12 +1,11 @@
 extends RefCounted
 ## These sightings belong to one walk. They never run on draw time, and a
 ## failed attempt, a dream or a new game all get a fresh set of eyes.
-const COAT:=4470.
-const TWIN:=5030.
+const DRESS:=4470.
 const HANDLE:=1580.
 const KNOCK:=1688.
-const STREET_OPEN:=COAT+63.
-const STREET_STOP:=COAT+307.
+const STREET_OPEN:=DRESS+63.
+const STREET_STOP:=DRESS+307.
 const CLOCK:=24398.
 const CLOCK_OPEN:=CLOCK+9.
 const CLOCK_STOP:=24596.
@@ -18,7 +17,7 @@ const LAUNDRY_END:=LAUNDRY+319.
 var stop:=""
 var unlatched:=false
 var waiting:=0.
-var coat:=-1.
+var dress_glance:=-1.
 var clock:=-1.
 var pool:=-1.
 var visitor:=-1.
@@ -35,7 +34,7 @@ func _init(at:float):
 	if at==STREET_STOP:stop="street"
 	if at==CLOCK_STOP:stop="clock"
 	if at==MAIL_STOP:stop="mail"
-	if at>STREET_STOP:coat=10.
+	if at>STREET_STOP:dress_glance=10.
 	if at>CLOCK_STOP:clock=10.
 	if at>MAIL_STOP:opened=10.
 	elif at>=MAIL_OPEN:envelope=0.
@@ -54,9 +53,9 @@ func halt(r,at:float,id:String):
 func arrive(r,old:float):
 	if r.cross_at(old,KNOCK) and not unlatched:
 		halt(r,KNOCK,"bar")
-	if r.cross_at(old,STREET_OPEN) and coat<0:
-		r.cue("close",COAT,-3)
-	if r.cross_at(old,STREET_STOP) and coat<0:
+	if r.cross_at(old,STREET_OPEN) and dress_glance<0:
+		r.cue("close",DRESS,-3)
+	if r.cross_at(old,STREET_STOP) and dress_glance<0:
 		halt(r,STREET_STOP,"street")
 	if r.cross_at(old,CLOCK_OPEN) and clock<0:
 		r.cue("bell",CLOCK,-6)
@@ -76,12 +75,12 @@ func prompt(r)->String:
 	if envelope>=0. and opened<0.:return "タップで通知を開く"
 	if r.motion.press_time>2.62 and r.pressed and not r.require_up:
 		var near_door:bool=not unlatched and r.x>=HANDLE-191.
-		var near_street:bool=r.x>COAT-144. and r.x<=STREET_STOP
+		var near_street:bool=r.x>DRESS-144. and r.x<=STREET_STOP
 		var near_clock:bool=r.x>CLOCK-131. and r.x<=CLOCK_STOP
 		if near_door or near_street or near_clock:return "離すと、また歩き出す"
 	if waiting<.74:return ""
 	match stop:
-		"street":return "長押しで、赤い服の人を振り返る"
+		"street":return "長押しで、赤いドレスの人を振り返る"
 		"clock":return "長押しで、時計を振り返る"
 	return ""
 
@@ -95,7 +94,7 @@ func open(r):
 
 func tick(r,dt:float,use:bool,pushed:bool):
 	if blocking():waiting+=dt
-	if coat>=0.:coat+=dt
+	if dress_glance>=0.:dress_glance+=dt
 	if clock>=0.:clock+=dt
 	if pool>=0.:pool+=dt
 	if glint>=0.:glint+=dt
@@ -110,10 +109,10 @@ func tick(r,dt:float,use:bool,pushed:bool):
 		elif waiting>1.48 and stop=="mail" and r.once("buzz_again"):r.cue("cloth",r.x,-10)
 	if r.action!=r.Action.FREE or not use or not turning(r):return
 	var x:float=r.x
-	if coat<0. and x>=STREET_OPEN and x<=STREET_STOP:
-		coat=0.
+	if dress_glance<0. and x>=STREET_OPEN and x<=STREET_STOP:
+		dress_glance=0.
 		stop=""
-		r.cue("cloth",COAT,-2)
+		r.cue("cloth",DRESS,-2)
 		r.say("red_again" if r.thoughts.again else "red",2.08)
 	elif x>=6802 and x<=7200 and visitor<0.:
 		visitor=0.

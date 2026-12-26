@@ -1,5 +1,5 @@
 extends "res://scripts/mesh_art.gd"
-## World layout and camera. Sumire spans both of the first two camera tiles.
+## World layout and camera. ROSE spans both of the first two camera tiles.
 const T=preload("res://scripts/terrain.gd")
 const Run=preload("res://scripts/journey.gd")
 const A=preload("res://scripts/actor.gd")
@@ -59,7 +59,7 @@ func _ready() -> void:
 	for n in ["bench","seat","trunk","trunk_front","branch","bough","leaves","curtain","glow","pool","grad","grain","mist","filmpark","film_a","film_b","taxi0","taxi1","stool","filmnight","filmtaxi","filmrow","strap","sconce","hotel_door","cloaks","lintel","partition","girder","pole","bank","door","key","frock"]:
 		props[n]=load("res://art/props/"+n+".png")
 	for i in 12: people[i]=load("res://art/people/reach%d.png"%i)
-	for name in ["friend0","friend1","friend2","red","hawk0","hawk1","hawk2","hawk3","hawk4","hawk5","hawk6","crowd0","crowd1","crowd2","crowd3","crowd4","rise0","rise1","rise2","rise3","rise4","rise5","rise6","rise7","guest0","guest1","guest2","guest3","guest4","guest5","guest6","hand0","hand1","hand2","hand3","hand4","hand5","rear0","rear1","rear2","rear3","rear4","cross_face","cross_mask","cross_shirt","cross_arm","cross_leg","cross_boot"]:
+	for name in ["friend0","friend1","friend2","dress","red","hawk0","hawk1","hawk2","hawk3","hawk4","hawk5","hawk6","crowd0","crowd1","crowd2","crowd3","crowd4","rise0","rise1","rise2","rise3","rise4","rise5","rise6","rise7","guest0","guest1","guest2","guest3","guest4","guest5","guest6","hand0","hand1","hand2","hand3","hand4","hand5","rear0","rear1","rear2","rear3","rear4","cross_face","cross_mask","cross_shirt","cross_arm","cross_leg","cross_boot"]:
 		people[name]=load("res://art/people/"+name+".png")
 	glass.stage=self
 	rooms.stage=self
@@ -440,6 +440,8 @@ func _draw() -> void:
 			var px:=ORIGIN+1280*i
 			if on_screen(px+640,680):
 				plate(plates[i],px,i)
+				if i==14:hotel_sign(Vector2(px+516,154))
+				if i==16:salon_name(Vector2(px+638,127))
 	if plates.has(3) and on_screen(4000,930):Pavement.street(self)
 	if vx>5090 and vx<12000:Pavement.park(self)
 	if on_screen(Run.Lobby.START,110):dinner_walls()
@@ -477,6 +479,29 @@ func dinner_walls():
 		draw_texture_rect_region(plates[13],Rect2(x-12,-5,294,730),Rect2(54,0,286,720))
 		draw_texture_rect_region(plates[12],Rect2(x+28,130,78,39),Rect2(48,234,59,30))
 		glow(Vector2(x+67,149),Vector2(215,143),Color(.25,.89,.55,.19*power))
+
+# Lettering belongs to the wall, behind visitors, reflections and door frames.
+func hotel_sign(center:Vector2):
+	const NAME:="ホテル白鳥苑"
+	glow(center,Vector2(342,91),Color(.96,.46,.34,.19))
+	for side in [-1,1]:
+		draw_line(center+Vector2(side*115,0),center+Vector2(side*149,0),Color("dcb383"),1.5,true)
+		draw_circle(center+Vector2(side*110,0),2.4,Color("f6d998"))
+	var base:=center+Vector2(-108,11)
+	draw_string(SIGN_FONT,base+Vector2(2,3),NAME,HORIZONTAL_ALIGNMENT_CENTER,216,32,Color("301318"))
+	draw_string(SIGN_FONT,base,NAME,HORIZONTAL_ALIGNMENT_CENTER,216,32,Color("ffdfac"))
+
+func salon_name(center:Vector2):
+	var plaque:=Rect2(center-Vector2(123,31),Vector2(246,62))
+	draw_rect(Rect2(plaque.position+Vector2(2,4),plaque.size),Color("38232985"))
+	draw_rect(plaque,Color("62424a"))
+	draw_rect(plaque.grow(-2),Color("e2cabe"))
+	draw_rect(plaque.grow(-6),Color("97576b"),false,1.2)
+	for side in [-1,1]:
+		var pin:=center+Vector2(side*103,0)
+		draw_circle(pin,3.2,Color("754633"))
+		draw_circle(pin-Vector2.ONE,1.6,Color("ffdca5"))
+	draw_string(SIGN_FONT,center+Vector2(-94,10),"すみれの部屋",HORIZONTAL_ALIGNMENT_CENTER,188,28,Color("603346"))
 
 func plate(tex:Texture2D,px:float,index:int) -> void:
 	# Rigid rooms have exactly the same feathered seam. Keep it in

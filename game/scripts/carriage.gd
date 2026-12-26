@@ -13,7 +13,6 @@ var front:=Node2D.new()
 var textures:={}
 var props:Dictionary
 var still:Texture2D
-var coach:Texture2D
 var state:Run
 var t:=0.
 var roll:=0.
@@ -50,7 +49,6 @@ func refresh(r:Run,stage,live:bool):
 			for key in textures:
 				if key!="crowd":lens.set_shader_parameter("rail_"+key,null)
 			textures.clear()
-			coach=null
 			still=null
 			glass.texture=null
 		return
@@ -61,7 +59,6 @@ func refresh(r:Run,stage,live:bool):
 		if not visible:break
 	if not visible:return
 	if not still:still=Plates.picture("last_stop")
-	if not coach:coach=stage.coach if stage.coach else Plates.picture("coach")
 	# Use the sprite's own sampler for the crowd. The frame already has
 	# a dedicated sampler, so it need not occupy the main slot as well.
 	var has_crowd:=textures.crowd!=null
@@ -138,9 +135,6 @@ func reflections():
 	front.draw_set_transform(Vector2.ZERO)
 	if state.action in [Run.Action.DOZE,Run.Action.ARRIVE]:
 		sleep_cut(state.age+(Run.Terminus.WAKE_END if state.action==Run.Action.ARRIVE else 0.))
-	if state.action in [Run.Action.BOARD,Run.Action.ARRIVE]:
-		var mid:=Run.coach_center(state.age)
-		front.draw_texture_rect(coach,Rect2(mid-722,-45,1444,819),false)
 
 func sleep_cut(age:float):
 	if age<1.42:return

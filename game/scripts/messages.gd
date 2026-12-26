@@ -1,8 +1,7 @@
 extends RefCounted
-## Only incoming messages become bubbles. Reopening the phone shows
-## a quiet read receipt even when the last reply is hours old.
+## Receipt timers drive phone glances without displaying a message.
 const DINNER_NAME:="ご飯の人"
-const RECEIPTS:={"read":"既読","check":"既読"}
+const RECEIPTS:=["read","check"]
 const STAMPS:={"thank":"未読"}
 const TEXT:={
 	"invite":"今日、会えたりします？",

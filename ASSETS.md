@@ -12,6 +12,23 @@
 
 画像生成で用意した5点を game/art/back に WebP のまま収録。last_stop は上段が寝顔、下段が目覚め。shukugodai は駅名標と山並み、hall_night は無人の待合室、rank は閉店後の駅前とタクシー乗り場。dial は針のない文字盤。針、照明、蛾、圏外表示、地図と吹き出しはコードで描画する。旧到着駅の絵は保存。音は既存の走行音、到着ベル、扉、衣擦れなどを再配置。新規の声は作成・保存していない。
 
+## 繁華街の女性
+
+既存の red.png を画風の参考に画像生成した dress.png をスーツの男の隣に配置。赤いコートの red.png は薬局前とランドリーの反射に使う。タクシーへの人物の合成は外した。
+
+## 看板と催し
+
+| 場所 | 表示と素材 |
+|---|---|
+| スナック ROSE | `sumire.webp` のネオンとバラの照明。カラオケ機器は無地。`sumire.gd` の掲示は「4/26　ROSE会」。 |
+| 第二曙ビル | `stairwell.webp` の縦看板と入居案内。ほかの入居者は変更なし。 |
+| 弁天沼公園 | `park_b.webp` の門柱と案内図。 |
+| 新宿タイヨー劇場 | `cinema_c.webp` の窓口上部。 |
+| ホテル白鳥苑 | `stage.gd` の hotel_sign() で客室パネルの上に描画。 |
+| すみれの部屋 | `stage.gd` の salon_name() で女装サロンの鏡台の上に描画。 |
+
+既存の背景4枚は看板付近を部分的に画像生成で差し替え、ほかの画素を保つため可逆 WebP で保存。解像度、Keep 設定、ファイル名は維持。表示用の2書体は `tools/typeface.py` で更新する。
+
 ## V12　ゲームオーバー用の絵と音
 
 `game/art/after/` に55点の WebP。元資料は fix/train-reflections の 1b9189f にある docs/game-over-ideas。Sakura-Toss-Godot の公園と布の軌道を park、sheet0、sheet1、cloth_frames.gd に移した。Hands-Cutin と短髪版から各22枚を抜き出し、bob と short に分けた。次の絵が必要になるまで同じテクスチャを使う。扉が消える順序は recede.gdshader で制御。
@@ -73,11 +90,11 @@ B案のロビーと客室を参照し、成人男性の私服・白いローブ�
 
 新規画像は使用していない。pavement.gd で既存背景の舗装を切り出し、bridge.png の下端を地面に沿わせる。以前の橋に重ねていた tread.png は原本を残し、Web と Linux への出力を除外。客席は seat.png、トイレの角は partition.png、出入口の陰影は grad.png と glow.png を共用する。
 
-## すみれの横長背景
+## ROSEの横長背景
 
-`game/art/back/sumire.webp` は従来の店内と出口を参照して画像生成で新規制作した 2172×724 の一枚絵。WebP 品質94、Keep で読み込む。旧 bar.webp、foyer.webp は比較用に保存し、Web と Linux の出力から除外。掲示板の予定は sumire.gd で描き、tools/typeface.py で両書体に「会」を追加した。
+`game/art/back/sumire.webp` は従来の店内と出口を参照して画像生成で新規制作した 2172×724 の一枚絵。旧版は WebP 品質94。看板の改訂後は可逆 WebP を Keep で読み込む。旧 bar.webp、foyer.webp は比較用に保存し、Web と Linux の出力から除外。掲示板の予定は sumire.gd で描き、tools/typeface.py で両書体に「会」を追加した。
 
-## すみれの共用階段
+## 第二曙ビルの共用階段
 
 - `game/art/back/stairwell.webp` は本作用に画像生成した雑居ビルの踊り場と階段。原画 exec-73ccaeac-f2e7-4007-8d7d-f22c2336fc8f.png を1536×1024の WebP に変換し Keep で使用。`stairwell.gd` の U/V は原画上の段の位置、X/Y は靴が接する描画位置。店内、開閉する扉、照明、街路は別に描画。
 - 既存のヒール音を105ミリ秒遅らせて小さく鳴らし、階段室の反響を表現。環境音は pub、hall、night を使用。
@@ -88,7 +105,7 @@ B案のロビーと客室を参照し、成人男性の私服・白いローブ�
 - 二周目の公園は既存の `park_duet.png` に `shade_mask.png` と `short3.png` を重ねる。ホテルの額、映画館の男の顔、電車の座席は本編の素材を再利用した。上映の乱れは投影中の画面から作る。
 - 独白と選択肢に合わせて両書体を更新。収録文字は `qa/subtitles.py` で照合する。
 
-## シネマすみれの深夜興行
+## 新宿タイヨー劇場の深夜興行
 
 `game/art/late/` は本作向けに画像生成した架空の映画広告と劇中映像。実在の映画や俳優の素材は使っていない。`train.png` は『蜜の終電』初稿、`call.png`・`rates.png`・`night.png` は三連の印刷物（exec-f7355a02）から分割。上映用の `film.png` は exec-ae05ae19 の上2カットを832px角に縮小。下段の鍵の絵は含めない。5枚ともミップマップあり、Godot圧縮品質0.89。係員は既存の振り向き姿、煙と電球は描画命令で重ねている。
 

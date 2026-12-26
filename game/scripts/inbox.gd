@@ -76,14 +76,10 @@ func notice(v,r):
 
 func draw(v,r):
 	var m=r.phone
+	if m.page in Mail.RECEIPTS:return
 	var data:Array=Mail.PAGES[m.page]
 	var a:=smoothstep(0.,.22,m.elapsed)*smoothstep(0.,.32,data[0]-m.elapsed)
 	if a<=.001:return
-	if m.page in Mail.RECEIPTS:
-		var at:=Vector2(932,116)
-		if r.on_train():at=Vector2(881,541)
-		label(v,Mail.RECEIPTS[m.page],at,a,BRASS,29)
-		return
 	var name:=thread(m.page)
 	var ink:Color=COOL if name in ["未登録","映画館の人"] else BRASS
 	if name=="ワンナイトの人":ink=Color("d6b7d7")
@@ -154,4 +150,3 @@ func table(v,r):
 		var panel:=PackedVector2Array([Vector2(495,432),Vector2(601,409),Vector2(738,565),Vector2(602,599)])
 		v.draw_colored_polygon(panel,Color(.42,.54,.7,.34*a*ping))
 	v.draw_set_transform(Vector2.ZERO)
-	if ping>0.:label(v,Mail.RECEIPTS.read,Vector2(762,462),a*ping,BRASS,28)

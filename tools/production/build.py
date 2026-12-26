@@ -18,7 +18,7 @@ def build(root,out,links,version,trace=None):
     d,m,j=map(read,['dialogue','messages','journey'])
     dinner_name=ast.literal_eval(re.search(r'const DINNER_NAME\s*:=\s*("[^"]+")',m)[1])
     w,questions,hints=[literal(d,k) for k in ('WORDS','CHOICES','HINTS')]
-    msg,stamps,receipts,pages=[literal(m,k) for k in ('TEXT','STAMPS','RECEIPTS','PAGES')]
+    msg,stamps,pages=[literal(m,k) for k in ('TEXT','STAMPS','PAGES')]
     if not all(isinstance(v,str) for v in msg.values()):raise ValueError('受信専用の形式と一致しません。messages.gd の仕様を確認してください。')
     out.mkdir(parents=True,exist_ok=True)
     if trace is None:
@@ -109,16 +109,16 @@ def build(root,out,links,version,trace=None):
     for group,name in re.findall(r'([\"a-z_,]+):return "([^"]+)"',inbox[inbox.index('func thread'):inbox.index('func notice')]):
         for page in ast.literal_eval('['+group+']'):sources[page]=name
     for page,seq in pages.items():
-        for p in range(1,max(2,len(seq)),2):
-            k=seq[p] if len(seq)>1 else page
+        for p in range(1,len(seq),2):
+            k=seq[p]
             i=place(1,k)
-            location='07 駅・08 終電・12 目覚め' if k=='check' else stage(i)
+            location=stage(i)
             when,a,b=clock(1,k)
-            event='状態表示' if k in receipts else '履歴' if k=='old' else '受信'
-            body=receipts[k] if k in receipts else msg[k].replace('／','\n')
+            event='履歴' if k=='old' else '受信'
+            body=msg[k].replace('／','\n')
             note='・'.join(filter(None,[sources.get(page,''),stamps.get(k,'')]))
             mail.append([k,location,event,body,note,page,a,b,0 if p==1 else seq[p-1],seq[0] or '返信待ち',''])
-    assert len(mail)==len(receipts)+len(msg)-1
+    assert len(mail)==len(msg)-1
     for i,k in enumerate(('busy','meet')):
         mail.append([k if not i else 'meet_light',stage(11),'白地の文字',msg[k],'鍵あり','dawn','光＋0.42秒','光＋0.42秒',2.65*i,5.3,''])
     add('メッセージ','通知ID 場面 区分 画面の文面 補足 グループ 初回 二周目 追加時刻秒 全体秒 制作メモ',[122,216,106,358,113,126,95,95,118,104,232],sorted(mail,key=lambda r:r[6]),1)
@@ -132,12 +132,12 @@ def build(root,out,links,version,trace=None):
     for k,labels in questions.items():
         i,cond,yes,no=CHOICES[k]
         q.append([k,stage(i),cond,*labels,yes,no,''])
-    q+=[['key',stage(11),'扉まで逃げる','鍵あり','鍵なし','白地に二通の文面と独白、題字へ','自分から振り向く。短髪のカットインを経てすみれで目を覚ます',''],['chase',stage(10),'画面に選択肢を出さない','振り向く','走り続ける','手に捕まる。髪型は振り向いた時点で決まり、暗闇から再開','扉で鍵の有無を判定','']]
+    q+=[['key',stage(11),'扉まで逃げる','鍵あり','鍵なし','白地に二通の文面と独白、題字へ','自分から振り向く。短髪のカットインを経てROSEで目を覚ます',''],['chase',stage(10),'画面に選択肢を出さない','振り向く','走り続ける','手に捕まる。髪型は振り向いた時点で決まり、暗闇から再開','扉で鍵の有無を判定','']]
     add('分岐管理','分岐ID 場面 発生条件 左・条件A 右・条件B Aの結果 Bの結果 制作メモ',[158,185,236,226,220,310,310,234],q,1)
     params=dict(re.findall(r'const (\w+):=([0-9.]+)',read('encounters/positions')+'\n'+read('encounters/mirror')))
     def param(k):return '%g'%float(params[k])
     rules=[
-    (0,'友人の声','長押しで振り向いて離す','初回の手振り','すみれ'),
+    (0,'友人の声','長押しで振り向いて離す','初回の手振り','ROSE'),
     (2,'携帯の画面が消える','掴む直前に停止','男の空振りを待つ','ベンチ手前'),
     (2,'足音がひとつ増える','振り向いて牽制','相手がひるんだら離す','橋の下り'),
     (3,'中央の個室','扉の前で長押し','そのまま進むと失敗','入口'),
@@ -151,15 +151,15 @@ def build(root,out,links,version,trace=None):
     assert set(hints)==set(ids[1:])
     ids.extend(['open_read','bar_door','red_coat','cover','room_panel','reverse_clock','first_notice','arrival_clock','safe_reply'])
     rules.extend([
-        (0,'「返事は？」','タップでスマホを見る','初回のみ。タップすると「既読」と表示される','すみれ'),
-        (0,'扉に手を伸ばす','タップで扉を開ける','取っ手の音から階段へ。押したままでも振り向かない','すみれ'),
-        (1,'タクシーと同じ赤い服','後ろを長押しで見る','前にいた一人が消え、背後の一人が残る','繁華街'),
+        (0,'「返事は？」','タップでスマホを見る','初回のみ。タップすると主人公がスマホを見る','ROSE'),
+        (0,'扉に手を伸ばす','タップで扉を開ける','取っ手の音から階段へ。押したままでも振り向かない','ROSE'),
+        (1,'白いファーと赤いドレス','後ろを長押しで見る','スーツの男の隣にいる女性を振り返る','繁華街'),
         (5,'食卓の画面が光る','タップで画面を消す','ためらうと独白が変わる','映画館出口'),
         (5,'一番安い部屋を提案される','タップでうなずく','2.3秒待たせるともう一言。男が207を押す','ロビー'),
         (7,'背後の時計が鳴る','長押しで振り返る','文字盤に寄る。十一時、秒針が戻る','ホーム'),
         (9,'新着メッセージ','タップで通知を開く','圏外のまま服装を言い当てられる','帰り道'),
         (9,'待合室の時計','長押しで振り返る','初回は午前1時17分、二周目は乗車前と同じ11時','宿業台'),
-        (9,'無事に帰れた？','タップで返信する','返事の内容は出さず、既読のあとに友人からの返信','宿業台')
+        (9,'無事に帰れた？','タップで返信する','返事の内容は出さず、少し間を置いて友人からの返信','宿業台')
     ])
     outcomes={
         'bench':'無人のベンチ。桜の裏から上着、スカートの順に落ちる。',
@@ -169,11 +169,11 @@ def build(root,out,links,version,trace=None):
         'row':'逆光の観客が席を囲み、頭が背もたれの下へ沈む。',
         'room':'曇りガラスの奥で男が腰をつかむ。二人の影の動きがずれる。',
         'glass':'鏡の前で二人の自分がキスする。',
-        'cab':'YELLOW CAB',
+        'cab':'走り続けるタクシーの車体が黄色に染まる。',
         'hands':'手で目を覆った瞬間に音が消える。扉の光だけが残る。'}
     def headline(k):
         if k not in outcomes:return 'なし'
-        return 'Game Over　'+(hints[k][0] if k=='hands' else outcomes[k])
+        return 'Game Over　'+hints[k][0]+'\n'+outcomes[k]
     add('ギミック','判定ID 場面 合図 操作 時間・反応 失敗見出し 再挑戦ヒント 再開地点 制作メモ',[114,184,189,214,345,241,357,169,223],[[k,stage(i),cue,control,detail,headline(k),hints[k][1] if k in hints else 'なし',point,''] for k,(i,cue,control,detail,point) in zip(ids,rules)],1)
     assets=[]
     groups={'art/back':'背景','art/actor':'主人公','art/props':'小物','art/people':'登場人物','art/reel':'映写','art/late':'夜の演出','art/after':'ゲームオーバー','audio':'効果音','ui':'画面・書体'}
@@ -187,7 +187,7 @@ def build(root,out,links,version,trace=None):
     add('はじめに','項目 内容 補足・リンク',[192,505,430],[
         ['現在の版',version+'　'+edition['name'],edition['status']],
         ['台本の読み方','「台詞・独白」で場面や周回を絞り込めます。発話は話者のそばに、独白は地の文で表示します。','受信文と送り手の区別は「メッセージ」を参照'],
-        ['内容',f'台詞・独白 {len(talk)}件　文面 {len(msg)}種　選択表示 {len(questions)}件','失敗は8種類。既読の演出はタップでスキップ。再挑戦のヒントは既読時に3秒待つと現れます。'],
+        ['内容',f'台詞・独白 {len(talk)}件　文面 {len(msg)}種　選択表示 {len(questions)}件',f'失敗は{len(hints)}種類。既読の演出はタップでスキップ。再挑戦のヒントは既読時に3秒待つと現れます。'],
         ['台本の全文',edition['book'],links['source']],
         ['画面付き台本','ダウンロードしてブラウザで開くと、場面ごとの画面と初回・二周目の台詞を確認できます。',links['html']],
         ['終幕の動画',edition['video'],links['video']],

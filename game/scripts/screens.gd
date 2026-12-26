@@ -42,7 +42,7 @@ func _draw():
 	if run.in_terminal():
 		stage.terminal.gates(self,stage)
 		if stage.on_screen(28960.,179.):joins(self)
-		carriages()
+		carriage_lights()
 		return
 	if run.cause=="gaze":stage.stranger.hooked_arm(self)
 	if x<Run.DARK: joins(self)
@@ -53,7 +53,7 @@ func _draw():
 		low_bough()
 	for rule in run.slots.holds.values():
 		rule.draw_front(self)
-	if stage.coach:carriages()
+	if stage.coach:carriage_lights()
 	if run.action==A.CHASE: finale()
 
 func low_bough():
@@ -254,11 +254,6 @@ func city():
 			var car:=Vector2(run.taxi_x(),733+1.6*sin(14*age))
 			light(car-Vector2(538,138),Vector2(643,264),Color(1,.77,.39,.40))
 			sprite(props.taxi0,car,Vector2(1000,350),Vector2(.5,1))
-			# The same coat is at the entrance and in the back seat.
-			# Keep the head between the two window pillars, under the rain.
-			var at:=car+Vector2(136,-294)
-			draw_texture_rect_region(people.red,Rect2(at.x-41,at.y,82,91),Rect2(0,0,154,171),Color(1.1,.92,.71,.84))
-			light(at+Vector2(24,39),Vector2(147,130),Color(1,.59,.22,.18))
 			for k in 7:
 				var drop:=Vector2(106+k*12,34+fposmod(25*k+age*19,74))
 				draw_line(car+drop-Vector2(0,318),car+drop-Vector2(1,307),Color(.96,.82,.64,.19),.97,true)
@@ -362,10 +357,9 @@ func glass():
 				var length:=38*smoothstep(2.06,4.32,cycle)
 				draw_line(q-Vector2(0,length),q,Color(.11,.19,.26,.21*mark),3.4,true)
 
-func carriages():
+func carriage_lights():
 	if run.action not in [A.BOARD,A.ARRIVE]:return
 	var mid:=cx+Run.coach_center(run.age)
-	draw_texture_rect(stage.coach,Rect2(mid-722,-45,1444,819),false)
 	var shine:float=1.-stage.window(run.age,.48,1.2,1.67,2.5)
 	light(Vector2(mid-624,188),Vector2(323,213),Color(1,.7,.31,.21*shine))
 	light(Vector2(mid+606,183),Vector2(305,206),Color(.98,.73,.38,.18*shine))
