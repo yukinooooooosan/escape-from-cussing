@@ -1,5 +1,9 @@
 # 素材台帳
 
+## V06　すみれの開幕と目覚め
+
+game/art/back/sumire_bye.webp は採用した寄りの生成画。sumire_wake.webp は同じ絵から生成した目覚め差分。両方1280×720、Keep。game/audio/ice.wav は減衰する複数の振動を合成した氷とグラスの短い効果音。店内の環境音は既存の pub.ogg。
+
 ## V05　タップで窓を見る
 
 game/art/back/rail_crowd.webp は今回生成した終電の群衆と主人公の絵。window.gdshader で周囲から順に映し、暗がりを挟んで全景に切り替える。案内の文字は既存の両書体に収録。

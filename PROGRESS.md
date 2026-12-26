@@ -1,5 +1,9 @@
 # 『女装ハッテン場からの脱出 〜Escape from Cruising〜』開発記録
 
+## V06　すみれの開幕と目覚め
+
+[初回](docs/sumire/opening.webp)と[鍵なしの目覚め](docs/sumire/wake.webp)を同じ構図にした。Godot 4.8 Compatibility で初回から鍵なしの次の手振りまで29枚と連続画面を確認。入力57件、判定718件、choices、story_v02 と字幕の照合に合格。Web出力には両方の絵と氷の音を収録。
+
 ## V05　タップで窓を見る
 
 [案内](docs/train/tip.webp)から一度押すと[群衆](docs/train/crowd.webp)が映る。本編 6761fb5。Godot 4.8 Compatibility で短押しと二周目の長押しを描画。windows 718件、choices、字幕と管理表6経路を確認。Chromium 640×296のタッチ再生で一度押して鍵ありエンドまで到達。管理表を再取得し残りの差分0件。

@@ -1,5 +1,9 @@
 # 制作を再開する人へ
 
+## V06　すみれの開幕と目覚め
+
+開発ブランチ enhancement/sumire-opening の本編は 812d993。STOOL と DREAM は cards.gd の counter() が描画し、journey.gd の counter_cut() で退席する。台詞を変えたら最後の発話と暗転の間隔を確認。TEST_OUT に出力先を指定し qa/sumire_shots.gd で初回から鍵なしの手振りまで追試できる。Pages は V05 の c104656。
+
 ## V05　タップで窓を見る
 
 V05 は enhancement/last-train-window の 6761fb5。qa/train_shots.gd の --tap で短押し、--hold で長押し、両方省くと車窓を見ない。駅の選択は --ignore で独立して指定。管理表の次の比較基準は V05。
