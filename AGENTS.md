@@ -1,5 +1,9 @@
 # 制作を再開する人へ
 
+## V12.2　既読表示の調整
+
+本編はローカルの fc1821b。次の管理表比較には `.private/production/V12.2/managed.json` を使う。公開版は下記 R05。
+
 ## R05　V12.1 の公開
 
 [公開版](https://yukinooooooosan.github.io/escape-from-cussing/?v=87b62ab-837cd29c2d53) の書き出し元は `enhancement/game-over-scenes` の 0a053fd。配信は `gh-pages` の 87b62ab。管理表の次回の比較基準は `.private/production/R05/managed.json`。

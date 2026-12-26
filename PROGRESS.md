@@ -1,5 +1,9 @@
 # 『女装ハッテン場からの脱出 〜Escape from Cruising〜』開発記録
 
+## V12.2　スマホの既読表示
+
+開発版 fc1821b で既読の横の固定時刻を削除。バー、食事、駅、終電、二夜目の5場面と未読の受信を Godot 4.8 で描画。字幕と書体、分岐、リトライ、6経路の計測を確認した。制作管理表の文面と操作説明を更新し、履歴20行目に記録。GitHub と Pages は R05 のまま。
+
 ## R05　V12.1 の公開
 
 [公開版](https://yukinooooooosan.github.io/escape-from-cussing/?v=87b62ab-837cd29c2d53) は `enhancement/game-over-scenes` の 0a053fd を Godot 4.8 stable で新規に書き出したもの。配信は `gh-pages` の 87b62ab。通常 URL と版指定 URL の起動ページ、および配信中の全9ファイルを照合し、一致を確認。ゲーム本体は 44,921,248 バイト、SHA-256 は `837cd29c2d5336b3dd3535c1e154484e3e7c7dd6ebedb0b57d9b37c899c145ae`。
