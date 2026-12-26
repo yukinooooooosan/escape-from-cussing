@@ -1,12 +1,12 @@
 # 女装ハッテン場からの脱出 〜Escape from Cruising〜
 
-## V12　開発版
+## V12.1　公開版
 
 橋を含む8種類のゲームオーバーに、それぞれ短い場面が続きます。見たことのある場面ではタップでスキップし、もう一度タップでリトライできます。扉に鍵が届かなかった夜は、そのままバーで目覚めます。[実際の画面一覧（結末を含みます）](docs/after/scenes.webp)
 
-手元では Godot 4.8 で `game/project.godot` を開き、F5 で開始。下のリンクは前回公開した版です。
+手元では Godot 4.8 で `game/project.godot` を開き、F5 で開始。
 
-**[GitHub Pages で V11 を遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=f1a17e3-09bc2e47586d)**　スマートフォンは横画面で。友人に返事を聞かれたら、画面をタップして既読を確かめます。見覚えのある服や音が気になったら、画面を長押し。誰かの言葉には話者を、着信には封筒を添えました。
+**[GitHub Pages で V12.1 を遊ぶ](https://yukinooooooosan.github.io/escape-from-cussing/?v=87b62ab-837cd29c2d53)**　スマートフォンは横画面で。友人に返事を聞かれたら、画面をタップして既読を確かめます。見覚えのある服や音が気になったら、画面を長押し。誰かの言葉には話者を、着信には封筒を添えました。
 
 | 返事を待たれる | 立ち止まって振り返る |
 |---|---|
@@ -22,7 +22,7 @@
 
 **振り向く選択と二周目**　東京の夜、店で友人に返した手振りが、思いがけない場所で繰り返されます。[Godot で起動](#godot-で開く) ・ [変更点](PROGRESS.md) ・ [ギミックの交換](docs/ENCOUNTERS.md)
 
-**公開記録 R04**　V11 のソースは `enhancement/looks-and-voices` の 618d5ac、配信データは `gh-pages` の f1a17e3 です。
+**公開記録 R05**　V12.1 のソースは `enhancement/game-over-scenes` の 0a053fd、配信データは `gh-pages` の 87b62ab です。
 
 > 「もう帰っちゃうの？」
 

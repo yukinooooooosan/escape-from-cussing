@@ -1,8 +1,12 @@
 # 制作を再開する人へ
 
+## R05　V12.1 の公開
+
+[公開版](https://yukinooooooosan.github.io/escape-from-cussing/?v=87b62ab-837cd29c2d53) の書き出し元は `enhancement/game-over-scenes` の 0a053fd。配信は `gh-pages` の 87b62ab。管理表の次回の比較基準は `.private/production/R05/managed.json`。
+
 ## V12　ゲームオーバーと扉
 
-開発ブランチは `enhancement/game-over-scenes`。R04 の記録 1775620 から分岐。本編は 6afdd39 とホテルの影 beddb06。Pages は R04 のまま。ホテルの影は V12.1（8173282）で再調整。管理表の次回比較基準は .private/production/V12.1/managed.json。
+開発ブランチは `enhancement/game-over-scenes`。R04 の記録 1775620 から分岐。本編は 6afdd39 とホテルの影 beddb06。開発中の公開版は R04。ホテルの影は V12.1（8173282）で再調整。当時の管理表の基準は V12.1。
 
 判定は journey.gd、演出の時計と既読は after/sequence.gd、描画は after/direction.gd が受け持つ。通常の失敗を調べるときは run.showing_loss() と loss.wake を使う。短髪のまま失敗する場合があるため、髪型から戻り先を推定しない。橋は通常歩行と失敗後で同じ前景を共有する。素材は Keep と Web の art/after/*.webp を維持する。再現は [検証手順](docs/TESTS.md) の冒頭を参照。
 
