@@ -33,13 +33,14 @@ func snap(label:String):
 	if marks.has(label):return
 	marks[label]=true
 	if args.has("--selected") and label not in [
+		"start_read","wait_bar","wait_street","wait_clock","wait_receive","confirm_red","confirm_clock","wait_dinner","wait_panel",
 		"title","x00052","x00580","BYE_0032","BYE_0189","hawk_0160","x03860","x04020","x05280","x05920",
 		"x06610","x07440","x07610","bench_0047","bench_0119","x08460","x08820","x09240","x09570","x09830","gaze_0162",
 		"ENTRY_0094","x12942","STALL_0184","STALL_0273","STALL_0395","x13144","x14200","standing","SEAT_0139","SEAT_0227","SEAT_0459","SEAT_0938","SEAT_1419","stare_0088",
-		"x18120","vacant","BATH_0260","BATH_0421","BATH_0443","x19633","VANITY_0134","VANITY_0331",
+		"x18120","vacant","BATH_0260","BATH_0421","BATH_0443","BATH_0661","x19633","VANITY_0134","VANITY_0331",
 		"x21740","glass_0065","glass_0106","mirror_help","x22680","x23200","x23580","x24080",
 		"x25730","x26010","x26730","x28510","x29930","x30760","x31891","CHASE_0618","CHASE_0858","CHASE_1125",
-		"CHASE_1506","CHASE_1854","LIGHT_0250","lost_room","lost_hands"]:return
+		"CHASE_1506","CHASE_1854","LIGHT_0250","LIGHT_1591","lost_room","lost_hands"]:return
 	if args.has("--acting") and not (label.begins_with("hit_") or label.begins_with("SEAT") or label.begins_with("BATH") or label in ["x11290","ENTRY_0094","x15228","standing","x15660","x15920","x19230","x19633","x19980","x20341","VANITY_0032","x12942","x13144"]):return
 	if args.has("--wardrobe") and not ("STALL" in label or "VANITY" in label or "BATH" in label or label in ["x05830","x05920","x06020"]):return
 	prefix=label
@@ -83,8 +84,33 @@ func test():
 	await snap("down")
 	press(false)
 	var next:=0
-	for step in 19500:
+	for step in 21000:
 		var hold:=Controls.hold(r,16.49)
+		# Leave enough time to read each prompt in the screen-only dictionary.
+		# Keep the normal cadence of the general-purpose gallery unchanged.
+		if args.has("--selected"):
+			var eye:=r.glances
+			if r.action==Run.Action.STOOL and not r.thoughts.checked:
+				hold=r.clock>=5.16
+				if r.clock>=4.95:await snap("start_read")
+			if r.action==Run.Action.DINNER and not r.thoughts.hidden:
+				hold=r.thoughts.table_wait>=.6
+				if r.thoughts.table_wait>=.44:await snap("wait_dinner")
+			if r.action==Run.Action.FREE:
+				if r.lobby.choice>=0 and not r.lobby.consent:
+					hold=r.lobby.wait_time>=.57
+					if r.lobby.wait_time>=.47:await snap("wait_panel")
+				if eye.stop!="":
+					hold=eye.waiting>=1.21
+					if eye.waiting>1.09:await snap("wait_receive" if eye.stop=="mail" else "wait_"+eye.stop)
+				elif ((not eye.unlatched and r.x>=eye.HANDLE)
+						or (eye.coat<0 and r.x>=eye.STREET_OPEN)
+						or (eye.clock<0 and r.x>=eye.CLOCK_OPEN)
+						or (eye.envelope>=0 and eye.opened<0)):
+					hold=false
+			if r.speech_time>=.33:
+				if r.speech=="red":await snap("confirm_red")
+				if r.speech=="eleven_clock":await snap("confirm_clock")
 		if r.waiting() and r.age<2.45:hold=false
 		if r.action==Run.Action.STALL: hold=r.age<4.29
 		if r.action==Run.Action.BATH: hold=r.out_time<0. and r.bath_time<Run.Marks.BED_EMPTY+.47

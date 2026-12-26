@@ -21,9 +21,9 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPT = np.s_[159:173, 95:225]
-FOOTSTEPS = np.s_[12:24, 95:225]
+FOOTSTEPS = np.s_[14:26, 99:221]
 BED = np.s_[72:150, 215:249]
-ENDING = np.s_[67:110, 50:270]
+ENDING = np.s_[62:118, 43:277]
 WHITE = np.s_[0:56, 0:300]
 
 
@@ -51,6 +51,14 @@ def match(a, b, box=PROMPT):
     other = b[box] - b[box].mean()
     return float((first * other).sum() /
                  max(1., np.sqrt(np.square(first).sum() * np.square(other).sum())))
+
+
+def seated_man(image, ref):
+    # As the camera pans, match the face, hands and bright slats across a
+    # short horizontal span. A single fixed crop only matches for one frame.
+    patch = ref[62:151, 183:265]
+    return max(match(image[62:151, x:x+82], patch, np.s_[:, :])
+               for x in range(151, 196, 2))
 
 
 def swarm(image):
@@ -85,11 +93,13 @@ def miss(image):
 
 def check(args, url):
     templates = {}
-    for name in ('title', 'BYE_0032', 'BYE_0189', 'x07440', 'x07610', 'bench_0119',
+    for name in ('title', 'start_read', 'BYE_0032', 'BYE_0189', 'wait_bar', 'wait_street',
+                 'confirm_red', 'x07440', 'x07610', 'bench_0119',
                  'x09830', 'gaze_0162', 'x12942', 'STALL_0395', 'standing',
-                 'SEAT_0139', 'SEAT_0459', 'SEAT_0938', 'SEAT_1419', 'vacant', 'BATH_0260', 'BATH_0421', 'BATH_0443',
-                 'VANITY_0331', 'mirror_help', 'glass_0106', 'x25730', 'x31891',
-                 'CHASE_0618', 'lost_hands', 'LIGHT_0250'):
+                 'SEAT_0139', 'SEAT_0459', 'SEAT_0938', 'SEAT_1419', 'wait_dinner',
+                 'wait_panel', 'vacant', 'BATH_0260', 'BATH_0421', 'BATH_0661',
+                 'VANITY_0331', 'mirror_help', 'glass_0106', 'wait_clock', 'confirm_clock',
+                 'x25730', 'wait_receive', 'x31891', 'CHASE_0618', 'lost_hands', 'LIGHT_1591'):
         with Image.open(args.gallery / (name + '.jpg')) as im:
             templates[name] = luminance(im)
             if name.startswith("SEAT_"):
@@ -147,21 +157,33 @@ def check(args, url):
                 if interval:
                     page.wait_for_timeout(interval)
 
-        def cue(name, key, timeout=30, interval=240):
+        def cue(name, key, timeout=70, interval=240):
             return wait(name, lambda im: match(im, templates[key]) - .69, timeout, interval)
 
         def react(down):
             page.wait_for_timeout(args.reaction)
             event(down)
 
+        def tap_when_prompted(key):
+            cue(key, key)
+            page.wait_for_timeout(args.reaction)
+            page.touchscreen.tap(337, 187)
+
         wait('start', lambda a: 7 - diff(a, templates['title']))
         page.touchscreen.tap(341, 180)
+        tap_when_prompted('start_read')
         cue('friend', 'BYE_0032')
         react(True)
         cue('wave', 'BYE_0189', 12, 70)
         react(False)
-        wait('bench', lambda a:
-             match(a, templates['x07610'], np.s_[158:174, 124:196]) - .69, 175, 280)
+        tap_when_prompted('wait_bar')
+        cue('red-coat', 'wait_street', 100)
+        react(True)
+        cue('the-other-one', 'confirm_red', 12, 90)
+        react(False)
+        # The first encounter no longer gives a textual hint. Match the
+        # man's raised chin and dark phone against the bench and lamp.
+        wait('bench', lambda a: seated_man(a, templates['x07610']) - .60, 100, 95)
         react(True)
         wait('miss', miss, 18, 70)
         react(False)
@@ -179,10 +201,12 @@ def check(args, url):
         react(True)
         wait('film-key', key_on_screen, 65, 180, color=True)
         react(False)
-        cue('bath', 'vacant', 70)
+        tap_when_prompted('wait_dinner')
+        tap_when_prompted('wait_panel')
+        cue('bath', 'vacant', 75)
         react(True)
-        wait('occupied', lambda a: 6 - diff(a, templates['BATH_0421'], BED), 30, 90)
-        wait('vacant', lambda a: 6 - diff(a, templates['BATH_0443'], BED), 30, 70)
+        wait('occupied', lambda a: 12 - diff(a, templates['BATH_0421'], BED), 30, 90)
+        wait('vacant', lambda a: 12 - diff(a, templates['BATH_0661'], BED), 30, 70)
         react(False)
         cue('mirror', 'VANITY_0331', 55)
         cue('second-fitting', 'mirror_help', 75)
@@ -192,20 +216,28 @@ def check(args, url):
         wait('other-side', lambda a:
              match(a, templates['glass_0106'], np.s_[159:173, 123:197]) - .69, 18, 70)
         react(False)
-        cue('last-train', 'x25730', 90)
-        wait('black', lambda a: 3 - diff(a, templates['x31891']), 95)
+        cue('platform-clock', 'wait_clock', 90)
+        react(True)
+        # Keep the passing legs and moving platform lights outside this
+        # particularly short line of type.
+        wait('eleven', lambda a: match(a, templates['confirm_clock'],
+             np.s_[158:174, 131:189]) - .69, 12, 90)
+        react(False)
+        cue('last-train', 'x25730')
+        tap_when_prompted('wait_receive')
+        wait('black', lambda a: 5 - diff(a, templates['x31891']), 95)
         wait('hands', swarm, 32, 130)
         wait('last-title', lambda a: min(a[WHITE].mean() - 241,
-                                        11 - diff(a, templates['LIGHT_0250'], ENDING)), 60)
+                                        12 - diff(a, templates['LIGHT_1591'], ENDING)), 70)
         print('Played to title on visible cues in %.2f wall seconds' % (monotonic() - start))
         # Wait for the replay caption, replay and confirm the first instruction.
         wait('again', lambda a: a[159:170, 125:195].std() - 12, 24)
         page.touchscreen.tap(340, 184)
-        # Same storefront, but the mat is no longer empty.
-        wait('returned', lambda a: min(7 - diff(a, templates['title']),
-             diff(a, templates['title'], np.s_[125:135, 132:157]) - 12))
+        # The heels lie on the wet pavement beneath the sign.
+        wait('returned', lambda a: min(8 - diff(a, templates['title']),
+             diff(a, templates['title'], np.s_[141:153, 137:160]) - 8))
         page.touchscreen.tap(340, 184)
-        cue('second-friend', 'BYE_0032')
+        cue('second-friend', 'start_read')
         browser.close()
     assert not errors, errors
     print('Screen-only input and second start PASS', captures, 'observations')

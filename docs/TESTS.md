@@ -1,5 +1,20 @@
 # 改訂版の検証手順
 
+## V11　振り向く理由と声の位置
+
+qa/check.py に qa/glances.gd を含めた。最長間隔は通常の鍵ルートで、押していない間を解放から次の押下まで数え、最後は追跡開始で区切る。操作指示待ちの放置記録とは区別する。既存の比較用画像は保持。失敗時は目覚めの顔と現行のすみれを別々に確認する。
+
+```sh
+godot --headless --path game --script "$PWD/qa/glances.gd"
+TEST_OUT="$PWD/outputs/looks" godot --path game --audio-driver Dummy --script "$PWD/qa/glance_shots.gd" -- --jpg
+python3 qa/web_replay.py --build build/web --out outputs/mobile --mobile --sustain --reseat --glances
+python3 qa/web_replay.py --build build/web --out outputs/again --mobile --quick --glances
+TEST_OUT="$PWD/outputs/prompts" godot --path game --audio-driver Dummy --script "$PWD/qa/gallery.gd" -- --selected --jpg
+python3 qa/by_sight.py --build build/web --gallery outputs/prompts --out outputs/visible
+```
+
+--glances はブランコ、マネキン、ランドリー、靴音を確認。台詞はそのフレームの WebGL 出力を直接保存する。qa/glance_shots.gd の --clip は20fpsで五場面の抜粋を出す。既定の経路でのみ使う。
+
 アニメーション改修版と演出強化版の結果は [開発記録](../PROGRESS.md)、旧版の結果は [VERIFICATION.md](VERIFICATION.md)、残る問題は [KNOWN_ISSUES.md](../KNOWN_ISSUES.md)。ここでは新しい作業コピーから同じ条件を作る。各コマンドはリポジトリのルートで実行する。生成先には空のフォルダーを選ぶ。旧7区間の試験は [過去の記録](legacy/TESTS.md) に保管している。
 
 ## 映画館と扉の再確認
@@ -99,12 +114,12 @@ python3 qa/web.py --build "$web" --mobile --start-portrait --rotate-hold --retry
 python3 qa/web.py --file outputs/Hatten.html --mobile --dpr 2 --start-portrait --rotate-hold --out outputs/single
 python3 qa/web.py --build "$web" --engine webkit --headed --retry --out outputs/webkit
 python3 qa/web.py --build "$web" --engine firefox --headed --retry --out outputs/firefox
-python3 qa/by_sight.py --build "$web" --gallery outputs/gallery --out outputs/visible
+python3 qa/by_sight.py --build "$web" --gallery outputs/prompts --out outputs/visible
 ```
 
 - `thumb.py` は幅の狭い568×320、横に長い960×412、タブレット相当の1024×768、932×430のDPR 3で、画面端から28 CSS px の位置を押す。右下でゲームを開始し、左上から長押し、対角線上を滑らせ、離す。黒帯の内外のタッチも含め、友人の呼びかけ、明暗の反転、指が移動した時の停止、歩行再開、ページの意図しないスクロールを検査する。
 - `web.py` は本編の出力ファイルをそのまま使う。長押し中の縦持ち、横に戻した後の押し直し、2本指から1本だけ離す操作、別タブ、フォーカス・ページ凍結と復帰、ベンチで捕まった後の再開を画像で比較する。単体 HTML は最初の1応答を読み終えてからオフラインに切り替える。
-- `by_sight.py` はゲームの内部時計・座標・入力列を使わず、表示された WebGL キャンバスの画像から次の操作を決める。目が合った時の台詞、路面に落ちた携帯、個室の足元、映写面の金色の鍵、ベッド上の姿、姿見の2周目、終幕の手と題字を検出し、タッチ入力を送る。各入力には検出後の待ち時間があり、画像の取得、ブラウザへの配送や描画の遅れも加わる。ここでの秒数は実経過時間。店先に揃った靴と、再スタート後のバーまで試す。照合画像は同じ版で `qa/gallery.gd -- --selected --jpg` を使って生成できる。失敗時は検出候補と最終画面を保管する。端末、負荷、描画設定で成否が変わり得る。
+- `by_sight.py` はゲームの内部時計・座標・入力列を使わず、表示された WebGL キャンバスの画像から次の操作を決める。既読、扉、赤い服、食事、部屋の提案、時計、帰り道の通知に反応し、赤い服と時計は振り返った時の独白まで待つ。公園では顔を上げた男、路面に落ちた携帯、追手への独白を使う。個室の足元、映写面の金色の鍵、ベッド上の姿、姿見の2周目、終幕の手と題字、雨の店先に揃った靴と再スタート後のバーも確認する。各入力には検出後の待ち時間があり、画像の取得、ブラウザへの配送や描画の遅れも加わる。ここでの秒数は実経過時間。照合画像は同じ版で `qa/gallery.gd -- --selected --jpg` を使って生成する。失敗時は検出候補と最終画面を保管する。端末、負荷、描画設定で成否が変わり得る。
 - `mobile_audio.py` はスマホ相当の Chromium と WebKit で既存のゲームの音を観測する。一般の HTTP では予約ドメイン night.test 宛てのページ要求をブラウザ内で受け止め、展開したファイルを渡す。PC 用の試験は出力内の AudioWorklet が独立してモジュールを読むため、127.0.0.1 のサーバーを使う。音声出力直前のノードに AnalyserNode を並列で接続し、開始画面1.4秒とタップ後7.2秒を観測する。観測にマイクや新しい音源は使わない。一般の HTTP での動作はブラウザとそのバージョンに依存する。
 - `web_perf.py` は起動してからバーで8.5秒の `requestAnimationFrame` 間隔を測る。ゲームの固有 fps やスマホの実測 fps の代用にはしない。
 

@@ -62,11 +62,16 @@ def play(browser, url, out, width, height, factor):
             page.wait_for_timeout(360)
     x,y=width-28,height-28
     print('Edges', [(x,y),(28,28)],flush=True)
-    waiting=Image.open(ROOT/'docs/screens/bye.webp').convert('L').resize((320,180))
+    waiting=Image.open(ROOT/'docs/unread/bye.webp').convert('L').resize((320,180))
+    phone=Image.open(ROOT/'docs/looks/read.webp').convert('L').resize((320,180))
     match('ready',lambda im:ImageStat.Stat(im).stddev[0]>14)
     page.touchscreen.tap(x,y)
-    page.wait_for_timeout(4300)
-    match('friend',lambda im:direction(im)>5 and ImageStat.Stat(ImageChops.difference(im,waiting)).mean[0]<8)
+    # The same close-up is already visible before the first request. Check
+    # the actual instruction, not just the character behind it.
+    prompt=(106,158,214,175)
+    match('read',lambda im:ImageStat.Stat(ImageChops.difference(im,phone).crop(prompt)).mean[0]<17)
+    page.touchscreen.tap(28,28)
+    match('friend',lambda im:direction(im)>5 and ImageStat.Stat(ImageChops.difference(im,waiting)).mean[0]<8,timeout=75)
     def send(kind,points):
         cdp.send('Input.dispatchTouchEvent',dict(type=kind,
                    touchPoints=[dict(x=a, y=b, id=1) for a,b in points]))
