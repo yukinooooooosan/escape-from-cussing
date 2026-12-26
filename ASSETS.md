@@ -1,5 +1,9 @@
 # 素材台帳
 
+## V02　公園とホテルの人物
+
+新規生成した成人男性のシートから背景色を抜き、人物ごとに切り分けた。game/art/people の watcher と watch_left は座る男、glance は桜の下で視線を寄こす男。escort_top、escort_front、escort_back、escort_stop はロビーの上体、両脚、立ち止まる姿。脚は歩行距離で変形する。背景・主人公の顔は従来のものを使用。衣装の丈と靴下は actor.gd で調整。
+
 ## 通知と食後のテーブル
 
 - game/art/back/izakaya.webp はこの版のために画像生成した日本の居酒屋の食卓。1672×941、Keep。inbox.gd で光とカメラを制御。[使用画面](docs/unread/dinner.webp)

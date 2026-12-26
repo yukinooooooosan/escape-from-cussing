@@ -1,5 +1,7 @@
 # 制作管理表の更新
 
+V02 は R01 からの開発版。採用しなかった行は制作メモに記録し、行を非表示にした。再採用時はフィルタ範囲と行の表示を確認する。V02 の現行文面は DIALOGUE.md、履歴と計測条件は PROGRESS.md を参照。
+
 ゲームを改修した節目に、Google Drive の「ChatGPT」内で作品名のフォルダを開き、同じ「制作管理表｜女装ハッテン場からの脱出」を更新する。管理表の「はじめに」から資料と更新キットを開ける。更新のたびに表を複製する必要はない。公開や共有範囲の変更は行わない。
 
 ## 表での作業
@@ -12,7 +14,7 @@
 
 1. 「02　更新用ツールと引き継ぎ」の最新キットを取り出す。前版の managed.json を基準にする。V01 は 88fc4a9 の別コピーで調整した検証稿。復元用の差分は V01 資料内の ZIP を参照。採用範囲と作業ツリーを確認し、旧稿を誤って反映しない。
 2. 改修した版の資料フォルダを作り、台本、比較HTML、画像、動画など変更した資料を保存する。更新キットの edition.json をコピーし、版名、出典、公開状況、計測結果、履歴、各リンクを更新する。shots は場面ID順。再利用する資料は旧版のままでよいか確認する。非公開のIDや資料は Git 管理外の .private/production に置く。
-3. Python 3、Godot 4.8 で次を実行する。例では前版を V01、次版を V02 とする。キット単体では tools/production を展開先に読み替える。
+3. Python 3、Godot 4.8 で次を実行する。例では前版を R01、次版を V02 とする。キット単体では tools/production を展開先に読み替える。
 
 ```sh
 D=.private/production
@@ -23,7 +25,7 @@ python3 tools/production/build.py --project . --links "$D/V02/edition.json" --ve
 5. Google Sheets 連携の get_spreadsheet_cells を各タブに使う。A1 から全管理列と最終グリッド行まで読み、cell_fields に userEnteredValue,hyperlink,chipRuns を指定。各応答の structuredContent を配列にして live.json に保存する。読み取り例は read.js 参照。更新直前にも読み直し、同時編集があれば再計算する。
 
 ```sh
-python3 tools/production/plan.py --base "$D/V01/managed.json" --next "$D/V02/managed.json" --live "$D/live.json" --out "$D/V02/plan.json"
+python3 tools/production/plan.py --base "$D/R01/managed.json" --next "$D/V02/managed.json" --live "$D/live.json" --out "$D/V02/plan.json"
 ```
 
 6. plan.py は書き込みを行わない。conflicts があれば書き込み候補は空になる。どちらを採用するか確認し、表での修正を失わないよう解消する。retained は本編から外れても旧行を残す項目で、制作メモに対象外の版を記録する。addedRows は新規行。追加時は新しい行に書式と行高を引き継ぎ、フィルタ範囲を必要に応じて広げる。

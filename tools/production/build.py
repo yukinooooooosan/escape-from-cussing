@@ -40,7 +40,7 @@ def build(root,out,links,version,trace=None):
         path,n,l,k,start,life,x=line.split('\t')
         i=int(path)
         routes[i,int(n)].append((float(start)-marks.get((i,'DREAM'),0)*int(n),int(l),k,float(life),int(x)))
-    starts={'leaving':0,'hello':1,'borrow':2,'suit_next':2,'wide':3,'middle':3,'easier':4,'seen':4,'long_time':5,'belong':6,'back':6,'test':7,'found':7,'train':8,'corner':9,'sister_call':10,'dream':12}
+    starts={'leaving':0,'hello':1,'sailor':2,'wide':3,'seen':4,'age':4,'long_time':5,'belong':6,'back':6,'test':7,'found':7,'train':8,'cute_today':9,'echo':10,'dream':12}
     lines=defaultdict(list)
     timing={}
     for (i,n),events in routes.items():
@@ -48,10 +48,10 @@ def build(root,out,links,version,trace=None):
         for t,l,k,life,x in sorted(events):
             if l==0:scene=starts.get(k,scene)
             if l==1 and k=='week':scene=9
-            if l==1 and k=='busy':scene=11
+            if l==1 and k=='clothes':scene=2
             if i==3:timing.setdefault(scene,t)
             lines[l,k].append((n,t,life,scene,i,x))
-    if set(timing)!=set(range(12)):raise ValueError('場面の境界が変化しました。更新してください。')
+    if set(timing)!=set(range(11)):raise ValueError('場面の境界が変化しました。更新してください。')
     timing[11]=marks[3,'LIGHT']
     ep=float(re.search(r'const EPILOGUE:=([\d.]+)',j)[1])
     timing[12]=timing[11]+ep+.38
@@ -84,7 +84,7 @@ def build(root,out,links,version,trace=None):
     friends=re.search(r'const FRIEND:=(\[.*?\])',read('thoughts'),re.S)[1]
     for k,line in w.items():
         i=place(0,k)
-        role=('友人' if k in ast.literal_eval(friends)+['dream','drink'] else '背後の声' if k in ('echo','meet_call','sister_call','pretty_call') else '男' if k in ('hello','what','oh','long_time','glad','always_say') else '主人公' if line.startswith('「') and k!='sister' else '独白')
+        role=('友人' if k in ast.literal_eval(friends)+['dream','drink'] else '背後の声' if k in ('echo','meet_call','sister_call','pretty_call') else '男' if k in ('hello','what','oh','long_time','glad','always_say','cheap','outfit','lost_item','vacant','seen_here','hurry') else '主人公' if line.startswith('「') and k!='sister' else '独白')
         both,a,b=clock(0,k)
         hit=lines[0,k]
         if k in ('tomorrow','soonish'):
@@ -107,7 +107,9 @@ def build(root,out,links,version,trace=None):
             event='状態表示' if k in receipts else '履歴' if k=='old' else '受信'
             body=receipts[k] if k in receipts else msg[k].replace('／','\n')
             mail.append([k,location,event,body,stamps.get(k,''),page,a,b,0 if p==1 else seq[p-1],seq[0],''])
-    assert len(mail)==len(receipts)+len(msg)
+    assert len(mail)==len(receipts)+len(msg)-1
+    for i,k in enumerate(('busy','meet')):
+        mail.append([k if not i else 'meet_light',stage(11),'白地の文字',msg[k],'鍵あり','dawn','光＋0.42秒','光＋0.42秒',2.65*i,5.3,''])
     add('メッセージ','通知ID 場面 区分 画面の文面 補足 グループ 初回 二周目 追加時刻秒 全体秒 制作メモ',[122,216,106,358,113,126,95,95,118,104,232],sorted(mail,key=lambda r:r[6]),1)
     stages=[]
     for i,(name,dress,play,goal,join,again) in enumerate(STAGES):
@@ -119,7 +121,7 @@ def build(root,out,links,version,trace=None):
     for k,labels in questions.items():
         i,cond,yes,no=CHOICES[k]
         q.append([k,stage(i),cond,*labels,yes,no,''])
-    q+=[['key',stage(11),'扉まで逃げる','鍵あり','鍵なし','白い光と二通の受信から題字へ','手に捕まり、すみれで目を覚ます',''],['chase',stage(10),'画面に選択肢を出さない','振り向く','走り続ける','手に捕まる。暗闇から再開','扉で鍵の有無を判定','']]
+    q+=[['key',stage(11),'扉まで逃げる','鍵あり','鍵なし','白地に二通の文面と独白、題字へ','手に捕まり、すみれで目を覚ます',''],['chase',stage(10),'画面に選択肢を出さない','振り向く','走り続ける','手に捕まる。暗闇から再開','扉で鍵の有無を判定','']]
     add('分岐管理','分岐ID 場面 発生条件 左・条件A 右・条件B Aの結果 Bの結果 制作メモ',[158,185,236,226,220,310,310,234],q,1)
     params=dict(re.findall(r'const (\w+):=([0-9.]+)',read('encounters/positions')+'\n'+read('encounters/mirror')))
     def param(k):return '%g'%float(params[k])
@@ -147,15 +149,15 @@ def build(root,out,links,version,trace=None):
     add('はじめに','項目 内容 補足・リンク',[192,505,430],[
         ['現在の版',version+'　'+edition['name'],edition['status']],
         ['台本の読み方','「台詞・独白」で場面や周回を絞り込めます。話者名は制作時の目印です。','受信文・既読・未読は「メッセージ」に収録'],
-        ['内容',f'台詞・独白 {len(talk)}件　受信 {len(msg)}件　選択表示 {len(questions)}件','扉の判定と最後の追跡は選択肢が出ない分岐です。'],
+        ['内容',f'台詞・独白 {len(talk)}件　文面 {len(msg)}種　選択表示 {len(questions)}件','扉の判定と最後の追跡は選択肢が出ない分岐です。'],
         ['台本の全文',edition['book'],links['source']],
-        ['画面付き台本','ダウンロード後にブラウザで開くと、場面を保って周回を比較できます。',links['html']],
+        ['画面付き台本','ダウンロードしてブラウザで開くと、場面ごとの画面と初回・二周目の台詞を確認できます。',links['html']],
         ['終幕の動画',edition['video'],links['video']],
         ['場面別の画像','各場面の代表カット。「ステージ構成」の実画面列にもリンクがあります。',links['pics']],
         ['本稿の保存先','固定した資料と再検証用のデータを保存します。',links['snapshot']],
         ['開始時刻と尺','ステージは初回に振り向き、上映15.8秒で立つ鍵ありの経路。各場面の最初の台詞などを起点に計測。',edition['pace']],
-        ['台詞の時刻','初回・二周目の各開始を0分として、6経路で最も早い出現を分秒で記載。表示秒は最短〜最長。','「—」は該当なし・特殊条件。姿見の追加演出と扉の先の独白は演出設定値。'],
-        ['受信時刻','追加時刻は同じグループの表示開始からの秒数。全体秒は設定上限。','途中で退席・転換した場合は短くなります。'],
+        ['台詞の時刻','初回・二周目の各開始を0分として、6経路で最も早い出現を分秒で記載。表示秒は最短〜最長。','「—」は該当なし。白地の文字は設定値。採用を見送った行は非表示。'],
+        ['受信時刻','追加時刻は同じグループの表示開始からの秒数。全体秒は設定上限。','途中で転換した場合は短くなります。扉の先では端末も吹き出しも表示しません。'],
         ['判断の記録','制作メモ、改善リスト、更新履歴は手入力を保持します。並べ替えは必ず行全体で行ってください。','IDを変えずにメモを追記できます。'],
         ['更新方法','ゲーム改修時にGodotで再計測し、IDで差分を照合して同じ表へ反映。常時同期はありません。',links['tools']],
         ['出典',edition['source'],'本文は dialogue.gd、受信は messages.gd、判定は encounters/ を参照。']

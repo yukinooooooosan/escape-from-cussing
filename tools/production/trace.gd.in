@@ -15,6 +15,10 @@ func _init():
 			var turn:bool=(path%2==1)!=(again and path<4)
 			var key:bool=again or path in [2,3]
 			var use:bool=(turn and r.x>8460 and r.x<8715 and not r.thoughts.watched_pair) or Pilot.hold(r,15.8 if key else (5.2 if path>=4 else 7.8),.35,"",turn)
+			if turn and r.thoughts.question=="doubt" and r.thoughts.answer==0:use=true
+			if path==5 and r.x>=18150 and r.x<18220 and not r.triggered.has("tested"):
+				use=true
+			if r.lobby.hesitation>12.:r.once("tested")
 			r.tick(1./60.,use)
 			var msg:String=r.phone.page
 			if msg!="" and msg not in Run.Phone.RECEIPTS:msg=Run.Phone.PAGES[msg][1+2*r.phone.index]
