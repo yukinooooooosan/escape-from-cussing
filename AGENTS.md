@@ -1,8 +1,14 @@
 # 制作を再開する人へ
 
+## V13　終電と宿業台
+
+**今後の記録はリポジトリ内で管理する。** Google Drive への資料保存やスプレッドシートの同期は V13 で終了。以下の旧版にある管理表の更新手順や次回比較の記述は履歴として扱う。ユーザーが再開を明示した場合に限り、別途作業する。
+
+開発ブランチは enhancement/night-terminus。本編 ade501d、公開版は R06 のまま。終電の後半は DOZE → ARRIVE → TERMINUS。新駅では run.x は HOME に置き、移動量は run.terminal.d で測る。動作は encounters/terminus.gd、背景と時計は terminal_view.gd、スマホは handset.gd。追試は docs/TESTS.md の V13 節を参照。
+
 ## R06　V12.2 と V12.3 の公開
 
-[公開版](https://yukinooooooosan.github.io/escape-from-cussing/?v=b85f07a-4a0bfd97b1c9) の書き出し元は `enhancement/game-over-scenes` の 3d92e90、配信は `gh-pages` の b85f07a。次回は `.private/production/R06/managed.json` を制作管理表と比較する。
+[公開版](https://yukinooooooosan.github.io/escape-from-cussing/?v=b85f07a-4a0bfd97b1c9) の書き出し元は `enhancement/game-over-scenes` の 3d92e90、配信は `gh-pages` の b85f07a。当時の比較基準は R06。
 
 ## V12.3　ご飯の人とワンナイトの人
 
@@ -58,7 +64,7 @@ V05 は enhancement/last-train-window の 6761fb5。qa/train_shots.gd の --tap 
 
 前作業版は enhancement/story-v02。起点は 52cbd8d。V02 の台詞と選択は DIALOGUE.md、ロビーの状態は encounters/lobby.gd、同行者と公園の座る男は visitors.gd。qa/story_shots.gd で二夜分を撮影できる。当時の管理表の基準は V02。以下の公開版とは別に扱う。
 
-ゲームの改修と並行して、[制作管理表の更新手順](tools/production/README.md)に従い、Google Drive の同じ管理表と版別資料を更新する。V01 の元稿は 88fc4a9 の別コピーで検証。公開版と区別し、手入力の制作メモ・改善リスト・過去の履歴を保持する。
+V01〜V13 の[旧管理表の記録](tools/production/README.md)。V01 の元稿は 88fc4a9 の別コピーで検証。公開版と区別し、手入力の制作メモ・改善リスト・過去の履歴を保持する。
 
 前回の公開版 R01 は `enhancement/story-v01`。受信のみの試作から分岐し、通し検証稿 V01 を採用。起点は 2698603。
 
@@ -74,5 +80,5 @@ V05 は enhancement/last-train-window の 6761fb5。qa/train_shots.gd の --tap 
 7. `python3 qa/check.py --import-project` が新規環境での基本検査。描画を変えた場合は `qa/gallery.gd`、`qa/movie.gd` と Web 書き出しで評価する。静止画の比較基準は `docs/screens`。意図しない差を消すために比較基準を先に更新しない。
 8. 台詞を変えたら DIALOGUE.md と書体のサブセットを更新し、`python3 qa/subtitles.py` で照合する。背景は `Keep` と `art/back/*.webp` のエクスポートフィルターを両方維持する。画や音の再加工は作業用コピーで行う。
 9. 公開版の保存先は `yukinooooooosan/escape-from-cussing`。東京版のソースは revision/tokyo、公開用の Web 出力は gh-pages にある。配布 ZIP から再開する場合は別の作業用コピーで続ける。明示的な追加指示があるまでローカルのみ。push、Pages変更、外部公開、有料契約、破壊的更新はしない。build/、outputs/、未加工の資料や音源継続用データをコミットしない。
-10. 最新の順路は **女装バー → 繁華街 → 夜桜の公園 → 公衆トイレ → 成人映画館 → 食事の回想 → ラブホテル → 女装サロン → 郊外の駅 → 終電 → 帰り道 → 暗闇と光**。サロンには白いローブで入り、鏡台で冒頭の私服に戻る。最初の「もう帰っちゃうの？」と最後の呼びかけが対応する。映画館で鍵を受け取ると白地の文面と独白を経て白地のタイトルへ。鍵がなければ手に捕まり、友人の声で目覚める。Mode.DREAM から開幕の Mode.WALK へ自動で戻る。
+10. 最新の順路は **女装バー → 繁華街 → 夜桜の公園 → 公衆トイレ → 成人映画館 → 食事の回想 → ラブホテル → 女装サロン → 郊外の駅 → 終電 → 宿業台 → 帰り道 → 暗闇と光**。サロンには白いローブで入り、鏡台で冒頭の私服に戻る。最初の「もう帰っちゃうの？」と最後の呼びかけが対応する。映画館で鍵を受け取ると白地の文面と独白を経て白地のタイトルへ。鍵がなければ手に捕まり、友人の声で目覚める。Mode.DREAM から開幕の Mode.WALK へ自動で戻る。
 11. 追試は `docs/revision/` の記録と比較。旧版の実画面と検査は `docs/legacy/` に保管している。Web の照合で使う `docs/screens/bye.webp` と `light.webp` を自動で更新しない。すみれの新しい一枚絵と今の字幕に合わせた qa/web.py の比較基準は docs/unread/bye.webp。

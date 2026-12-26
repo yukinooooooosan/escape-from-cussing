@@ -1,5 +1,9 @@
 # 素材台帳
 
+## V13　宿業台の新規素材
+
+画像生成で用意した5点を game/art/back に WebP のまま収録。last_stop は上段が寝顔、下段が目覚め。shukugodai は駅名標と山並み、hall_night は無人の待合室、rank は閉店後の駅前とタクシー乗り場。dial は針のない文字盤。針、照明、蛾、圏外表示、地図と吹き出しはコードで描画する。旧到着駅の絵は保存。音は既存の走行音、到着ベル、扉、衣擦れなどを再配置。新規の声は作成・保存していない。
+
 ## V12　ゲームオーバー用の絵と音
 
 `game/art/after/` に55点の WebP。元資料は fix/train-reflections の 1b9189f にある docs/game-over-ideas。Sakura-Toss-Godot の公園と布の軌道を park、sheet0、sheet1、cloth_frames.gd に移した。Hands-Cutin と短髪版から各22枚を抜き出し、bob と short に分けた。次の絵が必要になるまで同じテクスチャを使う。扉が消える順序は recede.gdshader で制御。

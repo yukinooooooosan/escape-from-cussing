@@ -1,5 +1,10 @@
 # 改訂版の検証手順
 
+## V13　宿業台
+
+- Godot 4.8 で godot --headless --path game --script "$PWD/qa/glances.gd"。時計の短押しと長押し、二夜の独白、押しっぱなしで送信されないこと、返信待ちと圏外での通知開封を確認。qa/windows.gd は車内からの長押し持ち越し、qa/run.gd は結末と再挑戦、qa/dream.gd は二夜分を確認。
+- 描画環境で TEST_OUT=/tmp/night1 godot --path game --audio-driver Dummy --script "$PWD/qa/train_shots.gd" -- --jpg --sustain を実行。次は出力先を /tmp/night2、引数を --jpg --again --tap に切り替える。watch_0084、friend_0685、stop5080、x29910、x30145 を見比べる。
+
 ## V12　ゲームオーバーと目覚め
 
 リポジトリのルートから Godot 4.8 で実行。入力検査は本編と別のメモリ上の既読を使う。後半2行は描画可能な環境が必要。動画は各場面の直前まで通常の入力を早送りする。
