@@ -276,6 +276,14 @@ func act(r:Run)->void:
 		loss=exp(-pow((r.age-Run.WIG_LOSS-.04)/.31,2))
 		look_down=fall_mass*.18-.101*loss-.093*falter+.08*sin(PI*r.progress_in(16.3,4.42))
 	else: loss=0.0
+	if r.cause=="cab":
+		var t:=r.loss.time
+		sit=smoothstep(.05,.68,t)
+		bending=.94*sin(PI*smoothstep(.0,.68,t))
+		look_down=.34*bending
+		turn_back=.24*sin(PI*sit)
+		fallen=0.
+	gait.boarding=r.loss.time if r.cause=="cab" else -1.
 	gait.fold=bending
 	gait.sit=sit
 	gait.seat_slide=r.seat_slide()/T.SIZE

@@ -50,7 +50,7 @@ func next_scene():
 	print("reel ",id," ",ticks/60.)
 	reset()
 	var n:=0
-	while r.mode==Run.Mode.WALK and n<3200:
+	while r.mode==Run.Mode.WALK and n<4500:
 		r.tick(DT,press())
 		n+=1
 	if not r.showing_loss():quit(1);return

@@ -10,6 +10,7 @@ const GLOW=preload("res://art/props/glow.png")
 const TOSS=preload("cloth_frames.gd")
 const Theater=preload("theater.gd")
 const Rooms=preload("rooms.gd")
+var tracking:=preload("yellow_cab.gd").new()
 var ink:=Sprite2D.new()
 var brush:=ShaderMaterial.new()
 var sill:=Sprite2D.new()
@@ -31,6 +32,8 @@ func _ready():
 	extinction.shader=preload("recede.gdshader")
 	sill.material=extinction
 	sill.centered=false
+	add_child(tracking)
+	tracking.show_behind_parent=true
 	add_child(sill)
 	brush.shader=preload("lip.gdshader")
 	ink.material=brush
@@ -41,6 +44,7 @@ func _ready():
 
 func covers_world(run)->bool:
 	var scene:Seq=run.loss
+	if scene.kind=="cab":return scene.time>=Seq.CAB_CUT
 	return scene.kind=="hands" or (scene.kind not in ["","gaze"] and scene.time>=1.)
 
 func prepare():
@@ -64,6 +68,7 @@ func refresh(run,world,pressed:bool):
 	if (visible and key!=seq.shot_key) or (not visible and key!=""):
 		key=seq.shot_key if visible else ""
 		prepare()
+	tracking.track(seq,world.parked)
 	if not visible:return
 	down=pressed
 	waiting=run.mode==run.Mode.LOST
@@ -72,6 +77,7 @@ func refresh(run,world,pressed:bool):
 	if seq.kind=="hands":cutin()
 	ink.visible=not seq.wake and t>seq.ink
 	ink.position=Vector2(1016.,449.5) if seq.kind=="room" else Vector2(264.,449.5)
+	if seq.kind=="cab":ink.position=Vector2(292.,164.)
 	brush.set_shader_parameter("beat",t-seq.ink)
 	queue_redraw()
 
@@ -113,7 +119,12 @@ func _draw():
 		legend("スキップ  〉",Vector2(1052,665),28,.98 if down else .72)
 	if t>seq.ink:
 		var a:=smoothstep(seq.ink,seq.ink+.8,t)
-		glow(Vector2(ink.position.x-68.,520),Vector2(955,780),Color(0,0,0,.58*a))
+		if seq.kind=="cab":
+			var tag:=smoothstep(6.77,7.45,t)
+			var label:=Text.HINTS.cab[0]
+			for i in label.length():
+				legend(label[i],Vector2(152.+29.*i,318.),25,tag*.86)
+		else:glow(Vector2(ink.position.x-68.,520),Vector2(955,780),Color(0,0,0,.58*a))
 		if seq.kind=="hands":legend(Text.HINTS.hands[0],Vector2(592,491),36,a)
 	if not waiting:return
 	var opacity:=smoothstep(seq.finish-.04,seq.finish+.32,t)

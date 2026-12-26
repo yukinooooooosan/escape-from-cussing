@@ -39,6 +39,7 @@ var step_left := 0
 # Performance layers are set by Actor. Zero keeps the walking solver exact.
 var panel_step:=0.
 var sit:=0.0
+var boarding:=-1.
 var run:=0.0
 var stagger:=0.0
 var soles:=Vector2.ONE
@@ -311,6 +312,11 @@ func sit_down(leg:Leg,behind:bool) -> void:
 	var lift:=sin(a*PI)*(20.0 if behind else 13.0)
 	var aim:=Vector2(52.0 if behind else 85.0,0)
 	if perched:aim.x-=43
+	# Lift each heel over the sill, drawing the second foot after the first.
+	if boarding>=0.:
+		var into:=smoothstep(.16,.48,boarding) if behind else smoothstep(.39,.67,boarding)
+		aim+=Vector2(-32.*into,-83.*into)
+		lift+=16.*sin(PI*into)
 	# Work in the frame of the chair. When the press starts before
 	# its center, the root and the two shoes move at different times.
 	aim.x+=seat_distance

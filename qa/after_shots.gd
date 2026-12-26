@@ -1,7 +1,7 @@
 extends "gallery.gd"
 ## Reach each failure by playing from its checkpoint. No direct camera or
 ## outcome overrides. --clip records 30 fps and --only selects one incident.
-const CASES:={"bench":7300.,"gaze":8610.,"late":Run.BASINS,"early":Run.BASINS,"row":15000.,
+const CASES:={"cab":Run.ABOARD,"bench":7300.,"gaze":8610.,"late":Run.BASINS,"early":Run.BASINS,"row":15000.,
 	"room":18560.,"glass":21590.,"hands":31660.,"short":31660.,"wake":31660.}
 var video:=false
 var frame:=0
@@ -29,11 +29,16 @@ func test():
 		var chase:=id in ["short","hands","wake"]
 		var entered:=false
 		var end:=false
-		for step in 3200:
+		for step in 4500:
 			var active:=Controls.hold(r,8.8,.35,id)
+			if id=="cab" and r.terminal.offered() and r.terminal.d<4970.:active=false
 			if id=="short":active=r.action==Run.Action.CHASE and r.age>=11.56 and r.mode==Run.Mode.WALK
 			if not video and id=="gaze" and r.x>9080. and r.x<9081.4 and r.mode==Run.Mode.WALK:await photo("walk")
+			var was:float=r.terminal.d
 			r.tick(DT,active)
+			if id=="cab" and not video:
+				for mark in [4220,4500,4700,4840,4940,5000]:
+					if was<mark and r.terminal.d>=mark:await photo("rank%d"%mark)
 			if r.mode==Run.Mode.DREAM:
 				if id!="wake":break
 				if r.mode_time>1.62:
@@ -50,6 +55,7 @@ func test():
 				await photo("%05d"%output_frame)
 			if not video:
 				var marks:=[5,43,106,137,154,180,211,247,288] if not chase else [1,57,117,162,191,217,358,430,473,563]
+				if id=="cab":marks=[1,11,20,29,36,41,45,51,58,64,89,123,153,189,210,237,263,285,302,318,354,375,400,449,465]
 				if frame in marks:await photo(id+"_%03d"%frame)
 			if r.mode==Run.Mode.LOST and r.mode_time>.81:
 				if not video:await photo(id+"_retry")

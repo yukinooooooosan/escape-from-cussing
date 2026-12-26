@@ -140,6 +140,46 @@ func terminus():
 		walk(r,1,true)
 		verify(r.phone.page=="outfits" and r.terminal.taxi>5.,"read messages without signal")
 
+func rank():
+	var r:=Run.new()
+	for offset:float in [-1.,0.,.5,1.]:
+		r.begin(Run.ABOARD)
+		r.thoughts.again=true
+		r.memory.has_key=true
+		var sign:=r.terminal
+		var visible:=0
+		var clear:=true
+		var held:=offset<0.
+		var limit:=lerpf(sign.OFFER,sign.PASS,offset)
+		for i in 4800:
+			var down:=Pilot.hold(r)
+			if held and sign.sent>=0.:down=true
+			if sign.sent>=1.15 and sign.taxi<=1. and sign.d<sign.RANK:
+				clear=clear and sign.screen==1.
+			if sign.offered():
+				visible+=1
+				clear=clear and sign.screen==0. and r.phone.page=="" and Text.guide(r)=="タップで乗る"
+				if not held and sign.d+r.speed()*DT>limit:down=true
+			r.tick(DT,down)
+			if r.showing_loss() or r.x>Run.HOME+300.:break
+		verify(visible>0 and clear,"readable cab, no phone")
+		if held:
+			verify(visible>105 and r.cause=="" and r.triggered.has("main_road"),"holding the reply walks past the cab")
+			continue
+		verify(r.cause=="cab" and sign.d>=sign.DOOR-14. and sign.d<=sign.PASS,"board at "+str(offset))
+		var audio:=[]
+		for i in 510:
+			r.tick(DT,false)
+			for cue in r.cue_queue:
+				audio.append(cue[0])
+				if r.loss.time>=5. and r.loss.time<6.:verify(false,"quiet yellow")
+				if cue[0]=="wax":verify(absf(r.loss.time-6.08)<DT,"brush timing")
+		verify(audio==["cloth","close","tread","wax","cloth"] and r.mode==Run.Mode.LOST,"cab foley "+str(audio))
+		r.retry()
+		verify(r.memory.has_key and r.thoughts.again and r.in_terminal() and r.terminal.d==sign.RANK and r.terminal.screen==0.,"restart before rank with key and night")
+		var lines:=walk(r,60*12)
+		verify(r.glances.stop=="mail" and "main_road" in lines and "no_service" not in lines and r.terminal.screen==1.,"no second reply before next notice")
+
 func measured():
 	var r:=Run.new()
 	r.begin()
@@ -167,6 +207,7 @@ func _init():
 	waiting()
 	reactions()
 	terminus()
+	rank()
 	measured()
 	for id in Text.WORDS:
 		verify(Text.WORDS[id].begins_with("「")==(Text.speaker(id)!=""),"voice "+id)

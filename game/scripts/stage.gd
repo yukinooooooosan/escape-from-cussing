@@ -7,6 +7,7 @@ const S=preload("res://scripts/stranger.gd")
 const BENCH:=Run.BENCH
 const Pavement=preload("res://scripts/pavement.gd")
 const Sumire=preload("res://scripts/sumire.gd")
+var parked:=preload("after/yellow_cab.gd").new()
 var terminal:=preload("terminal_view.gd").new()
 var sumire:=Sumire.new()
 const Hall=preload("res://scripts/stairwell.gd")
@@ -80,7 +81,9 @@ func _ready() -> void:
 	add_child(stranger)
 	add_child(backing)
 	backing.draw.connect(masking.behind.bind(backing))
+	add_child(parked)
 	add_child(actor)
+	add_child(parked.front_door())
 	add_child(masking)
 	if run:run.shedding.connect(rooms.drops.capture)
 	add_child(runner)
@@ -295,6 +298,15 @@ func refresh() -> void:
 		# The one in the glass keeps the colour and the clothes.
 		actor.fallen*=.48
 		actor.modulate.a*=1-.97*smoothstep(.36,1.13,run.aftershock())
+	parked.parked(run)
+	if run.cause=="cab":
+		var t:=run.loss.time
+		var step:=smoothstep(.01,.6,t)
+		actor.position.x+=step*(run.terminal.DOOR-run.terminal.d+17.)
+		actor.position.y-=27.*step+6.*sin(step*PI)
+		actor.scale*=1.-.085*step
+		actor.modulate=Color("e3d6cb").lerp(Color("876449"),step)
+		actor.modulate.a=1.-smoothstep(.68,.8,t)
 	actor.act(run)
 	actor.visible=not Visitors.at_board(run.lobby.choice)
 	population()

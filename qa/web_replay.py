@@ -180,7 +180,7 @@ def replay(a,server):
         print('Timed captures',list(captures))
         if not a.stop:
             assert names==set(captures)
-            if a.failures: assert sum(v.startswith(('lost_','retry_')) for v in names)==16
+            if a.failures: assert sum(v.startswith(('lost_','retry_')) for v in names)==18
         browser.close()
     if not a.stop and not a.poses:
         assert info['done'] and info['count']==len(trace['input'])

@@ -219,6 +219,10 @@ func render_state():
 		lens.set_shader_parameter("cold",pressure if not physical else .0)
 		lens.set_shader_parameter("veil",maxf(run.entry_dim(),.64*smoothstep(.92,1.28,run.aftershock())))
 		lens.set_shader_parameter("dawn",stage.ambient())
+		if run.cause=="cab":
+			lens.set_shader_parameter("dawn",.91*smoothstep(.0,.92,run.loss.time))
+			lens.set_shader_parameter("cold",0.)
+			lens.set_shader_parameter("veil",0.)
 		if run.loss.at_bridge():
 			lens.set_shader_parameter("dawn",.48)
 			lens.set_shader_parameter("sight",.32)

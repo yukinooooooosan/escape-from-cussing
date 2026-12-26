@@ -29,12 +29,12 @@ func test():
 			if r.action==Run.Action.DOZE:await series("doze",r.age,[.93,2.64,4.1,5.81,7.8])
 			if r.action==Run.Action.TERMINUS:
 				var stop:=r.terminal
-				for d in [110,550,980,1420,1660,2070,2590,3020,3460,3850,4150,4720,5080,5195]:
+				for d in [110,550,980,1420,1660,2070,2590,3020,3460,3850,4220,4500,4700,4840,5010,5180]:
 					if stop.d>=d:await snap("stop"+str(d))
 				await series("watch",stop.watch,[.84,2.24])
 				await series("friend",stop.friend,[1.8,5.7,6.85])
 				await series("sent",stop.sent,[.69,1.66,3.84])
-			for x in [28135,28450,28795,29170,29212,29450,29725,29910,30145,30415,30675,31060,31470]:
+			for x in [28135,28270,28450,28795,29170,29212,29450,29725,29910,30145,30415,30675,31060,31470]:
 				if r.x>=x:await snap("x"+str(x))
 		if r.x>=31471:break
 	print(r.x," gaze=",r.gaze_side," frames=",frames)

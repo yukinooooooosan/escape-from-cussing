@@ -2,6 +2,12 @@ extends RefCounted
 ## The new walk joins HOME at a stride boundary. Keep the original save
 ## positions and the last chase independent of the length of the station.
 const LENGTH:=5200.
+# The empty rear seat is just to the left of the blue taxi sign.
+const DISPATCH:=4150.
+const RANK:=4650.
+const DOOR:=5020.
+const OFFER:=DOOR-284.
+const PASS:=DOOR+88.
 const CLOCK:=2670.
 const STOP:=CLOCK+198.
 const REPLY:=6.56
@@ -14,11 +20,31 @@ var sent:=-1.
 var taxi:=-1.
 var screen:=0.
 var previous:=""
+var chosen:=false
+
+func offered()->bool:
+	return not chosen and d>=OFFER and d<=PASS
+
+static func door_open(d:float)->float:
+	return smoothstep(OFFER-68.,OFFER+21.,d)*(1.-smoothstep(PASS,PASS+95.,d))
+
+func retry_at_rank(r):
+	# Between the reply and the cab. Keep the key and the night number.
+	d=RANK
+	watch=19.
+	friend=16.
+	sent=9.
+	taxi=6.
+	r.start_action(r.Action.TERMINUS)
+	r.last_step=floori(r.T.phase(r.footing()))
+	for id in ["where","overslept","tick","late_clock","awake","worry","lied","week","no_service"]:
+		r.triggered[id]=true
 
 func locked()->bool:
 	return (watch<0. and d>=STOP) or (watch>=0. and watch<2.62) or (d>=3540. and sent<.83)
 
 func prompt(holding:bool)->String:
+	if offered():return "タップで乗る"
 	if holding and watch>=2.62 and friend<0. and d<=STOP:return "離すと、また歩き出す"
 	if watch<0. and waiting>=.6:return "長押しで、時計を振り返る"
 	if sent<0. and friend>=REPLY:return "タップで返信する"
@@ -35,6 +61,11 @@ func sleep_in(r):
 	if t>=WAKE_END:r.start_action(r.Action.ARRIVE)
 
 func walk(r,dt:float,use:bool,pushed:bool):
+	if offered() and pushed:chosen=true
+	if chosen and d>=DOOR-14.:
+		r.checkpoint=r.HOME
+		r.lose("cab")
+		return
 	if not locked():
 		d+=r.speed()*r.motion.walk_speed*dt
 		if watch<0.:d=minf(d,STOP)
@@ -69,7 +100,10 @@ func walk(r,dt:float,use:bool,pushed:bool):
 		else:
 			sent+=dt
 			if sent>=1.15 and r.once("week"):r.phone.show("week")
-	if d>=4540. and taxi<0.:
+	if d>=OFFER-83. and r.once("cab_unlock"):r.cue("latch",r.x+264.,-4)
+	if d>=DISPATCH and taxi<0.:
+		# Change apps in the raised hand, even if she paused after replying.
+		r.phone.page=""
 		taxi=0.
 		r.say("call_taxi",1.46)
 		r.cue("cloth",r.x,-6)
@@ -77,13 +111,13 @@ func walk(r,dt:float,use:bool,pushed:bool):
 		d=LENGTH
 		r.finish()
 
-# Keep the loss of service on the handset when the street takes over.
+# Lower the handset completely before the rank. The next message brings it back.
 func update_screen(r,dt:float):
 	if taxi>=0.:
 		taxi+=dt
-		if taxi>=1.71 and r.once("no_service"):r.say("no_service",1.37)
-		if taxi>=3.38 and r.once("main_road"):r.say("main_road",1.66)
+		if taxi>=1.48 and r.once("no_service"):r.say("no_service",1.18)
+		if r.x>=r.HOME+137. and r.once("main_road"):r.say("main_road",1.57)
 	var mail:bool=r.glances.envelope>=0. and r.glances.opened<0.
 	if r.phone.page!="":previous=r.phone.page
-	var active:bool=r.phone.page!="" or mail or (taxi>=0. and taxi<4.76)
+	var active:bool=r.phone.page!="" or mail or (taxi>=0. and taxi<2.34 and d<RANK-74.)
 	screen=move_toward(screen,float(active),dt*2.99)

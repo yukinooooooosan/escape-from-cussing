@@ -208,7 +208,7 @@ func captions():
 			if run.speech=="expecting":x=450.
 			if run.speech=="wet":x=888.
 			if run.speech in ["makeup","sent"]:y=568.
-			if run.speech in ["awake","worry","lied","call_taxi","no_service","main_road","who","red_home"]:x=389.
+			if run.speech in ["awake","worry","lied","call_taxi","no_service","who","red_home"]:x=389.
 			if run.speech=="lied":y=104.
 			if y>630 and guide!="" and run.speech not in ["busy","answer"]:y=565.
 			splash(Vector2(x,y-15),Vector2(1360,156),Color(.016,.011,.019,.95*a))

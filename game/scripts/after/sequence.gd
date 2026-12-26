@@ -3,10 +3,13 @@ extends RefCounted
 ## read this clock even when the player never sees an intermediate frame.
 const HANDS_END:=247./30.
 const DOOR:=106./30.
-const INK:={"bench":5.58,"gaze":4.32,"late":4.14,"early":4.46,"row":4.8,
+const CAB_CUT:=1.
+const CAB_SILENCE:=5.
+const INK:={"cab":6.,"bench":5.58,"gaze":4.32,"late":4.14,"early":4.46,"row":4.8,
 	"room":4.84,"glass":5.06,"hands":HANDS_END}
 const HISTORY:="user://afterimages.cfg"
 const FX:={
+	"cab":[[.04,"cloth",-98.,-3.],[.78,"close",60.,1.,1.25],[.95,"tread",0.,1.]],
 	"bench":[[1.86,"cloth",-162.,2.,1.09],[2.74,"cloth",222.,-5.,.75],
 		[3.63,"cloth",-216.,3.,.915],[4.45,"cloth",122.,-4.,.806]],
 	"gaze":[[1.1,"creak",34.,-7.,.71],[2.17,"pond",1.,1.,1.],
@@ -75,7 +78,7 @@ func at_bridge()->bool:
 	return kind=="gaze" and time>=.66
 
 func fade()->float:
-	if kind=="hands":return 0.
+	if kind in ["hands","cab"]:return 0.
 	var start:=.16 if kind=="gaze" else (.84 if kind=="row" else .39)
 	return smoothstep(start,minf(start+.28,.98),time)*(1.-smoothstep(1.12,2.06,time))
 

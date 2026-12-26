@@ -14,7 +14,7 @@ func test():
 			var knocks:=0
 			var sting:=0
 			var muted_cut:=0
-			for tick in 2950:
+			for tick in 4500:
 				var hold:bool=pilot.hold(r,8.8,.35,id)
 				if id=="short":hold=r.action==Run.Action.CHASE and r.age>=11.63
 				if hold!=g.down:touch(0,hold)

@@ -268,6 +268,7 @@ func begin(at:=0.0):
 		say("leaving",1.78)
 
 func retry():
+	var at_rank:=cause=="cab"
 	var count:=retries
 	var earlier:=lessons
 	if not cause.is_empty():earlier[cause]=true
@@ -276,6 +277,7 @@ func retry():
 	var met:=gaze_side and checkpoint>=ABOARD
 	var face:=saw_face and checkpoint>=21590
 	begin(checkpoint)
+	if at_rank:terminal.retry_at_rank(self)
 	saw_face=face
 	if face:recording=1.0
 	memory.restore(old,checkpoint)
@@ -593,6 +595,8 @@ func tick(dt:float,hold:bool):
 		return
 	if showing_loss():
 		loss.tick(self,dt)
+		if cause=="cab" and loss.time<loss.CAB_CUT:
+			motion.tick(dt,false,T.phase(footing())*PI,heels(),0.,true)
 		if mode_time>=.32 and once("impact"):
 			match cause:
 				"bench":cue("key",x+45,-5)
@@ -671,7 +675,7 @@ func tick(dt:float,hold:bool):
 		var turn:=use and action in [Action.FREE,Action.BYE,Action.RIDE]
 		if action==Action.TERMINUS:
 			still=terminal.locked()
-			turn=use and (terminal.friend<0. or terminal.sent>=.83)
+			turn=use and not terminal.chosen and not terminal.offered() and (terminal.friend<0. or terminal.sent>=.83)
 		if action==Action.FREE and x<BOARD and glances.clock>=0. and glances.clock<1.97:
 			still=true
 		if waiting() or lobby.locked(): turn=false
@@ -691,7 +695,7 @@ func tick(dt:float,hold:bool):
 	if heel_echo>=0:
 		heel_echo-=dt
 		if heel_echo<0:cue("heel_tail",x-125,-14)
-	if not on_train() and action!=Action.CHASE and phase!=last_step and abs(phase-last_step)<=1:
+	if mode==Mode.WALK and not on_train() and action!=Action.CHASE and phase!=last_step and abs(phase-last_step)<=1:
 		step()
 	last_step=phase
 	if mode!=Mode.WALK:return

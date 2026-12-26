@@ -2,7 +2,7 @@ extends Node
 ## Sound foley and a short synthesized selector beep. Keep independent bus-free players so
 ## Web Audio sampling and the native mixer have the same cues.
 const GAIN := {
-	"pond":-7,"silver":-9,"wax":-7,
+	"tread":-7,"pond":-7,"silver":-9,"wax":-7,
 	"ice":-9,"heel":-9,"heel2":-9,"loafer":-12,"loafer2":-12,"heavy":-10,"heavy2":-10,
 	"cloth":-6,"creak":-7,"key":-6,"scrape":-6,"chain":-7,"bang":-10,
 	"panel":-9,"close":-9,"bell":-11,"pulse":-14,"buzz":-5,"sting":-6,
@@ -112,13 +112,18 @@ func tick(run,dt: float):
 		goals.hall*=1-.68*m.pressure()
 	if run.showing_loss() or run.mode==run.Mode.LOST:
 		var seq=run.loss
+		if seq.kind=="cab":
+			# Clear all tails on the very frame the last patch turns yellow.
+			if seq.time>=seq.CAB_SILENCE and seq.time-dt<seq.CAB_SILENCE:flush()
+			for name in goals:goals[name]*=1.-smoothstep(1.,3.06,seq.time)
 		if seq.kind=="hands":
 			if seq.time>=seq.DOOR and seq.time-dt<seq.DOOR:flush()
 			for name in goals:goals[name]=0.
 		elif seq.time>=1.:
 			if seq.kind=="room":goals.runningwater=1.-.86*smoothstep(3.2,3.59,seq.time)
 			if seq.kind=="glass":goals.platform=0.
-		for name in goals:goals[name]*=.23
+		if seq.kind!="cab":
+			for name in goals:goals[name]*=.23
 		if run.cause=="row":
 			goals.reel=.09*band(seq.time,1.03,1.63,3.52,4.67)
 			if seq.time<1.:loops.reel.volume_db=-75

@@ -73,8 +73,8 @@ func _init():
 	for rate in [30,60,120]:
 		for delay in [.1,.49]:
 			play("",16.8,rate,delay,true)
-	for why in ["bench","gaze","late","early","row","room","glass","hands"]:
+	for why in ["bench","gaze","late","early","row","room","glass","cab","hands"]:
 		play(why,7.0,60,.35,false,true)
-		if why in ["row","room","glass","hands"]:play(why,14.1,60,.35,false,true)
+		if why in ["row","room","glass","cab","hands"]:play(why,14.1,60,.35,false,true)
 	print("checks=",checked," errors=",errors)
 	quit(int(errors>0))

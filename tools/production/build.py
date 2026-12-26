@@ -145,8 +145,9 @@ def build(root,out,links,version,trace=None):
     (4,'上映中の鍵','鍵を見て離す',param('KEY_FRAME')+' 秒以上、'+param('LIMIT')+' 秒未満。再着席は '+param('RESEAT')+' 秒以内','客席前'),
     (5,'ベッドの男','消えている間に離す','最初の目安 '+param('BED_EMPTY')+'〜'+param('BED_RETURN')+' 秒。繰り返し '+param('BED_REPEAT')+' 秒','浴室手前'),
     (6,'姿見の自分','目が合ったら離す','目が合ってから '+param('GRACE')+' 秒で失敗','姿見の手前'),
+    (9,'タクシーの後部ドアが開く','タップで乗る','そのまま歩けば乗り場を通り過ぎる','不動産店の前'),
     (10,'暗闇で友人の声','振り向かず走る','靴とウィッグが脱げ、手が引く','暗闇')]
-    ids=['bar','bench','gaze','late','early','row','room','glass','hands']
+    ids=['bar','bench','gaze','late','early','row','room','glass','cab','hands']
     assert set(hints)==set(ids[1:])
     ids.extend(['open_read','bar_door','red_coat','cover','room_panel','reverse_clock','first_notice','arrival_clock','safe_reply'])
     rules.extend([
@@ -168,6 +169,7 @@ def build(root,out,links,version,trace=None):
         'row':'逆光の観客が席を囲み、頭が背もたれの下へ沈む。',
         'room':'曇りガラスの奥で男が腰をつかむ。二人の影の動きがずれる。',
         'glass':'鏡の前で二人の自分がキスする。',
+        'cab':'YELLOW CAB',
         'hands':'手で目を覆った瞬間に音が消える。扉の光だけが残る。'}
     def headline(k):
         if k not in outcomes:return 'なし'

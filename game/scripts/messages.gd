@@ -52,7 +52,7 @@ const PAGES:={
 	"sorry":[2.65,"offend"],
 	"unread":[2.65,"thank"],
 	"home_safe":[0.,"home_safe"],
-	"week":[3.38,"week"],
+	"week":[0.,"week"],
 	"outfits":[5.72,"uniform",1.68,"office",3.33,"now_wear"],
 	"remember":[3.35,"call_out",1.46,"saw_me"],
 	"met":[2.1,"met"],

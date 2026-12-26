@@ -16,6 +16,7 @@ static func hold(r:Run,watch:=8.8,delay:=.35,omit:="",divert:=true)->bool:
 		A.CHASE: return omit=="hands" and r.age>8.46
 		A.TERMINUS:
 			var stop:=r.terminal
+			if omit=="cab" and stop.offered():return true
 			if stop.watch<0. and stop.d>=stop.CLOCK+9.+delay*96.:return true
 			return stop.sent<0. and stop.friend>=stop.REPLY+delay
 		A.FREE:
