@@ -47,7 +47,7 @@ func draw(v,r):
 	var data:Array=Mail.PAGES[m.page]
 	var last:bool=m.page=="late"
 	var a:=smoothstep(0.,.22,m.elapsed)*smoothstep(0.,.32,data[0]-m.elapsed)
-	if last:a*=1.-smoothstep(6.12,6.52,r.mode_time)
+	if last:a*=1.-smoothstep(5.40,5.94,r.mode_time)
 	elif r.thoughts.again and m.page=="unknown":
 		a*=1.-smoothstep(1.45,2.03,m.elapsed)
 	if a<=.001:return
@@ -101,12 +101,13 @@ func handset(v,center:Vector2,s:float,fold:float,a:float):
 func dawn(v,r):
 	var t:float=r.mode_time
 	v.draw_rect(v.FULL,Color(.998,.987,.974))
-	var a:=smoothstep(.15,.89,t)*(1.-smoothstep(8.27,9.,t))
+	var a:=smoothstep(.15,.89,t)*(1.-smoothstep(12.,12.6,t))
 	v.splash(Vector2(647,530),Vector2(1010,480),Color(.62,.38,.33,.22*a))
-	handset(v,Vector2(642,533-14*sin(PI*smoothstep(6.12,6.61,t))),1.08,smoothstep(6.12,6.61,t),a)
+	handset(v,Vector2(642,533-14*sin(PI*smoothstep(7.02,7.52,t))),1.08,smoothstep(7.02,7.52,t),a)
 	if r.phone.page!="":draw(v,r)
-	var reply:=smoothstep(6.51,6.92,t)
+	var reply:=smoothstep(5.94,6.25,t)*(1.-smoothstep(7.55,7.91,t))
 	v.line(v.Text.WORDS.tomorrow,640,336,42,Color(SENT,a*reply),false,false)
+	v.line(v.Text.WORDS.soonish,640,336,42,Color(SENT,a*smoothstep(9.67,10.09,t)),false,false)
 
 # The sleeve at the other side of the table stays out of focus.
 # The camera settles on the dark phone before the door to the hotel.

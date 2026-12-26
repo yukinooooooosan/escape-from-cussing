@@ -106,14 +106,15 @@ func stall():
 	check(not r.handoff and r.dress==Run.WEAR_SAILOR and r.speech=="","retry before change")
 
 func cinema():
-	for frames in [1,5,17,45,105,225,360,635,809,810,811,996,1055,1056,1057]:
+	for frames in [1,5,17,45,73,76,105,225,360,635,809,810,811,996,1055,1056,1057]:
 		var r:=Run.new()
 		r.begin(Run.SEAT)
 		for k in frames:r.tick(DT,true)
 		var holds:bool=frames<1056
 		check((r.mode==Run.Mode.WALK)==holds,"cinema timer %d"%frames)
 		check(r.audience_stare()==0,"no stare while seated or on capture")
-		if frames<122:check(r.speech=="","early screening")
+		if frames<122:
+			check(r.speech==("stand" if frames<=74 else ""),"seat cue then silence before the film")
 		r.tick(DT,false)
 		check(not r.memory.has_key and r.left_seat<0,"no reward on a tentative lift")
 		for k in 30:r.tick(DT,false)
@@ -252,9 +253,14 @@ func mirrors():
 func assistance():
 	for mark in [Run.SEAT,Run.BATH]:
 		var r:=Run.new()
-		r.begin(mark-3)
-		for i in 74:r.tick(DT,false)
-		check(r.waiting() and Text.line(r)!="" and Text.guide(r)=="","uninterrupted first impression")
+		r.begin(mark-3 if mark==Run.SEAT else mark-180)
+		# The bath line starts in the corridor. Do not restart it at the tap.
+		for i in 140:
+			r.tick(DT,false)
+			if r.waiting():break
+		check(r.waiting() and r.speech==("stand" if mark==Run.SEAT else "water"),"arrival cue")
+		for i in 73:r.tick(DT,false)
+		check(Text.guide(r)=="" and r.speech==("stand" if mark==Run.SEAT else ""),"no repeated arrival cue")
 		for i in 64:r.tick(DT,false)
 		check(Text.line(r)=="" and Text.guide(r)!="","instructions after waiting")
 	var r:=Run.new()

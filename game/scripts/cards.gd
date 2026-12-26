@@ -140,7 +140,7 @@ func captions():
 			y=97
 			a*=.78
 		splash(Vector2(x,y-12),Vector2(1340,152),Color(.024,.009,.016,a*.92))
-		var hue:=Color("f1c3aa") if run.speech in Run.Thoughts.FRIEND or run.speech in ["glad","long_time","echo","dream","drink"] else PAPER
+		var hue:=Color("f1c3aa") if run.speech in Run.Thoughts.FRIEND or run.speech in ["glad","long_time","always_say","echo","dream","drink"] else PAPER
 		line(text,x,y,35,Color(hue,a),text.begins_with("「"))
 	if guide!="":
 		splash(Vector2(640,666),Vector2(1440,150),Color(.018,.008,.016,.94))

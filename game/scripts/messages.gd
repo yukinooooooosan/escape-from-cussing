@@ -2,10 +2,10 @@ extends RefCounted
 ## Only incoming messages become bubbles. Reopening the phone shows
 ## a quiet read receipt even when the last reply is hours old.
 const RECEIPTS:={"read":"既読　19:08","check":"既読　19:08","online":"オンライン　　既読　19:08"}
-const STAMPS:={"old":"二週間前","thank":"未読"}
+const STAMPS:={"old":"三週間前","thank":"未読"}
 const TEXT:={
 	"invite":"今日も出てますか？",
-	"old":"また誘ってもいいですか？",
+	"old":"またご飯、行きませんか？",
 	"work":"いえいえ、／お忙しいのにすみません",
 	"now":"今から会えませんか？",
 	"clothes":"今日、どんな格好ですか？",
@@ -16,17 +16,14 @@ const TEXT:={
 	"front":"もう少し前です",
 	"there":"そこです",
 	"leaving":"もう出ちゃうんですか？",
-	"dinner":"ご飯、行きませんか？",
-	"yesterday":"昨日はありがとうございました",
-	"again":"また会いたいです",
+	"dinner":"いつものとこで、ご飯どうですか？",
+	"yesterday":"この前はありがとうございました",
 	"offend":"何か気に障ることしましたか？",
-	"apology":"ごめんなさい",
 	"thank":"今日は会えて嬉しかったです",
 	"week":"よかった！　また来週ね",
 	"still":"まだ、いますか？",
-	"busy":"ごめん、／最近ちょっとバタバタしてて",
-	"awake":"まだ起きてる？",
-	"meet":"会いたいな"
+	"busy":"最近、会えなくて寂しいです",
+	"meet":"また会いたいです"
 }
 # Lifetime in seconds. Then bubble IDs, separated by arrival offsets.
 const PAGES:={
@@ -45,12 +42,12 @@ const PAGES:={
 	"chair":[2.77,"front",1.51,"there"],
 	"exit":[2.53,"leaving"],
 	"dinner":[2.83,"dinner"],
-	"yesterday":[3.92,"yesterday",1.88,"again"],
-	"sorry":[2.78,"offend",1.42,"apology"],
+	"yesterday":[2.61,"yesterday"],
+	"sorry":[2.65,"offend"],
 	"unread":[2.65,"thank"],
 	"week":[2.86,"week"],
 	"unknown":[2.94,"still"],
-	"late":[9.0,"busy",2.67,"awake",4.18,"meet"]
+	"late":[5.6,"busy",2.65,"meet"]
 }
 var page:=""
 var elapsed:=0.

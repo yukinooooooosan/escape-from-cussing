@@ -8,6 +8,9 @@ func approach(r,old:float):
 	super.approach(r,old)
 	if r.cross_at(old,16867): r.cue("latch",17169,-9)
 
+func entered(r):
+	if not r.triggered.has("seat_line"):r.say("stand",1.23)
+
 func advance(r,dt:float,use:bool):
 	if r.out_time<0:
 		if not use:

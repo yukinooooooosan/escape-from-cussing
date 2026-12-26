@@ -35,7 +35,9 @@ func approach(r,old:float):
 	if mandatory and r.cross_at(old,stop) and not r.triggered.has(action):
 		r.x=stop
 		r.age=0
-		if not line.is_empty():r.say(line,duration)
+		if not line.is_empty() and line!="water":
+			r.say(line,duration)
+			if line=="stand":r.once("seat_line")
 
 func entered(_r):pass
 func missed(_r):pass

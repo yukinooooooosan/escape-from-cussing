@@ -68,7 +68,7 @@ const OTHER_LOSS:=7.0
 const WIG_LOSS:=10.35
 const LAST_HAND:=15.1
 const END_TIME:=22.2
-const EPILOGUE:=9.0
+const EPILOGUE:=12.60
 const RETURN_TITLE:=EPILOGUE+5.2
 const SAVES:=[0,2540,6000,7300,9530,BASINS,13830,15000,17600,18560,20070,21590,22700,25648,28110,31660]
 const WEAR_PRIVATE:=0
@@ -355,7 +355,7 @@ func start_action(kind:Action,first_tick:=0.0):
 	entry_x=x
 	age=first_tick
 	out_time=-1
-	speech=""
+	if not ((kind==Action.SEAT and speech=="stand") or (kind==Action.BATH and speech=="water")):speech=""
 	triggered[kind]=true
 	if kind in [Action.SEAT,Action.BATH,Action.STALL,Action.CHASE]:phone.page=""
 
@@ -543,7 +543,7 @@ func tick(dt:float,hold:bool):
 	phone.tick(self,dt)
 	if mode==Mode.LIGHT:
 		if mode_time>=.42 and once("late_reply"):phone.show("late")
-		if mode_time>=6.45 and once("tomorrow"):cue("cloth",x,-8)
+		if mode_time>=7.25 and once("tomorrow"):cue("cloth",x,-8)
 		return
 	if speech!="":
 		speech_time+=dt
@@ -781,8 +781,8 @@ func special(dt:float,use:bool):
 		Action.DINNER:
 			if age>=1.37 and once("glad"):say("glad",2.33)
 			if thoughts.again:
-				if age>=3.78 and once("thanks"):say("thanks",1.25)
-				if age>=5.15 and once("always_say"):say("always_say",2.23)
+				if age>=3.78 and once("thanks"):say("thanks",1.76)
+				if age>=5.63 and once("always_say"):say("always_say",1.7)
 			else:
 				if age>=3.78 and once("praise"):say("praise",1.93)
 				if age>=5.82 and once("treat"):say("treat",1.62)
@@ -793,7 +793,7 @@ func special(dt:float,use:bool):
 			if age>=2.11: active_salon=true
 			if age>=2.79 and once("back"):
 				cue("key",x)
-				if not thoughts.again:say("hundred",2.43)
+				say("pose" if thoughts.again else "hundred",2.49)
 			if age>=4.11:
 				mirror_depart=0
 				finish()

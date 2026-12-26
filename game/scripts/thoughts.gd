@@ -10,8 +10,8 @@ const COUNTER:=[
 	[1.82,"bye",1.65],[3.58,"reply_yet",1.67],[5.36,"read",1.84],
 	[7.31,"send_again",1.69],[9.12,"lose_face",2.44],[11.69,"fight",1.83],
 	[13.64,"unsure",1.07],[14.82,"would",1.45],[16.38,"enough",1.81],
-	[18.29,"fine",1.57],[20.12,"different",1.46],[21.77,"meal",1.52],
-	[23.42,"weeks",1.97],[25.51,"decline",1.83],[27.44,"invite",2.54]
+	[18.29,"fine",1.57],[20.12,"different",1.46],[21.68,"meal",2.06],
+	[23.83,"weeks",1.60],[25.51,"decline",1.83],[27.44,"invite",2.54]
 ]
 const REPEAT_COUNTER:=[
 	[1.79,"yet",1.23],[3.14,"what_is",1.14],[4.38,"nothing",1.26],
@@ -128,10 +128,10 @@ func walk(r,old:float):
 		if again:
 			if r.cross_at(old,16):r.say("already",2.16)
 		if r.cross_at(old,1265) and r.wave_age>=0:r.say("sent" if again else "makeup",2.52)
-		if r.cross_at(old,1832):r.say("fresh" if again else "waste",2.22)
-		if r.cross_at(old,1997):r.phone.show("invite")
-		if r.cross_at(old,2120):r.say("knew" if again else "wrong",1.19)
-		if r.cross_at(old,2336):r.say("shorter" if again else "short",2.18)
+		if r.cross_at(old,1832):r.say("fresh" if again else "waste",2.71)
+		if r.cross_at(old,2070):r.phone.show("invite")
+		if r.cross_at(old,2172):r.say("knew" if again else "wrong",1.19)
+		if r.cross_at(old,2344):r.say("shorter" if again else "short",2.18)
 	elif r.x<r.TREE:
 		if r.cross_at(old,3940):r.phone.show("reply",true)
 		if r.cross_at(old,4678) and r.speech=="":r.say("handy",1.63)
@@ -148,7 +148,8 @@ func walk(r,old:float):
 		if r.cross_at(old,7810):r.say("close_call",1.15)
 		if r.cross_at(old,8010):r.say(("still_here" if last_pair else "which_face") if again else "public",2.06)
 		if r.cross_at(old,9120):r.phone.show("suit")
-		if r.cross_at(old,9330):r.say("expensive",2.03)
+		if r.cross_at(old,9180):r.say("suit_fit",2.19)
+		if r.cross_at(old,9400):r.say("expensive",1.98)
 		if r.cross_at(old,10680):r.phone.show("where")
 		if r.cross_at(old,11340):r.phone.show("online",true)
 		if r.cross_at(old,11355):r.say("online",1.84)
@@ -167,26 +168,27 @@ func walk(r,old:float):
 		if r.cross_at(old,16084):r.say("creepy",1.64)
 		if r.cross_at(old,16385):r.phone.show("dinner")
 		if r.cross_at(old,17102):r.say("long_time",1.67)
-		if r.cross_at(old,17498):r.say("rest" if not again else "me_too",1.76)
+		if r.cross_at(old,17452):r.say("rest" if not again else "me_too",2.10)
 		if r.cross_at(old,17860):r.say("flow" if watched_pair else "came",2.08)
 		if r.cross_at(old,18270) and watched_pair:r.say("still",1.62)
-		if r.cross_at(old,18288) and not watched_pair:r.say("rubber",1.48)
-		if r.cross_at(old,18605):
-			if watched_pair:r.say("over",1.97)
+		if r.cross_at(old,18266) and not watched_pair:r.say("rubber",1.48)
+		if r.cross_at(old,18595):
+			if watched_pair:r.say("over",1.55)
 			else:
 				r.say("laugh",2.03)
 				r.cue("nextdoor",18752,-2)
 	elif r.x<22560:
 		if r.cross_at(old,20075):r.say("back" if again else "belong",2.29)
-		if r.cross_at(old,20685) and not again:r.say("many",2.52)
-		if r.cross_at(old,21185) and not again:r.say("pretty",2.1)
+		if r.cross_at(old,20685) and not again:r.say("many",1.42)
+		if r.cross_at(old,20995) and not again:r.say("pretty",2.85)
+		if r.cross_at(old,20960) and again:r.say("pose_again",1.71)
 
 		if r.mirror.laps==0:
-			if r.cross_at(old,21220) and not again:r.phone.show("yesterday")
-			if r.cross_at(old,21596):r.say("twin" if again else "forgotten",1.57)
+			if r.cross_at(old,21455) and not again:r.phone.show("yesterday")
+			if r.cross_at(old,21602):r.say("twin" if again else "forgotten",1.57)
 			if r.cross_at(old,21862) and not again:
 				r.phone.show("sorry")
-				r.say("annoyed",2.02)
+				r.say("annoyed",1.48)
 	elif r.x<r.BOARD:
 		if r.cross_at(old,22598):r.say("found" if again else "test",2.41)
 		if r.cross_at(old,23935):r.say("last_train" if again else "feet",2.13)
@@ -196,14 +198,14 @@ func walk(r,old:float):
 		if not r.gaze_side and r.cross_at(old,25698):r.cue("creak",25630,-4)
 		if r.cross_at(old,25886):
 			r.phone.show("check",true)
-			r.say("persistent" if again else "answer",1.68)
+			r.say("persistent" if again else "answer",2.0)
 		if r.cross_at(old,26223):r.say("aboard" if r.gaze_side else "search",2.24)
 		if r.cross_at(old,26684):r.say("later" if again else "busy",2.48)
 		if r.cross_at(old,26700):r.phone.show("unread")
 	elif r.x>=r.HOME:
 		if r.cross_at(old,28155):r.phone.show("week")
-		if r.cross_at(old,28388):r.say("next_week",2.36)
-		if r.cross_at(old,28866):r.say("skirt",2.06)
+		if r.cross_at(old,28388):r.say("nextphoto" if again else "next_week",2.36)
+		if r.cross_at(old,28866):r.say("otherphoto" if again else "skirt",2.06)
 		if r.cross_at(old,29290):r.say("corner",1.77)
 		if r.cross_at(old,29655):r.say("phonehome",1.81)
 		if r.cross_at(old,29966):ask("doubt")

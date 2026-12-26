@@ -40,11 +40,11 @@ func _init():
 			var expected:=["textme","pair","film","doubt","echo","lied","sorry","receipt_check","msg_old","msg_work",
 				"msg_see","msg_thank","msg_week","msg_still","msg_cinema","msg_dinner","wave"]
 			if n==0:
-				expected.append_array(["makeup","street","age","wait_guest","platform","treat","sometimes","msg_again","lose_face","invite"])
+				expected.append_array(["makeup","street","age","wait_guest","platform","treat","sometimes","msg_yesterday","lose_face","invite"])
 				check("msg_meet" not in log[n],"no late reply on a dream")
 			else:
-				expected.append_array(["dream","sent","fresh","repeat" if yes else "missed","seen","after","other","soon","again_platform","msg_busy","msg_awake","msg_meet"])
-				check("msg_again" not in log[n],"second mirror answers with a wave")
+				expected.append_array(["dream","sent","fresh","repeat" if yes else "missed","seen","after","other","soon","again_platform","msg_busy","msg_meet"])
+				check("msg_yesterday" not in log[n],"second mirror answers with a wave")
 			var shown:=["sister","what","wish" if n==0 else "staring","still","over","stopped" if n==0 else "polite","aboard"]
 			var hidden:=["voice","oh","nearby","rubber","laugh","bring","go","search"]
 			expected.append_array(shown if turned else hidden)
