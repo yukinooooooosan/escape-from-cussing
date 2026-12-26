@@ -28,7 +28,9 @@ var mirror:Mirror=Mirror.new(0.0)
 func _init(replacements:Dictionary={}):
 	slots=Slots.new(replacements)
 
+const BAR_RETURN:=182.0
 const WAVE:=354.0
+var counter_fade:=0.0
 const DOOR:=1740.0
 const SILL:=1756.
 const TO_HALL:=Vector2(80,-75)
@@ -174,6 +176,7 @@ func title():
 
 func begin(at:=0.0):
 	returned=false
+	counter_fade=0.
 	phone=Phone.new()
 	lobby=Lobby.new(at)
 	thoughts=Thoughts.new()
@@ -314,6 +317,10 @@ func window_time()->float:
 	if action==Action.BOARD:return age-DOOR_CUT
 	var lead:=3.02-DOOR_CUT
 	return lead+age+(ride_end() if action==Action.ARRIVE else 0.)
+
+# The last line ends at age 3.18 (2.39 on the next night).
+func counter_cut()->float:
+	return 2.79 if thoughts.again else 3.58
 
 func in_bar()->bool:
 	return x<T.LANDING
@@ -588,6 +595,7 @@ func tick(dt:float,hold:bool):
 			age=-Thoughts.REPRISE
 			say("eleven",1.68)
 		return
+	counter_fade=maxf(0.,counter_fade-dt)
 	alive_time+=dt
 	age+=dt
 	if out_time>=0: out_time+=dt
@@ -788,8 +796,15 @@ func special(dt:float,use:bool):
 			if age>=2.31:finish()
 		Action.STOOL:
 			thoughts.counter(self)
-			if age>=.97 and once("stool"): cue("creak",x,-4)
-			if age>=2.16: finish()
+			if not thoughts.again and mode_time>=.38 and once("ice"):cue("ice",x+316)
+			if age>=counter_cut()-.28 and once("stool"):cue("creak",x,-7)
+			if age>=counter_cut():
+				# Cut on black to a real stride, clear of the stool.
+				x=BAR_RETURN
+				last_step=floori(T.phase(footing()))
+				motion.reset(heels())
+				counter_fade=.36
+				finish()
 		Action.BYE:
 			if use and motion.look>=.89 and wave_age<0:
 				wave_age=0

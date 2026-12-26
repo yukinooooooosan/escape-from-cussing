@@ -13,6 +13,8 @@ const PAPER=Color("f6e8d6")
 const ROSE=Color("ed9e84")
 const FULL=Rect2(0,0,1280,720)
 var inbox:=preload("res://scripts/inbox.gd").new()
+var farewell:=Plates.picture("sumire_bye")
+var waking:=Plates.picture("sumire_wake")
 var title_art:=Plates.picture("front")
 var lock:=preload("res://scripts/lock.gd").new()
 var stage
@@ -26,7 +28,12 @@ func _draw():
 	match run.mode:
 		Run.Mode.TITLE: title()
 		Run.Mode.WALK:
-			if run.action==Run.Action.SEAT and run.projection_time()<.91:
+			if run.action==Run.Action.STOOL:
+				counter()
+				draw_rect(FULL,Color(0,0,0,smoothstep(run.counter_cut()-.36,run.counter_cut(),run.age)))
+			elif run.counter_fade>0.:
+				draw_rect(FULL,Color(0,0,0,smoothstep(0.,.36,run.counter_fade)))
+			elif run.action==Run.Action.SEAT and run.projection_time()<.91:
 				draw_rect(FULL,Color(0,0,0,.94*smoothstep(.69,.91,run.seat_weight())))
 			elif run.action==Run.Action.CHASE:
 				light()
@@ -39,6 +46,7 @@ func _draw():
 			if run.phone.page!="":inbox.draw(self,run)
 			captions()
 		Run.Mode.DREAM:
+			counter()
 			var blink:=1.-smoothstep(.0,.88,t)+.54*exp(-pow((t-.99)/.105,2))
 			draw_rect(FULL,Color(.013,.005,.009,blink))
 			captions()
@@ -52,6 +60,17 @@ func _draw():
 	if waiting:
 		draw_rect(FULL,Color(.024,.014,.02,.78))
 		prompt("長押しで再開" if resume_hold else "画面を押して再開",640,374,1)
+
+func counter():
+	# Hold the same eyeline through DREAM and the second conversation.
+	var t:=run.clock
+	draw_texture_rect(waking if run.thoughts.again else farewell,FULL,false)
+	var lamp:=.12+.032*sin(t*2.2)+.019*sin(t*4.13)
+	splash(Vector2(1184,78),Vector2(460,350),Color(1,.56,.28,lamp))
+	splash(Vector2(935,501),Vector2(100,276),Color(1,.49,.22,lamp*.62))
+	for p in [Vector2(1190,519),Vector2(1236,559),Vector2(1167,591)]:
+		var flash:=pow(maxf(0.,cos(t*2.48+p.y)),12.)
+		splash(p,Vector2(45,18),Color(1,.86,.58,flash*.32))
 
 func title():
 	var t:=run.clock
@@ -134,6 +153,7 @@ func captions():
 	if text!="":
 		var y:=82 if pair or guide!="" or run.speech in ["hello","what","oh","together","nearby","go","echo","bye","wave","follower","water"] else 675
 		var a:=smoothstep(0,.115,run.speech_time)*smoothstep(0,.21,run.speech_life-run.speech_time)
+		if run.action==Run.Action.STOOL and not run.thoughts.again:a*=smoothstep(.14,.49,run.mode_time)
 		var x:=640.0
 		if run.speech in ["hello","what","oh","echo","textme"]: x=420.0
 		if run.in_bar() and run.mode==Run.Mode.WALK and run.speech not in ["today","cute","always","wave","textme"]:

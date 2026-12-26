@@ -70,7 +70,8 @@ func test():
 	verify(g.suspended and stamp==r.phone.elapsed,"messages pause with the story")
 	touch(2,true)
 	touch(2,false)
-	advance(176+roundi(60*Run.Thoughts.OPENING)-301)
+	advance(ceil(60*(Run.Thoughts.OPENING+r.counter_cut()+.53))-301)
+	verify(r.action==Run.Action.FREE and r.x>Run.BAR_RETURN and r.x<Run.WAVE,"walking after counter cut")
 	var at:=r.x
 	mouse(true)
 	advance(8)

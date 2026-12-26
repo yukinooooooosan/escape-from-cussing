@@ -195,7 +195,7 @@ func _process(_dt:float):
 func render_state():
 	var live:=run.mode!=Run.Mode.TITLE
 	window_scene.refresh(run,stage,live)
-	stage.visible=live and not window_scene.visible
+	stage.visible=live and not window_scene.visible and run.action!=Run.Action.STOOL
 	shade.visible=stage.visible
 	if stage.visible:
 		stage.refresh()

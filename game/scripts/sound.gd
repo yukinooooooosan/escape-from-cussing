@@ -2,7 +2,7 @@ extends Node
 ## Sound foley and a short synthesized selector beep. Keep independent bus-free players so
 ## Web Audio sampling and the native mixer have the same cues.
 const GAIN := {
-	"heel":-9,"heel2":-9,"loafer":-12,"loafer2":-12,"heavy":-10,"heavy2":-10,
+	"ice":-9,"heel":-9,"heel2":-9,"loafer":-12,"loafer2":-12,"heavy":-10,"heavy2":-10,
 	"cloth":-6,"creak":-7,"key":-6,"scrape":-6,"chain":-7,"bang":-10,
 	"panel":-9,"close":-9,"bell":-11,"pulse":-14,"buzz":-5,"sting":-6,
 	"taxi":-12,"latch":-5,"chair":-9,"chair_up":-5,"pass":-10,
